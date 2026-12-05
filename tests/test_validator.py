@@ -587,7 +587,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_export_jobs_route(self, planned_validator):
         """Concrete export job list paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/export-jobs",
+            "/api/v1/projects/project_abc/analytics/export-jobs",
             "GET",
             {},
         )
@@ -596,7 +596,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_export_job_detail_route(self, planned_validator):
         """Concrete export job detail paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/export-jobs/export_job_123",
+            "/api/v1/projects/project_abc/analytics/export-jobs/export_job_123",
             "GET",
             {},
         )

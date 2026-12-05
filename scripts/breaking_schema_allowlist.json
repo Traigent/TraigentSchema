@@ -12056,6 +12056,40 @@
       "reason": "Freshness tokens become optional until the server issues and checks them; the closed rules for kinds M, D and L are unchanged; readers treat an absent value like null.",
       "version": "Unreleased pending (TraigentSchema, review_context optional)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1531456d9767b7298032cc0a2dd8a57db73b59df2fe5d8650ee7aeec8b21cfc"
+        }
+      ],
+      "reason": "Create-example-from-trace moves from the beta path to /api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace with the same request body; the 201 response is a breaking shape change, now the success envelope ({success, message, data}) around the created example, which is the shape the service returns; the old path is removed with no alias by policy and the replacement is the project path.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_ref}/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4d96160454dfc94a81fe6532e106b8c03e7a7a09e3ce78c2c1c73f3b4aa0b2c6"
+        }
+      ],
+      "reason": "The project experiment export is declared at /api/v1/projects/{project_id}/experiments/{experiment_id}/export, replacing the {experiment_ref} template. The service takes the stored experiment id in that segment, not a minted experiment reference; the position, method and operation id (experiment.export_experiment) are unchanged, so this is a path-parameter rename and a loosened identifier format, and the declaration now matches what is served.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

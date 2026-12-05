@@ -915,10 +915,10 @@
     "/api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1evaluator-quality" },
     "/api/v1beta/projects/{project_id}/analytics/dashboards/project-usage": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1project-usage" },
     "/api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1observability-summary" },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1export-jobs" },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1export-jobs~1{job_id}" },
-    "/api/v1beta/projects/{project_id}/analytics/trends/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1trends~1run-volume" },
-    "/api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1distributions~1measures~1{measure_key}" },
+    "/api/v1/projects/{project_id}/analytics/export-jobs": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs" },
+    "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs~1{job_id}" },
+    "/api/v1/projects/{project_id}/analytics/trends/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1trends~1run-volume" },
+    "/api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1distributions~1measures~1{measure_key}" },
     "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl": {
       "get": {
         "summary": "Export project fine-tuning JSONL",
@@ -970,7 +970,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1exports~1fine-tuning.manifest" },
+    "/api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1exports~1fine-tuning.manifest" },
     "/api/v1/projects/{project_id}/experiments/{experiment_ref}/trend": {
       "get": {
         "summary": "Get project experiment trend",

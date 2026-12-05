@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Backend Analytics Routes",
     "version": "1.0.0",
-    "description": "Canonical backend routes for example-scoring analytics, the terminal-first run-analytics surface (decision payload, Pareto, correlations, leaderboard, parameter insights, example insights) and the eleven unchanged project analytics reads and exports, declared once per mount: /api/v1/analytics, /api/v1beta/analytics and /api/v1beta/projects/{project_id}/analytics. Operation ids equal the backend register ids (analytics.*, legacy_analytics.*, project_analytics.*)."
+    "description": "Canonical backend routes for example-scoring analytics, the terminal-first run-analytics surface (decision payload, Pareto, correlations, leaderboard, parameter insights, example insights) and the eleven unchanged project analytics reads and exports. Each of the eleven is declared on /api/v1beta/analytics (legacy_analytics.*). The summary, pricing-catalog and four dashboard reads are also declared on /api/v1/projects/{project_id}/analytics (analytics.*) and on /api/v1beta/projects/{project_id}/analytics (project_analytics.*). The run-volume trend, measure distribution, fine-tuning manifest and the two export-job reads are also declared on /api/v1/analytics (analytics.*) and on /api/v1/projects/{project_id}/analytics (project_analytics.*). Per-run evaluator quality, which is not one of the eleven, is declared on /api/v1/analytics/runs/{run_id}/evaluator-quality (analytics_runs.*) and on /api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality (project_analytics_runs.*). Operation ids equal the backend register ids (analytics.*, legacy_analytics.*, project_analytics.*, analytics_runs.*, project_analytics_runs.*)."
   },
   "paths": {
     "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/decision-payload": {
@@ -2924,7 +2924,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality": {
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality": {
       "get": {
         "summary": "Get the evaluator-quality verdict of one run",
         "description": "IP-safe per-run evaluator-quality verdict, the project-scoped mount of the existing GET. Read access to the experiment and project role viewer or above. The body is the platform success envelope {success, message, data}, the same response schema as experiment_run.compute_evaluator_quality. Not a pure read: the service can lazily create the audit (persistence on GET). The raw internal audit report is never returned.",
@@ -3161,7 +3161,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/trends/run-volume": {
+    "/api/v1/projects/{project_id}/analytics/trends/run-volume": {
       "get": {
         "summary": "Get the run-volume trend",
         "description": "Time-bucketed experiment-run and configuration-run counts for the active project, optionally narrowed to one experiment. A 404 JSON error with code NOT_FOUND is returned when the named experiment does not exist or is not visible. Read access to experiments and project role viewer or above.",
@@ -3256,7 +3256,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}": {
+    "/api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}": {
       "get": {
         "summary": "Get a measure distribution",
         "description": "Histogram and summary statistics of one numeric measure across the active project, optionally narrowed to one experiment. A 404 JSON error with code NOT_FOUND is returned for an unknown measure key or an experiment that does not exist or is not visible. Read access to experiments and project role viewer or above.",
@@ -3347,7 +3347,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest": {
+    "/api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest": {
       "get": {
         "summary": "Generate a fine-tuning export manifest",
         "description": "Generates a fine-tuning manifest and stores it as an export artifact; despite being a GET it creates an export job record and writes a required audit record, and an export whose audit record cannot be written is refused with a 500 (EXPORT_AUDIT_FAILED) and its artifact removed. Records carry hashes and references by default; content is included only with include_content=true and only when the project's export policy allows materialized exports (otherwise 403, PROJECT_EXPORT_POLICY_DENIED). `truncated` is true when more rows matched than `limit`; `empty_reason` is non-null exactly when no record was produced. `job_id` is null when recording the export job failed (job recording is best effort; the audit record is not). Write access to experiments and project role editor or above; subject to the bulk expensive-operation rate limit.",
@@ -3448,7 +3448,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs": {
+    "/api/v1/projects/{project_id}/analytics/export-jobs": {
       "get": {
         "summary": "List export jobs",
         "description": "Page of export job records for the active project, newest first. Pagination is page-number based (`page`, `per_page`). Read access to experiments and project role viewer or above.",
@@ -3528,7 +3528,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}": {
+    "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}": {
       "get": {
         "summary": "Get one export job",
         "description": "One export job record. A job that does not exist, belongs to another project, or is owned by another user returns the same 404 JSON error (code NOT_FOUND). Authorized by project role viewer or above.",

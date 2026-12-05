@@ -1,0 +1,512 @@
+{
+  "_note": "Declarations of the six moved operations as on origin/develop before the prefix move, with unresolved refs.",
+  "operations": {
+    "/api/v1beta/projects/{project_id}/analytics/trends/run-volume": {
+      "get": {
+        "summary": "Get the run-volume trend",
+        "description": "Time-bucketed experiment-run and configuration-run counts for the active project, optionally narrowed to one experiment. A 404 JSON error with code NOT_FOUND is returned when the named experiment does not exist or is not visible. Read access to experiments and project role viewer or above.",
+        "operationId": "project_analytics.get_project_run_volume_trend",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "query",
+            "required": false,
+            "description": "Restrict the trend to one experiment.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look-back window in days.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3660,
+              "default": 30
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "Bucket width; omitted lets the server choose from the window.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run-volume trend retrieved successfully. The body is the success envelope {success, message, data} with the payload under data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_run_volume_trend_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsResourceNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsValidationFailed"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsInternalError"
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}": {
+      "get": {
+        "summary": "Get a measure distribution",
+        "description": "Histogram and summary statistics of one numeric measure across the active project, optionally narrowed to one experiment. A 404 JSON error with code NOT_FOUND is returned for an unknown measure key or an experiment that does not exist or is not visible. Read access to experiments and project role viewer or above.",
+        "operationId": "project_analytics.get_project_measure_distribution",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "measure_key",
+            "in": "path",
+            "required": true,
+            "description": "Key of the numeric measure.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "query",
+            "required": false,
+            "description": "Restrict the distribution to one experiment.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "bins",
+            "in": "query",
+            "required": false,
+            "description": "Number of histogram bins.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Measure distribution retrieved successfully. The body is the success envelope {success, message, data} with the payload under data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_measure_distribution_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsResourceNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsValidationFailed"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsInternalError"
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest": {
+      "get": {
+        "summary": "Generate a fine-tuning export manifest",
+        "description": "Generates a fine-tuning manifest and stores it as an export artifact; despite being a GET it creates an export job record and writes a required audit record, and an export whose audit record cannot be written is refused with a 500 (EXPORT_AUDIT_FAILED) and its artifact removed. Records carry hashes and references by default; content is included only with include_content=true and only when the project's export policy allows materialized exports (otherwise 403, PROJECT_EXPORT_POLICY_DENIED). `truncated` is true when more rows matched than `limit`; `empty_reason` is non-null exactly when no record was produced. `job_id` is null when recording the export job failed (job recording is best effort; the audit record is not). Write access to experiments and project role editor or above; subject to the bulk expensive-operation rate limit.",
+        "operationId": "project_analytics.export_project_fine_tuning_manifest",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "query",
+            "required": false,
+            "description": "Restrict the export to one experiment.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_id",
+            "in": "query",
+            "required": false,
+            "description": "Restrict the export to one experiment run.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of rows to export.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 1000
+            }
+          },
+          {
+            "name": "include_content",
+            "in": "query",
+            "required": false,
+            "description": "Materialize prompt and response content. Requires the project export policy to allow materialized exports.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fine-tuning manifest generated successfully. The body is the success envelope {success, message, data} with the payload under data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_fine_tuning_manifest_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsExportPolicyDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsResourceNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsValidationFailed"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsExportFailed"
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/analytics/export-jobs": {
+      "get": {
+        "summary": "List export jobs",
+        "description": "Page of export job records for the active project, newest first. Pagination is page-number based (`page`, `per_page`). Read access to experiments and project role viewer or above.",
+        "operationId": "project_analytics.list_project_export_jobs",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export jobs retrieved successfully. The body is the success envelope {success, message, data} with the payload under data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_export_job_list_envelope_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsProjectNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsValidationFailed"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsInternalError"
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}": {
+      "get": {
+        "summary": "Get one export job",
+        "description": "One export job record. A job that does not exist, belongs to another project, or is owned by another user returns the same 404 JSON error (code NOT_FOUND). Authorized by project role viewer or above.",
+        "operationId": "project_analytics.get_project_export_job",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "description": "Export job identifier returned by the export and list operations.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export job retrieved successfully. The body is the success envelope {success, message, data} with the payload under data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_export_job_envelope_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsResourceNotFound"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsInternalError"
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality": {
+      "get": {
+        "summary": "Get the evaluator-quality verdict of one run",
+        "description": "IP-safe per-run evaluator-quality verdict, the project-scoped mount of the existing GET. Read access to the experiment and project role viewer or above. The body is the platform success envelope {success, message, data}, the same response schema as experiment_run.compute_evaluator_quality. Not a pure read: the service can lazily create the audit (persistence on GET). The raw internal audit report is never returned.",
+        "operationId": "project_analytics_runs.get_run_evaluator_quality",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run evaluator quality retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./run_evaluator_quality_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsResourceNotFound"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsInternalError"
+          },
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -795,7 +795,7 @@ class TestProjectContracts:
 
     def test_project_run_volume_trend_path_normalizes_and_validates(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/analytics/trends/run-volume",
+            "/api/v1/projects/proj_123/analytics/trends/run-volume",
             "GET",
             {},
         )
@@ -1154,8 +1154,7 @@ class TestExperimentStatusEnumBinding:
         assert "REGISTERED" in experiment_status
         assert "REGISTERED" not in run_status
         # PAUSED / PARTIALLY_DELETED are run-level states: they are not members
-        # of the Backend's experiment persistence enum (status_enums.py:97 at
-        # TraigentBackend 56e66ca824fa).
+        # of the experiment persistence enum.
         assert experiment_status.isdisjoint({"PAUSED", "PARTIALLY_DELETED"})
         assert {"PAUSED", "PARTIALLY_DELETED"} <= run_status
 
@@ -1402,8 +1401,7 @@ class TestObjectiveSchemaContracts:
 class TestProjectRetentionPolicyResponseRequiredness:
     """#331: the retention-policy response under-required 2 of 8 policy fields and
     carried `default`s on the other 6, unlike its rate-limit sibling which requires
-    all 4 of its policy fields. Backend's ``_normalize_retention_policy``
-    (`src/services/project_service.py` in the backend repo) unconditionally fills all 8
+    all 4 of its policy fields. The service unconditionally normalizes and fills all 8
     fields (clamped to a default when absent), so the response contract can — and
     should — require all 8 and drop the response-schema `default`s (defaults belong
     on the update-request schema, not the resource response).

@@ -880,7 +880,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/core-metrics/overview": {
+    "/api/v1/projects/{project_id}/core-metrics/overview": {
       "get": {
         "summary": "Get project core metrics overview",
         "description": "Retrieve aggregate optimization metrics for the active project.",
@@ -906,7 +906,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/analytics/summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1summary" },
@@ -1060,36 +1072,6 @@
             }
           }
         }
-      }
-    },
-    "/api/v1beta/core-metrics/overview": {
-      "get": {
-        "summary": "Get core metrics overview (legacy compatibility mount)",
-        "description": "Retained sibling of project_core_metrics.get_core_metrics_overview on the legacy compatibility mount; the project comes from the request's project context, not the path.",
-        "operationId": "legacy_core_metrics.get_core_metrics_overview",
-        "responses": {
-          "200": {
-            "description": "Core metrics overview retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./projects/project_scoped_core_metrics_overview_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        },
-        "parameters": []
       }
     }
   }

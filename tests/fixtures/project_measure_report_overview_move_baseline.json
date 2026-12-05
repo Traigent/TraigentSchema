@@ -1,0 +1,232 @@
+{
+  "_comment": "Pre-move operation objects (commit 8df49e21) of the seven moved operations, verbatim. The move test asserts that each moved operation equals its pre-move object after removing only the path key and the added project_id parameter.",
+  "entries": [
+    {
+      "old_path": "/api/v1/measures/default",
+      "method": "post",
+      "new_path": "/api/v1/projects/{project_id}/measures/default",
+      "base_operation": {
+        "summary": "Create a default measure",
+        "deprecated": true,
+        "x-deprecated": "Retired; there is no public replacement. Removal is unscheduled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default measure created successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1/measures",
+      "method": "get",
+      "new_path": "/api/v1/projects/{project_id}/measures",
+      "base_operation": {
+        "summary": "List measures",
+        "deprecated": true,
+        "x-deprecated": "Use GET /api/v1/projects/{project_id}/metrics or GET /api/v1/metrics. Removal is unscheduled.",
+        "parameters": [
+          {
+            "name": "has_evaluator",
+            "in": "query",
+            "required": false,
+            "description": "Filter metrics by whether at least one evaluator visible to the caller is attached. A non-boolean value is rejected with a 422 validation error.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Measures retrieved successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1/measures",
+      "method": "post",
+      "new_path": "/api/v1/projects/{project_id}/measures",
+      "base_operation": {
+        "summary": "Create measure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./measure_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Measure created successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1/measures/{measure_id}",
+      "method": "get",
+      "new_path": "/api/v1/projects/{project_id}/measures/{measure_id}",
+      "base_operation": {
+        "summary": "Get measure",
+        "deprecated": true,
+        "x-deprecated": "Use GET /api/v1/metrics/{metric_ref}. Removal is unscheduled.",
+        "responses": {
+          "200": {
+            "description": "Measure retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./measure_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1/measures/{measure_id}",
+      "method": "put",
+      "new_path": "/api/v1/projects/{project_id}/measures/{measure_id}",
+      "base_operation": {
+        "summary": "Update measure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./measure_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Measure updated successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1/measures/{measure_id}",
+      "method": "delete",
+      "new_path": "/api/v1/projects/{project_id}/measures/{measure_id}",
+      "base_operation": {
+        "summary": "Delete measure",
+        "deprecated": true,
+        "x-deprecated": "Use DELETE /api/v1/metrics/{metric_ref}. Removal is unscheduled.",
+        "responses": {
+          "204": {
+            "description": "Measure deleted successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "old_path": "/api/v1beta/projects/{project_id}/core-metrics/overview",
+      "method": "get",
+      "new_path": "/api/v1/projects/{project_id}/core-metrics/overview",
+      "base_operation": {
+        "summary": "Get project core metrics overview",
+        "description": "Retrieve aggregate optimization metrics for the active project.",
+        "operationId": "project_core_metrics.get_core_metrics_overview",
+        "responses": {
+          "200": {
+            "description": "Core metrics overview retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./projects/project_scoped_core_metrics_overview_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

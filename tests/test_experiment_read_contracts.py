@@ -39,7 +39,7 @@ def _errors(fragment: str, instance: Any) -> list[str]:
 CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
-    (EXEC, "get", P + "/experiments/{experiment_ref}/export", "experiment.export_experiment"),
+    (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
     (EXEC, "get", P + "/experiments/{experiment_ref}/graphs", "trace.get_experiment_graphs"),
     (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
@@ -231,7 +231,7 @@ def test_bulk_mutations_declare_no_id_count_limit() -> None:
 
 
 def test_export_budgets_are_numeric_and_413_is_closed() -> None:
-    op = EXEC[P + "/experiments/{experiment_ref}/export"]["get"]
+    op = EXEC[P + "/experiments/{experiment_id}/export"]["get"]
     assert op["x-max-response-bytes"] == 33554432
     fmt = next(p for p in op["parameters"] if p["name"] == "format")
     assert fmt["schema"]["enum"] == ["csv", "xlsx"]

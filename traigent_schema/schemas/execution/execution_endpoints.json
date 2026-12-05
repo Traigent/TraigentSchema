@@ -1768,11 +1768,11 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/experiments/{experiment_ref}/export": {
+    "/api/v1/projects/{project_id}/experiments/{experiment_id}/export": {
       "get": {
         "operationId": "experiment.export_experiment",
         "summary": "Export an experiment's trial data",
-        "description": "Replaces GET /api/v1/experiments/{experiment_id}/export. Bounded metadata export. New canonical-operation budgets that the backend window-1b cutover will enforce (they do not describe existing backend behaviour): a hard ceiling of 50000 rows and 33554432 bytes (32 MiB) of serialized file; over the row ceiling is the closed 413, never a silent truncation. Audited and rate limited as a bulk read.",
+        "description": "The project-scoped form of the experiment export; GET /api/v1/experiments/{experiment_id}/export is still served beside it, and the former /api/v1beta/projects/{project_id}/experiments/{experiment_id}/export mount is retired with no alias. Requires the project role viewer and read access to the experiment. The path identifies the experiment by its stored experiment id. Bounded metadata export. New canonical-operation budgets that a later backend cutover will enforce (they do not describe existing backend behaviour): a hard ceiling of 50000 rows and 33554432 bytes (32 MiB) of serialized file; over the row ceiling is the closed 413, never a silent truncation. Audited and rate limited as a bulk read.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -1786,12 +1786,14 @@
             }
           },
           {
-            "name": "experiment_ref",
+            "name": "experiment_id",
             "in": "path",
             "required": true,
-            "description": "Server-minted experiment reference (experiment_ plus 32 lowercase hex). Not the historical experiment id; a malformed reference is a closed 400 before any lookup, and the reference never appears in an error body.",
+            "description": "The stored experiment id (not a minted experiment reference). An id that is missing, or that the caller cannot read, is the same closed 404.",
             "schema": {
-              "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentRef"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           {

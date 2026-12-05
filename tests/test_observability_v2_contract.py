@@ -540,3 +540,25 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
         assert "Current backend behavior" in responses["202"]["description"], path
         ref = responses["410"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith("observability_v2_error_schema.json"), (path, ref)
+
+
+def test_create_example_from_trace_201_is_the_success_envelope() -> None:
+    """The 201 body is {success, message, data}; the example fields live under data."""
+    path = (
+        "/api/v1/projects/{project_id}/evaluation-datasets/"
+        "{evaluation_dataset_id}/examples/from-trace"
+    )
+    spec = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "traigent_schema/schemas/observability/observability_endpoints.json"
+        ).read_text()
+    )
+    schema = spec["paths"][path]["post"]["responses"]["201"]["content"]["application/json"][
+        "schema"
+    ]
+    assert set(schema["required"]) == {"success", "message", "data"}
+    assert set(schema["properties"]) == {"success", "message", "data"}
+    data = schema["properties"]["data"]
+    assert {"example_id", "evaluation_dataset_id", "source_trace_id"} <= set(data["properties"])
+    assert "example_id" not in schema["properties"]

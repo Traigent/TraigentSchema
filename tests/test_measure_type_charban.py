@@ -10,9 +10,9 @@ the schema pattern. These tests assert:
    MATCHES ``is_banned(cp)`` for every codepoint — i.e. the pattern is complete,
    not a hand-enumerated subset;
 3. the specific invisible/format controls that slipped past the hand-rolled
-   ranges (incl. sol's five escapees and the trailing-newline bypass) are
+   ranges are
    rejected, while visible RTL / international / emoji labels pass — verified
-   through the actual ``PUT /api/v1/measures/{measure_id}`` request mapping.
+   through the actual ``PUT /api/v1/projects/{project_id}/measures/{measure_id}`` request mapping.
 
 All test strings are built with ``chr()`` so this file stays pure ASCII.
 """
@@ -90,7 +90,7 @@ def test_pattern_accept_reject_matches_category_predicate_exhaustively() -> None
 
 
 def test_sol_escapees_and_bypasses_rejected_through_put_mapping() -> None:
-    """sol's runtime escapees + the trailing-newline bypass, each rejected on the
+    """a reviewer's runtime escapees + the trailing-newline bypass, each rejected on the
     real PUT write path — both as the whole label and embedded."""
     v = SchemaValidator(contract="backend")
     escapees = {
@@ -107,19 +107,19 @@ def test_sol_escapees_and_bypasses_rejected_through_put_mapping() -> None:
     for name, ch in escapees.items():
         for label in (ch, "metric" + ch, "met" + ch + "ric"):
             errors = v.validate_request(
-                "/api/v1/measures/m-1", "PUT", _base_measure(label)
+                "/api/v1/projects/{project_id}/measures/m-1", "PUT", _base_measure(label)
             )
             assert errors != [], f"PUT accepted a {name} label: {label!r}"
 
     # trailing-newline bypass (a bare `$` end-anchor would let this through)
     assert (
-        v.validate_request("/api/v1/measures/m-1", "PUT", _base_measure("metric\n"))
+        v.validate_request("/api/v1/projects/{project_id}/measures/m-1", "PUT", _base_measure("metric\n"))
         != []
     )
     # blank / whitespace-only
     for blank in (" ", "  ", "\t", chr(0x00A0)):
         assert (
-            v.validate_request("/api/v1/measures/m-1", "PUT", _base_measure(blank))
+            v.validate_request("/api/v1/projects/{project_id}/measures/m-1", "PUT", _base_measure(blank))
             != []
         )
 
@@ -135,6 +135,6 @@ def test_visible_international_labels_accepted_through_put_mapping() -> None:
     checkmark = chr(0x2705)
     for good in (hebrew, arabic, accented, cjk, emoji, checkmark, "a b", "custom_x"):
         errors = v.validate_request(
-            "/api/v1/measures/m-1", "PUT", _base_measure(good)
+            "/api/v1/projects/{project_id}/measures/m-1", "PUT", _base_measure(good)
         )
         assert errors == [], f"PUT over-banned a visible label {good!r}: {errors}"

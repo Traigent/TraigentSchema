@@ -2,7 +2,7 @@
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
 """Routes the published SDKs call must be declared in a catalog they validate against.
 
-`GET /api/v1/analytics/dashboards/optimization-overview` is called by the Python
+`GET /api/v1/projects/{project_id}/analytics/dashboards/optimization-overview` is called by the Python
 SDK (`traigent/cloud/analytics_client.py`) and the JS SDK
 (`src/core-metrics/index.ts`, `src/analytics/analytics-client.ts`), and is served
 by the backend's `analytics_bp` under `/api/v1`. Only the project-scoped
@@ -28,13 +28,13 @@ UNVALIDATED = "UNVALIDATED_ENDPOINT"
 
 # (contract, method, concrete path as an SDK sends it)
 SDK_CALLED_ROUTES = [
-    ("backend", "GET", "/api/v1/analytics/dashboards/optimization-overview"),
+    ("backend", "GET", "/api/v1/projects/p1/analytics/dashboards/optimization-overview"),
     # Controls: neighbouring analytics routes the same SDK clients call.
     ("backend", "GET", "/api/v1/analytics/runs/r1/pareto"),
     ("backend", "GET", "/api/v1/analytics/runs/r1/leaderboard"),
 ]
 
-V1_OVERVIEW = "/api/v1/analytics/dashboards/optimization-overview"
+V1_OVERVIEW = "/api/v1/projects/{project_id}/analytics/dashboards/optimization-overview"
 V1BETA_OVERVIEW = "/api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview"
 
 
@@ -60,7 +60,7 @@ def test_v1_and_v1beta_overview_declare_the_same_contract() -> None:
     either side, which is the failure the two mounts can actually have.
     """
     v1 = _operation("analytics/analytics_endpoints.json", V1_OVERVIEW)
-    v1beta = _operation("planned_projects_endpoints.json", V1BETA_OVERVIEW)
+    v1beta = _operation("analytics/analytics_endpoints.json", V1BETA_OVERVIEW)
 
     def response_target(operation: dict) -> str:
         ref = operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
@@ -108,7 +108,9 @@ def test_v1_overview_declares_the_query_bounds_the_backend_enforces() -> None:
         "maximum": 25,
         "default": 5,
     }
-    assert all(not p["required"] for p in parameters.values())
+    assert parameters["project_id"]["in"] == "path"
+    assert parameters["project_id"]["required"] is True
+    assert all(not p["required"] for name, p in parameters.items() if name != "project_id")
 
 
 def test_v1beta_overview_entry_keeps_its_identity_and_payload() -> None:
@@ -127,10 +129,10 @@ def test_v1beta_overview_entry_keeps_its_identity_and_payload() -> None:
     convention, and bringing the twin into line is a reasonable follow-up that
     this test must not turn red.
     """
-    v1beta = _operation("planned_projects_endpoints.json", V1BETA_OVERVIEW)
-    assert v1beta["operationId"] == "getProjectOptimizationOverviewDashboard"
+    v1beta = _operation("analytics/analytics_endpoints.json", V1BETA_OVERVIEW)
+    assert v1beta["operationId"] == "project_analytics.get_project_optimization_overview_dashboard"
     assert v1beta["responses"]["200"]["content"]["application/json"]["schema"] == {
-        "$ref": "./analytics/optimization_overview_dashboard_response_schema.json"
+        "$ref": "./optimization_overview_dashboard_response_schema.json"
     }
 
     envelope = json.loads(
@@ -161,11 +163,18 @@ def test_v1_overview_declares_the_error_responses_its_siblings_do() -> None:
             encoding="utf-8"
         )
     )
+    # The evaluator-promotion operations are a separate route family with their own statuses
+    # (201 on the POST, 422 for validation); exclude exactly those two method/path pairs.
+    promotion = {
+        ("post", "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate"),
+        ("get", "/api/v1/analytics/runs/{run_id}/evaluator-promotion"),
+    }
     sibling_sets = [
         set(operation["responses"])
         for path, operations in document["paths"].items()
         if path.startswith("/api/v1/analytics/runs/{run_id}/")
-        for operation in operations.values()
+        for method, operation in operations.items()
+        if (method, path) not in promotion
     ]
     assert len(sibling_sets) >= 8, f"expected the runs/* family, found {len(sibling_sets)}"
     shared = set.intersection(*sibling_sets)
@@ -174,5 +183,7 @@ def test_v1_overview_declares_the_error_responses_its_siblings_do() -> None:
         "decide whether the dashboard entry should follow it"
     )
 
+    # The dashboard follows the same set except that query validation is a 422
+    # (response_handler.validation_error_response), not the 400 the runs/* family declares.
     v1 = _operation("analytics/analytics_endpoints.json", V1_OVERVIEW)
-    assert set(v1["responses"]) == shared
+    assert set(v1["responses"]) == (shared - {"400"}) | {"422"}

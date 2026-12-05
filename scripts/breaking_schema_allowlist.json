@@ -3059,7 +3059,7 @@
       "file": "planned_projects_endpoints.json",
       "rule": "endpoint_removed",
       "pointer_prefix": "#/paths//api/v1beta/projects/{project_id}/core-exports/fine-tuning.manifest",
-      "reason": "exportProjectFineTuningManifest was declared at a drifted path (/core-exports/fine-tuning.manifest) that no Backend route implements (verified at TraigentBackend origin/develop efe0074ecf4c: the only `fine-tuning.manifest` route is `src/routes/analytics_routes.py:287`, mounted under /analytics; `git log -S'core-exports/fine-tuning' -- src/routes/` finds no commit registering the old path) -- the real, shipped route lives on the analytics blueprint and is mounted at /analytics/exports/fine-tuning.manifest by the v1beta project-scoped registrar. This is a same-operation path correction (operationId, parameters, and response schema are unchanged), not a removal of working functionality: at the pinned Backend ref the drifted path is unrouted (a 404), and the project-scoped served route is `GET /api/v1beta/projects/<project_id>/analytics/exports/fine-tuning.manifest` (`src/routes/api_v1beta.py:68` registers analytics_bp project-scoped; obligation_matrix_report.txt:5127). It is still a contract-breaking path rename for anyone who coded against the declared path. The catalog carries x-asserted-against-backend:false and is pre-release, which is why this ships as a path fix rather than a major bump. TraigentSchema#272. Callers already use the served path: TraigentFrontend src/services/coreMetricsService.ts:509, Traigent traigent/core_metrics/client.py:228, traigent-js src/core-metrics/index.ts:223 (all at origin/develop, 2026-09-17); no client references the removed path, so this rename breaks no known caller -- a reviewed pre-release exception, not a claim that the declared interface had no dependents in principle.",
+      "reason": "exportProjectFineTuningManifest was declared at a drifted path (/core-exports/fine-tuning.manifest) that the API never served; the shipped route is the project analytics manifest read. This is a same-operation path correction (operationId, parameters, and response schema are unchanged), not a removal of working functionality: the drifted path was unrouted (a 404). It is still a contract-breaking path rename for anyone who coded against the declared path. The catalog carries x-asserted-against-backend:false and is pre-release, which is why this ships as a path fix rather than a major bump. TraigentSchema#272. Known callers already use the served path; no client references the removed path, so this rename breaks no known caller -- a reviewed pre-release exception, not a claim that the declared interface had no dependents in principle.",
       "version": "Unreleased",
       "pr": "https://github.com/Traigent/TraigentSchema/pull/483",
       "findings": [
@@ -12039,6 +12039,245 @@
       "reason": "A rows of the evidence response gain the review_context freshness token (string or null), a closed additive field that the signer echoes on sign. Pre-release contract; the backend is the only producer and the frontend reads it in the same slice.",
       "version": "Unreleased pending (TraigentSchema, review_context; backend change pending)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "agent_readiness/compliance_evidence_response_schema.json",
+      "rule": "allOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/properties/ingredients/items/allOf",
+          "role": "response",
+          "subject": "allOf",
+          "old": 2,
+          "new": 1,
+          "fingerprint": "9ffc86621dadac8da734bd4e02ebee79dcaeec95861a11c317bd6670d5fc202c"
+        }
+      ],
+      "reason": "Freshness tokens become optional until the server issues and checks them; the closed rules for kinds M, D and L are unchanged; readers treat an absent value like null.",
+      "version": "Unreleased pending (TraigentSchema, review_context optional)",
+      "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1531456d9767b7298032cc0a2dd8a57db73b59df2fe5d8650ee7aeec8b21cfc"
+        }
+      ],
+      "reason": "Create-example-from-trace moves from the beta path to /api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace with the same request body; the 201 response is a breaking shape change, now the success envelope ({success, message, data}) around the created example, which is the shape the service returns; the old path is removed with no alias by policy and the replacement is the project path.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_ref}/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4d96160454dfc94a81fe6532e106b8c03e7a7a09e3ce78c2c1c73f3b4aa0b2c6"
+        }
+      ],
+      "reason": "The project experiment export is declared at /api/v1/projects/{project_id}/experiments/{experiment_id}/export, replacing the {experiment_ref} template. The service takes the stored experiment id in that segment, not a minted experiment reference; the position, method and operation id (experiment.export_experiment) are unchanged, so this is a path-parameter rename and a loosened identifier format, and the declaration now matches what is served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a7cee23c96d73ee12b44e5a393145d0ec6cc8b0b0a8a6c523d29371c16b9409f"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "75edfcce922cab169aac0fa0e0fa6229ba33608caf50d326bc2699f3d90c97e1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23d0a3dc764baff9795bb81a874e28cb156218df00fc7d9d4b911fa80bae3bdb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "08318e133340443861c22e9f09df74ad9b45959c76b1e9b5384b5fdb993372d0"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e662b4469cb5d749ce60e0cd18b44891c5cff126ca0f8f3b88f8045a441f6ba7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/trends/run-volume/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1034076ff98e86549b574d8b0971d7158121dd0152d6766096426a946d940e06"
+        }
+      ],
+      "reason": "Prefix-only move to /api/v1/projects; shapes unchanged; no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f7f2f638f45649ef29b0fb5b061a48db3dc54a1712a4873926e364535f794d55"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0130319544537b2dd26c5c57f1328f19ec49454da91165ffb95768694c5a767e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b12c7f0ec27ce63bc31c318b097c3d9e80c910875bc91c5408bfbc43a6ff9118"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bb2f84fca0cde20455de9f4863ba151dbb16b6e85ef47d1af85d502c2e877dc4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/trends/run-volume/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d12be6ffabe4880d9506b4003cb03a5604dceeae4d2f0e5018672c2b239cc10d"
+        }
+      ],
+      "reason": "Prefix-only move to /api/v1/projects; shapes unchanged; no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "measures/measures_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/measures/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "587e7af55e78f01ac321583a85fd8b85f5bb26b6c3dee1ebf72cd4f21a0bcee7"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0c1b722107885e6e0efdb3a5f75a3d2c3f3fed79143d77b5808d0083770a6b5a"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/default/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "24873d4ac806b641391e5b346071279a37f9e3cab315b4972c5c9d74a35082fa"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c3327a62c854fec8ffa5eaa64571b047962a26326f33c6f669a4d3f140b55a8c"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "603edbea0207eccc3fd4a87b336ce9222a865325979e7a5cca2033fb2f8802c7"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "409dbabd70108a9e65cc3f02df57fb43890efe27af6a672e09922adf8b97a78e"
+        }
+      ],
+      "reason": "Prefix move to /api/v1/projects/{project_id}/measures; the six measure operations (list, create, default-measures seed, detail, update, delete) move under the project prefix and gain the required project_id path parameter; method, path tail, request body, other parameters and responses are unchanged. The root declarations are removed with no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee2697ad7626644164fa77b917b8baabc6ff9a22b77087d7eb90b7cfedef15dd"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a3e078fc2f0a527023a5cd84d855d115368e8e92c704de8178175d3c510796fd"
+        }
+      ],
+      "reason": "Core metrics overview moves from the beta project path to /api/v1/projects/{project_id}/core-metrics/overview and gains the required project_id path parameter; operation id, method, request body, other parameters and responses are unchanged. The legacy compatibility sibling is removed with no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -6,45 +6,22 @@
     "description": "Canonical backend routes for measures."
   },
   "paths": {
-    "/api/v1/measures/default": {
-      "post": {
-        "summary": "Create a default measure",
-        "deprecated": true,
-        "x-deprecated": "Retired; there is no public replacement. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Default measure created successfully"
-          },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/measures": {
+    "/api/v1/projects/{project_id}/measures": {
       "get": {
         "summary": "List measures",
         "deprecated": true,
         "x-deprecated": "Use GET /api/v1/projects/{project_id}/metrics or GET /api/v1/metrics. Removal is unscheduled.",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
           {
             "name": "has_evaluator",
             "in": "query",
@@ -97,10 +74,67 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
-    "/api/v1/measures/{measure_id}": {
+    "/api/v1/projects/{project_id}/measures/default": {
+      "post": {
+        "summary": "Create a default measure",
+        "deprecated": true,
+        "x-deprecated": "Retired; there is no public replacement. Removal is unscheduled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default measure created successfully"
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/measures/{measure_id}": {
       "get": {
         "summary": "Get measure",
         "deprecated": true,
@@ -126,7 +160,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       },
       "put": {
         "summary": "Update measure",
@@ -154,7 +200,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       },
       "delete": {
         "summary": "Delete measure",
@@ -174,7 +232,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1/projects/{project_id}/metrics": {

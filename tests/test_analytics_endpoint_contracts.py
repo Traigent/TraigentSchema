@@ -2,7 +2,7 @@
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
 """The 33 unchanged analytics operations are declared once, with backend ids.
 
-The backend serves one blueprint (`src/routes/analytics_routes.py`) under three mounts
+The API serves one set of handlers under three mounts
 (`analytics`, `legacy_analytics`, `project_analytics`). Eleven of its operations keep their
 URL; each is declared on each mount at its existing method and path, and the
 `operationId` equals the backend register `op_id` (`<family>.<suffix>`).
@@ -57,9 +57,25 @@ MOVED_TO_PROJECT_PATH = {
 }
 PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
 
+# Five of the eleven project_analytics operations moved by prefix only, from the v1beta project
+# mount to PROJECT_PREFIX, keeping their operation ids and shapes; the other six (summary, pricing
+# catalog and the four dashboards) stay declared on the v1beta project mount.
+MOVED_PROJECT_ANALYTICS_V1 = {
+    "get_project_run_volume_trend",
+    "get_project_measure_distribution",
+    "export_project_fine_tuning_manifest",
+    "list_project_export_jobs",
+    "get_project_export_job",
+}
+
 
 def _path(family: str, suffix: str) -> str:
-    prefix = PROJECT_PREFIX if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH else FAMILIES[family]
+    if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH:
+        prefix = PROJECT_PREFIX
+    elif family == "project_analytics" and suffix in MOVED_PROJECT_ANALYTICS_V1:
+        prefix = PROJECT_PREFIX
+    else:
+        prefix = FAMILIES[family]
     return prefix + SUFFIXES[suffix]
 
 
@@ -102,8 +118,7 @@ BOUNDS = {
     "export_project_fine_tuning_manifest": {"limit": (1, 5000, 1000)},
     "list_project_export_jobs": {"page": (1, None, 1), "per_page": (1, 100, 20)},
 }
-# handler not-found branches: analytics_routes.py (origin/develop) not_found_response at
-# :289 (experiment), :317 (measure), :320 (experiment), :422 (experiment), :543 (export job)
+# operations whose handlers return a resource not-found (experiment, measure or export job)
 RESOURCE_404 = {
     "get_project_run_volume_trend",
     "get_project_measure_distribution",
@@ -638,12 +653,12 @@ def test_fine_tuning_manifest_states_populated_empty_truncated_and_unrecorded_jo
 
 def test_planned_project_catalog_references_the_canonical_path_items():
     planned = _load("planned_projects_endpoints.json")["paths"]
-    prefix = FAMILIES["project_analytics"]
-    for suffix, url in SUFFIXES.items():
-        item = planned[prefix + url]
-        pointer = (prefix + url).replace("~", "~0").replace("/", "~1")
+    for suffix in SUFFIXES:
+        path = _path("project_analytics", suffix)
+        item = planned[path]
+        pointer = path.replace("~", "~0").replace("/", "~1")
         assert item == {"$ref": f"./analytics/analytics_endpoints.json#/paths/{pointer}"}
-        assert CATALOG["paths"][prefix + url]["get"]["operationId"] == f"project_analytics.{suffix}"
+        assert CATALOG["paths"][path]["get"]["operationId"] == f"project_analytics.{suffix}"
 
 
 def test_run_scoring_and_other_declarations_are_preserved():
@@ -666,5 +681,5 @@ def test_run_scoring_and_other_declarations_are_preserved():
 
 def test_planned_contract_still_knows_the_project_analytics_routes_through_the_refs():
     known = SchemaValidator(contract="planned_projects")._known_endpoints
-    for suffix, url in SUFFIXES.items():
-        assert f"GET:{FAMILIES['project_analytics']}{url}" in known, suffix
+    for suffix in SUFFIXES:
+        assert f"GET:{_path('project_analytics', suffix)}" in known, suffix

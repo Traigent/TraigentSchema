@@ -36,27 +36,63 @@
           },
           "400": {
             "description": "Malformed request; no admission committed.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "409": {
             "description": "INGEST_ID_REUSE (different request under a used ingest_id) or EVENT_ID_REUSE (same event_id, different hash) — client integrity error.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "413": {
             "description": "Request exceeds the 5 MiB / 100-event admission limit.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "422": {
             "description": "Schema-valid but semantically rejected; no admission committed.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "QUEUE_CAPACITY_EXHAUSTED — admission budget exceeded; retry the identical ids after Retry-After.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "503": {
             "description": "POSTGRES_ADMISSION_DEADLINE_EXCEEDED / POSTGRES_ADMISSION_SLOW / ADMISSION_BULKHEAD_SATURATED — fail-fast admission back-pressure; retry the identical ids after Retry-After.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -92,7 +128,13 @@
           },
           "404": {
             "description": "No manifest for this ingest_id under the authenticated scope.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -129,7 +171,13 @@
           },
           "410": {
             "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v2/observability/events.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -156,7 +204,13 @@
           },
           "410": {
             "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v2/observability/events.",
-            "content": { "application/json": { "schema": { "$ref": "./observability_v2_error_schema.json" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_v2_error_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -1660,10 +1714,32 @@
         }
       }
     },
-    "/api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace": {
+    "/api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace": {
       "post": {
         "summary": "Create evaluation dataset example from trace",
-        "description": "Creates an example in an existing evaluation dataset using a stored trace and source_trace_id lineage. Operators may provide a corrected expected output before creation. The response includes a deterministic recommended evaluator plan for the created example.",
+        "operationId": "project_trace_datasets.create_evaluation_dataset_example_from_trace",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "evaluation_dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "description": "Requires the path-project role editor and write access to the evaluation dataset. Besides the usual authentication and role refusals, the route refuses a workspace limited to optimization, an API key without the observability read grant, and, when dataset authoring is disabled for the deployment, requests from a login session; the error bodies of these refusals are not declared here. Creates an example in an existing evaluation dataset using a stored trace and source_trace_id lineage. Operators may provide a corrected expected output before creation. The response includes a deterministic recommended evaluator plan for the created example.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1751,69 +1827,87 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": false,
+                  "additionalProperties": true,
+                  "description": "Success envelope {success, message, data}; data is the created example.",
                   "properties": {
-                    "evaluation_dataset_id": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
                       "type": "string"
                     },
-                    "example_id": {
-                      "type": "string"
-                    },
-                    "source_trace_id": {
-                      "type": "string",
-                      "description": "Stored trace retained as lineage for the created example. This top-level field is the canonical client convenience field; metadata and lineage mirror it for persisted example metadata and audit consumers."
-                    },
-                    "input_text": {
-                      "type": "string"
-                    },
-                    "expected_output": {
-                      "description": "Expected output persisted on the evaluation dataset example after applying any correction, serialized as text.",
-                      "oneOf": [
-                        {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "evaluation_dataset_id": {
                           "type": "string"
                         },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "metadata": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "source_trace_id": {
+                        "example_id": {
                           "type": "string"
+                        },
+                        "source_trace_id": {
+                          "type": "string",
+                          "description": "Stored trace retained as lineage for the created example. At data.source_trace_id this is the canonical client convenience field; metadata and lineage mirror it for persisted example metadata and audit consumers."
+                        },
+                        "input_text": {
+                          "type": "string"
+                        },
+                        "expected_output": {
+                          "description": "Expected output persisted on the evaluation dataset example after applying any correction, serialized as text.",
+                          "oneOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_trace_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "source_trace_id"
+                          ]
+                        },
+                        "lineage": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "source_trace_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "source_trace_id"
+                          ]
+                        },
+                        "recommended_evaluator_plan": {
+                          "$ref": "./evaluation_dataset_evaluator_plan_schema.json"
                         }
                       },
                       "required": [
-                        "source_trace_id"
+                        "evaluation_dataset_id",
+                        "example_id",
+                        "source_trace_id",
+                        "input_text",
+                        "expected_output",
+                        "metadata",
+                        "lineage",
+                        "recommended_evaluator_plan"
                       ]
-                    },
-                    "lineage": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "source_trace_id": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "source_trace_id"
-                      ]
-                    },
-                    "recommended_evaluator_plan": {
-                      "$ref": "./evaluation_dataset_evaluator_plan_schema.json"
                     }
                   },
                   "required": [
-                    "evaluation_dataset_id",
-                    "example_id",
-                    "source_trace_id",
-                    "input_text",
-                    "expected_output",
-                    "metadata",
-                    "lineage",
-                    "recommended_evaluator_plan"
+                    "success",
+                    "message",
+                    "data"
                   ]
                 }
               }

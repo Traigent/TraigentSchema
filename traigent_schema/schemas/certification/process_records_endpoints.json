@@ -81,17 +81,17 @@
               "application/problem+json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/ProviderCredentialRejected"}}
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "401": {"$ref": "#/components/responses/ProcessRecordUnauthorized"},
           "403": {"$ref": "#/components/responses/WriteForbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"},
+          "404": {"$ref": "#/components/responses/ProcessRecordNotFound"},
           "422": {"$ref": "#/components/responses/Unprocessable"},
           "409": {
             "description": "The requested receipt snapshot conflicts with current state.",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProcessRecordConflict"}}}
           },
-          "413": {"$ref": "#/components/responses/PayloadTooLarge"},
+          "413": {"$ref": "#/components/responses/ProcessRecordPayloadTooLarge"},
           "429": {"$ref": "#/components/responses/RateLimited"},
-          "500": {"$ref": "#/components/responses/InternalError"},
+          "500": {"$ref": "#/components/responses/ProcessRecordInternalError"},
           "503": {
             "description": "Receipt or authentication data is temporarily unavailable.",
             "content": {
@@ -150,7 +150,7 @@
             "name": "process_record_ref",
             "in": "path",
             "required": true,
-            "description": "Use the build_session_ref issued for this project. An issuance created through a certificate build session can be retrieved with that same reference without calling prepare. A certificate carrying a runlineage: reference stays on the existing certification routes.",
+            "description": "Use the build_session_ref issued for this project. An issuance created through a certificate build session can be retrieved with that same reference without calling prepare. A certificate carrying a runlineage: reference is not addressed by these project-scoped routes.",
             "schema": {"$ref": "./process_record_request_schema.json#/definitions/ProcessRecordReference"}
           }
         ],
@@ -193,7 +193,7 @@
               "application/problem+json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/ProviderCredentialRejected"}}
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "401": {"$ref": "#/components/responses/ProcessRecordUnauthorized"},
           "403": {
             "description": "The caller lacks read access to the project.",
             "content": {
@@ -323,9 +323,9 @@
               }
             }
           },
-          "413": {"$ref": "#/components/responses/PayloadTooLarge"},
+          "413": {"$ref": "#/components/responses/ProcessRecordPayloadTooLarge"},
           "429": {"$ref": "#/components/responses/RateLimited"},
-          "500": {"$ref": "#/components/responses/InternalError"},
+          "500": {"$ref": "#/components/responses/ProcessRecordInternalError"},
           "503": {
             "description": "The stored issuance could not be read or reconciled.",
             "content": {
@@ -389,7 +389,7 @@
             "name": "process_record_ref",
             "in": "path",
             "required": true,
-            "description": "Use the build_session_ref issued for this project, also echoed by prepare. A certificate carrying a runlineage: reference stays on the existing certification routes.",
+            "description": "Use the build_session_ref issued for this project, also echoed by prepare. A certificate carrying a runlineage: reference is not addressed by these project-scoped routes.",
             "schema": {"$ref": "./process_record_request_schema.json#/definitions/ProcessRecordReference"}
           }
         ],
@@ -507,9 +507,9 @@
               "application/problem+json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/ProviderCredentialRejected"}}
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "401": {"$ref": "#/components/responses/ProcessRecordUnauthorized"},
           "403": {"$ref": "#/components/responses/WriteForbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"},
+          "404": {"$ref": "#/components/responses/ProcessRecordNotFound"},
           "409": {
             "description": "Issuance conflicts with current state. A retry delay is returned when issuance is already in progress.",
             "headers": {
@@ -646,9 +646,9 @@
               }
             }
           },
-          "413": {"$ref": "#/components/responses/PayloadTooLarge"},
+          "413": {"$ref": "#/components/responses/ProcessRecordPayloadTooLarge"},
           "429": {"$ref": "#/components/responses/RateLimited"},
-          "500": {"$ref": "#/components/responses/InternalError"},
+          "500": {"$ref": "#/components/responses/ProcessRecordInternalError"},
           "503": {
             "description": "Issuance could not be completed or confirmed.",
             "content": {
@@ -774,7 +774,7 @@
               "application/problem+json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/ProviderCredentialRejected"}}
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "401": {"$ref": "#/components/responses/ProcessRecordUnauthorized"},
           "403": {
             "description": "The caller lacks read access.",
             "content": {
@@ -853,9 +853,9 @@
               }
             }
           },
-          "413": {"$ref": "#/components/responses/PayloadTooLarge"},
+          "413": {"$ref": "#/components/responses/ProcessRecordPayloadTooLarge"},
           "429": {"$ref": "#/components/responses/RateLimited"},
-          "500": {"$ref": "#/components/responses/InternalError"},
+          "500": {"$ref": "#/components/responses/ProcessRecordInternalError"},
           "503": {
             "description": "Authentication is temporarily unavailable.",
             "content": {
@@ -885,7 +885,7 @@
   },
   "components": {
     "responses": {
-      "PayloadTooLarge": {
+      "ProcessRecordPayloadTooLarge": {
         "description": "The request exceeds the size limit.",
         "content": {
           "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/RequestTooLarge"}}
@@ -903,7 +903,7 @@
           "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
         }
       },
-      "Unauthorized": {
+      "ProcessRecordUnauthorized": {
         "description": "Authentication required.",
         "content": {
           "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unauthorized"}}
@@ -913,11 +913,11 @@
         "description": "The caller lacks write access to the project.",
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProcessRecordWriteForbidden"}}}
       },
-      "NotFound": {
+      "ProcessRecordNotFound": {
         "description": "No accessible matching scope was found. The code LINEAGE_UNMAPPED means the build session reference is valid but the build session is not yet finalized, so it does not resolve to an issuance; finalize the build session and retry.",
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProcessRecordScopeNotFound"}}}
       },
-      "InternalError": {
+      "ProcessRecordInternalError": {
         "description": "An unexpected server error occurred.",
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProcessRecordInternal"}}}
       }
@@ -1041,7 +1041,7 @@
           "supplement_present": {"type": "boolean"},
           "assessment_state": {"enum": ["assessed", "not_assessed"]},
           "outcome": {
-            "enum": [
+            "description": "The value candidate_not_retrievable is returned only for an outcome recorded at issuance whose references still resolve; an unresolvable historical configuration makes retrieve answer the declared closed 503 instead.", "enum": [
               "non_dominated_within_scope",
               "dominated_within_scope",
               "no_comparable_peers",
@@ -1091,7 +1091,7 @@
           },
           "front_status": {"enum": ["asserted", "withheld_dominated", "not_assessed"]},
           "withheld_reason": {
-            "enum": [
+            "description": "The value candidate_not_retrievable is returned only for an outcome recorded at issuance whose references still resolve; an unresolvable historical configuration makes retrieve answer the declared closed 503 instead.", "enum": [
               "dominated_by_member",
               "candidate_not_comparable",
               "no_comparable_peers",
@@ -1113,7 +1113,7 @@
             "properties": {
               "named": {"type": "integer", "minimum": 0},
               "resolved": {"type": "integer", "minimum": 0},
-              "unresolved_ids": {"type": "array", "items": {"$ref": "#/components/schemas/FrontClaimRecordReference"}},
+              "unresolved_ids": {"description": "Always present when set_completeness is present. Lists configurations recorded as unresolved at issuance that can be referenced at retrieval. If a referenced configuration cannot be mapped at retrieval, retrieve answers the declared closed 503 instead.", "type": "array", "items": {"$ref": "#/components/schemas/FrontClaimRecordReference"}},
               "attested": {"const": false}
             }
           },
@@ -1158,7 +1158,7 @@
               },
               {
                 "properties": {
-                  "outcome": {"const": "candidate_not_retrievable"},
+                  "outcome": {"const": "candidate_not_retrievable", "description": "Returned only for an outcome recorded at issuance whose references still resolve; an unresolvable historical configuration makes retrieve answer the declared closed 503 instead."},
                   "headline": {
                     "const": "The selection receipt named a configuration whose record no longer resolves, so no comparison was possible. Nothing is wrong with the objectives; the evidence for the selected configuration itself is gone."
                   }
@@ -1258,7 +1258,7 @@
             "additionalProperties": false,
             "required": ["reason", "detail"],
             "properties": {
-              "reason": {"const": "no_experiment_run_reference"},
+              "reason": {"const": "no_experiment_run_reference", "description": "New finalizations on these routes never generate this reason, because finalize takes the experiment run from the finalized build session; retrieve can still return it when a stored assessment carries it."},
               "detail": {
                 "const": "No experiment run was named for this issuance, so no selection receipt or candidate records could be located."
               },

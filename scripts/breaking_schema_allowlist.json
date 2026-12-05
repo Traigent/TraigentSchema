@@ -12196,6 +12196,88 @@
       "reason": "Prefix-only move to /api/v1/projects; shapes unchanged; no alias by policy.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "measures/measures_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/measures/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "587e7af55e78f01ac321583a85fd8b85f5bb26b6c3dee1ebf72cd4f21a0bcee7"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0c1b722107885e6e0efdb3a5f75a3d2c3f3fed79143d77b5808d0083770a6b5a"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/default/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "24873d4ac806b641391e5b346071279a37f9e3cab315b4972c5c9d74a35082fa"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c3327a62c854fec8ffa5eaa64571b047962a26326f33c6f669a4d3f140b55a8c"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "603edbea0207eccc3fd4a87b336ce9222a865325979e7a5cca2033fb2f8802c7"
+        },
+        {
+          "pointer": "#/paths//api/v1/measures/{measure_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "409dbabd70108a9e65cc3f02df57fb43890efe27af6a672e09922adf8b97a78e"
+        }
+      ],
+      "reason": "Prefix move to /api/v1/projects/{project_id}/measures; the six measure operations (list, create, default-measures seed, detail, update, delete) move under the project prefix and gain the required project_id path parameter; method, path tail, request body, other parameters and responses are unchanged. The root declarations are removed with no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee2697ad7626644164fa77b917b8baabc6ff9a22b77087d7eb90b7cfedef15dd"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a3e078fc2f0a527023a5cd84d855d115368e8e92c704de8178175d3c510796fd"
+        }
+      ],
+      "reason": "Core metrics overview moves from the beta project path to /api/v1/projects/{project_id}/core-metrics/overview and gains the required project_id path parameter; operation id, method, request body, other parameters and responses are unchanged. The legacy compatibility sibling is removed with no alias by policy.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -59,8 +59,7 @@ RETAINED = [
     (EXEC, "get", "/api/v1/traces/{trace_id}", "trace.get_trace"),
     (EXEC, "get", "/api/v1/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
-    (PLANNED, "get", "/api/v1beta/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
-    (PLANNED, "get", "/api/v1beta/core-metrics/overview", "legacy_core_metrics.get_core_metrics_overview"),
+    (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
 
 

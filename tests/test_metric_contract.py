@@ -86,14 +86,14 @@ def test_measure_deprecations():
         if op.get("deprecated") is True
     }
     assert set(dep) == {
-        ("/api/v1/measures/default", "post"),
-        ("/api/v1/measures", "get"),
-        ("/api/v1/measures/{measure_id}", "get"),
-        ("/api/v1/measures/{measure_id}", "delete"),
+        ("/api/v1/projects/{project_id}/measures/default", "post"),
+        ("/api/v1/projects/{project_id}/measures", "get"),
+        ("/api/v1/projects/{project_id}/measures/{measure_id}", "get"),
+        ("/api/v1/projects/{project_id}/measures/{measure_id}", "delete"),
     }
     # The evaluator-capable legacy writes are kept until the evaluator cutover.
-    assert "deprecated" not in PATHS["/api/v1/measures"]["post"]
-    assert "deprecated" not in PATHS["/api/v1/measures/{measure_id}"]["put"]
+    assert "deprecated" not in PATHS["/api/v1/projects/{project_id}/measures"]["post"]
+    assert "deprecated" not in PATHS["/api/v1/projects/{project_id}/measures/{measure_id}"]["put"]
 
 
 def _validator(name):

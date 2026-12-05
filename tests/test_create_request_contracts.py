@@ -43,7 +43,7 @@ CASES = [
      {"name": "e", "dataset_id": "d", "agent_id": "a"}, {"name": "e"}),
     ("/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/configuration-runs",
      {"experiment_parameters": {}}, {}),
-    ("/api/v1/measures",
+    ("/api/v1/projects/{project_id}/measures",
      {"label": "L", "measure_type": "numeric"}, {"label": "L"}),
     ("/api/v1/optimization-comparisons",
      {"run_ids": ["r1", "r2"]}, {"run_ids": ["r1"]}),

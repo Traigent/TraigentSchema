@@ -84,8 +84,8 @@ def test_legacy_backend_measure_without_typed_scoring_fields_still_validates() -
 
 # ---------------------------------------------------------------------------
 # #321 conditional measure_type vocabulary, exercised through the ACTUAL
-# endpoint request mappings (PUT /api/v1/measures/{measure_id} consumes
-# measure_schema.json; POST /api/v1/measures consumes
+# endpoint request mappings (PUT /api/v1/projects/{project_id}/measures/{measure_id} consumes
+# measure_schema.json; POST /api/v1/projects/{project_id}/measures consumes
 # measure_create_request_schema.json — see measures_endpoints.json).
 # ---------------------------------------------------------------------------
 
@@ -93,7 +93,7 @@ def test_legacy_backend_measure_without_typed_scoring_fields_still_validates() -
 def test_put_measure_custom_round_trips_novel_measure_type() -> None:
     """#321 escape hatch: a custom measure keeps its novel label on the write path."""
     errors = SchemaValidator(contract="backend").validate_request(
-        "/api/v1/measures/measure-1",
+        "/api/v1/projects/{project_id}/measures/measure-1",
         "PUT",
         _backend_measure(measure_type="my_novel_metric", is_custom=True),
     )
@@ -104,7 +104,7 @@ def test_put_measure_custom_round_trips_novel_measure_type() -> None:
 def test_put_measure_standard_rejects_non_standard_measure_type() -> None:
     """is_custom=false keeps the closed MeasureType vocabulary on PUT."""
     errors = SchemaValidator(contract="backend").validate_request(
-        "/api/v1/measures/measure-1",
+        "/api/v1/projects/{project_id}/measures/measure-1",
         "PUT",
         _backend_measure(measure_type="my_novel_metric", is_custom=False),
     )
@@ -115,7 +115,7 @@ def test_put_measure_standard_rejects_non_standard_measure_type() -> None:
 def test_put_measure_rejects_blank_measure_type_even_when_custom() -> None:
     """The custom escape hatch is bounded: blank labels never validate."""
     errors = SchemaValidator(contract="backend").validate_request(
-        "/api/v1/measures/measure-1",
+        "/api/v1/projects/{project_id}/measures/measure-1",
         "PUT",
         _backend_measure(measure_type="", is_custom=True),
     )
@@ -125,7 +125,7 @@ def test_put_measure_rejects_blank_measure_type_even_when_custom() -> None:
 
 def test_put_measure_standard_still_accepts_canonical_measure_type() -> None:
     errors = SchemaValidator(contract="backend").validate_request(
-        "/api/v1/measures/measure-1",
+        "/api/v1/projects/{project_id}/measures/measure-1",
         "PUT",
         _backend_measure(measure_type="latency", is_custom=False),
     )
@@ -151,7 +151,7 @@ def test_put_measure_custom_label_rejects_invisible_and_bidi_controls() -> None:
     }
     for label, bad in rejected.items():
         errors = v.validate_request(
-            "/api/v1/measures/measure-1",
+            "/api/v1/projects/{project_id}/measures/measure-1",
             "PUT",
             _backend_measure(measure_type=bad, is_custom=True),
         )
@@ -170,7 +170,7 @@ def test_put_measure_custom_label_accepts_international_text() -> None:
     cjk = chr(0x6E2C) + chr(0x5B9A) + chr(0x5024)
     for good in (hebrew, accented, cjk, "a b"):
         errors = v.validate_request(
-            "/api/v1/measures/measure-1",
+            "/api/v1/projects/{project_id}/measures/measure-1",
             "PUT",
             _backend_measure(measure_type=good, is_custom=True),
         )
@@ -190,7 +190,7 @@ def test_create_then_read_back_round_trip_for_custom_measure() -> None:
     v = SchemaValidator(contract="backend")
 
     create_body = {"label": "L", "measure_type": "my_novel_metric", "is_custom": True}
-    assert v.validate_request("/api/v1/measures", "POST", create_body) == []
+    assert v.validate_request("/api/v1/projects/{project_id}/measures", "POST", create_body) == []
 
     stored = _backend_measure(measure_type="my_novel_metric", is_custom=True)
     assert v.validate_json(stored, SCHEMA_NAME) == []

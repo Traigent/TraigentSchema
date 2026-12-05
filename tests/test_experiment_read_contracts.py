@@ -39,7 +39,7 @@ def _errors(fragment: str, instance: Any) -> list[str]:
 CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
-    (EXEC, "get", P + "/experiments/{experiment_ref}/export", "experiment.export_experiment"),
+    (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
     (EXEC, "get", P + "/experiments/{experiment_ref}/graphs", "trace.get_experiment_graphs"),
     (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
@@ -59,8 +59,7 @@ RETAINED = [
     (EXEC, "get", "/api/v1/traces/{trace_id}", "trace.get_trace"),
     (EXEC, "get", "/api/v1/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
-    (PLANNED, "get", "/api/v1beta/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
-    (PLANNED, "get", "/api/v1beta/core-metrics/overview", "legacy_core_metrics.get_core_metrics_overview"),
+    (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
 
 
@@ -231,7 +230,7 @@ def test_bulk_mutations_declare_no_id_count_limit() -> None:
 
 
 def test_export_budgets_are_numeric_and_413_is_closed() -> None:
-    op = EXEC[P + "/experiments/{experiment_ref}/export"]["get"]
+    op = EXEC[P + "/experiments/{experiment_id}/export"]["get"]
     assert op["x-max-response-bytes"] == 33554432
     fmt = next(p for p in op["parameters"] if p["name"] == "format")
     assert fmt["schema"]["enum"] == ["csv", "xlsx"]

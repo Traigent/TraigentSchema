@@ -58,6 +58,12 @@ CONTENT_CLASSES = frozenset(
 )
 LEGACY = "legacy_content"
 SERVER_TEXT = "server_text"
+# ``customer_content`` and ``customer_identifier`` mark values that DO carry customer text. They
+# never belong on the optimization channel (Director / closed-menu schemas), which must stay
+# content-free, so they are accepted only in these customer-surface documents; everywhere else
+# (including an unknown document) the lint fails closed.
+CUSTOMER_CLASSES = frozenset({"customer_content", "customer_identifier"})
+CUSTOMER_SURFACE_DOCS = frozenset({"execution/experiment_group_schema.json"})
 # ``server_text`` is an assertion by the contract owner, not something keywords can prove, so it is
 # accepted ONLY at these exact (schema file, JSON pointer) locations, never in a request, a
 # parameter or a map key, and never through a ``$ref`` from anywhere else.
@@ -187,6 +193,10 @@ def semantic_problem(cls: str, node: dict, doc: str = "") -> str | None:
     types = _types(node) - {"null"}
     pattern = node.get("pattern")
     rx = _compiled(pattern)
+    if cls in CUSTOMER_CLASSES:
+        if doc in CUSTOMER_SURFACE_DOCS:
+            return None
+        return f"{cls} is not allowed on the optimization channel (customer text must stay customer-side)"
     if cls == "closed_enum":
         if "enum" in node or "const" in node or types == {"boolean"}:
             return None

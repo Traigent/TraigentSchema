@@ -22,6 +22,14 @@ enforces it and `tests/test_content_class_lint.py` pins it.
 | `customer_identifier` | An identifier the customer chooses (for example an agent id or a dataset id). Customer-chosen identifiers are content: handle them like customer_content. They may be echoed only to the owning tenant through an authorized endpoint, and anywhere else (logs, audit rows, telemetry, the optimization channel) only as a keyed digest, never the raw value. Not allowed on any optimization-channel document; the lint rejects it there. |
 | `legacy_content` | **Transitional.** Carries, or may carry, customer content today and is scheduled for removal by the content-less plan. |
 
+Customer-surface documents (today `execution/experiment_group_schema.json`) carry customer text and
+ids by design and are not optimization-channel documents. The lint audits them by default-deny:
+every free-text string and every free-form object must carry `customer_content` or
+`customer_identifier`, or be listed in the lint's `CUSTOMER_SURFACE_SERVER_FIELDS` with the reason
+it holds no customer text (a server-issued id, a sealed cursor, a server-composed message). An
+untagged free field fails the lint, and so does a listed entry that no longer names a free field.
+The tagged locations enter `docs/content-class-manifest.json` like any other annotation.
+
 `legacy_content` makes today's leaks visible instead of passing them: it is not a class a
 new field may use. Every `legacy_content` annotation carries an `x-content-note` citing the
 inventory row (for example `INV S1-14 (LEAK): function_name`), or `INV-GAP` when the field

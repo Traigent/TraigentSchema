@@ -342,6 +342,11 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         },
+        "review_context": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Send back only a string token read from the evidence view; omit the field when the row has none or null. When the server checks freshness tokens, it refuses a stale value with 409 stale_review_context. Opaque and server-issued."
+        },
         "outcome": {
           "$ref": "#/definitions/Outcome"
         },

@@ -2031,3 +2031,98 @@ def test_a_reference_into_the_exempt_file_from_an_unwalked_document_is_refused(
         monkeypatch,
     )
     assert _refused_at(result, f"{referring_dir}/x.json#/properties/a"), result.invalid
+
+
+# -- customer-surface audit (default-deny coverage of customer-text documents) ---------------------
+
+SURFACE_DOC = "execution/surface_schema.json"
+
+
+def _surface(tmp_path: Path, monkeypatch, schema: dict, server: dict | None = None):
+    monkeypatch.setitem(lint.CUSTOMER_SURFACE_SERVER_FIELDS, SURFACE_DOC, server or {})
+    return _tree(tmp_path, {SURFACE_DOC: schema})
+
+
+def test_surface_untagged_free_string_fails(tmp_path: Path, monkeypatch) -> None:
+    schema = {"type": "object", "properties": {"agent_name": {"type": "string", "maxLength": 9}}}
+    result = _surface(tmp_path, monkeypatch, schema)
+    assert any("untagged customer text" in w and "agent_name" in w for w in result.invalid)
+    assert not result.ok
+
+
+def test_surface_untagged_free_form_object_fails(tmp_path: Path, monkeypatch) -> None:
+    schema = {"definitions": {"Cfg": {"type": "object", "additionalProperties": True}}}
+    result = _surface(tmp_path, monkeypatch, schema)
+    assert any("untagged customer text" in w and "Cfg" in w for w in result.invalid)
+
+
+def test_surface_tagged_fields_pass_and_enter_the_findings(tmp_path: Path, monkeypatch) -> None:
+    schema = {
+        "type": "object",
+        "properties": {
+            "agent_name": {"type": "string", "maxLength": 9, "x-content-class": "customer_content"},
+            "agent_id": {
+                "type": ["string", "null"],
+                "maxLength": 9,
+                "x-content-class": "customer_identifier",
+            },
+            "state": {"type": "string", "enum": ["a", "b"]},
+            "at": {"type": "string", "format": "date-time"},
+        },
+    }
+    result = _surface(tmp_path, monkeypatch, schema)
+    assert result.ok, result.invalid
+    classes = {f.loc: f.cls for f in result.findings}
+    assert classes[f"{SURFACE_DOC}#/properties/agent_name"] == "customer_content"
+    assert classes[f"{SURFACE_DOC}#/properties/agent_id"] == "customer_identifier"
+
+
+def test_surface_tagged_field_still_needs_its_bound(tmp_path: Path, monkeypatch) -> None:
+    schema = {"properties": {"q": {"type": "string", "x-content-class": "customer_content"}}}
+    result = _surface(tmp_path, monkeypatch, schema)
+    assert any("customer_content needs a bounded type" in w for w in result.invalid)
+
+
+def test_surface_server_field_entry_passes_and_stale_entry_fails(
+    tmp_path: Path, monkeypatch
+) -> None:
+    schema = {"properties": {"ref": {"type": "string"}, "n": {"type": "integer"}}}
+    ok = _surface(tmp_path, monkeypatch, schema, {"/properties/ref": "server id"})
+    assert ok.ok, ok.invalid
+    stale = _surface(tmp_path, monkeypatch, schema, {"/properties/n": "not a free field"})
+    assert any("stale CUSTOMER_SURFACE_SERVER_FIELDS" in w for w in stale.invalid)
+
+
+def test_surface_rejects_a_non_customer_class(tmp_path: Path, monkeypatch) -> None:
+    schema = {"properties": {"x": {"type": "string", "maxLength": 3, "x-content-class": "digest"}}}
+    result = _surface(tmp_path, monkeypatch, schema)
+    assert any("may carry only" in w for w in result.invalid)
+
+
+def test_surface_conditional_restatements_are_not_audited(tmp_path: Path, monkeypatch) -> None:
+    schema = {
+        "properties": {
+            "a": {"type": "string", "maxLength": 3, "x-content-class": "customer_identifier"}
+        },
+        "allOf": [{"if": {"properties": {"a": {"type": "string"}}}, "then": {"required": ["a"]}}],
+    }
+    assert _surface(tmp_path, monkeypatch, schema).ok
+
+
+def test_customer_content_accepts_a_bounded_scalar_mix() -> None:
+    mixed = {"type": ["string", "number", "boolean"], "maxLength": 255}
+    assert lint.semantic_problem("customer_content", mixed) is None
+    assert lint.semantic_problem("customer_content", {"type": ["string", "number"]})
+
+
+def test_experiment_group_document_is_audited_and_fully_covered() -> None:
+    result = lint.run_lint()
+    rel = "execution/experiment_group_schema.json"
+    assert rel in result.documents
+    assert rel in lint.CUSTOMER_SURFACE_SERVER_FIELDS
+    assert not [w for w in result.invalid if w.startswith(rel)], result.invalid
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["classes"]
+    base = f"{rel}#/definitions/ExperimentGroupOverview/properties"
+    assert manifest[f"{base}/agent_name"] == "customer_content"
+    assert manifest[f"{base}/dataset_label"] == "customer_content"
+    assert manifest[f"{base}/agent_id"] == "customer_identifier"

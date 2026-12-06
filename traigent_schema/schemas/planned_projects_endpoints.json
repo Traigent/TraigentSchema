@@ -880,7 +880,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/core-metrics/overview": {
+    "/api/v1/projects/{project_id}/core-metrics/overview": {
       "get": {
         "summary": "Get project core metrics overview",
         "description": "Retrieve aggregate optimization metrics for the active project.",
@@ -906,7 +906,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/analytics/summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1summary" },
@@ -915,10 +927,10 @@
     "/api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1evaluator-quality" },
     "/api/v1beta/projects/{project_id}/analytics/dashboards/project-usage": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1project-usage" },
     "/api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1dashboards~1observability-summary" },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1export-jobs" },
-    "/api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1export-jobs~1{job_id}" },
-    "/api/v1beta/projects/{project_id}/analytics/trends/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1trends~1run-volume" },
-    "/api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1distributions~1measures~1{measure_key}" },
+    "/api/v1/projects/{project_id}/analytics/export-jobs": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs" },
+    "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs~1{job_id}" },
+    "/api/v1/projects/{project_id}/analytics/trends/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1trends~1run-volume" },
+    "/api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1distributions~1measures~1{measure_key}" },
     "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl": {
       "get": {
         "summary": "Export project fine-tuning JSONL",
@@ -970,7 +982,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1analytics~1exports~1fine-tuning.manifest" },
+    "/api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1exports~1fine-tuning.manifest" },
     "/api/v1/projects/{project_id}/experiments/{experiment_ref}/trend": {
       "get": {
         "summary": "Get project experiment trend",
@@ -1060,36 +1072,6 @@
             }
           }
         }
-      }
-    },
-    "/api/v1beta/core-metrics/overview": {
-      "get": {
-        "summary": "Get core metrics overview (legacy compatibility mount)",
-        "description": "Retained sibling of project_core_metrics.get_core_metrics_overview on the legacy compatibility mount; the project comes from the request's project context, not the path.",
-        "operationId": "legacy_core_metrics.get_core_metrics_overview",
-        "responses": {
-          "200": {
-            "description": "Core metrics overview retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./projects/project_scoped_core_metrics_overview_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        },
-        "parameters": []
       }
     }
   }

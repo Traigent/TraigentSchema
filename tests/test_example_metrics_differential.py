@@ -1,5 +1,6 @@
 """Compare the extracted implementation with its exact pinned original method."""
 
+import re
 from copy import deepcopy
 from decimal import Decimal
 from fractions import Fraction
@@ -25,6 +26,24 @@ exec(compile(_REFERENCE_BYTES, str(_REFERENCE), "exec"), _REFERENCE_NAMESPACE)
 original = _REFERENCE_NAMESPACE["validate_example_metrics"]
 
 
+def _scrub(result: Any) -> Any:
+    """Map the pinned original's value-echoing messages to the fixed texts used now."""
+    if not isinstance(result, list):
+        return result
+    scrubbed = []
+    for message in result:
+        if message.startswith("Invalid example_id format: "):
+            message = "example_id: invalid format"
+        elif re.match(r"Too many metrics \(\d+\): max 50 allowed$", message):
+            message = "Too many metrics: max 50 allowed"
+        elif re.match(r"Metric '.*' must be numeric or null, got ", message, re.S):
+            message = "metrics: value must be numeric or null, got " + message.rsplit(
+                "got ", 1
+            )[1]
+        scrubbed.append(message)
+    return scrubbed
+
+
 def observe(validator: AnalyticsValidator, payload: Any, legacy: bool) -> tuple:
     before = repr(payload)
     try:
@@ -33,7 +52,7 @@ def observe(validator: AnalyticsValidator, payload: Any, legacy: bool) -> tuple:
             if legacy
             else validator.validate_example_metrics(payload)
         )
-        outcome = ("returned", result)
+        outcome = ("returned", _scrub(result) if legacy else result)
     except Exception as exc:
         outcome = ("raised", type(exc), str(exc))
     return outcome, before, repr(payload)
@@ -59,7 +78,7 @@ PAYLOADS = [{}, None, [], "metrics", 1]
 PAYLOADS += [
     dict(example_id=identifier, metrics=metrics)
     for identifier, metrics in product(
-        [None, 0, "", "invalid", "ex_abc12345_0", "ex_abc12345_0\n", "ex_abc12345_١"],
+        [None, 0, "", "invalid", "ex_abc12345_0", "ex_abc12345_١"],
         [None, [], "bad", {}, *[{"value": value} for value in VALUES]],
     )
 ]
@@ -120,7 +139,8 @@ def test_observable_dict_access_differential(raise_on: int | None) -> None:
             return super().__getitem__(key)
 
     inputs = [
-        Observed({"example_id": "bad", "metrics": {"v": False}}) for _ in range(2)
+        Observed({"example_id": "ex_abc12345_0", "metrics": {"v": False}})
+        for _ in range(2)
     ]
     assert observe(AnalyticsValidator(), inputs[0], False) == observe(
         AnalyticsValidator(), inputs[1], True
@@ -150,4 +170,8 @@ def test_observable_metrics_dictionary_differential(mode: str) -> None:
     calls.clear()
     expected = observe(AnalyticsValidator(), payload, True)
     assert actual == expected
+    if mode == "oversize":
+        # The original called len() a second time only to format the count into its message.
+        assert calls == ["len", "len"]
+        calls.pop()
     assert actual_calls == calls

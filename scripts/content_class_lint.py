@@ -51,6 +51,8 @@ CONTENT_CLASSES = frozenset(
         "auth_header",
         "version",
         "server_text",
+        "customer_content",
+        "customer_identifier",
         "legacy_content",
     }
 )

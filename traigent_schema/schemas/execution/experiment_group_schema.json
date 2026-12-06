@@ -17,8 +17,7 @@
         {
           "type": "string",
           "minLength": 1,
-          "maxLength": 255,
-          "x-content-class": "customer_identifier"
+          "maxLength": 255
         },
         {
           "type": "null"
@@ -185,8 +184,7 @@
           ],
           "minLength": 1,
           "maxLength": 255,
-          "description": "Canonical agent id used for grouping within the caller's visible tenant/project/user scope. Null is permitted only when identity_state is 'unidentified'.",
-          "x-content-class": "customer_identifier"
+          "description": "Canonical agent id used for grouping within the caller's visible tenant/project/user scope. Null is permitted only when identity_state is 'unidentified'."
         },
         "agent_name": {
           "type": [
@@ -195,8 +193,7 @@
           ],
           "minLength": 1,
           "maxLength": 255,
-          "description": "Human-readable display name of the agent (Agent.name) for an identified cohort's agent_id, resolved within the caller's visible tenant/project scope; null when the group has no agent, the agent row is not visible, or no name is available. Display-only: never part of group identity, grouping, sorting or pagination.",
-          "x-content-class": "customer_content"
+          "description": "Human-readable display name of the agent (Agent.name) for an identified cohort's agent_id, resolved within the caller's visible tenant/project scope; null when the group has no agent, the agent row is not visible, or no name is available. Display-only: never part of group identity, grouping, sorting or pagination."
         },
         "dataset_id": {
           "$ref": "#/definitions/CanonicalDatasetId"
@@ -208,8 +205,7 @@
           ],
           "minLength": 1,
           "maxLength": 255,
-          "description": "Human-readable display label of the canonical dataset (Benchmark.label) when the group has a linked dataset; null when the group has no linked dataset or no label is available. Display-only: never part of group identity, grouping, sorting or pagination.",
-          "x-content-class": "customer_content"
+          "description": "Human-readable display label of the canonical dataset (Benchmark.label) when the group has a linked dataset; null when the group has no linked dataset or no label is available. Display-only: never part of group identity, grouping, sorting or pagination."
         },
         "identity_state": {
           "type": "string",
@@ -225,8 +221,7 @@
             "null"
           ],
           "minLength": 1,
-          "description": "A non-null singleton run id is required only when identity_state is 'unidentified'; the explicit 'identified' shape and the absent-identity_state legacy shape both permit run_id to be null or absent. The single run this singleton item represents, so every experiment is returned exactly once. Never empty: run_id is the singleton's entire identity and is also the final group-list tie-break term, so two singletons carrying an empty run_id would both collide on the cohort key AND on the tie-break, restoring the non-total ordering that makes a cursor walk return a run twice or skip it.",
-          "x-content-class": "customer_identifier"
+          "description": "A non-null singleton run id is required only when identity_state is 'unidentified'; the explicit 'identified' shape and the absent-identity_state legacy shape both permit run_id to be null or absent. The single run this singleton item represents, so every experiment is returned exactly once. Never empty: run_id is the singleton's entire identity and is also the final group-list tie-break term, so two singletons carrying an empty run_id would both collide on the cohort key AND on the tie-break, restoring the non-total ordering that makes a cursor walk return a run twice or skip it."
         },
         "experiment_count": {
           "type": "integer",
@@ -393,7 +388,6 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "x-content-class": "customer_content",
           "maxLength": 512
         },
         "status": {
@@ -431,8 +425,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "description": "Bounded column key as it appears in the source row namespace. Keys are echoed verbatim from source data and are never reinterpreted, normalized, or merged across kinds.",
-      "x-content-class": "customer_identifier"
+      "description": "Bounded column key as it appears in the source row namespace. Keys are echoed verbatim from source data and are never reinterpreted, normalized, or merged across kinds."
     },
     "ColumnValueType": {
       "type": "string",
@@ -628,8 +621,7 @@
           ],
           "minLength": 1,
           "maxLength": 255,
-          "description": "Canonical agent id of the owning cohort, echoed so exported rows retain identity. Null is permitted only when identity_state is 'unidentified'.",
-          "x-content-class": "customer_identifier"
+          "description": "Canonical agent id of the owning cohort, echoed so exported rows retain identity. Null is permitted only when identity_state is 'unidentified'."
         },
         "dataset_id": {
           "$ref": "#/definitions/CanonicalDatasetId"
@@ -649,7 +641,6 @@
           ],
           "minLength": 1,
           "description": "Display name of the source experiment when available; null when not set. Display-only: never a grouping, dedup, or identity key.",
-          "x-content-class": "customer_content",
           "maxLength": 512
         }
       },
@@ -752,8 +743,7 @@
         "experiment_run_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Source experiment run id.",
-          "x-content-class": "customer_identifier"
+          "description": "Source experiment run id."
         },
         "experiment_id": {
           "type": "string",
@@ -766,8 +756,7 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Human label for the source run when available; null when not set.",
-          "x-content-class": "customer_content"
+          "description": "Human label for the source run when available; null when not set."
         },
         "trial_number": {
           "type": [
@@ -783,8 +772,7 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Human name for the source run when available; null when not set.",
-          "x-content-class": "customer_content"
+          "description": "Human name for the source run when available; null when not set."
         },
         "status": {
           "$ref": "../status_schema.json#/definitions/ConfigurationRunStatus"
@@ -814,14 +802,12 @@
         "configuration": {
           "type": "object",
           "description": "Full configuration object for this source configuration run.",
-          "additionalProperties": true,
-          "x-content-class": "customer_content"
+          "additionalProperties": true
         },
         "parameters": {
           "type": "object",
           "description": "Canonical display parameters for this source configuration run.",
-          "additionalProperties": true,
-          "x-content-class": "customer_content"
+          "additionalProperties": true
         },
         "measures": {
           "oneOf": [
@@ -1041,8 +1027,7 @@
                 "number",
                 "boolean"
               ],
-              "maxLength": 255,
-              "x-content-class": "customer_content"
+              "maxLength": 255
             },
             {
               "type": "array",
@@ -1055,8 +1040,7 @@
                   "number",
                   "boolean"
                 ],
-                "maxLength": 255,
-                "x-content-class": "customer_content"
+                "maxLength": 255
               }
             }
           ],
@@ -1084,8 +1068,7 @@
                 "number",
                 "boolean"
               ],
-              "maxLength": 255,
-              "x-content-class": "customer_content"
+              "maxLength": 255
             }
           },
           "required": [
@@ -1112,8 +1095,7 @@
                   "number",
                   "boolean"
                 ],
-                "maxLength": 255,
-                "x-content-class": "customer_content"
+                "maxLength": 255
               }
             }
           },
@@ -1184,8 +1166,7 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 255,
-            "x-content-class": "customer_identifier"
+            "maxLength": 255
           },
           "description": "Restrict rows to these source experiment run ids. Bounded, and subject to the same non-disclosure rule as source_experiment_ids."
         },
@@ -1426,18 +1407,15 @@
       "properties": {
         "search": {
           "type": "string",
-          "maxLength": 200,
-          "x-content-class": "customer_content"
+          "maxLength": 200
         },
         "agent_id": {
           "type": "string",
-          "x-content-class": "customer_identifier",
           "maxLength": 255
         },
         "dataset_id": {
           "type": "string",
           "minLength": 1,
-          "x-content-class": "customer_identifier",
           "maxLength": 255
         },
         "dataset_scope": {
@@ -1503,8 +1481,7 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 255,
-            "x-content-class": "customer_identifier"
+            "maxLength": 255
           }
         },
         "statuses": {
@@ -1537,8 +1514,7 @@
           "maxItems": 20,
           "items": {
             "$ref": "#/definitions/ColumnPredicate"
-          },
-          "x-content-class": "customer_content"
+          }
         },
         "sort": {
           "type": "array",

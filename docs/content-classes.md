@@ -18,15 +18,7 @@ enforces it and `tests/test_content_class_lint.py` pins it.
 | `auth_header` | Allow-listed transport or authentication header. |
 | `version` | Dotted numeric version string (digit groups only, bounded). |
 | `server_text` | Server-composed text from fixed templates; never request-derived. |
-| `customer_content` | Free text or structured values the customer authors or chooses (for example search strings and filter predicates). It can carry arbitrary customer data, so a consumer must treat it as content: never write it to logs, telemetry, metrics labels or error bodies, never send it to the optimization channel (a closed, content-free vocabulary) or to observability, and keep it within the owning tenant's own authorized request and response path. Bound its size (maxLength, maxItems or maxProperties) in the schema where the producing contract bounds it. Not for use on an optimization-channel document. |
-| `customer_identifier` | An identifier the customer chooses (for example an agent id or a dataset id). Customer-chosen identifiers are content: handle them like customer_content. They may be echoed only to the owning tenant through an authorized endpoint, and anywhere else (logs, audit rows, telemetry, the optimization channel) only as a keyed digest, never the raw value. Not for use on an optimization-channel document. |
 | `legacy_content` | **Transitional.** Carries, or may carry, customer content today and is scheduled for removal by the content-less plan. |
-
-Customer-surface documents (today `execution/experiment_group_schema.json`) carry customer text and
-ids by design and are not optimization-channel documents. In that document `customer_content` tags
-the free text and structured values the customer authors (search strings, filter predicates, display
-names, configuration objects) and `customer_identifier` tags the ids the customer chooses (agent,
-dataset and run ids, column keys), in both requests and responses.
 
 `legacy_content` makes today's leaks visible instead of passing them: it is not a class a
 new field may use. Every `legacy_content` annotation carries an `x-content-note` citing the

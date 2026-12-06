@@ -1,10 +1,7 @@
-"""Content-class tags and response bounds of the experiment-group contract.
+"""Length limits of the experiment-group contract.
 
-Two properties are pinned:
-
-1. A bound on a response property never undercuts the bound of the contract
-   that produces the value, otherwise valid data would fail validation.
-2. Every tagged request and response property keeps its intended content class.
+A bound on a response property never undercuts the bound of the contract
+that produces the value, otherwise valid data would fail validation.
 """
 
 from __future__ import annotations
@@ -117,44 +114,22 @@ def _resolve(schema: dict[str, Any], pointer: str) -> Any:
     return node
 
 
-CUSTOMER_CONTENT = "customer_content"
-CUSTOMER_IDENTIFIER = "customer_identifier"
+def test_experiment_name_projections_accept_512_and_reject_513() -> None:
+    from jsonschema import Draft7Validator
 
-PINNED_CLASSES = {
-    # responses
-    "#/definitions/CanonicalDatasetId/oneOf/0": CUSTOMER_IDENTIFIER,
-    "#/definitions/ExperimentGroupOverview/properties/agent_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/ExperimentGroupOverview/properties/agent_name": CUSTOMER_CONTENT,
-    "#/definitions/ExperimentGroupOverview/properties/dataset_label": CUSTOMER_CONTENT,
-    "#/definitions/ExperimentGroupOverview/properties/run_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/ExperimentGroupSourceExperiment/properties/name": CUSTOMER_CONTENT,
-    "#/definitions/ColumnKey": CUSTOMER_IDENTIFIER,
-    "#/definitions/GroupedConfigurationRunProvenance/properties/agent_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/GroupedConfigurationRunProvenance/properties/experiment_name": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRun/properties/experiment_run_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/GroupedConfigurationRun/properties/run_label": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRun/properties/run_name": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRun/properties/configuration": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRun/properties/parameters": CUSTOMER_CONTENT,
-    # requests (scalar predicate value and array item listed separately)
-    "#/definitions/ColumnPredicate/properties/value/oneOf/0": CUSTOMER_CONTENT,
-    "#/definitions/ColumnPredicate/properties/value/oneOf/1/items": CUSTOMER_CONTENT,
-    "#/definitions/ColumnPredicate/oneOf/0/properties/value": CUSTOMER_CONTENT,
-    "#/definitions/ColumnPredicate/oneOf/1/properties/value/items": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRunQueryRequest/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,  # noqa: E501
-    "#/definitions/ExperimentGroupSearchRequest/properties/search": CUSTOMER_CONTENT,
-    "#/definitions/ExperimentGroupSearchRequest/properties/agent_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/ExperimentGroupSearchRequest/properties/dataset_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/GroupConfigurationRunQuery/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,  # noqa: E501
-    "#/definitions/GroupConfigurationRunQuery/properties/predicates": CUSTOMER_CONTENT,
-}
-
-
-def test_tagged_properties_keep_their_intended_class() -> None:
     schema = _load(GROUP)
-    actual = {
-        pointer: node["x-content-class"]
-        for pointer, node in _walk(schema)
-        if "x-content-class" in node
-    }
-    assert actual == PINNED_CLASSES
+    for pointer in (
+        "#/definitions/ExperimentGroupSourceExperiment/properties/name",
+        "#/definitions/GroupedConfigurationRunProvenance/properties/experiment_name",
+    ):
+        validator = Draft7Validator(_resolve(schema, pointer))
+        assert validator.is_valid("n" * 512), pointer
+        assert not validator.is_valid("n" * 513), pointer
+
+
+def test_long_run_id_is_accepted() -> None:
+    from jsonschema import Draft7Validator
+
+    schema = _load(GROUP)
+    node = _resolve(schema, "#/definitions/GroupedConfigurationRun/properties/experiment_run_id")
+    assert Draft7Validator(node).is_valid("r" * 1000)

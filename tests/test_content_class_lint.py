@@ -2059,6 +2059,7 @@ def test_surface_untagged_free_form_object_fails(tmp_path: Path, monkeypatch) ->
 def test_surface_tagged_fields_pass_and_enter_the_findings(tmp_path: Path, monkeypatch) -> None:
     schema = {
         "type": "object",
+        "additionalProperties": False,
         "properties": {
             "agent_name": {"type": "string", "maxLength": 9, "x-content-class": "customer_content"},
             "agent_id": {

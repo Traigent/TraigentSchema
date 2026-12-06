@@ -102,7 +102,7 @@ def test_responses_reuse_the_shared_app_wide_components(path, _op):
         assert responses[status] == {"$ref": f"#/components/responses/{component}"}
         assert component in CATALOG["components"]["responses"]
     # the same references the evaluator promotion list declares, except its inline 422
-    promotion = CATALOG["paths"]["/api/v1/analytics/runs/{run_id}/evaluator-promotion"]["get"]
+    promotion = CATALOG["paths"]["/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"]["get"]
     for status in SHARED.keys() - {"422"}:
         assert promotion["responses"][status] == responses[status]
 

@@ -12278,6 +12278,154 @@
       "reason": "Core metrics overview moves from the beta project path to /api/v1/projects/{project_id}/core-metrics/overview and gains the required project_id path parameter; operation id, method, request body, other parameters and responses are unchanged. The legacy compatibility sibling is removed with no alias by policy.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/evaluator-promotion/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "da75dfde937e6af7eb375c9e58ec0d2b158b21bc8e26ca3576f6c24f393a712e"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "51dc843dacb9957b0a5ece476c656fa1715dceeaa8cb64bee301b9c4f9fb69d2"
+        }
+      ],
+      "reason": "Path moved to the project-scoped prefix: the two evaluator-promotion operations move from /api/v1/analytics/runs/{run_id}/... to /api/v1/projects/{project_id}/analytics/runs/{run_id}/...; operation ids, request body and responses unchanged; project_id added as a path parameter; old paths retired.",
+      "version": "Unreleased pending (TraigentSchema, project prefix batch: evaluator promotion)",
+      "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/jobs/{job_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e0c2ef8e84cf91fecd75dd0bde375c30c07d76a83862ab9f3d94a0b4ebf379d1"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/compute/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e5ac016ecc87be2f4f465d0c0e1c9d8bb8dc713faaf67c60887cd8e41651b9f4"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee9cf9d29ffcbdad51c5e5d1ffbddad30ad25d68b1b6de86390dad5b13fad3e6"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3f6d232a8708f5a1d4bad190ef0e53d744ec60b36039419a0622fc385b045fb"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/features/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6f2ce0c54ae888ddf461f3bdbdb026aa210b65e8aee9521b9a6eed38321e27ae"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/scores/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eb75c1793a00b00033aba763b84d05aa1ba0508f25aaa96048e523c06a9ecabe"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/example-scoring/{experiment_run_id}/summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fb5d509e64befce1befc03f4191fe1897713a7111c88efaa9835c621416f2e1c"
+        }
+      ],
+      "reason": "Path moved to the project-scoped prefix: the seven example-scoring operations move from /api/v1/analytics/example-scoring/... to /api/v1/projects/{project_id}/example-scoring/...; operation ids, request bodies and responses unchanged; project_id added and the experiment_run_id or job_id path parameter declared; old paths retired.",
+      "version": "Unreleased pending (TraigentSchema, project prefix batch: example scoring)",
+      "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/analytics/experiments/{experiment_run_id}/fit-irt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "668ac853a11a0977bec12a8b8ad4ea24bbfced644090808de806b36e63d8664d"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/experiments/{experiment_run_id}/next-steps/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "df982519dc4ebd3000bc601965fb40637c3e7aa18e0550df96fb0d327d6c1df7"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "05c8a2bd710e4aee56358ac671c958d7a39f97105cda3df8fb607cd3de5c8f76"
+        }
+      ],
+      "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
+      "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
+      "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "guidance/guidance_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/sessions/{session_id}/guidance-plan/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a8c967fdb175e31e0356ceca120bc459b84d822e2be695de0d17dbca260430c"
+        },
+        {
+          "pointer": "#/paths//api/v1/sessions/{session_id}/guidance-results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1e0754b9e148e468893db44b1dba6961ddc5b18826c3e005103cc4f2f7ef18b4"
+        }
+      ],
+      "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
+      "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
+      "pr": "pending (TraigentSchema, not yet opened)"
     }
   ]
 }

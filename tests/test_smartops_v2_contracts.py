@@ -52,7 +52,7 @@ def test_v2_routes_are_reachable_without_changing_v1() -> None:
     )
     assert (
         validator._endpoint_schemas[
-            "POST:/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
+            "POST:/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
         ]
         == "next_steps_receipt_request_schema"
     )

@@ -387,7 +387,8 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 512
         },
         "status": {
           "$ref": "../status_schema.json#/definitions/ExperimentRunStatus"
@@ -639,7 +640,8 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Display name of the source experiment when available; null when not set. Display-only: never a grouping, dedup, or identity key."
+          "description": "Display name of the source experiment when available; null when not set. Display-only: never a grouping, dedup, or identity key.",
+          "maxLength": 512
         }
       },
       "additionalProperties": false,
@@ -1408,11 +1410,13 @@
           "maxLength": 200
         },
         "agent_id": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 255
         },
         "dataset_id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255
         },
         "dataset_scope": {
           "type": "string",

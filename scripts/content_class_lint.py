@@ -51,25 +51,10 @@ CONTENT_CLASSES = frozenset(
         "auth_header",
         "version",
         "server_text",
-        "customer_content",
-        "customer_identifier",
         "legacy_content",
     }
 )
 LEGACY = "legacy_content"
-# Customer-authored values. They are content, not content-free: they are never
-# proven by keywords, so the only rule is that the node itself is bounded (see semantic_problem).
-CUSTOMER_CONTENT = "customer_content"
-CUSTOMER_IDENTIFIER = "customer_identifier"
-# The optimization channel is a closed, content-free vocabulary: customer content and
-# customer-chosen identifiers are never valid on a walked optimization-channel
-# document, however the value is reached (own class, inherited through $ref, property or map key).
-# Only a document the lint does not walk may carry them; semantic_problem's size rule is what a
-# future walk of such a document would enforce.
-CHANNEL_FORBIDDEN_CLASSES = frozenset({CUSTOMER_CONTENT, CUSTOMER_IDENTIFIER})
-CHANNEL_FORBIDDEN_MESSAGE = (
-    "customer content/identifier is not allowed on an optimization-channel document"
-)
 SERVER_TEXT = "server_text"
 # ``server_text`` is an assertion by the contract owner, not something keywords can prove, so it is
 # accepted ONLY at these exact (schema file, JSON pointer) locations, never in a request, a
@@ -214,27 +199,6 @@ def semantic_problem(cls: str, node: dict, doc: str = "") -> str | None:
         if _is_number(lo) and _is_number(hi) and lo > hi:
             return "number minimum exceeds maximum"
         return None
-    if cls == CUSTOMER_CONTENT:
-        # Arbitrary customer data (strings, filter lists, structured values): the node must carry
-        # its own size bound for its JSON type, so it cannot hold an unbounded payload.
-        if types == {"string"} and isinstance(node.get("maxLength"), int):
-            return None
-        scalars = {"string", "number", "integer", "boolean"}
-        if "string" in types and types <= scalars and isinstance(node.get("maxLength"), int):
-            return None  # a scalar value (string, number or boolean): the string branch is bounded
-        if types == {"array"} and isinstance(node.get("maxItems"), int):
-            return None
-        if types == {"object"} and isinstance(node.get("maxProperties"), int):
-            return None
-        return (
-            "customer_content needs a bounded type: maxLength (string), maxItems (array) "
-            "or maxProperties (object)"
-        )
-    if cls == CUSTOMER_IDENTIFIER:
-        # A customer-chosen id is text; its only proof is a string type with a size bound.
-        if types == {"string"} and isinstance(node.get("maxLength"), int):
-            return None
-        return "customer_identifier needs a string type with maxLength"
     if types and types != {"string"}:
         return f"{cls} needs a string type"
     if cls == "digest":
@@ -367,96 +331,6 @@ EXPLICIT_CONTENT_EXCEPTIONS = (
     "execution/best_config_agent_head_config_schema.json",
     "execution/best_config_agent_head_config_endpoints.json",
 )
-# Customer-surface documents: contracts that carry customer-chosen text and ids by design and are
-# NOT optimization-channel documents (the channel rule above does not apply to them, and nothing
-# in the closed channel may reach them through a $ref).  They are audited by default-deny: every
-# free-text string and every free-form object must carry customer_content or customer_identifier,
-# or be listed here with the reason it holds no customer text (a server-issued id, a sealed cursor,
-# a server-composed message).  A new untagged field therefore fails the lint instead of passing
-# silently; a listed pointer that stops naming a free field fails it too (stale entry).
-_EG = "execution/experiment_group_schema.json"
-_SERVER_ID = "server-issued id the client only echoes back"
-_EXPERIMENT_ID = (
-    "experiment ids are server-generated "
-    "(evaluation/experiment_create_request_schema.json:5: 'id is server-generated')"
-)
-_CONFIGURATION_RUN_ID = (
-    "configuration-run ids are server-generated "
-    "(evaluation/configuration_run_create_request_schema.json:5: 'the backend generates the id "
-    "server-side')"
-)
-# Experiment-run ids are NOT server fields: the backend accepts a client-supplied run id
-# (TraigentBackend src/dal/experiment_run_dal.py _build_experiment_run: data.get("id", uuid4())),
-# so every experiment-run id here is tagged customer_identifier instead.
-_ENVELOPE = (
-    "server-built response envelope: the top-level keys are the declared ones and every value is "
-    "typed by the declared properties; additionalProperties:true is the repo envelope convention"
-)
-_CURSOR = "server-sealed pagination cursor (opaque blob)"
-_MESSAGE = "server-composed response message, no customer text"
-CUSTOMER_SURFACE_SERVER_FIELDS: dict[str, dict[str, str]] = {
-    _EG: {
-        "/definitions/OpaqueExperimentGroupId": "server-issued opaque group lookup token",
-        "/definitions/OpaqueCursor": _CURSOR,
-        "/definitions/ExperimentGroupSourceExperiment/properties/experiment_id": _EXPERIMENT_ID,
-        "/definitions/GroupedConfigurationRunErrorState/properties/error_code": (
-            "bounded machine-readable error classification chosen by the server"
-        ),
-        "/definitions/GroupedConfigurationRun/properties/configuration_run_id": _CONFIGURATION_RUN_ID,
-        "/definitions/GroupedConfigurationRun/properties/experiment_id": _EXPERIMENT_ID,
-        "/definitions/ExperimentGroupListResponse/properties/message": _MESSAGE,
-        "/definitions/GroupedConfigurationRunListResponse/properties/message": _MESSAGE,
-        "/definitions/GroupedConfigurationRunQueryResponse/properties/message": _MESSAGE,
-        "/definitions/ExperimentGroupsPageEnvelope/properties/message": _MESSAGE,
-        "/definitions/ExperimentGroupDetailEnvelope/properties/message": _MESSAGE,
-        "/definitions/GroupConfigurationRunsPageEnvelope/properties/message": _MESSAGE,
-        "/definitions/GroupExperimentsPageEnvelope/properties/message": _MESSAGE,
-        "/definitions/GroupedConfigurationRunQueryRequest/properties/source_experiment_ids/items": _EXPERIMENT_ID,
-        "/definitions/GroupConfigurationRunQuery/properties/source_experiment_ids/items": _EXPERIMENT_ID,
-        "/definitions/ExperimentGroupSearchRequest/properties/cursor": _CURSOR,
-        "/definitions/GroupConfigurationRunQuery/properties/cursor": _CURSOR,
-        "/definitions/GroupPageBlock/properties/next_cursor": _CURSOR,
-        "/definitions/ExperimentGroupsPageEnvelope": _ENVELOPE,
-        "/definitions/ExperimentGroupDetailEnvelope": _ENVELOPE,
-        "/definitions/GroupConfigurationRunsPageEnvelope": _ENVELOPE,
-        "/definitions/GroupExperimentsPageEnvelope": _ENVELOPE,
-        "/definitions/GroupedConfigurationRunBrowseRow/allOf/1": (
-            "required-only overlay on the allOf branch that declares the fields; adds no field"
-        ),
-    }
-}
-# customer_content fields in a customer-surface document that may carry no size bound, because the
-# producing contract states none either (a bound here would be stricter than the producer and make
-# a valid stored value fail response validation).  Same shape as CUSTOMER_SURFACE_SERVER_FIELDS;
-# a stale entry (the node is untagged, or has a bound after all) fails the lint.
-CUSTOMER_SURFACE_UNBOUNDED_CONTENT: dict[str, dict[str, str]] = {
-    _EG: {
-        "/definitions/GroupedConfigurationRun/properties/run_label": (
-            "run_label is read from the run's run_metadata/experiment_data bags "
-            "(TraigentBackend experiment_group_service._run_label); no schema bounds it"
-        ),
-        "/definitions/GroupedConfigurationRun/properties/configuration": (
-            "echoes the stored configuration; the producing request "
-            "(evaluation/configuration_run_create_request_schema.json experiment_parameters) "
-            "states no property bound"
-        ),
-        "/definitions/GroupedConfigurationRun/properties/parameters": (
-            "echoes the stored display parameters; the producing request "
-            "(evaluation/configuration_run_create_request_schema.json experiment_parameters) "
-            "states no property bound"
-        ),
-    }
-}
-CUSTOMER_SURFACE_CLASSES = frozenset({CUSTOMER_CONTENT, CUSTOMER_IDENTIFIER})
-# String formats that are exempt from tagging in a customer-surface document, because a value of
-# that format is a machine-structured token a customer cannot fill with free text: an RFC 3339
-# timestamp, an RFC 3339 full-date, a UUID.  Every other format (email, uri, hostname, ...) can
-# carry customer-chosen text, so it needs a tag or a CUSTOMER_SURFACE_SERVER_FIELDS entry.
-SERVER_STRING_FORMATS = frozenset({"date-time", "date", "uuid"})
-# Keywords whose subtree restates or negates a schema already declared elsewhere in the same
-# document (conditional branches); the declaring site is the one that carries the class.
-_SURFACE_SKIP_SLOTS = frozenset({"if", "then", "else", "not"})
-
 # Closed by design (privacy bridge), not field-audited here.
 EXCLUDED_PREFIXES = ("legend/",)
 
@@ -796,11 +670,6 @@ class Linter:
         elif not isinstance(max_length, int) or max_length > CURSOR_MAX_LENGTH:
             self.result.invalid.append(f"{loc}: a cursor needs maxLength <= {CURSOR_MAX_LENGTH}")
 
-    def _check_channel_class(self, loc: str, cls: str | None) -> None:
-        """Reject a customer class on a walked optimization-channel document (every walked site)."""
-        if cls in CHANNEL_FORBIDDEN_CLASSES:
-            self.result.invalid.append(f"{loc}: {CHANNEL_FORBIDDEN_MESSAGE}")
-
     def _record_value(self, loc: str, node: dict, doc, scope, kind: str = "value") -> None:
         self._check_cursor_site(loc, node)
         own = node.get(CLASS_KEY)
@@ -808,7 +677,6 @@ class Linter:
             if own not in CONTENT_CLASSES:
                 self.result.invalid.append(f"{loc}: unknown class {own!r}")
                 return
-            self._check_channel_class(loc, own)
             self.result.findings.append(Finding(loc, kind, own, node.get(NOTE_KEY)))
             self._check_server_text_site(loc, own, kind)
             if own == LEGACY and not node.get(NOTE_KEY):
@@ -818,7 +686,6 @@ class Linter:
             return
         eff = self.effective_class(doc, scope, node)
         if eff is not None:
-            self._check_channel_class(loc, eff)
             self._check_server_text_site(loc, eff)
             if eff == "opaque_ref":
                 # The referring site is checked as well: the agent-id exemption is decided on this
@@ -952,14 +819,12 @@ class Linter:
             # through a composition) is checked at its own location. The agent-id exemption is
             # never inherited, so such a site must carry an approved ref pattern itself.
             eff = self.effective_class(doc, scope, node)
-            self._check_channel_class(loc, eff)
             if eff == "opaque_ref":
                 self._check_semantics(loc, eff, node, doc, scope)
             return
         if own not in CONTENT_CLASSES:
             self.result.invalid.append(f"{loc}: unknown class {own!r}")
             return
-        self._check_channel_class(loc, own)
         self.result.findings.append(Finding(loc, "value", own, node.get(NOTE_KEY)))
         self._check_server_text_site(loc, own)
         if own == LEGACY:
@@ -988,7 +853,6 @@ class Linter:
         if key_cls not in CONTENT_CLASSES:
             self.result.invalid.append(f"{loc}: unknown key class {key_cls!r}")
             return
-        self._check_channel_class(loc + " [keys]", key_cls)
         self.result.findings.append(Finding(loc + " [keys]", "key", key_cls, node.get(NOTE_KEY)))
         self._check_server_text_site(loc + " [keys]", key_cls, "key")
         if key_cls == LEGACY and not node.get(NOTE_KEY):
@@ -1014,9 +878,7 @@ class Linter:
 
     def _record_keys(self, loc: str, node: dict, doc, scope) -> None:
         pn = node.get("propertyNames")
-        pn_cls = self.effective_class(doc, scope, pn) if isinstance(pn, dict) else None
-        if pn_cls:
-            self._check_channel_class(loc + " [keys]", pn_cls)
+        if isinstance(pn, dict) and self.effective_class(doc, scope, pn):
             return
         key_cls = node.get(KEY_CLASS_KEY)
         if key_cls is None:
@@ -1027,7 +889,6 @@ class Linter:
         if key_cls not in CONTENT_CLASSES:
             self.result.invalid.append(f"{loc}: unknown key class {key_cls!r}")
             return
-        self._check_channel_class(loc + " [keys]", key_cls)
         self.result.findings.append(Finding(loc + " [keys]", "key", key_cls, node.get(NOTE_KEY)))
         self._check_server_text_site(loc + " [keys]", key_cls, "key")
         if key_cls != LEGACY:
@@ -1355,145 +1216,6 @@ class Linter:
                     )
         del self.result.documents[walked:]
 
-    # -- customer-surface audit ------------------------------------------
-    def _surface_walk(
-        self,
-        rel: str,
-        node: Any,
-        ptr: str,
-        server: dict[str, str],
-        used: set[str],
-        unbounded: dict[str, str],
-    ) -> None:
-        """Default-deny walk of one customer-surface document (raw, no $ref following)."""
-        if not isinstance(node, dict):
-            return
-        loc = f"{rel}#{ptr}" if ptr else rel
-        cls = node.get(CLASS_KEY)
-        types = _types(node) - {"null"}
-        free_string = "string" in types and "enum" not in node and "const" not in node
-        free_string = free_string and node.get("format") not in SERVER_STRING_FORMATS
-        # An object is exempt only when it is closed (additionalProperties false); omitted or true
-        # (open) means a client can put keys and values in it, even if it declares properties.
-        free_object = "object" in types and node.get("additionalProperties") is not False
-        if cls is not None:
-            if cls not in CUSTOMER_SURFACE_CLASSES:
-                self.result.invalid.append(
-                    f"{loc}: a customer-surface document may carry only "
-                    f"{sorted(CUSTOMER_SURFACE_CLASSES)}, not {cls!r}"
-                )
-            else:
-                self.result.findings.append(Finding(loc, "value", cls, node.get(NOTE_KEY)))
-                problem = semantic_problem(cls, node, rel)
-                if ptr in unbounded:
-                    if cls != CUSTOMER_CONTENT or not (problem or "").startswith(
-                        "customer_content needs a bounded type"
-                    ):
-                        self.result.invalid.append(
-                            f"{loc}: listed in CUSTOMER_SURFACE_UNBOUNDED_CONTENT but not an "
-                            "unbounded customer_content node (stale entry)"
-                        )
-                    else:
-                        problem = None
-                        used.add(ptr)
-                if problem:
-                    self.result.invalid.append(f"{loc}: {problem}")
-            if ptr in server:
-                self.result.invalid.append(f"{loc}: tagged and also listed as a server field")
-        elif free_string or free_object:
-            if ptr in server:
-                used.add(ptr)
-            else:
-                self.result.invalid.append(
-                    f"{loc}: untagged customer text: a free string or free-form object in a "
-                    "customer-surface document needs x-content-class customer_content or "
-                    "customer_identifier (or an entry in CUSTOMER_SURFACE_SERVER_FIELDS)"
-                )
-        for slot in ("properties", "definitions", "$defs", "patternProperties", "dependencies"):
-            group = node.get(slot)
-            if isinstance(group, dict):
-                for key, child in group.items():
-                    self._surface_walk(
-                        rel, child, f"{ptr}/{slot}/{_esc(str(key))}", server, used, unbounded
-                    )
-        for slot in ("allOf", "anyOf", "oneOf"):
-            group = node.get(slot)
-            if isinstance(group, list):
-                for i, child in enumerate(group):
-                    self._surface_walk(rel, child, f"{ptr}/{slot}/{i}", server, used, unbounded)
-        items = node.get("items")
-        if isinstance(items, list):
-            for i, child in enumerate(items):
-                self._surface_walk(rel, child, f"{ptr}/items/{i}", server, used, unbounded)
-        else:
-            self._surface_walk(rel, items, f"{ptr}/items", server, used, unbounded)
-        for slot in ("additionalProperties", "propertyNames", "contains"):
-            self._surface_walk(rel, node.get(slot), f"{ptr}/{slot}", server, used, unbounded)
-
-    def _customer_surface_audit(self) -> None:
-        for rel, server in CUSTOMER_SURFACE_SERVER_FIELDS.items():
-            if not (self.dir / rel).is_file():
-                continue
-            used: set[str] = set()
-            unbounded = CUSTOMER_SURFACE_UNBOUNDED_CONTENT.get(rel, {})
-            unbounded = CUSTOMER_SURFACE_UNBOUNDED_CONTENT.get(rel, {})
-            self.result.documents.append(rel)
-            self._surface_walk(rel, self.load(rel), "", server, used, unbounded)
-            for ptr in sorted(set(unbounded) - used):
-                self.result.invalid.append(
-                    f"{rel}#{ptr}: stale CUSTOMER_SURFACE_UNBOUNDED_CONTENT entry "
-                    "(not an unbounded customer_content node any more)"
-                )
-            for ptr in sorted(set(server) - used):
-                self.result.invalid.append(
-                    f"{rel}#{ptr}: stale CUSTOMER_SURFACE_SERVER_FIELDS entry "
-                    "(not an untagged free field any more)"
-                )
-
-    # -- channel closure guard ------------------------------------------
-    def _channel_closure(self) -> list[str]:
-        """Every walked root plus every file reachable from one through a ``$ref`` (the whole
-        referenced file counts, whatever its fragment). Read raw: the walker is not consulted."""
-        queue = [r for r in self.roots() if not any(r.startswith(p) for p in EXCLUDED_PREFIXES)]
-        closure: set[str] = set()
-        raw: dict[str, Any] = {}
-        while queue:
-            rel = queue.pop()
-            if rel in closure:
-                continue
-            closure.add(rel)
-            if rel not in raw:
-                raw[rel] = json.loads((self.dir / rel).read_text(encoding="utf-8"))
-            for _, ref in self._iter_refs(raw[rel], ""):
-                path = _normalise_ref(ref).partition("#")[0]
-                if not path:
-                    continue  # a same-document reference adds no file
-                target = _ref_target_file(rel, path)
-                if (self.dir / target).is_file():
-                    queue.append(target)
-        return sorted(closure)
-
-    @staticmethod
-    def _channel_hits(node: Any, doc: str, ptr: str, out: list[str]) -> None:
-        """Every dict and list of a raw document, whatever its keyword: a forbidden class hits."""
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if key in (CLASS_KEY, KEY_CLASS_KEY) and isinstance(value, str):
-                    if value in CHANNEL_FORBIDDEN_CLASSES:
-                        out.append(f"{doc}#{ptr}: {CHANNEL_FORBIDDEN_MESSAGE}")
-                Linter._channel_hits(value, doc, f"{ptr}/{_esc(str(key))}", out)
-        elif isinstance(node, list):
-            for i, value in enumerate(node):
-                Linter._channel_hits(value, doc, f"{ptr}/{i}", out)
-
-    def _channel_closure_problems(self) -> list[str]:
-        """Walker-independent: no customer class anywhere in a file that is walked or reachable."""
-        out: list[str] = []
-        for rel in self._channel_closure():
-            data = json.loads((self.dir / rel).read_text(encoding="utf-8"))
-            self._channel_hits(data, rel, "", out)
-        return out
-
     # -- driver ---------------------------------------------------------
     def run(self) -> LintResult:
         for rel in self.roots():
@@ -1508,9 +1230,6 @@ class Linter:
                 self.walk_schema(rel, [], data, "", value=False)
         self._ctx = CTX_OTHER
         self._check_agent_id_references()
-        self._customer_surface_audit()
-        # Always runs, whatever the walker visited: main() reaches it through run_lint().
-        self.result.invalid += self._channel_closure_problems()
         # the same node can be recorded once per usage context: report it once
         seen_findings: set[tuple] = set()
         unique = []

@@ -61,7 +61,7 @@ def _response_min_bounds() -> dict[str, int | None]:
     return {
         # Projections of a stored experiment name.
         "#/definitions/ExperimentGroupSourceExperiment/properties/name": experiment_name_bound,
-        "#/definitions/GroupedConfigurationRunProvenance/properties/experiment_name": experiment_name_bound,
+        "#/definitions/GroupedConfigurationRunProvenance/properties/experiment_name": experiment_name_bound,  # noqa: E501
         # Pre-existing response caps of the base contract, pinned as they are.
         "#/definitions/OpaqueExperimentGroupId": 128,
         "#/definitions/CanonicalDatasetId/oneOf/0": 255,
@@ -93,7 +93,9 @@ def test_response_max_lengths_cover_the_producer_bound() -> None:
         for pointer, bound in expected.items()
         if pointer in found and bound is not None and found[pointer] < bound
     }
-    assert not too_tight, f"response maxLength below the producer bound (ours, producer): {too_tight}"
+    assert not too_tight, (
+        f"response maxLength below the producer bound (ours, producer): {too_tight}"
+    )
 
 
 def test_run_ids_are_unbounded_like_their_producer() -> None:
@@ -139,11 +141,11 @@ PINNED_CLASSES = {
     "#/definitions/ColumnPredicate/properties/value/oneOf/1/items": CUSTOMER_CONTENT,
     "#/definitions/ColumnPredicate/oneOf/0/properties/value": CUSTOMER_CONTENT,
     "#/definitions/ColumnPredicate/oneOf/1/properties/value/items": CUSTOMER_CONTENT,
-    "#/definitions/GroupedConfigurationRunQueryRequest/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,
+    "#/definitions/GroupedConfigurationRunQueryRequest/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,  # noqa: E501
     "#/definitions/ExperimentGroupSearchRequest/properties/search": CUSTOMER_CONTENT,
     "#/definitions/ExperimentGroupSearchRequest/properties/agent_id": CUSTOMER_IDENTIFIER,
     "#/definitions/ExperimentGroupSearchRequest/properties/dataset_id": CUSTOMER_IDENTIFIER,
-    "#/definitions/GroupConfigurationRunQuery/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,
+    "#/definitions/GroupConfigurationRunQuery/properties/source_experiment_run_ids/items": CUSTOMER_IDENTIFIER,  # noqa: E501
     "#/definitions/GroupConfigurationRunQuery/properties/predicates": CUSTOMER_CONTENT,
 }
 

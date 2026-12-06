@@ -12369,6 +12369,23 @@
       "reason": "additive vocabulary: customer_content and customer_identifier content classes (privacy classification for customer-authored request fields)",
       "version": "Unreleased",
       "pr": "pending (TraigentSchema, fix/experiment-group-field-content-classes)"
+    },
+    {
+      "file": "execution/experiment_group_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/group/properties/run_id",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": null,
+          "new": 128,
+          "fingerprint": "05a0404e9e169129125bd4ff2693cef0c332024ff118429a6e2d8d71771db06a"
+        }
+      ],
+      "reason": "The singleton run id of an experiment group is an experiment-run id, which the backend lets a client choose, so it is tagged customer_identifier and the identifier class requires a length bound. 128 matches the experiment-run id bound in experiment_create_request_schema.json and observability/execution_context_schema.json and sits above the 100-character experiment_runs.id column, so no stored run id can exceed it.",
+      "version": "Unreleased",
+      "pr": "pending (TraigentSchema, fix/experiment-group-field-content-classes)"
     }
   ]
 }

@@ -225,7 +225,9 @@
             "null"
           ],
           "minLength": 1,
-          "description": "A non-null singleton run id is required only when identity_state is 'unidentified'; the explicit 'identified' shape and the absent-identity_state legacy shape both permit run_id to be null or absent. The single run this singleton item represents, so every experiment is returned exactly once. Never empty: run_id is the singleton's entire identity and is also the final group-list tie-break term, so two singletons carrying an empty run_id would both collide on the cohort key AND on the tie-break, restoring the non-total ordering that makes a cursor walk return a run twice or skip it."
+          "description": "A non-null singleton run id is required only when identity_state is 'unidentified'; the explicit 'identified' shape and the absent-identity_state legacy shape both permit run_id to be null or absent. The single run this singleton item represents, so every experiment is returned exactly once. Never empty: run_id is the singleton's entire identity and is also the final group-list tie-break term, so two singletons carrying an empty run_id would both collide on the cohort key AND on the tie-break, restoring the non-total ordering that makes a cursor walk return a run twice or skip it.",
+          "x-content-class": "customer_identifier",
+          "maxLength": 128
         },
         "experiment_count": {
           "type": "integer",
@@ -751,7 +753,9 @@
         "experiment_run_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Source experiment run id."
+          "description": "Source experiment run id.",
+          "x-content-class": "customer_identifier",
+          "maxLength": 128
         },
         "experiment_id": {
           "type": "string",
@@ -765,8 +769,7 @@
           ],
           "minLength": 1,
           "description": "Human label for the source run when available; null when not set.",
-          "x-content-class": "customer_content",
-          "maxLength": 255
+          "x-content-class": "customer_content"
         },
         "trial_number": {
           "type": [
@@ -784,7 +787,7 @@
           "minLength": 1,
           "description": "Human name for the source run when available; null when not set.",
           "x-content-class": "customer_content",
-          "maxLength": 255
+          "maxLength": 512
         },
         "status": {
           "$ref": "../status_schema.json#/definitions/ConfigurationRunStatus"
@@ -815,15 +818,13 @@
           "type": "object",
           "description": "Full configuration object for this source configuration run.",
           "additionalProperties": true,
-          "x-content-class": "customer_content",
-          "maxProperties": 4096
+          "x-content-class": "customer_content"
         },
         "parameters": {
           "type": "object",
           "description": "Canonical display parameters for this source configuration run.",
           "additionalProperties": true,
-          "x-content-class": "customer_content",
-          "maxProperties": 4096
+          "x-content-class": "customer_content"
         },
         "measures": {
           "oneOf": [
@@ -1186,7 +1187,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 255
+            "maxLength": 255,
+            "x-content-class": "customer_identifier"
           },
           "description": "Restrict rows to these source experiment run ids. Bounded, and subject to the same non-disclosure rule as source_experiment_ids."
         },
@@ -1504,7 +1506,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 255
+            "maxLength": 255,
+            "x-content-class": "customer_identifier"
           }
         },
         "statuses": {

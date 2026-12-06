@@ -2093,6 +2093,60 @@ def test_surface_server_field_entry_passes_and_stale_entry_fails(
     assert any("stale CUSTOMER_SURFACE_SERVER_FIELDS" in w for w in stale.invalid)
 
 
+def test_surface_untagged_email_or_uri_string_fails(tmp_path: Path, monkeypatch) -> None:
+    for fmt in ("email", "uri", "hostname"):
+        schema = {"properties": {"contact": {"type": "string", "format": fmt}}}
+        result = _surface(tmp_path, monkeypatch, schema)
+        assert any("untagged customer text" in w and "contact" in w for w in result.invalid), fmt
+
+
+def test_surface_structural_formats_pass_untagged(tmp_path: Path, monkeypatch) -> None:
+    for fmt in ("date-time", "date", "uuid"):
+        schema = {"properties": {"at": {"type": "string", "format": fmt}}}
+        assert _surface(tmp_path, monkeypatch, schema).ok, fmt
+
+
+def test_surface_open_object_with_declared_properties_fails(tmp_path: Path, monkeypatch) -> None:
+    declared = {"properties": {"a": {"type": "string", "enum": ["x"]}}}
+    for extra in ({}, {"additionalProperties": True}):
+        schema = {"definitions": {"Env": {"type": "object", **declared, **extra}}}
+        result = _surface(tmp_path, monkeypatch, schema)
+        assert any("untagged customer text" in w and "Env" in w for w in result.invalid), extra
+
+
+def test_surface_closed_object_passes(tmp_path: Path, monkeypatch) -> None:
+    schema = {
+        "definitions": {
+            "Closed": {
+                "type": "object",
+                "properties": {"a": {"type": "string", "enum": ["x"]}},
+                "additionalProperties": False,
+            }
+        }
+    }
+    assert _surface(tmp_path, monkeypatch, schema).ok
+
+
+def test_surface_unbounded_content_entry_passes_and_stale_entry_fails(
+    tmp_path: Path, monkeypatch
+) -> None:
+    schema = {"properties": {"q": {"type": "string", "x-content-class": "customer_content"}}}
+    monkeypatch.setitem(
+        lint.CUSTOMER_SURFACE_UNBOUNDED_CONTENT, SURFACE_DOC, {"/properties/q": "r"}
+    )
+    ok = _surface(tmp_path, monkeypatch, schema)
+    assert ok.ok, ok.invalid
+    bounded = {
+        "properties": {
+            "q": {"type": "string", "maxLength": 5, "x-content-class": "customer_content"}
+        }
+    }
+    stale = _surface(tmp_path, monkeypatch, bounded)
+    assert any("UNBOUNDED_CONTENT" in w for w in stale.invalid)
+    ident = {"properties": {"q": {"type": "string", "x-content-class": "customer_identifier"}}}
+    assert not _surface(tmp_path, monkeypatch, ident).ok
+
+
 def test_surface_rejects_a_non_customer_class(tmp_path: Path, monkeypatch) -> None:
     schema = {"properties": {"x": {"type": "string", "maxLength": 3, "x-content-class": "digest"}}}
     result = _surface(tmp_path, monkeypatch, schema)
@@ -2126,3 +2180,15 @@ def test_experiment_group_document_is_audited_and_fully_covered() -> None:
     assert manifest[f"{base}/agent_name"] == "customer_content"
     assert manifest[f"{base}/dataset_label"] == "customer_content"
     assert manifest[f"{base}/agent_id"] == "customer_identifier"
+
+
+def test_experiment_run_ids_are_tagged_not_server_fields() -> None:
+    rel = "execution/experiment_group_schema.json"
+    server = lint.CUSTOMER_SURFACE_SERVER_FIELDS[rel]
+    assert not [p for p in server if "experiment_run" in p or p.endswith("/properties/run_id")]
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["classes"]
+    base = f"{rel}#/definitions"
+    assert manifest[f"{base}/GroupedConfigurationRun/properties/experiment_run_id"] == (
+        "customer_identifier"
+    )
+    assert manifest[f"{base}/ExperimentGroupOverview/properties/run_id"] == "customer_identifier"

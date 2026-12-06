@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -57,3 +58,18 @@ def test_trailing_newline_is_refused(name: str, suffix: str) -> None:
 def test_host_without_port_refuses_whitespace(host: str) -> None:
     with pytest.raises(ValueError):
         fod._host_and_port(host, None)
+
+
+@pytest.mark.parametrize("suffix", ["\n", "\r\n"], ids=["lf", "crlf"])
+@pytest.mark.parametrize("remote", ["host.example:org/repo", "host.example:org"])
+def test_scp_remote_without_user_refuses_trailing_newline(remote: str, suffix: str) -> None:
+    with pytest.raises(ValueError):
+        fod._split_remote(remote + suffix)
+
+
+def test_host_unicode_whitespace_behaves_as_before() -> None:
+    """The base pattern excluded no whitespace; only ASCII whitespace is newly refused."""
+    base = re.compile(r"(\[[0-9A-Fa-f:.]+\]|[^:/\[\]]+)(?::([0-9]{1,5}))?")
+    for host in ["host\u00a0name", "host\u2003name"]:
+        assert base.fullmatch(host) is not None
+        assert fod._host_and_port(host, None) == (host.lower(), None)

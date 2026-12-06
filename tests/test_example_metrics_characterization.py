@@ -108,7 +108,7 @@ def test_metric_limit_and_error_precedence(
     original = deepcopy(payload)
     expected = ["example_id: invalid format"]
     if count > 50:
-        expected.append(f"Too many metrics ({count}): max 50 allowed")
+        expected.append("Too many metrics: max 50 allowed")
     else:
         expected.extend(
             "metrics: value must be numeric or null, got str"
@@ -195,3 +195,8 @@ def test_error_text_never_echoes_client_values(validator: AnalyticsValidator) ->
     assert not found, "client value echoed"
     found = secret_key in msg
     assert not found, "client value echoed"
+    many = {"example_id": VALID_ID, "metrics": {f"m{i}": 1 for i in range(51)}}
+    msg = " ".join(validator.validate_example_metrics(many))
+    count_text = "(51)"
+    found = count_text in msg or "51" in msg
+    assert not found, "client-derived count echoed"

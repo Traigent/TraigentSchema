@@ -34,6 +34,8 @@ def _scrub(result: Any) -> Any:
     for message in result:
         if message.startswith("Invalid example_id format: "):
             message = "example_id: invalid format"
+        elif re.match(r"Too many metrics \(\d+\): max 50 allowed$", message):
+            message = "Too many metrics: max 50 allowed"
         elif re.match(r"Metric '.*' must be numeric or null, got ", message, re.S):
             message = "metrics: value must be numeric or null, got " + message.rsplit(
                 "got ", 1
@@ -168,4 +170,8 @@ def test_observable_metrics_dictionary_differential(mode: str) -> None:
     calls.clear()
     expected = observe(AnalyticsValidator(), payload, True)
     assert actual == expected
+    if mode == "oversize":
+        # The original called len() a second time only to format the count into its message.
+        assert calls == ["len", "len"]
+        calls.pop()
     assert actual_calls == calls

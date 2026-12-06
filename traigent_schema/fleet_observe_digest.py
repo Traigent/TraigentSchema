@@ -218,7 +218,7 @@ _ALLOWED_SCHEMES = {
 }
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 _PERCENT = re.compile(r"%([0-9A-Fa-f]{2})")
-_HOST_PORT = re.compile(r"(\[[0-9A-Fa-f:.]+\]|[^:/\[\]\s]+)(?::([0-9]{1,5}))?")
+_HOST_PORT = re.compile(r"(\[[0-9A-Fa-f:.]+\]|[^:/\[\] \t\r\n\f\v]+)(?::([0-9]{1,5}))?")
 _SCP = re.compile(r"(?:[^@/:]+@)?([^/:@]+):(?!//)(.*)")
 
 
@@ -244,6 +244,8 @@ def _split_remote(text: str) -> tuple[str | None, str, str]:
             authority = authority.rsplit("@", 1)[1]
     else:
         text = re.split(r"[?#]", text, maxsplit=1)[0]
+        if "\n" in text or "\r" in text:
+            raise ValueError(_ERR_REMOTE)
         scp = _SCP.fullmatch(text)
         first_slash = text.find("/")
         if scp and (first_slash == -1 or text.find(":") < first_slash):

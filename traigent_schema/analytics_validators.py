@@ -222,7 +222,7 @@ def _append_example_metric_errors(data: dict[str, Any], errors: list[str]) -> No
     elif not isinstance(data["metrics"], dict):
         errors.append("metrics must be a dict")
     elif len(data["metrics"]) > 50:
-        errors.append(f"Too many metrics ({len(data['metrics'])}): max 50 allowed")
+        errors.append("Too many metrics: max 50 allowed")
     else:
         # Validate each metric value is numeric or null
         for _, value in data["metrics"].items():

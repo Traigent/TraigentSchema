@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/irt_fit_accepted_response_schema.json",
   "title": "IrtFitAcceptedResponse",
-  "description": "Body of the 202 of POST /api/v1/analytics/experiments/{experiment_run_id}/fit-irt. The body is bare, not the success envelope.",
+  "description": "Body of the 202 of POST /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt. The body is bare, not the success envelope.",
   "type": "object",
   "additionalProperties": false,
   "required": [

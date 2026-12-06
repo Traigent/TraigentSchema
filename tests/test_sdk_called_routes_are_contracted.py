@@ -166,8 +166,8 @@ def test_v1_overview_declares_the_error_responses_its_siblings_do() -> None:
     # The evaluator-promotion operations are a separate route family with their own statuses
     # (201 on the POST, 422 for validation); exclude exactly those two method/path pairs.
     promotion = {
-        ("post", "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate"),
-        ("get", "/api/v1/analytics/runs/{run_id}/evaluator-promotion"),
+        ("post", "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate"),
+        ("get", "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"),
     }
     sibling_sets = [
         set(operation["responses"])

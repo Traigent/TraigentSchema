@@ -106,7 +106,7 @@ class AnalyticsValidator:
         elif not isinstance(data["example_id"], str):
             errors.append("example_id must be a string")
         elif not self.validate_example_id_format(data["example_id"]):
-            errors.append(f"Invalid example_id format: {data['example_id']}")
+            errors.append("example_id: invalid format")
 
         _append_example_metric_errors(data, errors)
 
@@ -225,10 +225,10 @@ def _append_example_metric_errors(data: dict[str, Any], errors: list[str]) -> No
         errors.append(f"Too many metrics ({len(data['metrics'])}): max 50 allowed")
     else:
         # Validate each metric value is numeric or null
-        for key, value in data["metrics"].items():
+        for _, value in data["metrics"].items():
             if value is not None and (
                 isinstance(value, bool) or not isinstance(value, (int, float))
             ):
                 errors.append(
-                    f"Metric '{key}' must be numeric or null, got {type(value).__name__}"
+                    f"metrics: value must be numeric or null, got {type(value).__name__}"
                 )

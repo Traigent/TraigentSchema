@@ -29,7 +29,10 @@ _CASES = {
     "algorithm_version": (_accepts(_V.validate_algorithm_version), "1.2.3"),
     "observed_at": (_accepts(fod.canonical_observed_at), "2026-01-02T03:04:05Z"),
     "digest": (_accepts(lambda v: fod._digest(v, "d")), "sha256:" + "a" * 64),
-    "scp_remote": (_accepts(lambda v: fod._split_remote(v)[0] is None), "git@host.example:org/repo"),
+    "scp_remote": (
+        _accepts(lambda v: fod._split_remote(v)[0] is None),
+        "git@host.example:org/repo",
+    ),
     "host_port": (_accepts(lambda v: fod._host_and_port(v, None)), "host.example:8080"),
 }
 
@@ -45,3 +48,12 @@ def test_valid_value_is_accepted(name: str) -> None:
 def test_trailing_newline_is_refused(name: str, suffix: str) -> None:
     check, value = _CASES[name]
     assert check(value + suffix) is False
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["host.example\n", "host.example\r\n", "host exa.mple", "host.example ", "\thost.example"],
+)
+def test_host_without_port_refuses_whitespace(host: str) -> None:
+    with pytest.raises(ValueError):
+        fod._host_and_port(host, None)

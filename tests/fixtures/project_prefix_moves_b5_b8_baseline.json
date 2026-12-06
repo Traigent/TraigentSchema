@@ -1,0 +1,947 @@
+{
+  "_note": "Declarations of the operations moved to /api/v1/projects/{project_id}/... as they were before the move, with unresolved refs; added_path_parameters holds the complete path-parameter declarations each move prepends.",
+  "operations": {
+    "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate": {
+      "post": {
+        "operationId": "evaluator_promotion.evaluate_evaluator_promotion",
+        "summary": "Compute and persist an advisory evaluator promotion decision for one run",
+        "description": "Compares a challenger evaluator against an incumbent on evaluator-independent anchor evidence and persists one append-only decision row. Advisory only: it never changes experiments, sessions, evaluator configs or optimization state. Requires the experiment WRITE grant, the experiment.write permission and the editor project role. Rate limited per principal as an expensive operation.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run to evaluate.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./evaluator_promotion_evaluate_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Decision computed and persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_promotion_evaluate_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AnalyticsMwBadRequestPostPersisting"
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsMwUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsMwForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsMwNotFound"
+          },
+          "409": {
+            "description": "Conflict: an idempotency conflict on a request with an Idempotency-Key (different payload, in progress, or key already used; Retry-After may be set), or a uniqueness violation (Duplicate entry).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./idempotency_middleware_error_schema.json"
+                    },
+                    {
+                      "$ref": "./db_duplicate_entry_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/AnalyticsMwPayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsMwUnprocessable"
+          },
+          "429": {
+            "description": "Too many requests: the shared rate limiter or this operation's dedicated limiter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "./evaluator_promotion_rate_limit_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsMwInternal"
+          },
+          "503": {
+            "$ref": "#/components/responses/AnalyticsMwUnavailablePost"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/runs/{run_id}/evaluator-promotion": {
+      "get": {
+        "operationId": "evaluator_promotion.list_evaluator_promotion_decisions",
+        "summary": "List the advisory evaluator promotion decisions recorded for one run",
+        "description": "Read-only history of the run's evaluator promotion decisions, newest first. Requires experiment read access and the viewer project role. Unknown query parameters are rejected.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run whose decisions are listed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of decisions to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decisions retrieved (possibly an empty list).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_promotion_decisions_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AnalyticsMwBadRequestGet"
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsMwUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsMwForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsMwNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/AnalyticsMwPayloadTooLarge"
+          },
+          "422": {
+            "description": "Validation failed: unknown query parameter or limit out of range, or an invalid tenant or project context. The error_code is context-specific (VALIDATION_ERROR for query validation).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/AnalyticsMwRateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsMwInternal"
+          },
+          "503": {
+            "$ref": "#/components/responses/AnalyticsMwUnavailableGet"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/compute": {
+      "post": {
+        "summary": "Start example scoring computation",
+        "operationId": "example_scoring.compute_example_scores",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Example scoring computation accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/features": {
+      "post": {
+        "summary": "Upload example-scoring features",
+        "operationId": "example_scoring.upload_example_features",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Features accepted successfully"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/jobs/{job_id}": {
+      "get": {
+        "summary": "Get scoring job status",
+        "operationId": "example_scoring.get_job_status",
+        "responses": {
+          "200": {
+            "description": "Scoring job retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./scoring_job_status_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
+      "get": {
+        "summary": "Get example scores",
+        "operationId": "example_scoring.get_example_scores",
+        "responses": {
+          "200": {
+            "description": "Example scores retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "./example_score_schema.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality": {
+      "get": {
+        "summary": "Get dataset quality summary",
+        "operationId": "example_scoring.get_dataset_quality",
+        "responses": {
+          "200": {
+            "description": "Dataset quality retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_quality_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice": {
+      "get": {
+        "summary": "Get dataset curation advice",
+        "operationId": "example_scoring.get_curation_advice",
+        "responses": {
+          "200": {
+            "description": "Curation advice retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./curation_advice_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/summary": {
+      "get": {
+        "summary": "Get example-scoring summary",
+        "operationId": "example_scoring.get_scoring_summary",
+        "responses": {
+          "200": {
+            "description": "Analytics summary retrieved successfully"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/guidance-plan": {
+      "post": {
+        "summary": "Request a GuidancePlan for a session",
+        "description": "Returns a deterministic, opaque GuidancePlan derived server-side from proprietary tuning signals. The response carries selection only: no signal names, values, or formulas.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The optimization session id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./guidance_plan_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "GuidancePlan issued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./guidance_plan_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request: the closed `{loc, type}` validation list with error_code VALIDATION_ERROR (no submitted value or client key is echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_loc_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Insufficient permissions."
+          },
+          "404": {
+            "description": "Session not found for the canonical tenant context."
+          },
+          "422": {
+            "description": "Write sent with no explicit project: send the `X-Project-Id` header or use a project-bound API key. Closed body, nothing from the request is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../projects/write_scope_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded."
+          },
+          "501": {
+            "description": "Guided generation feature is disabled."
+          },
+          "503": {
+            "description": "Guided generation is temporarily unavailable."
+          },
+          "500": {
+            "description": "Unhandled failure. The catch-all handler returns the closed `{success, error, code}` body with a fixed phrase; no exception text, no request id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/guidance-results": {
+      "post": {
+        "summary": "Submit content-free generation results for a GuidancePlan",
+        "description": "Reports per-seed generation counts and deterministic new-example ids for a previously issued plan. Carries no prompt text or example content. The plan_token is echoed back for verification.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The optimization session id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./guidance_result_submission_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Results accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accepted",
+                    "recorded"
+                  ],
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "recorded": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request: the closed `{loc, type}` validation list with error_code VALIDATION_ERROR (no submitted value or client key is echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_loc_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Insufficient permissions."
+          },
+          "404": {
+            "description": "Session not found for the canonical tenant context."
+          },
+          "409": {
+            "description": "plan_token invalid, expired, does not match the session, or results do not match the signed plan."
+          },
+          "422": {
+            "description": "Write sent with no explicit project: send the `X-Project-Id` header or use a project-bound API key. Closed body, nothing from the request is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../projects/write_scope_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded."
+          },
+          "501": {
+            "description": "Guided generation feature is disabled."
+          },
+          "500": {
+            "description": "Unhandled failure. The catch-all handler returns the closed `{success, error, code}` body with a fixed phrase; no exception text, no request id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/next-steps": {
+      "get": {
+        "summary": "Get experiment next-step recommendations",
+        "operationId": "next_steps.get_next_steps",
+        "responses": {
+          "200": {
+            "description": "Next-step recommendations retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./next_steps_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VARIANT_ASSIGNMENT_CONFLICT — this experiment run is durably assigned to the opposite rules-vs-policy treatment"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt": {
+      "post": {
+        "summary": "Record an idempotent execution receipt for an authoritative next-step decision",
+        "operationId": "next_steps.record_next_step_receipt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./next_steps_receipt_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt stored or idempotently replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./next_steps_receipt_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed receipt or outcome incompatible with the decision category"
+          },
+          "404": {
+            "description": "Experiment run or project-scoped decision not found"
+          },
+          "409": {
+            "description": "Attempt identifier conflicts with a different stored receipt"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/fit-irt": {
+      "post": {
+        "operationId": "next_steps.fit_irt_model",
+        "summary": "Submit an internal IRT fit job for an experiment run",
+        "description": "Submits an IRT fit job for the run and returns immediately; the job runs asynchronously. A 202 with submitted false returns the ID of the active scoring job already running for the run. Takes no request body. Requires the experiment.write permission, the editor project role and the empirical intelligence feature; a disabled feature answers 501.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "experiment_run_id",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run to fit.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Job accepted. submitted is true for a new job; false when the id points at an already-active scoring job for the run, which is not necessarily a fit job.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./irt_fit_accepted_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AnalyticsMwBadRequestPost"
+          },
+          "401": {
+            "$ref": "#/components/responses/AnalyticsMwUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AnalyticsMwForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AnalyticsMwNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/AnalyticsMwIdempotencyConflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/AnalyticsMwPayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/AnalyticsMwUnprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/AnalyticsMwRateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/AnalyticsMwInternal"
+          },
+          "501": {
+            "description": "The empirical intelligence feature is disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./feature_disabled_response_schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/AnalyticsMwUnavailablePost"
+          }
+        }
+      }
+    }
+  },
+  "added_path_parameters": {
+    "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/runs/{run_id}/evaluator-promotion": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/compute": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/features": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/jobs/{job_id}": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "job_id",
+          "in": "path",
+          "required": true,
+          "description": "Job identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/summary": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/sessions/{session_id}/guidance-plan": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Project identifier."
+        }
+      ]
+    },
+    "/api/v1/sessions/{session_id}/guidance-results": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Project identifier."
+        }
+      ]
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/next-steps": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/fit-irt": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "decision_id",
+          "in": "path",
+          "required": true,
+          "description": "Decision identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    }
+  }
+}

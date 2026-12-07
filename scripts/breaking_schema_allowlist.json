@@ -12426,6 +12426,23 @@
       "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
       "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/{experiment_id}/runs/post/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "9cd79e4474a4ee631c1673937d3ce989c4c2621e6df83f05e5c2b13149982f40"
+        }
+      ],
+      "reason": "The experiment-run create request body is closed: the server mints the run id, so the body admits neither id nor run_id at the top level or inside experiment_data, and declares exactly the fields the service accepts; any other key is refused. The 201 response declares its id as a uuid. Existing list and detail schemas keep a plain string id.",
+      "version": "Unreleased pending (TraigentSchema, run id minted by the server)",
+      "pr": "pending (TraigentSchema, not yet opened)"
     }
   ]
 }

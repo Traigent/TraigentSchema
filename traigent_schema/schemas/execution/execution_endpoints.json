@@ -553,20 +553,112 @@
       },
       "post": {
         "summary": "Create experiment run",
+        "description": "The server mints the run id; a request body never carries one (not at the top level and not inside experiment_data).",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "additionalProperties": false,
+                "required": [
+                  "experiment_data"
+                ],
+                "properties": {
+                  "experiment_data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "configurations"
+                    ],
+                    "properties": {
+                      "agent_id": {
+                        "type": "string"
+                      },
+                      "benchmark_id": {
+                        "type": "string"
+                      },
+                      "measures": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {}
+                      },
+                      "configurations": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "warm_start_from": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 512
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 4000
+                  },
+                  "warm_start_from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Experiment run created successfully"
+            "description": "Experiment run created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

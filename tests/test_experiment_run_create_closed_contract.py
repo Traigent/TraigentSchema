@@ -1,0 +1,102 @@
+"""The experiment-run create operation declares a closed request body.
+
+The server mints the run id: no id key is admitted at the top level or inside
+experiment_data, and the 201 response declares its id as a uuid. Assertions
+validate instances against the declared schemas rather than reading literals.
+"""
+
+from __future__ import annotations
+
+import copy
+import uuid
+
+import pytest
+from jsonschema import Draft7Validator, FormatChecker
+
+from tests._schema_refs import load_json
+from traigent_schema.utils import get_schemas_dir
+
+PATH = "/api/v1/experiment-runs/{experiment_id}/runs"
+
+
+def _post() -> dict:
+    doc = load_json(get_schemas_dir() / "execution" / "execution_endpoints.json")
+    return doc["paths"][PATH]["post"]
+
+
+def _validator(schema: dict) -> Draft7Validator:
+    return Draft7Validator(schema, format_checker=FormatChecker())
+
+
+def _request() -> Draft7Validator:
+    return _validator(_post()["requestBody"]["content"]["application/json"]["schema"])
+
+
+def _response() -> Draft7Validator:
+    return _validator(_post()["responses"]["201"]["content"]["application/json"]["schema"])
+
+
+def _valid_body() -> dict:
+    return {
+        "experiment_data": {
+            "agent_id": "agent-1",
+            "benchmark_id": "bench-1",
+            "measures": ["accuracy"],
+            "configurations": {"parameters": {"temperature": 0.2}},
+        }
+    }
+
+
+def test_minimal_valid_body_passes() -> None:
+    assert list(_request().iter_errors(_valid_body())) == []
+
+
+def test_body_with_optional_fields_passes() -> None:
+    body = _valid_body()
+    body.update(
+        {"name": "run", "description": "d", "metadata": {"k": 1}, "warm_start_from": None}
+    )
+    body["experiment_data"].update({"metadata": {"k": 1}, "warm_start_from": "exp-1"})
+    assert list(_request().iter_errors(body)) == []
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda b: b.__setitem__("id", str(uuid.uuid4())),
+        lambda b: b.__setitem__("run_id", str(uuid.uuid4())),
+        lambda b: b["experiment_data"].__setitem__("id", str(uuid.uuid4())),
+        lambda b: b["experiment_data"].__setitem__("run_id", str(uuid.uuid4())),
+    ],
+    ids=["top-id", "top-run_id", "experiment_data-id", "experiment_data-run_id"],
+)
+def test_each_id_placement_is_rejected(mutate) -> None:
+    body = copy.deepcopy(_valid_body())
+    mutate(body)
+    assert list(_request().iter_errors(body)), "an id key must be refused"
+
+
+def test_unknown_top_level_key_is_rejected() -> None:
+    body = _valid_body()
+    body["unexpected"] = 1
+    assert list(_request().iter_errors(body))
+
+
+def test_unknown_experiment_data_key_is_rejected() -> None:
+    body = _valid_body()
+    body["experiment_data"]["unexpected"] = 1
+    assert list(_request().iter_errors(body))
+
+
+def test_201_body_with_uuid_id_passes() -> None:
+    body = {"id": str(uuid.uuid4()), "status": "pending", "created_at": None}
+    assert list(_response().iter_errors(body)) == []
+
+
+def test_201_body_with_non_uuid_id_fails() -> None:
+    body = {"id": "run_1700000000_1_exp", "status": "pending"}
+    assert list(_response().iter_errors(body)), "non-uuid id must fail format checking"
+    # Control: without format checking the same instance passes, so the failure
+    # above comes from the declared uuid format.
+    schema = _post()["responses"]["201"]["content"]["application/json"]["schema"]
+    assert list(Draft7Validator(schema).iter_errors(body)) == []

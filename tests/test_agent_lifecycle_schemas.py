@@ -1967,7 +1967,7 @@ class TestLifecycleEndpointRegistration:
             endpoints = json.load(handle)
 
         next_steps_response = endpoints["paths"][
-            "/api/v1/analytics/experiments/{experiment_run_id}/next-steps"
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps"
         ]["get"]["responses"]["200"]
         assert (
             next_steps_response["content"]["application/json"]["schema"]["$ref"]
@@ -1975,7 +1975,7 @@ class TestLifecycleEndpointRegistration:
         )
 
         receipt = endpoints["paths"][
-            "/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
         ]["post"]
         assert (
             receipt["requestBody"]["content"]["application/json"]["schema"]["$ref"]
@@ -1987,7 +1987,7 @@ class TestLifecycleEndpointRegistration:
         )
 
         curation_response = endpoints["paths"][
-            "/api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice"
+            "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice"
         ]["get"]["responses"]["200"]
         assert (
             curation_response["content"]["application/json"]["schema"]["$ref"]

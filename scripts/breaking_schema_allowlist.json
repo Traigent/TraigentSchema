@@ -12426,6 +12426,31 @@
       "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
       "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/traces/graphs/{graph_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "98fd32bc8521a56064d56f0b12a10d182ba12f0b7e99699c848be2ba4472b0b1"
+        },
+        {
+          "pointer": "#/paths//api/v1/traces/{trace_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e23a5f7b47a9ef2cc9fcd1569b3d12b26ff8d38df9df1117978f30f5f53d2ee6"
+        }
+      ],
+      "reason": "Path moved to the project-scoped prefix: GET /api/v1/traces/{trace_id} and GET /api/v1/traces/graphs/{graph_id} are now declared at /api/v1/projects/{project_id}/traces/{trace_id} and /api/v1/projects/{project_id}/traces/graphs/{graph_id}; operation ids unchanged; project_id added as a path parameter; responses follow the served wire. The old paths are retired with no alias.",
+      "version": "Unreleased pending (TraigentSchema, project prefix: experiment-run and trace reads)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/790"
     }
   ]
 }

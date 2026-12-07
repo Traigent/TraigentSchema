@@ -59,7 +59,6 @@ generator_config_schema.json/properties/dataset_id/x-reference
 generator_config_schema.json/properties/eval_dataset_id/x-reference
 generator_config_schema.json/properties/evaluation_set_id/x-reference
 generator_config_schema.json/properties/model_parameters_id/x-reference
-report_payload_response_schema.json/properties/provenance/properties/run_id/x-reference
 report_request_schema.json/properties/data_sources/items/oneOf/0/properties/experiment_id/x-reference
 report_request_schema.json/properties/data_sources/items/oneOf/1/properties/experiment_id/x-reference
 report_request_schema.json/properties/data_sources/items/oneOf/1/properties/run_id/x-reference

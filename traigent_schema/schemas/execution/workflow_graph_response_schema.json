@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/workflow_graph_response_schema.json",
+  "title": "Workflow Graph Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/traces/graphs/{graph_id}: one workflow graph with its nodes, edges and loops. The *_truncated flags are true when the corresponding list was cut to the served size bound.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "experiment_id",
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "experiment_id": {
+          "type": "string"
+        },
+        "graph_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sdk_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": [
+            "object",
+            "array",
+            "null"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "loops": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        },
+        "nodes_truncated": {
+          "type": "boolean"
+        },
+        "edges_truncated": {
+          "type": "boolean"
+        },
+        "loops_truncated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

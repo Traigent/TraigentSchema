@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/results/report_module_status_response_schema.json",
   "title": "Report Module Status Response Schema",
-  "description": "Response schema for GET /api/v1/features/report-module-status. Returns a bare jsonify({state, schema_version}) (not success-envelope-wrapped). Intentionally not project-scoped — exposes only global rollout state and supported schema version, no project or run data.",
+  "description": "Response schema for GET /api/v1/features/report-module-status and GET /api/v1/projects/{project_id}/features/report-module-status. Returns a bare jsonify({state, schema_version}) (not success-envelope-wrapped). The answer does not depend on the project: it exposes only global rollout state and supported schema version, no project or run data.",
   "type": "object",
   "properties": {
     "state": {

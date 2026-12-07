@@ -190,6 +190,264 @@
           }
         }
       }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload": {
+      "get": {
+        "operationId": "project_experiment_runs_report.get_optimization_report_payload",
+        "summary": "Get report payload for an experiment run",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "The experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "schema_version",
+            "in": "query",
+            "required": false,
+            "description": "Requested report schema version.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reference_data_hash",
+            "in": "query",
+            "required": false,
+            "description": "Data hash of a previously fetched report, for staleness checking.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strict",
+            "in": "query",
+            "required": false,
+            "description": "Strict mode; combined with a mismatching schema_version the answer is 400.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report payload retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./report_payload_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error: strict mode with an unsupported schema_version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the caller lacks the experiment read permission, or the API key is not scoped to the project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller. An API key whose project header conflicts with the project in the path, when the server runs in reject mode, gets 404 RESOURCE_NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The report is withheld when its audit record cannot be stored (EXPORT_AUDIT_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error_code"
+                      ],
+                      "properties": {
+                        "error_code": {
+                          "const": "EXPORT_AUDIT_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "The report module feature is disabled for this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "error",
+                    "message",
+                    "error_code",
+                    "feature",
+                    "local_mode",
+                    "upgrade_message"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error_code": {
+                      "const": "FEATURE_DISABLED"
+                    },
+                    "feature": {
+                      "const": "report_module"
+                    },
+                    "local_mode": {
+                      "type": "boolean"
+                    },
+                    "upgrade_message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/features/report-module-status": {
+      "get": {
+        "operationId": "project_experiment_runs_report.get_report_module_status",
+        "summary": "Get report module availability",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report module status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./report_module_status_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the caller lacks the experiment read permission, or the API key is not scoped to the project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller. An API key whose project header conflicts with the project in the path, when the server runs in reject mode, gets 404 RESOURCE_NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -278,7 +278,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the caller lacks experiment read access, the API key is not scoped to the project or has no granted experiment resources, or the workspace is limited to optimization.",
+            "description": "Forbidden: the caller lacks the experiment read permission, or the API key is not scoped to the project.",
             "content": {
               "application/json": {
                 "schema": {
@@ -288,7 +288,7 @@
             }
           },
           "404": {
-            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller.",
+            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller. An API key whose project header conflicts with the project in the path, when the server runs in reject mode, gets 404 RESOURCE_NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -307,8 +307,73 @@
               }
             }
           },
+          "500": {
+            "description": "The report is withheld when its audit record cannot be stored (EXPORT_AUDIT_FAILED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error_code"
+                      ],
+                      "properties": {
+                        "error_code": {
+                          "const": "EXPORT_AUDIT_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "501": {
-            "description": "The report module feature is disabled for this deployment."
+            "description": "The report module feature is disabled for this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "error",
+                    "message",
+                    "error_code",
+                    "feature",
+                    "local_mode",
+                    "upgrade_message"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error_code": {
+                      "const": "FEATURE_DISABLED"
+                    },
+                    "feature": {
+                      "const": "report_module"
+                    },
+                    "local_mode": {
+                      "type": "boolean"
+                    },
+                    "upgrade_message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -352,7 +417,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the caller lacks experiment read access, the API key is not scoped to the project or has no granted experiment resources, or the workspace is limited to optimization.",
+            "description": "Forbidden: the caller lacks the experiment read permission, or the API key is not scoped to the project.",
             "content": {
               "application/json": {
                 "schema": {
@@ -362,7 +427,7 @@
             }
           },
           "404": {
-            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller.",
+            "description": "Closed 404: the project, or the addressed resource, is missing, foreign or not visible to the caller. An API key whose project header conflicts with the project in the path, when the server runs in reject mode, gets 404 RESOURCE_NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {

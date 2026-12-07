@@ -12450,7 +12450,7 @@
       ],
       "reason": "Path moved to the project-scoped prefix: GET /api/v1/traces/{trace_id} and GET /api/v1/traces/graphs/{graph_id} are now declared at /api/v1/projects/{project_id}/traces/{trace_id} and /api/v1/projects/{project_id}/traces/graphs/{graph_id}; operation ids unchanged; project_id added as a path parameter; responses follow the served wire. The old paths are retired with no alias.",
       "version": "Unreleased pending (TraigentSchema, project prefix: experiment-run and trace reads)",
-      "pr": "pending (TraigentSchema, not yet opened)"
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/790"
     }
   ]
 }

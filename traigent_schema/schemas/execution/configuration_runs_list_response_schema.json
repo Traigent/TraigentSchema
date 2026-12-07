@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/configuration_runs_list_response_schema.json",
   "title": "Experiment Run Configuration Runs Response",
-  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/configurations: one page of the configuration runs of one experiment run, with the page's pagination block.",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/configurations: one page of the configuration runs of one experiment run, with the page's pagination block. A row that could not be serialized is returned as an id and error marker, with a top-level warnings entry.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,71 +29,102 @@
         "items": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": true,
-            "required": [
-              "id",
-              "experiment_run_id",
-              "status",
-              "created_at",
-              "updated_at"
-            ],
-            "properties": {
-              "id": {
-                "type": "string"
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [
+                  "id",
+                  "experiment_run_id",
+                  "status",
+                  "created_at",
+                  "updated_at"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "experiment_run_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "updated_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "start_time": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "end_time": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "error_message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "experiment_parameters": {
+                    "type": "object"
+                  },
+                  "measures": {
+                    "type": [
+                      "object",
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "summary_stats": {
+                    "type": "object"
+                  },
+                  "score_summary": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
               },
-              "experiment_run_id": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string"
-              },
-              "created_at": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "updated_at": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "start_time": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "end_time": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "error_message": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "experiment_parameters": {
-                "type": "object"
-              },
-              "measures": {
-                "type": "object"
-              },
-              "metadata": {
-                "type": "object"
-              },
-              "summary_stats": {
-                "type": "object"
-              },
-              "score_summary": {
-                "type": "object"
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "error"
+                ],
+                "description": "A row that could not be serialized is returned as this marker so the page keeps its size.",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "const": "Failed to serialize configuration run"
+                  }
+                }
               }
-            }
+            ]
           }
         },
         "pagination": {
@@ -130,6 +161,37 @@
               "type": "integer",
               "minimum": 0
             }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "description": "Present when a row of the page could not be serialized: one warning, with that row returned as an id and error marker.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "field",
+          "message",
+          "action"
+        ],
+        "properties": {
+          "code": {
+            "const": "CONFIGURATION_RUN_SERIALIZATION_FAILED"
+          },
+          "field": {
+            "const": "data.items"
+          },
+          "action": {
+            "const": "dropped"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "^[0-9]+ configuration run\\(s\\) on this page could not be serialized and are returned as \\{id, error\\} markers\\.$"
           }
         }
       }

@@ -622,6 +622,21 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "snapshot_g1_required": {
+                    "type": "boolean",
+                    "description": "Opt in to a deferred snapshot certificate for this run. true is honoured only while certificate issuance is available; otherwise the request is refused."
+                  },
+                  "snapshot_g1_deadline_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "description": "Days allowed before the deferred certificate is due. Valid only together with snapshot_g1_required set to true; absent means 7."
+                  },
+                  "metadata_contract_version": {
+                    "type": "integer",
+                    "const": 1,
+                    "description": "Metadata contract version for tenants on the closed metadata contract; any other value is refused."
                   }
                 }
               }

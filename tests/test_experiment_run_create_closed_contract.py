@@ -61,6 +61,56 @@ def test_body_with_optional_fields_passes() -> None:
 
 
 @pytest.mark.parametrize(
+    "extra",
+    [
+        {"snapshot_g1_required": True},
+        {"snapshot_g1_required": False},
+        {"snapshot_g1_required": True, "snapshot_g1_deadline_days": 1},
+        {"snapshot_g1_required": True, "snapshot_g1_deadline_days": 30},
+        {"metadata_contract_version": 1},
+    ],
+    ids=["g1-true", "g1-false", "g1-deadline-min", "g1-deadline-max", "contract-version"],
+)
+def test_each_declared_top_level_field_validates(extra: dict) -> None:
+    body = _valid_body()
+    body.update(extra)
+    assert list(_request().iter_errors(body)) == []
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"snapshot_g1_required": "yes"},
+        {"snapshot_g1_deadline_days": 0},
+        {"snapshot_g1_deadline_days": 31},
+        {"snapshot_g1_deadline_days": True},
+        {"snapshot_g1_deadline_days": "7"},
+        {"metadata_contract_version": 2},
+    ],
+    ids=["g1-not-bool", "deadline-low", "deadline-high", "deadline-bool", "deadline-str", "version-2"],
+)
+def test_declared_top_level_fields_keep_their_constraints(extra: dict) -> None:
+    body = _valid_body()
+    body.update(extra)
+    assert list(_request().iter_errors(body))
+
+
+def test_top_level_properties_are_exactly_the_declared_set() -> None:
+    props = _post()["requestBody"]["content"]["application/json"]["schema"]["properties"]
+    assert set(props) == {
+        "experiment_data",
+        "metadata",
+        "name",
+        "description",
+        "warm_start_from",
+        "snapshot_g1_required",
+        "snapshot_g1_deadline_days",
+        "metadata_contract_version",
+    }
+    assert not {"id", "run_id"} & set(props)
+
+
+@pytest.mark.parametrize(
     "mutate",
     [
         lambda b: b.__setitem__("id", str(uuid.uuid4())),

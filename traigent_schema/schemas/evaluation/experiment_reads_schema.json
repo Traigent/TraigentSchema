@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/experiment_reads_schema.json",
   "title": "Experiment Read Contracts",
-  "description": "Shared definitions for the project-scoped experiment read operations of API revision Phase 3 slice 3.3 window 1b: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment, trace.get_experiment_graphs, project_core_metrics.get_experiment_trend and the cursor page of agent.get_agent_experiments. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. Numeric byte and cardinality budgets on these NEW canonical operations (maxItems, x-max-request-bytes, x-max-response-bytes) are new canonical-operation bounds that the backend window-1b cutover will enforce; they do not describe existing backend behaviour, and retained legacy operations carry none. These are the public contracts only: the platform-admin experiment statistics operation stays a backend-private contract and is not declared here.",
+  "description": "Shared definitions for the project-scoped experiment read operations: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment, trace.get_experiment_graphs, project_core_metrics.get_experiment_trend and the cursor page of agent.get_agent_experiments. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. These operations declare numeric byte and cardinality budgets (maxItems, x-max-request-bytes, x-max-response-bytes); retained legacy operations declare none.",
   "definitions": {
     "ExperimentRef": {
       "type": "string",
@@ -57,7 +57,7 @@
       "required": [
         "infrastructure"
       ],
-      "description": "Closed configurations projection of an experiment: infrastructure only. Tuned/fixed parameter bindings return as a closed projection with D8; not part of this window.",
+      "description": "Closed configurations projection of an experiment: infrastructure only. Tuned and fixed parameter bindings are not part of this projection.",
       "properties": {
         "infrastructure": {
           "$ref": "#/definitions/CanonicalInfrastructure"
@@ -105,9 +105,6 @@
         "scope": {
           "oneOf": [
             {
-              "type": "null"
-            },
-            {
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -127,6 +124,9 @@
                   "$ref": "#/definitions/TunedVariableScopeRef"
                 }
               }
+            },
+            {
+              "const": null
             }
           ]
         },
@@ -162,15 +162,23 @@
           ]
         },
         "weight": {
-          "type": [
-            "number",
-            "null"
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "const": null
+            }
           ]
         },
         "min_effect": {
-          "type": [
-            "number",
-            "null"
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "const": null
+            }
           ]
         }
       }
@@ -191,11 +199,15 @@
           "maximum": 100
         },
         "next_cursor": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 4096
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 4096
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "has_more": {
           "type": "boolean"
@@ -275,6 +287,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": true
         },
         "message": {
@@ -338,28 +351,68 @@
           "$ref": "#/definitions/ExperimentRef"
         },
         "name": {
-          "$ref": "./experiment_schema.json#/properties/name"
+          "type": "string",
+          "maxLength": 512,
+          "description": "Name of the experiment for identification"
         },
         "description": {
           "$ref": "./experiment_schema.json#/properties/description"
         },
         "configurations": {
-          "$ref": "#/definitions/CanonicalConfigurations"
+          "oneOf": [
+            {
+              "$ref": "#/definitions/CanonicalConfigurations"
+            },
+            {
+              "const": null
+            }
+          ],
+          "description": "The experiment configuration, always present in the read and possibly null. A present configuration always carries complete infrastructure settings (compute, memory and timeout)."
         },
         "status": {
           "$ref": "./experiment_schema.json#/properties/status"
         },
         "created_at": {
-          "$ref": "./experiment_schema.json#/properties/created_at"
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+          "maxLength": 64,
+          "description": "ISO 8601 timestamp of when this experiment was created"
         },
         "started_at": {
-          "$ref": "./experiment_schema.json#/properties/started_at"
+          "description": "ISO 8601 timestamp of when the experiment execution started",
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "completed_at": {
-          "$ref": "./experiment_schema.json#/properties/completed_at"
+          "description": "ISO 8601 timestamp of when the experiment execution completed",
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "updated_at": {
-          "$ref": "./experiment_schema.json#/properties/updated_at"
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+          "maxLength": 64,
+          "description": "ISO 8601 timestamp of the last modification to this experiment"
         },
         "configuration_runs_count": {
           "$ref": "./experiment_schema.json#/properties/configuration_runs_count"
@@ -379,14 +432,18 @@
           "description": "Opaque reference to the agent performing the evaluation. The raw agent id is never returned by canonical reads."
         },
         "experiment_run_ref": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "minLength": 47,
-          "maxLength": 47,
-          "pattern": "^experiment_run_[0-9a-f]{32}$",
-          "description": "Opaque reference to the latest experiment run, or null when there is none. The raw run id is never returned by canonical reads."
+          "description": "Opaque reference to the latest experiment run, or null when there is none. The raw run id is never returned by canonical reads.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 47,
+              "maxLength": 47,
+              "pattern": "^experiment_run_[0-9a-f]{32}$"
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "metrics": {
           "type": "array",
@@ -398,9 +455,6 @@
         "evaluation_set": {
           "oneOf": [
             {
-              "type": "null"
-            },
-            {
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -411,6 +465,9 @@
                   "$ref": "#/definitions/EvaluationSetDatasetRef"
                 }
               }
+            },
+            {
+              "const": null
             }
           ],
           "description": "The evaluation set of this experiment as an opaque dataset reference, or null when none is set. No raw dataset id, name or hydrated object is returned."
@@ -436,7 +493,7 @@
     "ExperimentGraphSummary": {
       "type": "object",
       "additionalProperties": false,
-      "description": "One workflow graph summary of an experiment as listed by experiment reference: hash, element counts and timestamps only. No raw graph id is returned in this window; the window that ships the graph read adds an opaque graph reference. Nodes, edges and loops are never listed. The historical experiment id is not returned. The count maxima are the stored-graph caps of the backend (500 nodes, 1000 edges, 100 loops).",
+      "description": "One workflow graph summary of an experiment as listed by experiment reference: hash, SDK version, element counts and timestamps only. The raw graph id and the historical experiment id are not returned. Nodes, edges and loops are never listed. Counts are at most 500 nodes, 1000 edges and 100 loops.",
       "required": [
         "graph_hash",
         "sdk_version",
@@ -448,19 +505,27 @@
       ],
       "properties": {
         "graph_hash": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 128
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "sdk_version": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 64,
-          "description": "SDK version that produced the graph; null when it was not recorded."
+          "description": "SDK version that produced the graph; null when it was not recorded.",
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "node_count": {
           "type": "integer",
@@ -478,18 +543,30 @@
           "maximum": 100
         },
         "created_at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "date-time"
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         },
         "updated_at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "date-time"
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         }
       }
     },
@@ -504,6 +581,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": true
         },
         "message": {
@@ -551,12 +629,17 @@
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "maxLength": 512,
+          "description": "Name of the experiment for identification"
         },
         "description": {
-          "type": [
-            "string",
-            "null"
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "const": null
+            }
           ]
         },
         "status": {
@@ -565,7 +648,7 @@
               "$ref": "../status_schema.json#/definitions/ExperimentStatus"
             },
             {
-              "type": "null"
+              "const": null
             }
           ]
         },
@@ -578,11 +661,17 @@
           "minimum": 0
         },
         "created_at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "date-time"
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+              "maxLength": 64
+            },
+            {
+              "const": null
+            }
+          ]
         }
       }
     },
@@ -598,6 +687,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": false
         },
         "message": {
@@ -636,6 +726,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": false
         },
         "message": {
@@ -670,6 +761,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": false
         },
         "message": {
@@ -704,6 +796,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": false
         },
         "message": {
@@ -738,6 +831,7 @@
       ],
       "properties": {
         "success": {
+          "type": "boolean",
           "const": false
         },
         "message": {

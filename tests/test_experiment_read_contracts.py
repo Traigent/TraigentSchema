@@ -308,7 +308,9 @@ def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
 
 
 def test_canonical_read_run_reference_is_opaque_and_exact() -> None:
-    prop = _canonical_read_definitions()["ExperimentRead"]["properties"]["experiment_run_ref"]
+    nullable = _canonical_read_definitions()["ExperimentRead"]["properties"]["experiment_run_ref"]
+    assert nullable["oneOf"][1] == {"const": None}
+    prop = nullable["oneOf"][0]
     assert prop["pattern"] == "^experiment_run_[0-9a-f]{32}$"
     assert prop["minLength"] == prop["maxLength"] == len("experiment_run_") + 32 == 47
     resource = {"experiment_ref": REF, "name": "n", "description": "d", "configurations": CFG,

@@ -114,6 +114,16 @@ def test_configurations_must_carry_infrastructure() -> None:
     assert list(_request().iter_errors(body))
 
 
+@pytest.mark.parametrize("value", [None, {}, [], "x", 0])
+def test_named_limit_infrastructure_value_is_not_typed_only_its_presence_is_required(
+    value: object,
+) -> None:
+    # The server checks only that the key exists, so a null (or any) value passes the schema.
+    body = _valid_body()
+    body["experiment_data"]["configurations"]["infrastructure"] = value
+    assert not list(_request().iter_errors(body))
+
+
 def test_benchmark_id_and_measures_keep_their_minimum_when_sent_in_experiment_data() -> None:
     body = _valid_body()
     body["experiment_data"]["measures"] = []

@@ -592,8 +592,7 @@
                         ],
                         "properties": {
                           "infrastructure": {
-                            "type": "object",
-                            "additionalProperties": true
+                            "description": "Must be present; the server checks only that the key exists, so any value (including null) passes this schema."
                           }
                         },
                         "additionalProperties": true
@@ -609,7 +608,7 @@
                         ]
                       }
                     },
-                    "description": "The server requires agent_id, benchmark_id and a non-empty measures list. Each may be sent here, inside this object's metadata, or inside the top-level metadata (the server lifts a missing one from there), so this schema does not mark them required: a body that carries none of the three anywhere is refused by the server. configurations must carry an infrastructure object. The server also checks, outside this schema, that the benchmark binding is valid and has examples."
+                    "description": "The server requires agent_id, benchmark_id and a non-empty measures list. Each may be sent here, inside this object's metadata, or inside the top-level metadata (the server lifts a missing one from there), so this schema does not mark them required: a body that carries none of the three anywhere is refused by the server. configurations must carry an infrastructure key (its value is not typed here). The server also checks, outside this schema, that the benchmark binding is valid and has examples."
                   },
                   "metadata": {
                     "type": "object",

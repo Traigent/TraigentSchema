@@ -183,6 +183,11 @@
       "paths_file": "./billing/spend_controls_endpoints.json"
     },
     {
+      "name": "Billing Admin Quota Overrides",
+      "description": "Platform-admin read and version-checked write of one account's quota overrides.",
+      "paths_file": "./billing/admin_quota_overrides_endpoints.json"
+    },
+    {
       "name": "Billing Wallet",
       "description": "Current backend tenant wallet routes.",
       "paths_file": "./billing/wallet_endpoints.json"

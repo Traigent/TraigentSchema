@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/admin_quota_overrides_response_schema.json",
+  "title": "Admin Tenant Quota Overrides Response",
+  "description": "200 body of GET and PATCH /api/v1/admin/tenants/{tenant_id}/quota-overrides. The PATCH response has the same shape as the GET response and is read after the change is committed. `version` is an opaque token that changes on every write of the tenant's quota overrides; it is null when the tenant has no override record yet. Send it back as `expected_version` to save without overwriting a newer change.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-privacy-classification": "billing_sensitive",
+  "required": ["success", "message", "data"],
+  "properties": {
+    "success": { "const": true },
+    "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "grandfather_limits",
+        "grandfather_expires_at",
+        "effective_limits",
+        "version"
+      ],
+      "properties": {
+        "tenant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grandfather_limits": { "$ref": "#/definitions/QuotaOverrideLimits" },
+        "grandfather_expires_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When the overrides stop applying (UTC). Null means they do not expire."
+        },
+        "effective_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The limit in force per resource right now: the plan limit raised by an active override. -1 means unlimited.",
+          "properties": {
+            "api_calls": { "type": ["number", "null"], "minimum": -1 },
+            "llm_tokens": { "type": ["number", "null"], "minimum": -1 },
+            "trials": { "type": ["number", "null"], "minimum": -1 },
+            "optimization_samples": { "type": ["number", "null"], "minimum": -1 },
+            "benchmarks": { "type": ["number", "null"], "minimum": -1 },
+            "observability_traces": { "type": ["number", "null"], "minimum": -1 },
+            "observability_events": { "type": ["number", "null"], "minimum": -1 },
+            "observability_bytes": { "type": ["number", "null"], "minimum": -1 }
+          }
+        },
+        "version": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Opaque concurrency token. Null when the tenant has no override record. Compare for equality only."
+        }
+      }
+    }
+  },
+  "definitions": {
+    "QuotaOverrideLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-resource limit overrides. A resource that is absent has no override. -1 means unlimited.",
+      "properties": {
+        "api_calls": { "type": "number", "minimum": -1 },
+        "llm_tokens": { "type": "number", "minimum": -1 },
+        "trials": { "type": "number", "minimum": -1 },
+        "optimization_samples": { "type": "number", "minimum": -1 },
+        "benchmarks": { "type": "number", "minimum": -1 },
+        "observability_traces": { "type": "number", "minimum": -1 },
+        "observability_events": { "type": "number", "minimum": -1 },
+        "observability_bytes": { "type": "number", "minimum": -1 }
+      }
+    }
+  }
+}

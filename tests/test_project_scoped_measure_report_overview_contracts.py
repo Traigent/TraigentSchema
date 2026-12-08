@@ -92,7 +92,8 @@ def test_each_moved_operation_equals_its_pre_move_operation() -> None:
         base = copy.deepcopy(entry["base_operation"])
         # the one added parameter is project_id; nothing else may differ
         params = head.get("parameters", [])
-        assert params and params[0] == PROJECT_ID, key
+        assert params, key
+        assert params[0] == PROJECT_ID, key
         head["parameters"] = params[1:]
         if not head["parameters"]:
             del head["parameters"]

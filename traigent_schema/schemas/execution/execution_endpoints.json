@@ -576,15 +576,26 @@
                         "type": "string"
                       },
                       "benchmark_id": {
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 1
                       },
                       "measures": {
                         "type": "array",
                         "minItems": 1,
-                        "items": {}
+                        "items": {},
+                        "description": "Non-empty list of measures; may be lifted from metadata (see above)."
                       },
                       "configurations": {
                         "type": "object",
+                        "required": [
+                          "infrastructure"
+                        ],
+                        "properties": {
+                          "infrastructure": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
                         "additionalProperties": true
                       },
                       "metadata": {
@@ -597,7 +608,8 @@
                           "null"
                         ]
                       }
-                    }
+                    },
+                    "description": "The server requires agent_id, benchmark_id and a non-empty measures list. Each may be sent here, inside this object's metadata, or inside the top-level metadata (the server lifts a missing one from there), so this schema does not mark them required: a body that carries none of the three anywhere is refused by the server. configurations must carry an infrastructure object. The server also checks, outside this schema, that the benchmark binding is valid and has examples."
                   },
                   "metadata": {
                     "type": "object",
@@ -631,12 +643,27 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 30,
-                    "description": "Days allowed before the deferred certificate is due. Valid only together with snapshot_g1_required set to true; absent means 7."
+                    "description": "Days allowed before the deferred certificate is due. Valid only together with snapshot_g1_required set to true (a body with this field and without that is refused); absent means 7."
                   },
                   "metadata_contract_version": {
                     "type": "integer",
                     "const": 1,
-                    "description": "Metadata contract version for tenants on the closed metadata contract; any other value is refused."
+                    "description": "Accepted only for workspaces that run on the closed metadata contract, where the server removes it after checking it equals 1. For every other workspace a body that carries this field is refused."
+                  }
+                },
+                "if": {
+                  "required": [
+                    "snapshot_g1_deadline_days"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "snapshot_g1_required"
+                  ],
+                  "properties": {
+                    "snapshot_g1_required": {
+                      "const": true
+                    }
                   }
                 }
               }

@@ -42,7 +42,7 @@ def _valid_body() -> dict:
             "agent_id": "agent-1",
             "benchmark_id": "bench-1",
             "measures": ["accuracy"],
-            "configurations": {"parameters": {"temperature": 0.2}},
+            "configurations": {"infrastructure": {}, "parameters": {"temperature": 0.2}},
         }
     }
 
@@ -86,13 +86,51 @@ def test_each_declared_top_level_field_validates(extra: dict) -> None:
         {"snapshot_g1_deadline_days": True},
         {"snapshot_g1_deadline_days": "7"},
         {"metadata_contract_version": 2},
+        {"snapshot_g1_deadline_days": 7},
+        {"snapshot_g1_required": False, "snapshot_g1_deadline_days": 7},
     ],
-    ids=["g1-not-bool", "deadline-low", "deadline-high", "deadline-bool", "deadline-str", "version-2"],
+    ids=[
+        "g1-not-bool",
+        "deadline-low",
+        "deadline-high",
+        "deadline-bool",
+        "deadline-str",
+        "version-2",
+        "deadline-without-required",
+        "deadline-with-required-false",
+    ],
 )
 def test_declared_top_level_fields_keep_their_constraints(extra: dict) -> None:
     body = _valid_body()
     body.update(extra)
     assert list(_request().iter_errors(body))
+
+
+def test_configurations_must_carry_infrastructure() -> None:
+    body = _valid_body()
+    del body["experiment_data"]["configurations"]["infrastructure"]
+    assert list(_request().iter_errors(body))
+    body["experiment_data"]["configurations"] = {}
+    assert list(_request().iter_errors(body))
+
+
+def test_benchmark_id_and_measures_keep_their_minimum_when_sent_in_experiment_data() -> None:
+    body = _valid_body()
+    body["experiment_data"]["measures"] = []
+    assert list(_request().iter_errors(body))
+    body = _valid_body()
+    body["experiment_data"]["benchmark_id"] = ""
+    assert list(_request().iter_errors(body))
+
+
+@pytest.mark.parametrize("key", ["agent_id", "benchmark_id", "measures"])
+def test_named_limit_lifted_keys_are_not_required_by_the_schema(key: str) -> None:
+    """The server lifts a missing agent_id, benchmark_id or measures from metadata, an alternative
+    this schema cannot state without a combinator; the description says so. Pinned so the limit is
+    visible: a body that omits the key passes the schema and is decided by the server."""
+    body = _valid_body()
+    del body["experiment_data"][key]
+    assert list(_request().iter_errors(body)) == []
 
 
 def test_top_level_properties_are_exactly_the_declared_set() -> None:

@@ -12426,6 +12426,31 @@
       "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
       "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/search/post/requestBody/content/application/json/schema/allOf/0/properties/agent_id",
+          "role": "request",
+          "subject": "maxLength",
+          "old": null,
+          "new": 255,
+          "fingerprint": "3d022b463e0b86e4d8f352a580ddc9b81f8e4da0a0383c3963cfc8bab089b048"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/search/post/requestBody/content/application/json/schema/allOf/0/properties/dataset_id",
+          "role": "request",
+          "subject": "maxLength",
+          "old": null,
+          "new": 255,
+          "fingerprint": "85fe37d11b2c8f9853e61c0d23c7defe5de639f1719173408652e95ff810033b"
+        }
+      ],
+      "reason": "Promotion of develop to main 2026-12-08: POST /api/v1/projects/{project_id}/experiment-groups/search caps the agent_id and dataset_id filters at maxLength 255 (previously unbounded), matching the identifier caps the backend already enforces; reviewed on develop in PR #775 (project-scoped contract batch 1).",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/775"
     }
   ]
 }

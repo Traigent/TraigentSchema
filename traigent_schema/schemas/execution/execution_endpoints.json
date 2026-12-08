@@ -582,7 +582,7 @@
                       "measures": {
                         "type": "array",
                         "minItems": 1,
-                        "items": {},
+                        "items": {"type": ["string", "object"]},
                         "description": "Non-empty list of measures; may be lifted from metadata (see above)."
                       },
                       "configurations": {

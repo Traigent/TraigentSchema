@@ -123,6 +123,23 @@ def test_benchmark_id_and_measures_keep_their_minimum_when_sent_in_experiment_da
     assert list(_request().iter_errors(body))
 
 
+def test_measures_items_are_strings_or_objects() -> None:
+    body = _valid_body()
+    body["experiment_data"]["measures"] = [42]
+    assert list(_request().iter_errors(body))
+    body["experiment_data"]["measures"] = ["acc", {"name": "x"}]
+    assert list(_request().iter_errors(body)) == []
+
+
+def test_named_limit_a_whole_number_float_deadline_passes_the_schema() -> None:
+    """In the JSON data model 7.0 is the integer 7, so the schema accepts it; a server that decodes
+    it to a float may still refuse it. Pinned so the limit is visible."""
+    body = _valid_body()
+    body["snapshot_g1_required"] = True
+    body["snapshot_g1_deadline_days"] = 7.0
+    assert list(_request().iter_errors(body)) == []
+
+
 @pytest.mark.parametrize("key", ["agent_id", "benchmark_id", "measures"])
 def test_named_limit_lifted_keys_are_not_required_by_the_schema(key: str) -> None:
     """The server lifts a missing agent_id, benchmark_id or measures from metadata, an alternative

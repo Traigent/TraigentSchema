@@ -12613,8 +12613,8 @@
         }
       ],
       "reason": "Deprecated root dataset operations removed: every operation under /api/v1/datasets in the datasets catalogue (list and create; read, update and delete one dataset; add, update and delete examples; upload and generate examples; add and delete files; and the earlier files and examples reads). The project-scoped operations under /api/v1/projects/{project_id}/datasets carry the same request and response bodies and replace them.",
-      "version": "Unreleased pending (TraigentSchema, remove deprecated root dataset entries)",
-      "pr": "pending (TraigentSchema, not yet opened)"
+      "version": "Unreleased",
+      "pr": "#802"
     }
   ]
 }

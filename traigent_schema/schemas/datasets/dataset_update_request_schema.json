@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/dataset_update_request_schema.json",
   "title": "Dataset Update Request",
-  "description": "Request body for PUT /api/v1/datasets/{dataset_id}. Same outer shape as dataset_create_request_schema.json (POST), but generator_config/evaluator_config reference the update-request contracts instead of the create-request ones: the update handler reads an existing generator_config/evaluator_config as a partial patch (fields default via .get() against the stored config), not a hard subscript against a brand-new object, so those two nested fields stay optional here.",
+  "description": "Request body for PUT /api/v1/projects/{project_id}/datasets/{dataset_id}. Same outer shape as dataset_create_request_schema.json (POST), but generator_config/evaluator_config reference the update-request contracts instead of the create-request ones: the update handler reads an existing generator_config/evaluator_config as a partial patch (fields default via .get() against the stored config), not a hard subscript against a brand-new object, so those two nested fields stay optional here.",
   "type": "object",
   "required": [
     "name",

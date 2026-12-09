@@ -46,7 +46,7 @@ def test_wrapped_detail_response_wraps_resource_in_envelope():
 
 DETAIL_GETS = {
     "agents/agents_endpoints.json": ["/api/v1/projects/{project_id}/agents/{agent_ref}"],
-    "datasets/datasets_endpoints.json": ["/api/v1/datasets/{dataset_id}"],
+    "datasets/datasets_endpoints.json": ["/api/v1/projects/{project_id}/datasets/{dataset_id}"],
     "execution/execution_endpoints.json": [
         "/api/v1/projects/{project_id}/experiments/{experiment_ref}",
         "/api/v1/experiment-runs/runs/{run_id}",

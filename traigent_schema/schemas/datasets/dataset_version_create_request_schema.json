@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_version_create_request_schema.json",
+  "title": "Dataset Version Create Request",
+  "description": "Request body for POST /api/v1/projects/{project_id}/datasets/{dataset_id}/versions. The request snapshots the dataset's current examples; the examples are never sent in the body. The server rejects a body that is not a JSON object, a missing, non-string, empty, over-long or NUL-containing version_label, a non-string, over-long or NUL-containing description, and a non-object metadata.",
+  "type": "object",
+  "required": [
+    "version_label"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "version_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[^\\u0000]*$",
+      "description": "Label for the version, unique per dataset."
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 10000,
+      "pattern": "^[^\\u0000]*$",
+      "description": "Optional free-text description of the version."
+    },
+    "metadata": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Optional free-form metadata stored with the version."
+    }
+  }
+}

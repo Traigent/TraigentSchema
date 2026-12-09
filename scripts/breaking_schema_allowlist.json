@@ -12426,6 +12426,57 @@
       "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
       "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bd61ab2155a24ec4b26dbb870b0d911219bf3db0ea5212a853b1cadc84acde81"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a4ad4f9d975624c2ecd0ea8b629a0e92be3d34c0e777c1d161e5cbf80ae0589"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
+    },
+    {
+      "file": "billing/admin_quota_overrides_update_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ae068170f9c44df132ba5e70f253ad7d63ea0cc8da2272746bc22f2d6e410132"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
     }
   ]
 }

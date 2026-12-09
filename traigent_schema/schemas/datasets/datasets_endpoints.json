@@ -128,26 +128,6 @@
       }
     },
     "/api/v1/datasets/{dataset_id}/examples": {
-      "get": {
-        "summary": "List examples in a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/examples. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset examples retrieved successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "summary": "Add example to a dataset",
         "deprecated": true,
@@ -453,43 +433,6 @@
       }
     },
     "/api/v1/datasets/{dataset_id}/files": {
-      "get": {
-        "summary": "List dataset files",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/files. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset files.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./dataset_files_response_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dataset not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "summary": "Add a file to a dataset",
         "deprecated": true,
@@ -817,7 +760,6 @@
         "operationId": "dataset.get_dataset_examples",
         "summary": "List examples in a dataset",
         "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/examples. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -1159,7 +1101,6 @@
         "operationId": "dataset.get_dataset_files",
         "summary": "List dataset files",
         "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/files. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

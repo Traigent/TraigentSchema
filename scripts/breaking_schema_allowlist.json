@@ -12494,6 +12494,31 @@
       "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
       "version": "Unreleased",
       "pr": "TBD-revert-793"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/examples/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "59101b205f4e9a26a353e53319b34b38af81951ebe04df2ba1a92e65ade59083"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/files/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "26a72796fb080cf737e504c453f8c8854f0185114b7e03f6bfff1b7885a0e233"
+        }
+      ],
+      "reason": "Deprecated root dataset reads removed: GET /api/v1/datasets/{dataset_id}/files and GET /api/v1/datasets/{dataset_id}/examples. The project-scoped addresses under /api/v1/projects/{project_id}/datasets/{dataset_id}/ replace them; the POST operations at the same root paths are unchanged.",
+      "version": "Unreleased pending (TraigentSchema, remove deprecated root dataset reads)",
+      "pr": "pending (TraigentSchema, not yet opened)"
     }
   ]
 }

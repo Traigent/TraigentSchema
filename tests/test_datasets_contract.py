@@ -71,7 +71,7 @@ def test_missing_dataset_routes_added():
     cat = _load("datasets_endpoints.json")
     paths = cat["paths"]
     assert "post" in paths["/api/v1/datasets/{dataset_id}/generate-examples"]
-    assert "get" in paths["/api/v1/datasets/{dataset_id}/files"]
+    assert "get" not in paths["/api/v1/datasets/{dataset_id}/files"]
     assert "post" in paths["/api/v1/datasets/{dataset_id}/files"]
     assert "delete" in paths["/api/v1/datasets/{dataset_id}/files/{file_id}"]
     ex_path = paths["/api/v1/datasets/{dataset_id}/examples/{example_id}"]
@@ -251,7 +251,17 @@ def _scoped_paths(suffix):
     return _load(name)["paths"]
 
 
-@pytest.mark.parametrize("method,suffix,op_id", _SCOPED_OPS)
+# The deprecated root GETs for files and examples were removed, so these two
+# project-scoped reads have no unscoped twin to mirror; they are asserted
+# separately in test_root_dataset_reads_removed_and_project_reads_asserted.
+_NO_ROOT_TWIN = {
+    ("get", "/{dataset_id}/examples"),
+    ("get", "/{dataset_id}/files"),
+}
+_MIRRORED_OPS = [r for r in _SCOPED_OPS if (r[0], r[1]) not in _NO_ROOT_TWIN]
+
+
+@pytest.mark.parametrize("method,suffix,op_id", _MIRRORED_OPS)
 def test_scoped_dataset_operation_mirrors_the_unscoped_one(method, suffix, op_id):
     import re
 
@@ -273,6 +283,19 @@ def test_scoped_dataset_operation_mirrors_the_unscoped_one(method, suffix, op_id
     for status, resp in old["responses"].items():
         if status != "429":
             assert new["responses"][status] == resp
+
+
+def test_root_dataset_reads_removed_and_project_reads_asserted():
+    paths = _load("datasets_endpoints.json")["paths"]
+    expected = {
+        "/{dataset_id}/examples": "dataset.get_dataset_examples",
+        "/{dataset_id}/files": "dataset.get_dataset_files",
+    }
+    for suffix, op_id in expected.items():
+        assert "get" not in paths["/api/v1/datasets" + suffix]
+        op = paths[_SCOPED + suffix]["get"]
+        assert op["operationId"] == op_id
+        assert op.get("x-asserted-against-backend") is not False
 
 
 _DEFERRED = [

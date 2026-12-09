@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/dataset_versions_by_root_response_schema.json",
   "title": "Dataset Versions By Root Response",
-  "description": "GET /api/v1/datasets/versions/by-root/{dataset_root}. Success envelope (response_handler.success_response): {success, message, data: {dataset_root, versions}}. Resolves a server-computed dataset_root (MultisetRootV1) to the caller's dataset versions whose stored identity has that root, newest first (TraigentBackend src/routes/dataset_version_routes.py get_dataset_versions_by_root). Each entry is exactly DatasetVersionV1 without content_snapshot; no content identity, per-example map or public_input_digest is carried here. A root matching no version the caller may read is 404, indistinguishable from an unknown root.",
+  "description": "GET /api/v1/datasets/versions/by-root/{dataset_root}. Success envelope: {success, message, data: {dataset_root, versions}}. Resolves a server-computed dataset_root (MultisetRootV1) to the caller's dataset versions whose stored identity has that root, newest first (TraigentBackend src/routes/dataset_version_routes.py get_dataset_versions_by_root). Each entry is exactly DatasetVersionV1 without content_snapshot; no content identity, per-example map or public_input_digest is carried here. A root matching no version the caller may read is 404, indistinguishable from an unknown root.",
   "version": "1.0.0",
   "definitions": {
     "DatasetVersionsByRootV1": {

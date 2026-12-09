@@ -336,7 +336,7 @@ class TestGuidanceEndpointWiring:
 
     def test_backend_contract_validates_guidance_plan_request(self, validator: SchemaValidator) -> None:
         errors = validator.validate_request(
-            "/api/v1/sessions/{session_id}/guidance-plan",
+            "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-plan",
             "POST",
             _load("guidance_plan_request_valid.json"),
         )
@@ -364,11 +364,11 @@ class TestGuidanceEndpointWiring:
                 "Cold-start generation feature is disabled.",
             ),
             (
-                "/api/v1/sessions/{session_id}/guidance-plan",
+                "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-plan",
                 "Guided generation feature is disabled.",
             ),
             (
-                "/api/v1/sessions/{session_id}/guidance-results",
+                "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-results",
                 "Guided generation feature is disabled.",
             ),
         ],
@@ -391,7 +391,7 @@ class TestGuidanceEndpointWiring:
         assert "no local scoring authority" in responses["422"]["description"]
 
     def test_guidance_results_not_found_and_conflict_responses_match_backend(self) -> None:
-        responses = self._responses("/api/v1/sessions/{session_id}/guidance-results")
+        responses = self._responses("/api/v1/projects/{project_id}/sessions/{session_id}/guidance-results")
 
         assert responses["404"]["description"] == "Session not found for the canonical tenant context."
         assert "plan_token invalid" in responses["409"]["description"]
@@ -401,7 +401,7 @@ class TestGuidanceEndpointWiring:
         self, validator: SchemaValidator
     ) -> None:
         errors = validator.validate_request(
-            "/api/v1/sessions/{session_id}/guidance-results",
+            "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-results",
             "POST",
             _load("guidance_result_submission_valid.json"),
         )

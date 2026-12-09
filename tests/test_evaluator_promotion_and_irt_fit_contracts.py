@@ -21,9 +21,9 @@ from traigent_schema.utils import get_schemas_dir
 S = get_schemas_dir()
 CATALOG = json.loads((S / "analytics" / "analytics_endpoints.json").read_text(encoding="utf-8"))
 
-EVALUATE = "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate"
-LIST = "/api/v1/analytics/runs/{run_id}/evaluator-promotion"
-FIT = "/api/v1/analytics/experiments/{experiment_run_id}/fit-irt"
+EVALUATE = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate"
+LIST = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"
+FIT = "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt"
 
 OPS = [
     ("post", EVALUATE, "evaluator_promotion.evaluate_evaluator_promotion"),

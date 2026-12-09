@@ -1614,7 +1614,7 @@ class TestAgentLifecycleCommonSchema:
     def test_record_comparable_single_subject_corpus_case_is_now_invalid_for_the_right_reason(
         self, validator
     ):
-        """Regression guard for the Terra-flagged defect: an earlier submission had
+        """Regression guard for reviewer-flagged defect: an earlier submission had
         this exact contract-named case backwards (in the valid bucket, with
         comparability_verdict=NOT_APPLICABLE). It must now be schema_invalid, and
         specifically because its comparability_verdict is COMPARABLE -- not because
@@ -1967,7 +1967,7 @@ class TestLifecycleEndpointRegistration:
             endpoints = json.load(handle)
 
         next_steps_response = endpoints["paths"][
-            "/api/v1/analytics/experiments/{experiment_run_id}/next-steps"
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps"
         ]["get"]["responses"]["200"]
         assert (
             next_steps_response["content"]["application/json"]["schema"]["$ref"]
@@ -1975,7 +1975,7 @@ class TestLifecycleEndpointRegistration:
         )
 
         receipt = endpoints["paths"][
-            "/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
         ]["post"]
         assert (
             receipt["requestBody"]["content"]["application/json"]["schema"]["$ref"]
@@ -1987,7 +1987,7 @@ class TestLifecycleEndpointRegistration:
         )
 
         curation_response = endpoints["paths"][
-            "/api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice"
+            "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice"
         ]["get"]["responses"]["200"]
         assert (
             curation_response["content"]["application/json"]["schema"]["$ref"]

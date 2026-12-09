@@ -68,11 +68,19 @@
         }
       }
     },
-    "/api/v1/sessions/{session_id}/guidance-plan": {
+    "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-plan": {
       "post": {
         "summary": "Request a GuidancePlan for a session",
         "description": "Returns a deterministic, opaque GuidancePlan derived server-side from proprietary tuning signals. The response carries selection only: no signal names, values, or formulas.",
+        "operationId": "guidance.create_guidance_plan",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128},
+            "description": "Project identifier."
+          },
           {
             "name": "session_id",
             "in": "path",
@@ -155,11 +163,19 @@
         }
       }
     },
-    "/api/v1/sessions/{session_id}/guidance-results": {
+    "/api/v1/projects/{project_id}/sessions/{session_id}/guidance-results": {
       "post": {
         "summary": "Submit content-free generation results for a GuidancePlan",
         "description": "Reports per-seed generation counts and deterministic new-example ids for a previously issued plan. Carries no prompt text or example content. The plan_token is echoed back for verification.",
+        "operationId": "guidance.submit_guidance_results",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128},
+            "description": "Project identifier."
+          },
           {
             "name": "session_id",
             "in": "path",

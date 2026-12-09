@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""C3-PR1c: the 33 unchanged analytics operations are declared once, with backend ids.
+"""The 33 unchanged analytics operations are declared once, with backend ids.
 
-The backend serves one blueprint (`src/routes/analytics_routes.py`) under three mounts
+The API serves one set of handlers under three mounts
 (`analytics`, `legacy_analytics`, `project_analytics`). Eleven of its operations keep their
 URL; each is declared on each mount at its existing method and path, and the
 `operationId` equals the backend register `op_id` (`<family>.<suffix>`).
@@ -45,10 +45,44 @@ SUFFIXES = {
     "get_project_export_job": "/export-jobs/{job_id}",
 }
 
+# The first six reads moved to the project-scoped canonical path on the "analytics" family and
+# kept their operation ids; the other five stay under the original mount.
+MOVED_TO_PROJECT_PATH = {
+    "get_project_analytics_summary",
+    "get_project_pricing_catalog",
+    "get_project_optimization_overview_dashboard",
+    "get_project_evaluator_quality_dashboard",
+    "get_project_usage_dashboard",
+    "get_project_observability_summary_dashboard",
+}
+PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
+
+# Five of the eleven project_analytics operations moved by prefix only, from the v1beta project
+# mount to PROJECT_PREFIX, keeping their operation ids and shapes; the other six (summary, pricing
+# catalog and the four dashboards) stay declared on the v1beta project mount.
+MOVED_PROJECT_ANALYTICS_V1 = {
+    "get_project_run_volume_trend",
+    "get_project_measure_distribution",
+    "export_project_fine_tuning_manifest",
+    "list_project_export_jobs",
+    "get_project_export_job",
+}
+
+
+def _path(family: str, suffix: str) -> str:
+    if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH:
+        prefix = PROJECT_PREFIX
+    elif family == "project_analytics" and suffix in MOVED_PROJECT_ANALYTICS_V1:
+        prefix = PROJECT_PREFIX
+    else:
+        prefix = FAMILIES[family]
+    return prefix + SUFFIXES[suffix]
+
+
 EXPECTED = sorted(
-    ("get", prefix + url, f"{family}.{suffix}")
-    for family, prefix in FAMILIES.items()
-    for suffix, url in SUFFIXES.items()
+    ("get", _path(family, suffix), f"{family}.{suffix}")
+    for family in FAMILIES
+    for suffix in SUFFIXES
 )
 
 # suffix -> response schema (envelope) stem
@@ -84,8 +118,7 @@ BOUNDS = {
     "export_project_fine_tuning_manifest": {"limit": (1, 5000, 1000)},
     "list_project_export_jobs": {"page": (1, None, 1), "per_page": (1, 100, 20)},
 }
-# handler not-found branches: analytics_routes.py (origin/develop) not_found_response at
-# :289 (experiment), :317 (measure), :320 (experiment), :422 (experiment), :543 (export job)
+# operations whose handlers return a resource not-found (experiment, measure or export job)
 RESOURCE_404 = {
     "get_project_run_volume_trend",
     "get_project_measure_distribution",
@@ -107,7 +140,7 @@ CATALOG = _load("analytics/analytics_endpoints.json")
 
 
 def _operation(family: str, suffix: str) -> dict:
-    return CATALOG["paths"][FAMILIES[family] + SUFFIXES[suffix]]["get"]
+    return CATALOG["paths"][_path(family, suffix)]["get"]
 
 
 def _all_cases():
@@ -162,16 +195,16 @@ def test_path_and_query_parameters_match_the_backend_query_models(family, suffix
     params = op["parameters"]
     path_names = {p["name"] for p in params if p["in"] == "path"}
     expected_path = set(PATH_PARAMS.get(suffix, set()))
-    if family == "project_analytics":
+    if "{project_id}" in _path(family, suffix):
         expected_path.add("project_id")
     assert path_names == expected_path
     assert all(p["required"] is True for p in params if p["in"] == "path")
-    assert ("{project_id}" in FAMILIES[family] + SUFFIXES[suffix]) == (
-        family == "project_analytics"
+    assert ("{project_id}" in _path(family, suffix)) == (
+        family == "project_analytics" or suffix in MOVED_TO_PROJECT_PATH and family == "analytics"
     )
     for p in params:
         if p["in"] == "path":
-            assert f"{{{p['name']}}}" in FAMILIES[family] + SUFFIXES[suffix]
+            assert f"{{{p['name']}}}" in _path(family, suffix)
 
     queries = {p["name"]: p for p in params if p["in"] == "query"}
     for name, (lo, hi, default) in BOUNDS.get(suffix, {}).items():
@@ -620,12 +653,12 @@ def test_fine_tuning_manifest_states_populated_empty_truncated_and_unrecorded_jo
 
 def test_planned_project_catalog_references_the_canonical_path_items():
     planned = _load("planned_projects_endpoints.json")["paths"]
-    prefix = FAMILIES["project_analytics"]
-    for suffix, url in SUFFIXES.items():
-        item = planned[prefix + url]
-        pointer = (prefix + url).replace("~", "~0").replace("/", "~1")
+    for suffix in SUFFIXES:
+        path = _path("project_analytics", suffix)
+        item = planned[path]
+        pointer = path.replace("~", "~0").replace("/", "~1")
         assert item == {"$ref": f"./analytics/analytics_endpoints.json#/paths/{pointer}"}
-        assert CATALOG["paths"][prefix + url]["get"]["operationId"] == f"project_analytics.{suffix}"
+        assert CATALOG["paths"][path]["get"]["operationId"] == f"project_analytics.{suffix}"
 
 
 def test_run_scoring_and_other_declarations_are_preserved():
@@ -635,8 +668,8 @@ def test_run_scoring_and_other_declarations_are_preserved():
         "/api/v1/analytics/runs/{run_id}/report",
         "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/director-evidence",
-        "/api/v1/analytics/example-scoring/{experiment_run_id}/compute",
-        "/api/v1/analytics/experiments/{experiment_run_id}/next-steps",
+        "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/compute",
+        "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
     ):
         assert path in paths
     # the two run operations are not part of the 33 on the other mounts
@@ -648,5 +681,5 @@ def test_run_scoring_and_other_declarations_are_preserved():
 
 def test_planned_contract_still_knows_the_project_analytics_routes_through_the_refs():
     known = SchemaValidator(contract="planned_projects")._known_endpoints
-    for suffix, url in SUFFIXES.items():
-        assert f"GET:{FAMILIES['project_analytics']}{url}" in known, suffix
+    for suffix in SUFFIXES:
+        assert f"GET:{_path('project_analytics', suffix)}" in known, suffix

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""C3 W11: experiment_run.compute_evaluator_quality on the canonical experiment-run URL."""
+"""experiment_run.compute_evaluator_quality on the canonical experiment-run URL."""
 
 from __future__ import annotations
 
@@ -225,7 +225,7 @@ def test_caller_controlled_ids_are_content_classified_not_system():
         system_ids(d, name)
 
 
-GET_PATH = "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality"
+GET_PATH = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality"
 GET_OP_ID = "project_analytics_runs.get_run_evaluator_quality"
 
 

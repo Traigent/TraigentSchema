@@ -471,8 +471,8 @@ def test_item7_director_evidence_route_is_contract_first() -> None:
 # ---------------------------------------------------------------------------
 
 # Inlined, not a file in the packet's edit boundary: the Director-vendored
-# envelope variant from ~/.claude/plans/2026-09-15-director-G1-artifacts/
-# director_evidence_response_schema.json, with an absolute $ref to the DTO.
+# envelope variant of the director evidence response schema, with an absolute
+# $ref to the DTO.
 VENDORED_ENVELOPE = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://schemas.traigent.ai/analytics/director_evidence_response_schema.json",

@@ -36,12 +36,12 @@ def validator() -> AnalyticsValidator:
         (
             {"example_id": "INVALID", "metrics": {"first": True, "second": "bad"}},
             [
-                "Invalid example_id format: INVALID",
-                "Metric 'first' must be numeric or null, got bool",
-                "Metric 'second' must be numeric or null, got str",
+                "example_id: invalid format",
+                "metrics: value must be numeric or null, got bool",
+                "metrics: value must be numeric or null, got str",
             ],
         ),
-        ({"example_id": "", "metrics": {}}, ["Invalid example_id format: "]),
+        ({"example_id": "", "metrics": {}}, ["example_id: invalid format"]),
         ({"example_id": VALID_ID, "metrics": {}}, []),
         ({"example_id": VALID_ID, "metrics": {"pending": None}}, []),
         ({"example_id": VALID_ID, "metrics": {"count": 1, "score": -1.25}}, []),
@@ -59,31 +59,34 @@ def validator() -> AnalyticsValidator:
         (
             {"example_id": VALID_ID, "metrics": {"a": False, "b": True}},
             [
-                "Metric 'a' must be numeric or null, got bool",
-                "Metric 'b' must be numeric or null, got bool",
+                "metrics: value must be numeric or null, got bool",
+                "metrics: value must be numeric or null, got bool",
             ],
         ),
         (
             {"example_id": VALID_ID, "metrics": {"decimal": Decimal("0.5")}},
-            ["Metric 'decimal' must be numeric or null, got Decimal"],
+            ["metrics: value must be numeric or null, got Decimal"],
         ),
         (
             {"example_id": VALID_ID, "metrics": {"fraction": Fraction(1, 2)}},
-            ["Metric 'fraction' must be numeric or null, got Fraction"],
+            ["metrics: value must be numeric or null, got Fraction"],
         ),
         (
             {"example_id": VALID_ID, "metrics": {"nested": {}, "items": []}},
             [
-                "Metric 'nested' must be numeric or null, got dict",
-                "Metric 'items' must be numeric or null, got list",
+                "metrics: value must be numeric or null, got dict",
+                "metrics: value must be numeric or null, got list",
             ],
         ),
         ({"example_id": VALID_ID, "metrics": {7: 0.5}, "extra": {"ignored": True}}, []),
         (
             {"example_id": VALID_ID, "metrics": {7: "bad"}},
-            ["Metric '7' must be numeric or null, got str"],
+            ["metrics: value must be numeric or null, got str"],
         ),
-        ({"example_id": "ex_abc12345_0\n", "metrics": {}}, []),
+        (
+            {"example_id": "ex_abc12345_0\n", "metrics": {}},
+            ["example_id: invalid format"],
+        ),
         ({"example_id": "ex_abc12345_١", "metrics": {}}, []),
     ],
 )
@@ -103,13 +106,13 @@ def test_metric_limit_and_error_precedence(
     metrics = {f"metric_{index}": "bad" for index in range(count)}
     payload = {"example_id": "bad", "metrics": metrics}
     original = deepcopy(payload)
-    expected = ["Invalid example_id format: bad"]
+    expected = ["example_id: invalid format"]
     if count > 50:
-        expected.append(f"Too many metrics ({count}): max 50 allowed")
+        expected.append("Too many metrics: max 50 allowed")
     else:
         expected.extend(
-            f"Metric 'metric_{index}' must be numeric or null, got str"
-            for index in range(count)
+            "metrics: value must be numeric or null, got str"
+            for _ in range(count)
         )
     assert validator.validate_example_metrics(payload) == expected
     assert payload == original
@@ -181,3 +184,19 @@ def test_example_id_override_exception_propagates_without_mutating_payload() -> 
         validator.validate_example_metrics(payload)
     assert caught.value is failure
     assert payload == original
+
+
+def test_error_text_never_echoes_client_values(validator: AnalyticsValidator) -> None:
+    secret_id = "Alice_has_diabetes"
+    secret_key = "Bob_salary_key"
+    payload = {"example_id": secret_id, "metrics": {secret_key: "x"}}
+    msg = " ".join(validator.validate_example_metrics(payload))
+    found = secret_id in msg
+    assert not found, "client value echoed"
+    found = secret_key in msg
+    assert not found, "client value echoed"
+    many = {"example_id": VALID_ID, "metrics": {f"m{i}": 1 for i in range(51)}}
+    msg = " ".join(validator.validate_example_metrics(many))
+    count_text = "(51)"
+    found = count_text in msg or "51" in msg
+    assert not found, "client-derived count echoed"

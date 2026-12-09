@@ -32,8 +32,8 @@
 # CI). If a require-spine-session gate is ever added, port BE's
 # scripts/ci/spine_preflight.py and wire it in here.
 #
-# SonarQube: `sonarqube-local.yml` runs only on push-to-main and workflow_dispatch,
-# so it produces NO pull-request check. The required static-analysis check on a PR
+# SonarQube: there is no self-hosted SonarQube workflow, so no such pull-request
+# check exists. The required static-analysis check on a PR
 # into main is `SonarCloud Code Analysis`; PRs into develop have no SonarCloud check
 # at all. This local scan approximates SonarCloud's verdict (see docs/LOCAL_CI_GATE.md).
 #   The gate runs it only for main-bound branches (release/*, hotfix/*, or a PR
@@ -328,7 +328,7 @@ fi
 # ── 6. SonarQube quality gate (main-bound only) ───────────────────────────
 # `SonarCloud Code Analysis` is a required check on main-targeting PRs and is not
 # required on develop, so this approximation runs for main-bound work only and
-# develop pushes stay fast. (`sonarqube-local.yml` itself is a post-merge main scan.)
+# develop pushes stay fast.
 if [[ "$MAIN_BOUND" == "1" ]] && ! skip sonar; then
   section "SonarQube quality gate (main-bound: $BRANCH)"
   have_creds=0

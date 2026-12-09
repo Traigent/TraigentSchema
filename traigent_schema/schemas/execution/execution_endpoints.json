@@ -553,20 +553,153 @@
       },
       "post": {
         "summary": "Create experiment run",
+        "description": "The server mints the run id; a request body never carries one (not at the top level and not inside experiment_data).",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "additionalProperties": false,
+                "required": [
+                  "experiment_data"
+                ],
+                "properties": {
+                  "experiment_data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "configurations"
+                    ],
+                    "properties": {
+                      "agent_id": {
+                        "type": "string"
+                      },
+                      "benchmark_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "measures": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {"type": ["string", "object"]},
+                        "description": "Non-empty list of measures; may be lifted from metadata (see above)."
+                      },
+                      "configurations": {
+                        "type": "object",
+                        "required": [
+                          "infrastructure"
+                        ],
+                        "properties": {
+                          "infrastructure": {
+                            "description": "Must be present; the server checks only that the key exists, so any value (including null) passes this schema."
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "warm_start_from": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "description": "The server requires agent_id, benchmark_id and a non-empty measures list. Each may be sent here, inside this object's metadata, or inside the top-level metadata (the server lifts a missing one from there), so this schema does not mark them required: a body that carries none of the three anywhere is refused by the server. configurations must carry an infrastructure key (its value is not typed here). The server also checks, outside this schema, that the benchmark binding is valid and has examples."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 512
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 4000
+                  },
+                  "warm_start_from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "snapshot_g1_required": {
+                    "type": "boolean",
+                    "description": "Opt in to a deferred snapshot certificate for this run. true is honoured only while certificate issuance is available; otherwise the request is refused."
+                  },
+                  "snapshot_g1_deadline_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "description": "Days allowed before the deferred certificate is due. Valid only together with snapshot_g1_required set to true (a body with this field and without that is refused); absent means 7."
+                  },
+                  "metadata_contract_version": {
+                    "type": "integer",
+                    "const": 1,
+                    "description": "Accepted only for workspaces that run on the closed metadata contract, where the server removes it after checking it equals 1. For every other workspace a body that carries this field is refused."
+                  }
+                },
+                "if": {
+                  "required": [
+                    "snapshot_g1_deadline_days"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "snapshot_g1_required"
+                  ],
+                  "properties": {
+                    "snapshot_g1_required": {
+                      "const": true
+                    }
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Experiment run created successfully"
+            "description": "Experiment run created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

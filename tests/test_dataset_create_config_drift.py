@@ -155,9 +155,9 @@ def test_dataset_update_put_keeps_partial_patch_semantics():
 
     POST /api/v1/projects/{project_id}/datasets (create) and PUT /api/v1/projects/{project_id}/datasets/{dataset_id}
     (update) per datasets_endpoints.json. The update handler
-    (src/dal/benchmark_dal.py) reads generator_config/evaluator_config as a
-    partial patch against an existing config via .get() -- only the
-    create-if-absent branch there hard-subscripts model_id/instructions --
+    (the server's dataset update handler) reads generator_config/evaluator_config as a
+    partial patch against an existing config via .get() -- only its
+    create-if-absent branch hard-subscripts model_id/instructions --
     so PUT must NOT inherit the create-request required[] this PR added.
     PUT now resolves to dataset_update_request_schema.json, whose nested
     generator_config/evaluator_config point at the *_update_request_schema.json

@@ -1356,11 +1356,9 @@
             "name": "include",
             "in": "query",
             "required": false,
+            "description": "Free-form string. The server accepts any value; only the value snapshot adds the version snapshot to the response, any other value returns the plain version.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "snapshot"
-              ]
+              "type": "string"
             }
           }
         ],

@@ -224,6 +224,22 @@ def test_period_start_must_carry_an_offset_when_format_is_checked(path):
     assert _errors(schema, _envelope(data), formats=True)
 
 
+@pytest.mark.parametrize("stamp", ["2026-12-01T00:00:00+00:00", "2026-12-01T00:00:00Z"])
+def test_utc_period_stamps_pass(stamp):
+    schema = _declared(PATHS[0], "responses", "200")
+    assert _errors(schema, _envelope(_usage(period_start=stamp)), formats=True) == []
+    assert _errors(schema, _envelope(_usage(period_end=stamp)), formats=True) == []
+
+
+@pytest.mark.parametrize(
+    "stamp", ["2026-12-01T01:00:00+01:00", "2026-12-01T00:00:00", "2026-12-01T00:00:00-05:00"]
+)
+def test_non_utc_or_offsetless_period_stamps_fail(stamp):
+    schema = _declared(PATHS[0], "responses", "200")
+    assert _errors(schema, _envelope(_usage(period_start=stamp)), formats=True)
+    assert _errors(schema, _envelope(_usage(period_end=stamp)), formats=True)
+
+
 @pytest.mark.parametrize("path", PATHS)
 def test_endpoint_file_still_declares_each_usage_response_ref(path):
     """Removing or repointing one of these refs in the endpoint file fails here, by name."""

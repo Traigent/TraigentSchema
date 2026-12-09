@@ -39,14 +39,16 @@
         "string",
         "null"
       ],
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "period_end": {
       "type": [
         "string",
         "null"
       ],
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "tier": {
       "type": "string",
@@ -97,11 +99,13 @@
         "properties": {
           "period_start": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "(Z|\\+00:00)$"
           },
           "period_end": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "(Z|\\+00:00)$"
           }
         }
       }

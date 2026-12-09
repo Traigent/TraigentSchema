@@ -1,0 +1,393 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/admin_quota_overrides_error_schema.json",
+  "title": "Admin Tenant Quota Overrides Error",
+  "description": "Closed error bodies of the quota-overrides operations. Each definition pins one `error_code` as a constant; the operations reference only the definitions for the codes they can return. No body repeats client-supplied keys, values or account ids.",
+  "x-privacy-classification": "billing_sensitive",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/AuthenticationRequired"
+    },
+    {
+      "$ref": "#/definitions/InvalidToken"
+    },
+    {
+      "$ref": "#/definitions/PlatformAdminRequired"
+    },
+    {
+      "$ref": "#/definitions/InsufficientRole"
+    },
+    {
+      "$ref": "#/definitions/SsoRequired"
+    },
+    {
+      "$ref": "#/definitions/TenantNotFound"
+    },
+    {
+      "$ref": "#/definitions/TenantPinMismatch"
+    },
+    {
+      "$ref": "#/definitions/QuotaOverridesStale"
+    },
+    {
+      "$ref": "#/definitions/ValidationError"
+    },
+    {
+      "$ref": "#/definitions/AuditWriteFailed"
+    },
+    {
+      "$ref": "#/definitions/TenantContextUnavailable"
+    }
+  ],
+  "definitions": {
+    "AuthenticationRequired": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "No valid credential was presented.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "AUTHENTICATION_REQUIRED"
+        }
+      }
+    },
+    "InvalidToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The credential is invalid or expired.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "INVALID_TOKEN"
+        }
+      }
+    },
+    "PlatformAdminRequired": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The caller is not a platform administrator.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "PLATFORM_ADMIN_REQUIRED"
+        }
+      }
+    },
+    "InsufficientRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The caller used an API key, which is refused for this operation.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required_roles"],
+          "properties": {
+            "required_roles": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+            }
+          }
+        },
+        "error_code": {
+          "const": "INSUFFICIENT_ROLE"
+        }
+      }
+    },
+    "SsoRequired": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The target account enforces single sign-on and the session was not an SSO session.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "SSO_REQUIRED"
+        }
+      }
+    },
+    "TenantNotFound": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "No such account.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "TENANT_NOT_FOUND"
+        }
+      }
+    },
+    "TenantPinMismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The deployment is pinned to a different account.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "TENANT_PIN_MISMATCH"
+        }
+      }
+    },
+    "QuotaOverridesStale": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "`expected_version` is not the current version; nothing was written.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "QUOTA_OVERRIDES_STALE"
+        }
+      }
+    },
+    "ValidationError": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The body is not valid JSON, does not match the request schema, or names a meter or limit that is not allowed. Nothing client-supplied is repeated.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "details": {
+          "type": "object",
+          "description": "Closed per-field messages built from declared field paths and fixed texts; never submitted keys or values.",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 240 }
+          }
+        },
+        "error_code": {
+          "const": "VALIDATION_ERROR"
+        }
+      }
+    },
+    "AuditWriteFailed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The required audit record could not be written, so nothing was changed.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "AUDIT_WRITE_FAILED"
+        }
+      }
+    },
+    "TenantContextUnavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The target account's sign-in policy could not be read; nothing was read or written.",
+      "required": [
+        "success",
+        "error",
+        "message",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Fixed text; never repeats client-supplied keys, values or ids."
+        },
+        "error_code": {
+          "const": "TENANT_CONTEXT_UNAVAILABLE"
+        }
+      }
+    }
+  }
+}

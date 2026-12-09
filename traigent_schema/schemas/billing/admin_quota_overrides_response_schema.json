@@ -26,21 +26,22 @@
         "grandfather_expires_at": {
           "type": ["string", "null"],
           "format": "date-time",
-          "description": "When the overrides stop applying (UTC). Null means they do not expire."
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?([Zz]|[+-]\\d{2}:\\d{2})$",
+          "description": "When the overrides stop applying, an RFC 3339 date-time with at most 6 fractional digits. Null means they do not expire."
         },
         "effective_limits": {
           "type": "object",
           "additionalProperties": false,
-          "description": "The limit in force per resource right now: the plan limit raised by an active override. -1 means unlimited.",
+          "description": "The limit in force per meter right now: the plan limit raised by an active override. -1 means unlimited. A meter with no limit in force is omitted; a value is never null.",
           "properties": {
-            "api_calls": { "type": ["number", "null"], "minimum": -1 },
-            "llm_tokens": { "type": ["number", "null"], "minimum": -1 },
-            "trials": { "type": ["number", "null"], "minimum": -1 },
-            "optimization_samples": { "type": ["number", "null"], "minimum": -1 },
-            "benchmarks": { "type": ["number", "null"], "minimum": -1 },
-            "observability_traces": { "type": ["number", "null"], "minimum": -1 },
-            "observability_events": { "type": ["number", "null"], "minimum": -1 },
-            "observability_bytes": { "type": ["number", "null"], "minimum": -1 }
+            "api_calls": { "type": "integer", "minimum": -1 },
+            "llm_tokens": { "type": "integer", "minimum": -1 },
+            "optimization_trials": { "type": "integer", "minimum": -1 },
+            "optimization_samples": { "type": "integer", "minimum": -1 },
+            "benchmarks": { "type": "integer", "minimum": -1 },
+            "observability_traces": { "type": "integer", "minimum": -1 },
+            "observability_events": { "type": "integer", "minimum": -1 },
+            "observability_bytes": { "type": "integer", "minimum": -1 }
           }
         },
         "version": {
@@ -56,16 +57,16 @@
     "QuotaOverrideLimits": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Per-resource limit overrides. A resource that is absent has no override. -1 means unlimited.",
+      "description": "Per-meter limit overrides, keyed by public meter name. A meter that is absent has no override. Each value is an integer; -1 means unlimited.",
       "properties": {
-        "api_calls": { "type": "number", "minimum": -1 },
-        "llm_tokens": { "type": "number", "minimum": -1 },
-        "trials": { "type": "number", "minimum": -1 },
-        "optimization_samples": { "type": "number", "minimum": -1 },
-        "benchmarks": { "type": "number", "minimum": -1 },
-        "observability_traces": { "type": "number", "minimum": -1 },
-        "observability_events": { "type": "number", "minimum": -1 },
-        "observability_bytes": { "type": "number", "minimum": -1 }
+        "api_calls": { "type": "integer", "minimum": -1 },
+        "llm_tokens": { "type": "integer", "minimum": -1 },
+        "optimization_trials": { "type": "integer", "minimum": -1 },
+        "optimization_samples": { "type": "integer", "minimum": -1 },
+        "benchmarks": { "type": "integer", "minimum": -1 },
+        "observability_traces": { "type": "integer", "minimum": -1 },
+        "observability_events": { "type": "integer", "minimum": -1 },
+        "observability_bytes": { "type": "integer", "minimum": -1 }
       }
     }
   }

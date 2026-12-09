@@ -40,17 +40,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/AuthenticationRequired"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/InvalidToken"
+                    }
+                  ]
                 }
               }
             }
           },
           "403": {
-            "description": "Caller is not a platform admin, or used an API key (API keys are refused). Fails closed.",
+            "description": "Caller is not a platform admin (PLATFORM_ADMIN_REQUIRED), used an API key (INSUFFICIENT_ROLE), or the target account enforces single sign-on and the session is not an SSO session (SSO_REQUIRED). Fails closed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/PlatformAdminRequired"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/InsufficientRole"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/SsoRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -60,17 +77,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantNotFound"
                 }
               }
             }
           },
           "409": {
-            "description": "The deployment is pinned to a different tenant (error_code TENANT_PIN_MISMATCH). Nothing was read.",
+            "description": "The deployment is pinned to a different tenant (TENANT_PIN_MISMATCH). Nothing was read.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantPinMismatch"
                 }
               }
             }
@@ -85,12 +102,12 @@
               }
             }
           },
-          "500": {
-            "description": "Internal error. For PATCH this includes AUDIT_WRITE_FAILED: the audit record could not be written, so nothing was changed.",
+          "503": {
+            "description": "The target account's sign-in policy could not be read (TENANT_CONTEXT_UNAVAILABLE). Nothing was read or written.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantContextUnavailable"
                 }
               }
             }
@@ -135,22 +152,12 @@
               }
             }
           },
-          "400": {
-            "description": "Body is not valid JSON.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
           "422": {
-            "description": "Body does not match the request schema, or a resource name or limit is not allowed. Closed: nothing client-supplied is repeated.",
+            "description": "Body is not valid JSON, does not match the request schema, or a meter name or limit is not allowed (VALIDATION_ERROR). Closed: nothing client-supplied is repeated.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/ValidationError"
                 }
               }
             }
@@ -160,17 +167,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/AuthenticationRequired"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/InvalidToken"
+                    }
+                  ]
                 }
               }
             }
           },
           "403": {
-            "description": "Caller is not a platform admin, or used an API key (API keys are refused). Fails closed.",
+            "description": "Caller is not a platform admin (PLATFORM_ADMIN_REQUIRED), used an API key (INSUFFICIENT_ROLE), or the target account enforces single sign-on and the session is not an SSO session (SSO_REQUIRED). Fails closed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/PlatformAdminRequired"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/InsufficientRole"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/SsoRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -180,17 +204,24 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantNotFound"
                 }
               }
             }
           },
           "409": {
-            "description": "The deployment is pinned to a different tenant (error_code TENANT_PIN_MISMATCH), or, for PATCH, `expected_version` is not the current version (error_code QUOTA_OVERRIDES_STALE). Nothing was written.",
+            "description": "The deployment is pinned to a different tenant (TENANT_PIN_MISMATCH)., or `expected_version` is not the current version (QUOTA_OVERRIDES_STALE). Nothing was written.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantPinMismatch"
+                    },
+                    {
+                      "$ref": "./admin_quota_overrides_error_schema.json#/definitions/QuotaOverridesStale"
+                    }
+                  ]
                 }
               }
             }
@@ -206,11 +237,21 @@
             }
           },
           "500": {
-            "description": "Internal error. For PATCH this includes AUDIT_WRITE_FAILED: the audit record could not be written, so nothing was changed.",
+            "description": "The audit record could not be written, so nothing was changed (AUDIT_WRITE_FAILED).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/AuditWriteFailed"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The target account's sign-in policy could not be read (TENANT_CONTEXT_UNAVAILABLE). Nothing was read or written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./admin_quota_overrides_error_schema.json#/definitions/TenantContextUnavailable"
                 }
               }
             }

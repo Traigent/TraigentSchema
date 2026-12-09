@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/billing/admin_quota_overrides_update_request_schema.json",
   "title": "Admin Tenant Quota Overrides Update Request",
-  "description": "PATCH /api/v1/admin/tenants/{tenant_id}/quota-overrides body. Platform-admin only. Two shapes. Replace: `grandfather_limits` becomes the tenant's whole override map (a resource not sent loses its override) together with `grandfather_expires_at`. Clear: `clear` true empties the map and the expiry. `expected_version` is the `version` the caller last read (null when the tenant had no override record); a different current version answers 409 QUOTA_OVERRIDES_STALE and changes nothing. Unknown fields and unknown resource names are refused with a closed 422 that does not repeat them. The enforcement mode is never changed by this operation.",
+  "description": "PATCH /api/v1/admin/tenants/{tenant_id}/quota-overrides body. Platform-admin only. Two shapes. Replace: `grandfather_limits` becomes the tenant's whole override map (a meter not sent loses its override) together with `grandfather_expires_at`. Clear: `clear` true empties the map and the expiry. `expected_version` is the `version` the caller last read (null when the tenant had no override record); a different current version answers 409 QUOTA_OVERRIDES_STALE and changes nothing. Meter names are public names (`optimization_trials`, never `trials`). Each limit is an integer >= -1 (-1 = unlimited). Unknown fields and unknown meter names are refused with a closed 422 that does not repeat them. The enforcement mode is never changed by this operation.",
   "x-privacy-classification": "billing_sensitive",
   "oneOf": [
     {
@@ -17,7 +17,8 @@
         "grandfather_expires_at": {
           "type": ["string", "null"],
           "format": "date-time",
-          "description": "When the overrides stop applying (ISO 8601). Null means they do not expire."
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?([Zz]|[+-]\\d{2}:\\d{2})$",
+          "description": "When the overrides stop applying: an RFC 3339 date-time with a UTC offset (Z or +/-hh:mm) and at most 6 fractional digits. Null means they do not expire."
         }
       }
     },

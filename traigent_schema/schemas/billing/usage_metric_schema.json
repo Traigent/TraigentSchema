@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/usage_metric_schema.json",
+  "title": "Usage Metric",
+  "description": "Current consumption of one metered metric for the caller's tenant, reported with the same limit, consumption, tier and billing period that decide whether the next request is admitted. `limit` is -1 (unlimited) or a number >= 0; an override can be fractional (the server emits the float, e.g. 25.5). `used` counts committed plus in-flight reserved units. The `benchmarks` capacity metric has no billing period, so both period fields are null; every other metric has dated period fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "metric": {
+      "$ref": "./usage_metric_name_schema.json"
+    },
+    "used": {
+      "type": "number",
+      "minimum": 0
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "const": -1
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ],
+      "description": "-1 means unlimited; any other value is a number >= 0. Fractional values are reported as numbers."
+    },
+    "percentage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Share of the limit consumed, capped at 100; 0 when the limit is unlimited."
+    },
+    "is_over_limit": {
+      "type": "boolean"
+    },
+    "period_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "period_end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "hobby",
+        "pro",
+        "enterprise",
+        "free",
+        "individual",
+        "team"
+      ],
+      "description": "Plan tier id of the subscription that governs the tenant. The closed set is the tier ids the service reports; `free`, `individual` and `team` are legacy ids that are still reported unchanged (billing_plan_schema.json lists `free` as a legacy id of `hobby`)."
+    }
+  },
+  "required": [
+    "metric",
+    "used",
+    "limit",
+    "percentage",
+    "is_over_limit",
+    "period_start",
+    "period_end",
+    "tier"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "metric": {
+            "const": "benchmarks"
+          }
+        },
+        "required": [
+          "metric"
+        ]
+      },
+      "then": {
+        "properties": {
+          "period_start": {
+            "type": "null"
+          },
+          "period_end": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  ]
+}

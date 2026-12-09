@@ -105,6 +105,16 @@
               }
             }
           },
+          "422": {
+            "description": "The metric is not one of the supported metrics. Closed error: the body never repeats the supplied value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./usage_unsupported_metric_error_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -120,12 +130,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
                 }
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "Metric to read. Defaults to optimization_trials.",
+            "schema": {
+              "$ref": "./usage_metric_name_schema.json"
+            }
+          }
+        ]
       }
     },
     "/api/v1/billing/usage/check": {
@@ -152,6 +180,16 @@
               }
             }
           },
+          "422": {
+            "description": "The metric is not one of the supported metrics. Closed error: the body never repeats the supplied value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./usage_unsupported_metric_error_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -167,12 +205,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
                 }
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "Metric to read. Defaults to optimization_trials.",
+            "schema": {
+              "$ref": "./usage_metric_name_schema.json"
+            }
+          }
+        ]
       }
     },
     "/api/v1/billing/enforcement-controls": {

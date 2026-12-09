@@ -6,180 +6,6 @@
     "description": "Canonical backend routes for dataset management."
   },
   "paths": {
-    "/api/v1/datasets": {
-      "get": {
-        "summary": "List datasets",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Datasets retrieved successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create dataset",
-        "deprecated": true,
-        "x-deprecated": "Use POST /api/v1/projects/{project_id}/datasets. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./dataset_create_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Dataset created successfully"
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}": {
-      "get": {
-        "summary": "Get dataset",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./dataset_detail_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update dataset",
-        "deprecated": true,
-        "x-deprecated": "Use PUT /api/v1/projects/{project_id}/datasets/{dataset_id}. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./dataset_update_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Dataset updated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete dataset",
-        "deprecated": true,
-        "x-deprecated": "Use DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}. Removal is unscheduled.",
-        "responses": {
-          "204": {
-            "description": "Dataset deleted successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/examples": {
-      "get": {
-        "summary": "List examples in a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/examples. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset examples retrieved successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Add example to a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use POST /api/v1/projects/{project_id}/datasets/{dataset_id}/examples. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Dataset example created successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/example-sets": {
       "get": {
         "summary": "List example sets (paginated)",
@@ -292,302 +118,11 @@
         }
       }
     },
-    "/api/v1/datasets/{dataset_id}/upload": {
-      "post": {
-        "summary": "Upload examples into a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use POST /api/v1/projects/{project_id}/datasets/{dataset_id}/upload. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset examples uploaded successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/examples/{example_id}": {
-      "delete": {
-        "summary": "Delete example from a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}. Removal is unscheduled.",
-        "responses": {
-          "204": {
-            "description": "Dataset example deleted successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update a dataset example",
-        "deprecated": true,
-        "x-deprecated": "Use PUT /api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./evaluation_set_schema.json#/definitions/EvaluationSetExample"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Example updated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./evaluation_set_schema.json#/definitions/EvaluationSetExample"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Example not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/generate-examples": {
-      "post": {
-        "summary": "Generate examples for a dataset (async)",
-        "deprecated": true,
-        "x-deprecated": "Use POST /api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./dataset_generate_examples_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Generation job accepted.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./generation_job_response_schema.json"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dataset not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/files": {
-      "get": {
-        "summary": "List dataset files",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/files. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "Dataset files.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./dataset_files_response_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dataset not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Add a file to a dataset",
-        "deprecated": true,
-        "x-deprecated": "Use POST /api/v1/projects/{project_id}/datasets/{dataset_id}/files. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true,
-                "description": "File metadata / upload payload."
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "File added.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./evaluation_set_schema.json#/definitions/EvaluationSetFile"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dataset not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/files/{file_id}": {
-      "delete": {
-        "summary": "Delete a dataset file",
-        "deprecated": true,
-        "x-deprecated": "Use DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}/files/{file_id}. Removal is unscheduled.",
-        "responses": {
-          "200": {
-            "description": "File deleted."
-          },
-          "404": {
-            "description": "File not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/projects/{project_id}/datasets": {
       "get": {
         "operationId": "dataset.get_datasets",
         "summary": "List datasets",
-        "description": "Project-scoped form of GET /api/v1/datasets. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -619,8 +154,7 @@
       "post": {
         "operationId": "dataset.create_dataset",
         "summary": "Create dataset",
-        "description": "Project-scoped form of POST /api/v1/datasets. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -671,8 +205,7 @@
       "get": {
         "operationId": "dataset.get_dataset",
         "summary": "Get dataset",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -720,8 +253,7 @@
       "put": {
         "operationId": "dataset.update_dataset",
         "summary": "Update dataset",
-        "description": "Project-scoped form of PUT /api/v1/datasets/{dataset_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -772,8 +304,7 @@
       "delete": {
         "operationId": "dataset.delete_dataset",
         "summary": "Delete dataset",
-        "description": "Project-scoped form of DELETE /api/v1/datasets/{dataset_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -816,8 +347,7 @@
       "get": {
         "operationId": "dataset.get_dataset_examples",
         "summary": "List examples in a dataset",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/examples. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -858,8 +388,7 @@
       "post": {
         "operationId": "dataset.add_dataset_examples",
         "summary": "Add example to a dataset",
-        "description": "Project-scoped form of POST /api/v1/datasets/{dataset_id}/examples. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -913,8 +442,7 @@
       "put": {
         "operationId": "dataset.update_dataset_example",
         "summary": "Update a dataset example",
-        "description": "Project-scoped form of PUT /api/v1/datasets/{dataset_id}/examples/{example_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1001,8 +529,7 @@
       "delete": {
         "operationId": "dataset.delete_dataset_example",
         "summary": "Delete example from a dataset",
-        "description": "Project-scoped form of DELETE /api/v1/datasets/{dataset_id}/examples/{example_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1054,8 +581,7 @@
       "post": {
         "operationId": "dataset.generate_dataset_examples",
         "summary": "Generate examples for a dataset (async)",
-        "description": "Project-scoped form of POST /api/v1/datasets/{dataset_id}/generate-examples. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1158,8 +684,7 @@
       "get": {
         "operationId": "dataset.get_dataset_files",
         "summary": "List dataset files",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/files. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1217,8 +742,7 @@
       "post": {
         "operationId": "dataset.upload_dataset_files",
         "summary": "Add a file to a dataset",
-        "description": "Project-scoped form of POST /api/v1/datasets/{dataset_id}/files. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1300,8 +824,7 @@
       "post": {
         "operationId": "dataset.upload_dataset_files_post",
         "summary": "Upload examples into a dataset",
-        "description": "Project-scoped form of POST /api/v1/datasets/{dataset_id}/upload. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1344,8 +867,7 @@
       "delete": {
         "operationId": "dataset.delete_dataset_file",
         "summary": "Delete a dataset file",
-        "description": "Project-scoped form of DELETE /api/v1/datasets/{dataset_id}/files/{file_id}. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "x-asserted-against-backend": false,
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1382,6 +904,547 @@
           },
           "404": {
             "description": "File not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/archive": {
+      "post": {
+        "operationId": "dataset.archive_dataset",
+        "summary": "Archive a dataset",
+        "description": "Archive a dataset: the row and its history are kept, it leaves the active capacity count and default listings, and its name is released for reuse. Idempotent. Requires project editor role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dataset archived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_detail_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive": {
+      "post": {
+        "operationId": "dataset.unarchive_dataset",
+        "summary": "Unarchive a dataset",
+        "description": "Reactivate an archived dataset. Active capacity is re-checked first and the request fails closed when the tenant is at its cap. Requires project editor role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dataset unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_detail_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An active dataset already uses this dataset's name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded, or the tenant is at its active dataset capacity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "../billing/quota_exceeded_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/generation-sessions/{session_id}/status": {
+      "get": {
+        "operationId": "dataset.get_dataset_generation_session_status",
+        "summary": "Get the status of a dataset generation session",
+        "description": "Status of one asynchronous example-generation session. Requires project viewer role and read access to the session's dataset. A session that does not resolve, or whose dataset the caller may not read, is answered 404. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the session belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generation session status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_generation_session_status_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Generation session not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions": {
+      "post": {
+        "operationId": "dataset_version.create_dataset_version",
+        "summary": "Create a dataset version",
+        "description": "Snapshot the dataset's current examples as an immutable, content-addressed version. Requires project editor role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./dataset_version_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dataset version created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_version_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid version_label, description or metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version label already exists for this dataset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dataset version storage is busy; retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "dataset_version.list_dataset_versions",
+        "summary": "List a dataset's versions",
+        "description": "One page of the dataset's versions, newest first (default 20 per page, maximum 100). Entries never carry content_snapshot. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of dataset versions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_version_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination parameter: page outside 1 to 1000000, or per_page outside 1 to 100.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}": {
+      "get": {
+        "operationId": "dataset_version.get_dataset_version",
+        "summary": "Get a dataset version",
+        "description": "One dataset version. content_snapshot is included only when the query parameter include=snapshot is passed. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "Free-form string. The server accepts any value; only the value snapshot adds the version snapshot to the response, any other value returns the plain version.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The dataset version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_version_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset or dataset version not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/snapshot": {
+      "get": {
+        "operationId": "dataset_version.get_dataset_version_snapshot",
+        "summary": "Get a dataset version's content snapshot",
+        "description": "The version's content_snapshot verbatim, for offline digest recomputation. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The version's content snapshot and digest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_version_snapshot_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset or dataset version not found.",
             "content": {
               "application/json": {
                 "schema": {

@@ -72,10 +72,6 @@ DELIBERATE_EXCEPTIONS = {
         "post",
         "/api/v1beta/annotation-queues/{queue_id}/items",
     ),
-    # A subscription quota breach answers 429 with billing/quota_exceeded_error_schema.json
-    # (and generate-examples also has a legacy limiter body with a top-level rate_limit):
-    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets"),
-    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets/{dataset_id}/generate-examples"),
     (
         "observability/observability_endpoints.json",
         "post",
@@ -100,6 +96,7 @@ _RL = "../rate_limit_info_schema.json"
 _QUOTA = "../billing/quota_exceeded_error_schema.json"
 ANYOF_429 = {
     ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets"): [_RL, _QUOTA],
+    ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive"): [_RL, _QUOTA],
     (
         "datasets/datasets_endpoints.json",
         "post",

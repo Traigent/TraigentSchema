@@ -967,7 +967,7 @@ class TestDatasetContracts:
         payload["generator_config"]["model_id"] = "gpt-4o-mini"
         payload["evaluator_config"]["model_id"] = "gpt-4o"
         errors = validator.validate_request(
-            "/api/v1/datasets",
+            "/api/v1/projects/p-1/datasets",
             "POST",
             payload,
         )
@@ -976,7 +976,7 @@ class TestDatasetContracts:
     def test_dataset_create_request_reports_schema_errors_not_ref_failures(self, validator):
         payload = self._valid_dataset_payload()
         payload["agent_type"] = "not-a-real-agent-type"
-        errors = validator.validate_request("/api/v1/datasets", "POST", payload)
+        errors = validator.validate_request("/api/v1/projects/p-1/datasets", "POST", payload)
         assert errors
         assert not any("Unresolvable" in error or "Validation error:" in error for error in errors)
         assert any("agent_type" in error for error in errors)

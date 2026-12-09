@@ -1,0 +1,1 @@
+- **Deprecated root dataset read operations removed.** `GET /api/v1/datasets/{dataset_id}/files` and `GET /api/v1/datasets/{dataset_id}/examples` are removed from the datasets endpoint catalogue, together with every other operation under `/api/v1/datasets` (see the next entry). The project-scoped addresses replace them.

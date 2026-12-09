@@ -12494,6 +12494,127 @@
       "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
       "version": "Unreleased",
       "pr": "TBD-revert-793"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b009dcfd1884e27ce4a86e3b3fa19454d54f0b8abcb31fb56cda20cc753d0956"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cea64bbf4d8699874ae5a49591ba111a82bda5bceea35017e25895a7d3622718"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e5936f852c1fcf95049e6d4871dd304bbf19d1c3804007ea89cdbc69d6f4cff5"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/examples/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "59101b205f4e9a26a353e53319b34b38af81951ebe04df2ba1a92e65ade59083"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/examples/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e30983bace890a2dc7a4270fd0607fae2caad6b8f7324c7ac450dede3733db76"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/examples/{example_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "42f232d7194d0cb1d632112f7f82653dcb30383b241cbd649d909d7d3f9c684f"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/examples/{example_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c3e2fc56b174be93bd94d36d76b8c98d45324f6069f77f410d3f37dcb2ac0d8c"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/files/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "26a72796fb080cf737e504c453f8c8854f0185114b7e03f6bfff1b7885a0e233"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/files/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a68902c760f340e1913846b18246328a0328688d150252d84d26b6094a9b7174"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/files/{file_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f64dacef6a08c5506efb99346e4a771f5c829723b4e70ab4b4fe78cf7fc19f2e"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/generate-examples/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e38e81cc397f41bd64396b2a2956a22a76107a7a499b99bee6471894f5cba0a5"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2d7ddb06c835bf860ace0f8215bcdae31504f82d7da686c02d3f15862caddb10"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "71a6c20c195bb193d08fdc8204e6b02afbc1c052651687e14c86dd711f542143"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/upload/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fdeaca16be38e90646688cf7922f2ba747bc9a64f9bf8f5f0d78f7800fd41fcb"
+        }
+      ],
+      "reason": "Deprecated root dataset operations removed: every operation under /api/v1/datasets in the datasets catalogue (list and create; read, update and delete one dataset; add, update and delete examples; upload and generate examples; add and delete files; and the earlier files and examples reads). The project-scoped operations under /api/v1/projects/{project_id}/datasets carry the same request and response bodies and replace them.",
+      "version": "Unreleased",
+      "pr": "#802"
     }
   ]
 }

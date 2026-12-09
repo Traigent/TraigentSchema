@@ -56,6 +56,6 @@ def test_maxlength_bounds_are_generous_enough_for_common_payloads():
     # a realistic login + a long-ish dataset description still validate
     assert v.validate_request("/api/v1/auth/login", "POST",
                               {"email": "u@example.test", "password": "p" * 64}) == []
-    assert v.validate_request("/api/v1/datasets", "POST",
+    assert v.validate_request("/api/v1/projects/p-1/datasets", "POST",
                               {"name": "ds", "type": "input-output", "label": "L",
                                "description": "x" * 2000}) == []

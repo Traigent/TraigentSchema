@@ -57,7 +57,7 @@ def test_backend_shaped_dataset_create_configs_validate_without_resource_ids():
     assert "model_parameters_id" not in payload["generator_config"]
     assert "id" not in payload["evaluator_config"]
     assert "model_parameters_id" not in payload["evaluator_config"]
-    assert validator.validate_request("/api/v1/datasets", "POST", payload) == []
+    assert validator.validate_request("/api/v1/projects/p-1/datasets", "POST", payload) == []
 
 
 def test_resource_shaped_dataset_create_configs_still_validate():
@@ -84,7 +84,7 @@ def test_resource_shaped_dataset_create_configs_still_validate():
         },
     }
 
-    assert validator.validate_request("/api/v1/datasets", "POST", payload) == []
+    assert validator.validate_request("/api/v1/projects/p-1/datasets", "POST", payload) == []
 
 
 def test_generator_and_evaluator_config_require_model_id_and_instructions():
@@ -102,7 +102,7 @@ def test_generator_and_evaluator_config_require_model_id_and_instructions():
         **base_payload,
         "generator_config": {"instructions": "Generate support examples."},
     }
-    errors = validator.validate_request("/api/v1/datasets", "POST", missing_model_id)
+    errors = validator.validate_request("/api/v1/projects/p-1/datasets", "POST", missing_model_id)
     assert errors, "expected a validation error when generator_config omits model_id"
     assert any("model_id" in str(e) for e in errors)
 
@@ -110,7 +110,7 @@ def test_generator_and_evaluator_config_require_model_id_and_instructions():
         **base_payload,
         "evaluator_config": {"model_id": "gpt-4o"},
     }
-    errors = validator.validate_request("/api/v1/datasets", "POST", missing_instructions)
+    errors = validator.validate_request("/api/v1/projects/p-1/datasets", "POST", missing_instructions)
     assert errors, "expected a validation error when evaluator_config omits instructions"
     assert any("instructions" in str(e) for e in errors)
 
@@ -153,11 +153,11 @@ def test_resource_config_schemas_remain_strict_and_canonical():
 def test_dataset_update_put_keeps_partial_patch_semantics():
     """Round-2 review fix: dataset_create_request_schema.json is $ref'd by BOTH
 
-    POST /api/v1/datasets (create) and PUT /api/v1/datasets/{dataset_id}
+    POST /api/v1/projects/{project_id}/datasets (create) and PUT /api/v1/projects/{project_id}/datasets/{dataset_id}
     (update) per datasets_endpoints.json. The update handler
-    (src/dal/benchmark_dal.py) reads generator_config/evaluator_config as a
-    partial patch against an existing config via .get() -- only the
-    create-if-absent branch there hard-subscripts model_id/instructions --
+    (the server's dataset update handler) reads generator_config/evaluator_config as a
+    partial patch against an existing config via .get() -- only its
+    create-if-absent branch hard-subscripts model_id/instructions --
     so PUT must NOT inherit the create-request required[] this PR added.
     PUT now resolves to dataset_update_request_schema.json, whose nested
     generator_config/evaluator_config point at the *_update_request_schema.json
@@ -175,17 +175,17 @@ def test_dataset_update_put_keeps_partial_patch_semantics():
     }
 
     assert (
-        validator.validate_request("/api/v1/datasets/{dataset_id}", "PUT", partial_patch_payload)
+        validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PUT", partial_patch_payload)
         == []
     ), "PUT must accept a generator_config/evaluator_config partial patch"
 
     # The same payload on POST (create) must still be rejected: create has no
     # existing config to patch against, so model_id/instructions are required.
-    create_errors = validator.validate_request("/api/v1/datasets", "POST", partial_patch_payload)
+    create_errors = validator.validate_request("/api/v1/projects/p-1/datasets", "POST", partial_patch_payload)
     assert create_errors, "POST must still require model_id/instructions"
 
     endpoints = _load("datasets_endpoints.json")
-    put_ref = endpoints["paths"]["/api/v1/datasets/{dataset_id}"]["put"]["requestBody"]["content"][
+    put_ref = endpoints["paths"]["/api/v1/projects/{project_id}/datasets/{dataset_id}"]["put"]["requestBody"]["content"][
         "application/json"
     ]["schema"]["$ref"]
     assert put_ref == "./dataset_update_request_schema.json"
@@ -274,7 +274,7 @@ def test_dataset_update_put_still_type_checks_partial_patch_fields(config_key):
     validator = SchemaValidator(contract="backend")
     bad_payload = {**_base_dataset_payload(), config_key: {"model_id": 123}}
 
-    errors = validator.validate_request("/api/v1/datasets/{dataset_id}", "PUT", bad_payload)
+    errors = validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PUT", bad_payload)
 
     assert errors, f"PUT must reject a non-string {config_key}.model_id"
     assert any("model_id" in str(error) or "123" in str(error) for error in errors)

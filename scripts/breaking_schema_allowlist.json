@@ -12443,6 +12443,57 @@
       "reason": "The experiment-run create request body is closed: the server mints the run id, so the body admits neither id nor run_id at the top level or inside experiment_data, and declares exactly the fields the service accepts; any other key is refused. The 201 response declares its id as a uuid. Existing list and detail schemas keep a plain string id.",
       "version": "Unreleased pending (TraigentSchema, run id minted by the server)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bd61ab2155a24ec4b26dbb870b0d911219bf3db0ea5212a853b1cadc84acde81"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a4ad4f9d975624c2ecd0ea8b629a0e92be3d34c0e777c1d161e5cbf80ae0589"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
+    },
+    {
+      "file": "billing/admin_quota_overrides_update_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ae068170f9c44df132ba5e70f253ad7d63ea0cc8da2272746bc22f2d6e410132"
+        }
+      ],
+      "reason": "Reverts the platform-admin quota-overrides contract from #793 before any release: final review found it disagrees with the server's real responses, so it is removed until it is redone and verified against them. No released client uses it.",
+      "version": "Unreleased",
+      "pr": "TBD-revert-793"
     }
   ]
 }

@@ -12426,6 +12426,1911 @@
       "reason": "Path moved to the project-scoped prefix: guidance plan and guidance results move from /api/v1/sessions/{session_id}/... to /api/v1/projects/{project_id}/sessions/{session_id}/... with their operation ids declared, and the next-steps read, IRT fit and next-step receipt move from /api/v1/analytics/experiments/{experiment_run_id}/... to /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/...; request bodies and responses unchanged; project_id added as a path parameter; old paths retired.",
       "version": "Unreleased pending (TraigentSchema, project prefix batch: guidance and next steps)",
       "pr": "pending (TraigentSchema, not yet opened)"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "8983fbea45ab24dfc96c6cfb612059dfeebfa591461bb0a99a3d0802a3402783"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "4302f1143d5588c3fc620b5a81ac7a4f1a48ae77aeb459ba572314986cd87ada"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "e05f9b623cc3d62a02ea56e75a8c0ab1427f9850cb1d1e3551de66fe677b7090"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "f3ecbe940b4bcc7539de50109710af3e26d6fea0fdcb8736a88a8a895a691546"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "a6c782429e64603cc4e8c35b096403e5e36363a73694ae499a0d3871ec6a71ab"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "minLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/404/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "8f8db6967e03dace47261701621950040f6d4d84b1ee37974d8cfe220666fd51"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/409/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "d38e154301afdf4947b4f182e51f3da82bf4c4bf985ed7dc82b44d01039fe477"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/404/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "85ff441846c12fd3ca93d71d855ccbc22f24177a07c1fee9f4c6675783d2d91c"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/422/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "d5c157869499e08bde5df46cef0347a0e02d9df0e7cb4fa0c903e9b4d9da58aa"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/500/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "6c1ead6652c27430e1b0616d3df0092675a6d03bd79559c8316104b4309b0a80"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_expires_at",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?([Zz]|[+-]\\d{2}:\\d{2})$",
+          "fingerprint": "0cab5b2cba7d6c02315843e285d56c8ad9804a8d00c610da0d3c60440ee7e51c"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/optimization_trials",
+          "role": "response",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "473dc6bc72ed7d8b82688530dad430f4c319c8760fbcab874ef90036e8ac0f86"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/optimization_trials",
+          "role": "response",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "1bfc62a36018f8d8bdfdc64f01883542073cce29b4d1d23459969cbdcc1f1a7d"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/optimization_trials",
+          "role": "response",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "5777c4dd2936cc40e5ffbc79d390870d0532e90942ed88624dc2902be6cc8c0c"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/optimization_trials",
+          "role": "response",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "fd3a3f3da742e69943294df3401017b8312f2eeeedd005b0eea9aa40886049a9"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/trials",
+          "role": "request",
+          "subject": "trials",
+          "old": true,
+          "new": false,
+          "fingerprint": "ee8ec24611fd0a9f0423455f346e341e3bb6681a46dce12f4ede52799cd44285"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "31e466153b029a44f92b1e0a09a2136e7ac84e88449011ae71a9c61ffa372a50"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "567868c861c5381df7829414d93a1da8b3cd9508edcf546e27f62406ff4bffc4"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "494bed3ad8e27953554ab529cbdaeba2a928024fa52c6140422e72880d4082d4"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "f3539b587d05e6d0f3ed582d65fa6aa65c532f58273bf1ec2d4ef23be0b8b1c4"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "b01b98e74374444567df356f65fda791c26b21c336b2dfafa8d5b0b5933d9ecf"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "3e21cc0202ccee5dad497b09922943130a457872117874996c00300307e4e97e"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "1443cf56ec64b85d64fcbae2c9f2d78543bd34af92b1ce4a174c22086a8196fe"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "08a8fe1fd6e5c19ad859d9a24ac1647b3cc4807a348ee20a2034a973596a52db"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "d69126ef2d40017198beb14c22d659626bfb9c273e027b404c8f7920062171e5"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "3afc969a120b7bc808054f8b1616f65f7de24961042f5fd3ed2e11344f968899"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "46c0814e685bdf26c6e1f56598a0ae22439ea1fbc283cf7d01936e6c79fa1e8a"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "c0802a1982895d222b0a9f03c2dd8c97dfcf5926dd6aa7c77152bc515c360d68"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "c6fd3d03068d46b1fb6dad41359d42f432c68a3337c6e724d9338a84558ee15f"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "719203330e8c41545c59b790a502faaa829a123e245530b814ae023af8ce141d"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "c3b948c62a08cbfd077acf9fee6e959d9fed363345a3477254b73b2413992196"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "response_status_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/500",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e9e2e563cb5127a7c9359d43ea80dfc6e972e5ced1a2c8c37b717a189ebdb4dc"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/400",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "161c868b9efc7e79eeb6ee7a62f383f4696e4f7f1502851b206be1d7e7491142"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/api_calls",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "09056f23099ef01ad273856d24b5dd6414f7fb6061dc944b87ff065f97e060ce"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/benchmarks",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "316461a2ad8e27bfbeac95bc65f00ef6f4c98257700f0cee14e76a5096484b0f"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/llm_tokens",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "5c879f434e3742b08b4630f67737bf7438e133a83f582fd184249129fee7e8b5"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_bytes",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "49f7ed75834223387869872c1ba59aefb88e50e8699718f5d1487a1083354991"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_events",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "e850aa27c980e7edee4d458ead1565b9779d7914e261badb943b1f9e3b01fea7"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_traces",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "293da2263be1c73505a2883a851eea3ee77ea53f3d8af8920162b99a5ba0b9be"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/optimization_samples",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "f25f837ec3394d35bb6cab62a95db34685a9897f4296bfc644e1b2c7ee50bc4b"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/api_calls",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "0446a4ce1026185cef831b34e88d320809e056c47d8ae435cb37b79d3a212ba5"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/benchmarks",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "2310324eec3b71dab491d5752e70334002ebf75b0ee42c73da5817b999df0639"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/llm_tokens",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "18fcd12326298f6f6b37537339474f134316773ce244713d04219d2a3282318e"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_bytes",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "546b950d3c5a3c2e0723b2cb8caf6f2db6c5e414bc937ef72a7f3e4371067a07"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_events",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "2af8836a8f48b3178bdb6fa540b606a702ac93fcdce68fe463d75ef0795f1776"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_traces",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "c616d6ff264c7b558fc837895e0efca18be3350a189f37efeb642c819072c3a4"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/optimization_samples",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "c46bf85e17ae534aa5e1fc17984b6deb0d963fc0016025898367852ea2ddec57"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "0f43d193fffbe4b6bdf3d260e779febaaf4856fedfc12bd75fdd93a9747a60a7"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "cdddefd76376dafc9fb6c020c9461de46c2093b91f9d10063050a365cf16dafa"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/404/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "3a3d321e7dea3c6f91663f56f377e1f1f26b1d69bd8fa403c5ea9cb2d54a5f83"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/404/content/application/json/schema/properties/success",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "e5a4dcbc1637d12153f8db34eef38bdb5a3d98e368049e83cdc6545dce95b092"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/409/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "13c3db6b31287aa3fd3a6c2eb98d03d337c54205c5af5f5b5eafd034fc593080"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/get/responses/409/content/application/json/schema/properties/success",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "8e1ed56b2e85ee94cfeebc41798aae8d6ff4c7393f72db185d73078de9356679"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/api_calls",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "98aede946ca4410738cacf6b66b359e5981f4237da90daac6134c8f700640cc7"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/benchmarks",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "c47b5ffe0d487a37b67e3720b72ebe7dc368732b688f52429624335be6dc2b5b"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/llm_tokens",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "b8cb0d5edbe42d098352079a068df687a6677e3a3ec019b0b7e05023d28adc99"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/observability_bytes",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "f0c2434d19b0b1f997b68416ae07e1f9399cdef1b8c537f8748dd40c6a066aad"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/observability_events",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "be4b6dd35f96439ac72398dcb13ec7ae64180fe199a1d1b293e818ddef3e9be2"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/observability_traces",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "00117ae53e9df3a71b9a62eaddb4f9bef2ced79d96c1c092503635c23b6b5b5d"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/requestBody/content/application/json/schema/oneOf/0/properties/grandfather_limits/properties/optimization_samples",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "5a8135c4c3d6a748ca1642bcee1b321af332d33d86a74b48467dbf78bbc5569e"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/api_calls",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "fcd3181a5899e1a2a59f13d17d6e3c718491e566d4fd032ecb59688eed5b1295"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/benchmarks",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "6e0667f2783e82566cd9403ca100c0cd702cc876102d8432b921fc67124a990d"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/llm_tokens",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "95dd64ee9ce3d1291a7b0dd8025f82d770503375e15767725db6e91ed44696d3"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_bytes",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "8943904b3cdcd702a91b6afd6ebb0f772621c085f172a77f65344c89fe0b0b69"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_events",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "1a2ca789c697780adc6b71ba10d11ab0296541f340b377e7beddc0667590a62a"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/observability_traces",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "a6cdec16d83cb94c99d771700cc0a38a6b0b79f8e169475804f7ecd061abbafe"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/effective_limits/properties/optimization_samples",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "0e50c7ae0aa413bf805967412f3e87ffe645d7edf58c9b6b4cd5012cfab3de4d"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/api_calls",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "6c2d9ab3bc5590668fc895dc930b6bd2b6dae9747650498bb8f7d87dbb617782"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/benchmarks",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "3b542cd97921c7f0f9f7225003abaed3d53d3107186eaa6ce80adfdd656a404f"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/llm_tokens",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "1f0916b45898075811013865df35dea5d130c91cbbb8b631e862af10a6728dc8"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_bytes",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "a755f2f36fee727b6570cba23d417f3db2bd46093b3ea4aeffe6bd907a5551f5"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_events",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "41b1c8badc938d42fb4a0d59cd87c76637bf6788d7421221da91f0d68301fd05"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/observability_traces",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "46e80577877f5d29d285bb0ca676fe8061873c67cc06da5d0016a734f5904f04"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/200/content/application/json/schema/properties/data/properties/grandfather_limits/properties/optimization_samples",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "3b09792a5b52a94c8e461084793164313380bcc5ae49904e91c5715ffdf4b55c"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/401/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "e8558cda5b5c1611f98d84d8f72c923273d204894e19fd82ee729ccf689754f7"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "8f03c6ba938c430902b3e277d24b4046fe70372f0b35e529f37efc8aad84a6ac"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/404/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "c0027ffe484163199844066a154fd145e8141fb9172f9f0a782f7e80387f3770"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/404/content/application/json/schema/properties/success",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "1ffdefc6f2a57630246760ee179803ba5f4751acbe5ea490651d84e6c7b859ee"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "c8ed9554f466ac8021730ceb619df8838e70ed4ec04f02eab45e19dfefec8ae8"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/422/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "a2a5d635e43ae2006e79cd8a294a577ee12396e2c7182b55395e5c1ec836a83c"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/422/content/application/json/schema/properties/success",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "e8fc668993e53817b6904bb49daa4efb6129a36342ffbf8714fe873dc52745bd"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/500/content/application/json/schema/properties/error_code",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "3b1d097b22989ccdee97118f79c93d2c8f4f6f9ff8cbbc9cf4368ab0d7fbcaea"
+        },
+        {
+          "pointer": "#/paths//api/v1/admin/tenants/{tenant_id}/quota-overrides/patch/responses/500/content/application/json/schema/properties/success",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "775cb994cd097c45e4dafd4e4f199b40776ce5e54667c1bd069ada4f63123370"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/grandfather_expires_at",
+          "role": "conservative",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?([Zz]|[+-]\\d{2}:\\d{2})$",
+          "fingerprint": "41ec12512256f682430659b64d8b19474051eb10e88c2baf01f2eb77dea34901"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/optimization_trials",
+          "role": "conservative",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "a1487b79e624d6176df2b3ea8900182614000e703ec218354572242979f396d2"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/optimization_trials",
+          "role": "conservative",
+          "subject": "optimization_trials",
+          "old": false,
+          "new": true,
+          "fingerprint": "d32630c4c854cf73dec5241a4e01ee2ca5836091313010677fe2457db3f13b18"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/trials",
+          "role": "conservative",
+          "subject": "trials",
+          "old": true,
+          "new": false,
+          "fingerprint": "2fbd298040a3affeb36de711be45e0d9add3f6930e45f0606ae4b6765623a188"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/trials",
+          "role": "conservative",
+          "subject": "trials",
+          "old": true,
+          "new": false,
+          "fingerprint": "845c9483a89447a720ed0f4f6b981c15308c7a16a79a5570e8fd5250fe089585"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/api_calls",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "b2a7ef139668145feb28bb8961f6cecb89515949bdc1891895b8a46c402df1cf"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/api_calls",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "8dca31126629494be90b2033767e63f1d2983717541cbff28a5c788e4eeae904"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/benchmarks",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "dbba32f2bd85b042a11b44cb1b32ae1b68355f06417bd6d382d0b514ddbb1c69"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/benchmarks",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "9a6ffa274661a259251d929572d10b4a3be5d083ca5c4b963583770c68c3154f"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/llm_tokens",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "800b66867fe1c93cf7e75fa1ce5cedc496141a2492048bbbf3473972f1bce13f"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/llm_tokens",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "a61903da5f497f7e49b9174bc4ebc487d37417ae98f53496d0d165b1d9c9a0d1"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_bytes",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "aebdad1bf0e3f78bcf0e03ed5a3b5428a4a88429117c13eaf2d28b07ce73728a"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_bytes",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "67aac2220a490ead9b9bd9d2691f60d85837eba9e7fce576533769dde4506a03"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_events",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "46838c209a74c7b55c0f8941f4e769bca9e674662a1d052759147f44088f0197"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_events",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "5c6ee65bffe89b1c053d4c705ac3bed468ffa4e47e1e1e66bd19f02bfb191bc4"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_traces",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "6714679e42406e2e6d695e21e0e325edf89041eec508f9a5eb13f94aeea384af"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/observability_traces",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "09bb1bd3eac17ff47b611e5d5733af08c7e6a440830e4de67a8e62ee371dae41"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/optimization_samples",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "null",
+              "number"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "fd59e1e9dcad2b096b636904714c0735dc7b1323d826196ec327463aaa918cc1"
+        },
+        {
+          "pointer": "#/properties/data/properties/effective_limits/properties/optimization_samples",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "null",
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "d6da1cdb9886c0e12bc2a5c817e901edb8069f5dbe620d7a9caa7ffd8cfeb107"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/api_calls",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "08d12e7e626e2f5227e683714f00dc3288c804bcaa4e40711db1b3e57abdd6d1"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/api_calls",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "04163a07d10e3f5e0caa561a2a5f984b54c20c38e580e5854e7ee42d135b5e05"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/benchmarks",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "e067f42656b729531f2315d21ef4102f83b53b21019ea1f55bbcf421924c032d"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/benchmarks",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "4f2800d2576cd8128ee30685115bbf0eb16ea2c51736b7d6947be2d045618b98"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/llm_tokens",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "79038dee916574a0cedac306abd8f465cd5d868b7221dac8712dc96d184d1a75"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/llm_tokens",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "d9b1e10fbd652dd29b2cf86115713dc12ad4b2bbd1d8797e6a0ba48e012a2ed7"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_bytes",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "26ccf7d517244c651e5f0d47d1067ef9cc2facf8b1301a22e4669bf300d5ee81"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_bytes",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "f37c96be176d1de28b7ca6b469035af3ea2fcd1b55dece1bbae9b1448d83f1eb"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_events",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "ead0fa9f0f2110de39ec6bb5d264240ae116de353e04e11ee3297cf1be20716a"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_events",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "0e80ae9c723a2a2af710b9e89a14926272c9f1515810afd68278ac1ce15a6044"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_traces",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "3f68ceb313f7e8e67902c4c1695878f0d334bcb913c2e1e66b056a02f93337aa"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/observability_traces",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "46c7196c0868ef5a2467610807ad94395ea3978363727b0351651deaf58c8280"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/optimization_samples",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "126f6bd13a738c13bf8daa7c8dd9fa6699769bc39e2dd528b4432380f020c498"
+        },
+        {
+          "pointer": "#/properties/data/properties/grandfather_limits/properties/optimization_samples",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "integer"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "f14c484f1125ebc8349eb91667714adf8898a426eb37605d03b2a993e7bb7f80"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_update_request_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_expires_at",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?([Zz]|[+-]\\d{2}:\\d{2})$",
+          "fingerprint": "574ea447e163deea65b10de392aa83c8d1c376df5def49d7d95275e3767af737"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_update_request_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/trials",
+          "role": "request",
+          "subject": "trials",
+          "old": true,
+          "new": false,
+          "fingerprint": "b34232f3592e3e02df62d97fab75be105be1a2f0a45aee50570db2c28233a9a8"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
+    },
+    {
+      "file": "billing/admin_quota_overrides_update_request_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/api_calls",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "26234713e8312735694dbd1a1db13b4ea77368ba5ca0c8a8b1beb76da7340c0e"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/benchmarks",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "3d8d898da3771747576180e3bcaec637c560e53519f6b5c0157309c608d4b5c6"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/llm_tokens",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "5b57cb115b79a3b19893c6cc860baaba3f048eee585ab2402a1ea4db10aa3c17"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/observability_bytes",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "1e932964431652d3f78a9a36e2b4991777679d9e08d5695846a76c47ae903b37"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/observability_events",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "eb98515efd1188debe6f12e876af92eb70e954bbe60009d847f3dea1e7f820af"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/observability_traces",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "8482c7bf9b848c9cc890c175406cdf2d84b07ab256f153695eb07174d472b103"
+        },
+        {
+          "pointer": "#/oneOf/0/properties/grandfather_limits/properties/optimization_samples",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "number"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "integer"
+          ],
+          "fingerprint": "fb165c8ae9fcbaf2c90a01243bd24b1ba2982d0f0ad32b9eda6e9873d6877876"
+        }
+      ],
+      "reason": "Closes the admin quota-overrides contract added in #793, before any release, to what the backend serves: one closed error schema per error code, the public metric name optimization_trials replaces trials, limits are integers of at least -1, expiry is RFC 3339 with at most 6 fractional digits, malformed JSON returns 422 instead of 400, and 503 is documented. No released client uses the #793 shape.",
+      "version": "Unreleased pending (TraigentSchema, admin quota-overrides contract closure)",
+      "pr": "TBD-admin-quota-followup"
     }
   ]
 }

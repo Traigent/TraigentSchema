@@ -319,6 +319,23 @@
         "details": {
           "type": "object",
           "description": "Closed per-field messages built from declared field paths and fixed texts; never submitted keys or values.",
+          "propertyNames": {
+            "enum": [
+              "expected_version",
+              "grandfather_limits",
+              "grandfather_expires_at",
+              "clear",
+              "grandfather_limits.api_calls",
+              "grandfather_limits.llm_tokens",
+              "grandfather_limits.optimization_trials",
+              "grandfather_limits.optimization_samples",
+              "grandfather_limits.benchmarks",
+              "grandfather_limits.observability_traces",
+              "grandfather_limits.observability_events",
+              "grandfather_limits.observability_bytes",
+              "_global"
+            ]
+          },
           "additionalProperties": {
             "type": "array",
             "items": { "type": "string", "minLength": 1, "maxLength": 240 }

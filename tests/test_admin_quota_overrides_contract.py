@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import pytest
@@ -130,12 +131,13 @@ def test_every_non_2xx_answer_is_a_closed_per_code_schema(method: str) -> None:
     responses = _op(method)["responses"]
     for status, codes in EXPECTED_CODES[method].items():
         refs = _declared_json_schema(responses[status])
-        accepted = {
-            code
-            for code in ALL_CODES
-            if any(SchemaValidator().validate_json(_error_body(code), ref) == [] for ref in refs)
-        }
-        assert accepted == codes, f"{method} {status}"
+        for code in ALL_CODES:
+            matches = [
+                ref for ref in refs if SchemaValidator().validate_json(_error_body(code), ref) == []
+            ]
+            # The declared answers are a oneOf: exactly one branch matches a declared code, none does otherwise.
+            expected = 1 if code in codes else 0
+            assert len(matches) == expected, f"{method} {status} {code} matches {matches}"
     rate_limited = responses["429"]["content"]["application/json"]["schema"]["$ref"]
     assert _ref_name(rate_limited) == "rate_limit_info_schema"
 
@@ -266,3 +268,145 @@ def test_request_refuses_legacy_meter_name_and_extra_fields() -> None:
 def test_request_rejects_everything_else(body: dict) -> None:
     assert SchemaValidator().validate_json(body, REQUEST) != []
 
+
+
+ERROR = "admin_quota_overrides_error_schema"
+ERROR_FILE = SCHEMAS / "billing" / f"{ERROR}.json"
+REQUEST_FILE = SCHEMAS / "billing" / f"{REQUEST}.json"
+RESPONSE_FILE = SCHEMAS / "billing" / f"{RESPONSE}.json"
+BODY_LEVEL_DETAIL_KEYS = {"_global"}
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _request_top_level_fields() -> set[str]:
+    fields: set[str] = set()
+    for branch in _load(REQUEST_FILE)["oneOf"]:
+        fields |= set(branch["properties"])
+    return fields
+
+
+def _limit_meters() -> set[str]:
+    return set(_load(RESPONSE_FILE)["definitions"]["QuotaOverrideLimits"]["properties"])
+
+
+def _declared_detail_paths() -> set[str]:
+    """Declared field paths a VALIDATION_ERROR may name: request fields, limit meters, body-level keys."""
+    return (
+        _request_top_level_fields()
+        | {f"grandfather_limits.{meter}" for meter in _limit_meters()}
+        | BODY_LEVEL_DETAIL_KEYS
+    )
+
+
+def _validation_body(details: dict) -> dict[str, Any]:
+    body = _error_body("VALIDATION_ERROR")
+    body["details"] = details
+    return body
+
+
+def test_validation_error_detail_keys_are_closed_to_declared_paths() -> None:
+    validation = _load(ERROR_FILE)["definitions"]["ValidationError"]
+    names = validation["properties"]["details"]["propertyNames"]
+    assert set(names["enum"]) == _declared_detail_paths()
+    assert SchemaValidator().validate_json(
+        _validation_body({"submitted_key": ["x"]}), ERROR
+    ) != []
+    assert SchemaValidator().validate_json(
+        _validation_body({"submitted_key": ["x"]}), f"{ERROR}#/definitions/ValidationError"
+    ) != []
+
+
+@pytest.mark.parametrize("path", sorted(_declared_detail_paths()))
+def test_validation_error_accepts_each_declared_detail_path(path: str) -> None:
+    body = _validation_body({path: ["Field is not valid"]})
+    assert SchemaValidator().validate_json(body, ERROR) == []
+    assert SchemaValidator().validate_json(body, f"{ERROR}#/definitions/ValidationError") == []
+
+
+_ASCII_DATE_TIME_REFUSED = [
+    "2027-01-01T00:00:00+00:60",
+    "2027-01-01T00:00:00+24:00",
+    "2027-13-01T00:00:00Z",
+    "2027-01-01T24:00:00Z",
+    "\uff12\uff10\uff12\uff17-01-01T00:00:00Z",
+    "2027-01-01T00:00:00.1234567Z",
+    "2027-01-01T00:00:60Z",
+]
+_ASCII_DATE_TIME_ACCEPTED = [
+    "2027-01-01T00:00:00Z",
+    "2027-01-01T23:59:59.123456+05:30",
+    "2027-12-31T00:00:00-00:00",
+]
+
+
+@pytest.mark.parametrize("expires", _ASCII_DATE_TIME_REFUSED)
+def test_expiry_pattern_refuses_out_of_range_or_non_ascii_values(expires: str) -> None:
+    assert SchemaValidator().validate_json(_replace({"optimization_trials": 5}, expires), REQUEST) != []
+    response = _response()
+    response["data"]["grandfather_expires_at"] = expires
+    assert SchemaValidator().validate_json(response, RESPONSE) != []
+
+
+@pytest.mark.parametrize("expires", _ASCII_DATE_TIME_ACCEPTED)
+def test_expiry_pattern_accepts_in_range_ascii_values(expires: str) -> None:
+    assert SchemaValidator().validate_json(_replace({"optimization_trials": 5}, expires), REQUEST) == []
+    response = _response()
+    response["data"]["grandfather_expires_at"] = expires
+    assert SchemaValidator().validate_json(response, RESPONSE) == []
+
+
+def _expiry_patterns() -> dict[str, str]:
+    """The expiry pattern as each schema declares it, read from the schema text itself."""
+    request_expiry = _load(REQUEST_FILE)["oneOf"][0]["properties"]["grandfather_expires_at"]
+    response_expiry = _load(RESPONSE_FILE)["properties"]["data"]["properties"]["grandfather_expires_at"]
+    return {REQUEST: request_expiry["pattern"], RESPONSE: response_expiry["pattern"]}
+
+
+@pytest.mark.parametrize("schema", [REQUEST, RESPONSE])
+@pytest.mark.parametrize("expires", _ASCII_DATE_TIME_REFUSED)
+def test_expiry_regex_itself_refuses_out_of_range_or_non_ascii_values(schema: str, expires: str) -> None:
+    pattern = _expiry_patterns()[schema]
+    assert "\\d" not in pattern
+    assert re.search(pattern, expires) is None
+
+
+@pytest.mark.parametrize("schema", [REQUEST, RESPONSE])
+@pytest.mark.parametrize("expires", _ASCII_DATE_TIME_ACCEPTED)
+def test_expiry_regex_itself_accepts_in_range_ascii_values(schema: str, expires: str) -> None:
+    assert re.search(_expiry_patterns()[schema], expires) is not None
+
+
+def test_error_definitions_are_all_reachable_from_the_root_one_of() -> None:
+    root = _load(ERROR_FILE)
+    referenced = set()
+    for branch in root["oneOf"]:
+        assert branch["$ref"].startswith("#/definitions/"), branch
+        referenced.add(branch["$ref"].rsplit("/", 1)[1])
+    assert referenced == set(root["definitions"])
+
+
+def _code_definitions() -> dict[str, str]:
+    """Map each error_code constant to the definition that pins it."""
+    return {
+        definition["properties"]["error_code"]["const"]: name
+        for name, definition in _load(ERROR_FILE)["definitions"].items()
+    }
+
+
+def test_each_code_sample_validates_against_whole_error_file_and_declared_ref() -> None:
+    definitions = _code_definitions()
+    assert set(definitions) == ALL_CODES
+    for code in ALL_CODES:
+        body = _error_body(code)
+        assert SchemaValidator().validate_json(body, ERROR) == [], f"root refused {code}"
+        ref = f"{ERROR}#/definitions/{definitions[code]}"
+        assert SchemaValidator().validate_json(body, ref) == [], f"declared ref refused {code}"
+        root_matches = [
+            name
+            for name in definitions.values()
+            if SchemaValidator().validate_json(body, f"{ERROR}#/definitions/{name}") == []
+        ]
+        assert root_matches == [definitions[code]], f"oneOf ambiguity for {code}"

@@ -1070,6 +1070,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+                }
+              }
+            }
           }
         }
       }

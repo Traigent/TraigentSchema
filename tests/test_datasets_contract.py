@@ -397,3 +397,14 @@ def test_unscoped_dataset_routes_stay_undeprecated():
             assert not op.get("deprecated")
     assert not any(path.startswith(_SCOPED + "/generate") and path != _SCOPED + "/generate-examples" for path in all_paths)
     assert not any(p.startswith("/api/v1/datasets/") and "/archive" in p for p in all_paths)
+
+
+def test_dataset_version_list_bounds_page_and_page_size_as_the_server_does():
+    paths = _load("datasets_endpoints.json")["paths"]
+    params = {
+        p["name"]: p["schema"]
+        for p in paths[_SCOPED + "/{dataset_id}/versions"]["get"]["parameters"]
+        if p["in"] == "query"
+    }
+    assert params["page"] == {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1}
+    assert params["per_page"] == {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}

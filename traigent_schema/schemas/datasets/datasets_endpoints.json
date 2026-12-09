@@ -1257,6 +1257,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "maximum": 1000000,
               "default": 1
             }
           },
@@ -1284,7 +1285,7 @@
             }
           },
           "400": {
-            "description": "Invalid pagination parameter.",
+            "description": "Invalid pagination parameter: page outside 1 to 1000000, or per_page outside 1 to 100.",
             "content": {
               "application/json": {
                 "schema": {

@@ -1672,6 +1672,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+                }
+              }
+            }
           }
         }
       }
@@ -1761,6 +1771,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
                 }
               }
             }
@@ -1889,6 +1909,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+                }
+              }
+            }
           }
         },
         "x-max-response-bytes": 33554432
@@ -2002,6 +2032,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
                 }
               }
             }

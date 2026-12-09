@@ -250,7 +250,8 @@ def test_trend_is_bounded_and_returns_the_reference() -> None:
 
 
 @pytest.mark.parametrize("definition", ["ExperimentReadBadRequestError", "ExperimentReadAuthenticationRequiredError",
-                                        "ExperimentReadForbiddenError", "ExperimentReadNotFoundError"])
+                                        "ExperimentReadForbiddenError", "ExperimentReadNotFoundError",
+                                        "ExperimentReadServerError"])
 def test_errors_are_closed_and_never_echo_inputs(definition: str) -> None:
     spec = load_json(READS)["definitions"][definition]
     assert spec["additionalProperties"] is False
@@ -413,3 +414,19 @@ def test_experiment_read_tuned_variables_and_objectives_are_closed_bindings() ->
     assert _errors("ExperimentRead", {**base, "objectives": [{**_OBJ, "direction": "up"}]})
     assert _errors("ExperimentRead", {**base, "objectives": [{**_OBJ, "metric_ref": "accuracy"}]})
     assert _errors("ExperimentRead", {**base, "objectives": [{k: v for k, v in _OBJ.items() if k != "weight"}]})
+
+
+def test_every_experiment_read_declares_the_closed_server_error() -> None:
+    ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+    agents = load_json(SCHEMAS / "agents" / "agents_endpoints.json")
+    planned = load_json(SCHEMAS / "planned_projects_endpoints.json")
+    ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"],
+           EXEC[P + "/experiments/{experiment_id}/export"]["get"], EXEC[P + "/experiments/{experiment_ref}/graphs"]["get"],
+           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"],
+           agents["paths"][P + "/agents/{agent_ref}/experiments"]["get"]]
+    for op in ops:
+        ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]
+        assert ref.endswith(ref_suffix), op["operationId"]
+    body = {"success": False, "message": "Internal server error", "error": "Internal server error", "error_code": "INTERNAL_ERROR"}
+    assert _errors("ExperimentReadServerError", body) == []
+    assert _errors("ExperimentReadServerError", {**body, "message": "boom"})

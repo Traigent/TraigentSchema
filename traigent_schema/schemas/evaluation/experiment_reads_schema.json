@@ -866,6 +866,41 @@
           }
         }
       }
+    },
+    "ExperimentReadServerError": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "500, closed: an unexpected server failure while reading experiments. The body is fixed and generic; it never carries an exception text, a reference or any submitted value.",
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "const": false
+        },
+        "message": {
+          "type": "string",
+          "enum": [
+            "Internal server error"
+          ]
+        },
+        "error": {
+          "type": "string",
+          "enum": [
+            "Internal server error"
+          ]
+        },
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "INTERNAL_ERROR"
+          ]
+        }
+      }
     }
   }
 }

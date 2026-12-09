@@ -1051,6 +1051,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected server failure (closed body, fixed generic message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+                }
+              }
+            }
           }
         },
         "description": "One cursor page of the experiments of an agent. Keeps its method, path and operation id; items now carry experiment_ref (experiment_ plus 32 lowercase hex) instead of the historical experiment id. limit above 100, retired offset vocabulary and a malformed or foreign cursor are closed 400 problems before any lookup; the cursor is sealed and never carries a caller-chosen identifier."

@@ -1,0 +1,1 @@
+- **`configurations` of the experiment read shape is nullable.** The field is always present in the read and may now be `null`. A present configuration keeps its closed shape with complete infrastructure settings. Clients that validate strictly against the previous non-null schema must accept `null`. This applies to the experiment read operations.

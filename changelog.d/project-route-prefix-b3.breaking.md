@@ -1,5 +1,5 @@
 - **Six `/api/v1beta` project mounts are retired in favour of `/api/v1/projects/{project_id}/...`.**
-  None of them was declared in this repository before; each is listed with its replacement. The replacements are served; the create, revise and retire operations are not declared in this release.
+  None of them was declared in this repository before; each is listed with its replacement.
   - `POST /api/v1beta/projects/{project_id}/production-requirements` is replaced by
     `POST /api/v1/projects/{project_id}/production-requirements`
   - `POST /api/v1beta/projects/{project_id}/production-requirements/tvl-import` is replaced by

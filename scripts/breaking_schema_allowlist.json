@@ -12615,6 +12615,127 @@
       "reason": "Deprecated root dataset operations removed: every operation under /api/v1/datasets in the datasets catalogue (list and create; read, update and delete one dataset; add, update and delete examples; upload and generate examples; add and delete files; and the earlier files and examples reads). The project-scoped operations under /api/v1/projects/{project_id}/datasets carry the same request and response bodies and replace them.",
       "version": "Unreleased",
       "pr": "#802"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "2d79172aad53cd555f2d8d621bbf5a60ebe1d6c7d2bf129d1d4979548152c812"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "7e26529bb9f6f79b3e61ebc5ab4ae995e2c0f7cacae98526eea11795fb234a93"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "477fb731fa85603ec90dc214e1754ed3c5987396b91b745d313c21db3d9dcb7a"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "a3301b96a808f36b5387dc57135ec61076463f5b285af608222b9a6e407003a7"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "93c30ce07f10bc7f8d807eb1ae36ecc48f47ff1a77970ee033f8a9a57df159d9"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "235151d5943f8a4054b944b26aea54e96a28eb3154e9be0760e32a1fc6330394"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "d091264e12ef2d454b26328107b63f5fbf0c1ee36c30146efaf0573a61acafbc"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "d3f23d2ad3ed40916fafae9fce50924e798894aed8d3c0902855df9e58de2611"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "0b4416f91da7423d0ef30937c080522c7ffd1332a0bdcc6d6a50f3cb207f5a63"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "b6df756d34e37c9e27ee8312c039e5d231f9d636f75e3e977de3e546f5f28abc"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
     }
   ]
 }

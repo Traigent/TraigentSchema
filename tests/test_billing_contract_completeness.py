@@ -95,7 +95,7 @@ def test_placeholder_routes_now_reference_response_schemas():
 def test_response_data_shapes_are_open_not_falsely_precise():
     """Service-backed read responses must not over-constrain `data` (would reject real
     backend bodies). They are enveloped {success,message,data} with open data."""
-    for name in ("wallet_response_schema.json", "usage_response_schema.json",
+    for name in ("wallet_response_schema.json",
                  "wallet_top_up_response_schema.json", "usage_history_response_schema.json"):
         spec = _load(name)
         assert spec["required"] == ["success", "message", "data"]

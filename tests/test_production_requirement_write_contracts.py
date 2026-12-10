@@ -7,6 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from jsonschema import Draft7Validator
+
+from tests._schema_refs import SCHEMA_ID_BASE, build_registry
 from traigent_schema.utils import get_schemas_dir
 
 SCHEMAS = Path(get_schemas_dir())
@@ -17,14 +20,19 @@ WRITES_FILE = json.loads(
 WRITES = WRITES_FILE["paths"]
 COMPONENTS = WRITES_FILE["components"]["schemas"]
 REQ = P + "/production-requirements"
-TVL_IMPORT_500 = json.loads(
-    (SCHEMAS / "production_requirements" / "tvl_reactive_import_endpoints.json").read_text()
-)["paths"][REQ + "/tvl-import"]["post"]["responses"]["500"]
+WRITES_ID = SCHEMA_ID_BASE + "production_requirements/production_requirement_write_endpoints.json"
 RETIRED_V1BETA = [
     "/api/v1beta/projects/{project_id}/production-requirements",
     "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
     "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire",
 ]
+
+
+def _catch_all_500_body() -> dict:
+    schema = json.loads((SCHEMAS / "global_error_schema.json").read_text())
+    sample = {"success": False, "error": "Internal server error", "code": "INTERNAL_ERROR"}
+    assert set(schema["required"]) == set(sample)
+    return sample
 
 
 def test_the_three_writes_are_declared_at_the_project_address() -> None:
@@ -66,7 +74,14 @@ def test_requirement_writes_pin_path_id_and_response(path, op_id, params) -> Non
         "500",
         "503",
     }
-    assert op["responses"]["500"] == TVL_IMPORT_500
+    validator = Draft7Validator(
+        {"$id": WRITES_ID, **op["responses"]["500"]["content"]["application/json"]["schema"]},
+        registry=build_registry(),
+    )
+    catch_all = _catch_all_500_body()
+    assert validator.is_valid(catch_all)
+    assert not validator.is_valid({**catch_all, "message": "echoed", "detail": "x"})
+    assert not validator.is_valid({**catch_all, "echo": "client value"})
     created = op["responses"]["201"]["content"]["application/json"]["schema"]
     assert created == {"$ref": "#/components/schemas/ProductionRequirement"}
 

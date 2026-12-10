@@ -131,11 +131,18 @@
             }
           },
           "500": {
-            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "description": "Unhandled failure. A closed error body, either the catch-all handler body {success, error, code} or the closed refusal envelope; nothing is echoed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                  "oneOf": [
+                    {
+                      "$ref": "../global_error_schema.json"
+                    },
+                    {
+                      "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                    }
+                  ]
                 }
               }
             }
@@ -288,11 +295,18 @@
             }
           },
           "500": {
-            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "description": "Unhandled failure. A closed error body, either the catch-all handler body {success, error, code} or the closed refusal envelope; nothing is echoed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                  "oneOf": [
+                    {
+                      "$ref": "../global_error_schema.json"
+                    },
+                    {
+                      "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                    }
+                  ]
                 }
               }
             }
@@ -445,11 +459,18 @@
             }
           },
           "500": {
-            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "description": "Unhandled failure. A closed error body, either the catch-all handler body {success, error, code} or the closed refusal envelope; nothing is echoed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                  "oneOf": [
+                    {
+                      "$ref": "../global_error_schema.json"
+                    },
+                    {
+                      "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                    }
+                  ]
                 }
               }
             }

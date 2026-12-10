@@ -60,4 +60,4 @@ def test_best_config_routes_resolve_through_validator():
     )
     # ...and validate (was fail-open / [] before wiring): an empty body violates required `spec`.
     assert validator.validate_request("/api/v1/best-configs", "POST", {})
-    assert validator.validate_request("/api/v1/best-configs/c1/rollback", "POST", {}) is not None
+    assert validator.validate_request("/api/v1/projects/{project_id}/best-configs/c1/rollback", "POST", {}) is not None

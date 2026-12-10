@@ -101,7 +101,7 @@ def test_lint_walks_the_best_config_publish_and_rollback_contracts() -> None:
     assert classes[get_one + "1/schema"] == "auth_header"  # If-None-Match
     assert classes[ep + "~1api~1v1~1best-configs/post/parameters/0/schema"] == "auth_header"
     assert (
-        classes[ep + "~1api~1v1~1best-configs~1{config_id}~1rollback/post/parameters/0/schema"]
+        classes[ep + "~1api~1v1~1projects~1{project_id}~1best-configs~1{config_id}~1rollback/post/parameters/1/schema"]
         == "auth_header"
     )
     for doc in ("publish", "rollback"):

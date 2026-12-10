@@ -230,31 +230,40 @@ def _normalize_escapes(path: str) -> str:
     return _PERCENT.sub(fix, path)
 
 
+def _split_url_remote(text: str) -> tuple[str, str, str]:
+    """Split a ``scheme://`` remote into ``(scheme, authority, path)``; userinfo is dropped."""
+    scheme, _, rest = text.partition("://")
+    scheme = scheme.lower()
+    if scheme not in _ALLOWED_SCHEMES:
+        raise ValueError("unsupported repository scheme")
+    rest = re.split(r"[?#]", rest, maxsplit=1)[0]
+    authority, _, path = rest.partition("/")
+    if "@" in authority:
+        authority = authority.rsplit("@", 1)[1]
+    return scheme, authority, path
+
+
+def _split_plain_remote(text: str) -> tuple[None, str, str]:
+    """Split a scheme-less remote (scp form or canonical ``host[:port]/path``)."""
+    text = re.split(r"[?#]", text, maxsplit=1)[0]
+    if "\n" in text or "\r" in text:
+        raise ValueError(_ERR_REMOTE)
+    scp = _SCP.fullmatch(text)
+    first_slash = text.find("/")
+    if scp and (first_slash == -1 or text.find(":") < first_slash):
+        return None, scp.group(1), scp.group(2)
+    # already canonical: host[:port]/path
+    authority, _, path = text.partition("/")
+    if "@" in authority:
+        raise ValueError(_ERR_REMOTE)
+    return None, authority, path
+
+
 def _split_remote(text: str) -> tuple[str | None, str, str]:
     """Split a normalised remote into ``(scheme, authority, path)``; credentials are dropped."""
-    scheme = None
     if "://" in text:
-        scheme, _, rest = text.partition("://")
-        scheme = scheme.lower()
-        if scheme not in _ALLOWED_SCHEMES:
-            raise ValueError("unsupported repository scheme")
-        rest = re.split(r"[?#]", rest, maxsplit=1)[0]
-        authority, slash, path = rest.partition("/")
-        if "@" in authority:
-            authority = authority.rsplit("@", 1)[1]
-    else:
-        text = re.split(r"[?#]", text, maxsplit=1)[0]
-        if "\n" in text or "\r" in text:
-            raise ValueError(_ERR_REMOTE)
-        scp = _SCP.fullmatch(text)
-        first_slash = text.find("/")
-        if scp and (first_slash == -1 or text.find(":") < first_slash):
-            authority, path = scp.group(1), scp.group(2)
-        else:  # already canonical: host[:port]/path
-            authority, _, path = text.partition("/")
-            if "@" in authority:
-                raise ValueError(_ERR_REMOTE)
-    return scheme, authority, path
+        return _split_url_remote(text)
+    return _split_plain_remote(text)
 
 
 def _host_and_port(authority: str, scheme: str | None) -> tuple[str, str | None]:

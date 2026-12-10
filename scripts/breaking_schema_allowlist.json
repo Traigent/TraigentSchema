@@ -12615,6 +12615,31 @@
       "reason": "Deprecated root dataset operations removed: every operation under /api/v1/datasets in the datasets catalogue (list and create; read, update and delete one dataset; add, update and delete examples; upload and generate examples; add and delete files; and the earlier files and examples reads). The project-scoped operations under /api/v1/projects/{project_id}/datasets carry the same request and response bodies and replace them.",
       "version": "Unreleased",
       "pr": "#802"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/search/post/requestBody/content/application/json/schema/allOf/0/properties/agent_id",
+          "role": "request",
+          "subject": "maxLength",
+          "old": null,
+          "new": 255,
+          "fingerprint": "3d022b463e0b86e4d8f352a580ddc9b81f8e4da0a0383c3963cfc8bab089b048"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/search/post/requestBody/content/application/json/schema/allOf/0/properties/dataset_id",
+          "role": "request",
+          "subject": "maxLength",
+          "old": null,
+          "new": 255,
+          "fingerprint": "85fe37d11b2c8f9853e61c0d23c7defe5de639f1719173408652e95ff810033b"
+        }
+      ],
+      "reason": "Promotion of develop to main 2026-12-08: POST /api/v1/projects/{project_id}/experiment-groups/search caps the agent_id and dataset_id filters at maxLength 255 (previously unbounded), matching the identifier caps the backend already enforces; reviewed on develop in PR #775 (project-scoped contract batch 1).",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/775"
     }
   ]
 }

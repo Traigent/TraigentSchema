@@ -1,0 +1,1 @@
+- Clarified the project-scoped dataset version content-identity read: the dataset must belong to the URL project for ordinary members, while tenant owners, tenant admins and platform admins can also reach datasets of other projects in their tenant (description only, no shape change).

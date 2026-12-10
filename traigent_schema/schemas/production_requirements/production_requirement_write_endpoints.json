@@ -84,7 +84,7 @@
             }
           },
           "403": {
-            "description": "Denied (authorization_denied): the caller lacks the project role editor or agent write access, is a platform admin without editor membership of the project, or the tenant is not registered or is the shared tenant. Closed code.",
+            "description": "Denied, with one closed code: authorization_denied when the caller lacks the project role editor or agent write access, or is a platform admin without editor membership of the project; tenant_not_registered when the tenant is not registered; production_requirements_unavailable_in_shared_tenant when the tenant is the shared tenant.",
             "content": {
               "application/json": {
                 "schema": {
@@ -248,7 +248,7 @@
             }
           },
           "403": {
-            "description": "Denied (authorization_denied): the caller lacks the project role editor or agent write access, is a platform admin without editor membership of the project, or the tenant is not registered or is the shared tenant. Closed code.",
+            "description": "Denied, with one closed code: authorization_denied when the caller lacks the project role editor or agent write access, or is a platform admin without editor membership of the project; tenant_not_registered when the tenant is not registered; production_requirements_unavailable_in_shared_tenant when the tenant is the shared tenant.",
             "content": {
               "application/json": {
                 "schema": {
@@ -412,7 +412,7 @@
             }
           },
           "403": {
-            "description": "Denied (authorization_denied): the caller lacks the project role editor or agent write access, is a platform admin without editor membership of the project, or the tenant is not registered or is the shared tenant. Closed code.",
+            "description": "Denied, with one closed code: authorization_denied when the caller lacks the project role editor or agent write access, or is a platform admin without editor membership of the project; tenant_not_registered when the tenant is not registered; production_requirements_unavailable_in_shared_tenant when the tenant is the shared tenant.",
             "content": {
               "application/json": {
                 "schema": {

@@ -130,6 +130,16 @@
               }
             }
           },
+          "500": {
+            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Idempotency unavailable: the idempotency store cannot reserve the key; the write is not performed.",
             "content": {
@@ -277,6 +287,16 @@
               }
             }
           },
+          "500": {
+            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Idempotency unavailable: the idempotency store cannot reserve the key; the write is not performed.",
             "content": {
@@ -420,6 +440,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error. Closed envelope; nothing is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
                 }
               }
             }

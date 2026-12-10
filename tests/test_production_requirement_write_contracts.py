@@ -17,6 +17,9 @@ WRITES_FILE = json.loads(
 WRITES = WRITES_FILE["paths"]
 COMPONENTS = WRITES_FILE["components"]["schemas"]
 REQ = P + "/production-requirements"
+TVL_IMPORT_500 = json.loads(
+    (SCHEMAS / "production_requirements" / "tvl_reactive_import_endpoints.json").read_text()
+)["paths"][REQ + "/tvl-import"]["post"]["responses"]["500"]
 RETIRED_V1BETA = [
     "/api/v1beta/projects/{project_id}/production-requirements",
     "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
@@ -51,7 +54,19 @@ def test_requirement_writes_pin_path_id_and_response(path, op_id, params) -> Non
     assert op["operationId"] == op_id
     assert [p["name"] for p in op["parameters"]] == [*params, "Idempotency-Key"]
     assert "role editor" in op["description"]
-    assert set(op["responses"]) == {"201", "400", "401", "403", "404", "409", "429", "503"}
+    # 422 is not declared: a body that fails validation answers 400, never 422.
+    assert set(op["responses"]) == {
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "500",
+        "503",
+    }
+    assert op["responses"]["500"] == TVL_IMPORT_500
     created = op["responses"]["201"]["content"]["application/json"]["schema"]
     assert created == {"$ref": "#/components/schemas/ProductionRequirement"}
 
@@ -155,3 +170,8 @@ def test_idempotency_retry_after_is_optional(path, op_id, params) -> None:
     op = WRITES[path]["post"]
     header = next(p for p in op["parameters"] if p["name"] == "Idempotency-Key")
     assert "may carry Retry-After" in header["description"]
+
+
+def test_write_module_is_registered_in_mep_endpoints() -> None:
+    mep = json.loads((SCHEMAS / "mep_endpoints.json").read_text())
+    assert "./production_requirements/production_requirement_write_endpoints.json" in json.dumps(mep)

@@ -523,10 +523,10 @@
     },
     "ConfigurationRunRef": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}(?![\\s\\S])",
-      "maxLength": 100,
+      "pattern": "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])",
+      "maxLength": 50,
       "x-content-class": "opaque_ref",
-      "description": "Public reference of a configuration run, in the forms the configuration-run routes accept: a minted reference (configuration_run_ plus 32 lowercase hex), a trial id (trial_ plus 16 lowercase hex), a uuid, or a stored row id. Closed charset: ASCII letters, digits, underscore and hyphen, starting with a letter or digit, at most 100 characters. Whitespace, slash, dot and control characters are never part of one."
+      "description": "Public reference of a configuration run: only an issued configuration_run_ref is accepted, in one of its two shapes, a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value, including an internal row id or an optimizer-supplied id, is refused by the schema and answered with the same masked 404 as an unknown run."
     },
     "RequirementVerdict": {
       "enum": [

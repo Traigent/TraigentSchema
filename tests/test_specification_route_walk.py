@@ -155,8 +155,9 @@ def check_node(
     branches are all closed, or has an explicit ``type`` where every listed type satisfies its rule.
     A refinement node (only properties, required and conditionals, no type) constrains nothing but
     an object, so it may pass only where the value's type is already fixed as object
-    (``object_fixed``): a branch of allOf, anyOf or oneOf whose parent node has type object or whose
-    sibling branches all resolve to type object. Anywhere else it is an unrestricted node.
+    (``object_fixed``): a branch of a node that itself has type object, or an allOf branch whose
+    sibling branches all resolve to type object. Every anyOf/oneOf branch is closed on its own,
+    never through its siblings. Anywhere else it is an unrestricted node.
     """
     seen = set() if seen is None else seen
     assert isinstance(node, dict), (where, location, "unrestricted node")
@@ -175,7 +176,8 @@ def check_node(
         branches = node.get(key, [])
         typed = [b for b in branches if isinstance(b, dict) and not _is_refinement(b)]
         siblings_object = bool(typed) and all(_resolves_to_object(b, base) for b in typed)
-        branch_fixed = _is_object_typed(node) or (key in node and siblings_object)
+        # only allOf siblings may supply the object type; an anyOf/oneOf branch stands on its own
+        branch_fixed = _is_object_typed(node) or (key == "allOf" and key in node and siblings_object)
         for i, branch in enumerate(branches):
             count += check_node(branch, base, where, f"{location}/{key}/{i}", seen, branch_fixed)
     for key in CONDITIONAL:

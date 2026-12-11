@@ -1,5 +1,5 @@
 {
-  "description": "Shared vectors for the specification verdict set. expected_set_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.verdicts.v1') || 0x00 || jcs_v1(input))). Positive vectors give each of the five RFC 0014 outputs. limits, beside input and never part of the digested body, gives each Requirement's limits in TVL document form (kind, max_rate, aggregate and bound as TVL reads them) and, per monitor, its decision parameters (min_samples, confidence, false_alarm_budget as numbers). Monitor refs are unique within each Requirement verdict, not across the request: two Requirement verdicts may each use the same monitor ref (each vector is one request). Each Requirement's monitors in limits is an ordered JSON array, one item per declared promotion monitor, each carrying its monitor_ref beside its decision parameters; declaration order is the array order, and it is the order that breaks a reason tie in the join, never the order of the monitors in the input. Every monitor verdict and reason and every Requirement verdict and reason in a vector is what the TVL reference implementation returns for these limits and the monitor evidence. The vectors are data for a later verifier, not an upload rule: the server stores verdicts as client attestations and does not recompute them at upload.",
+  "description": "Shared vectors for the specification verdict set. expected_set_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.verdicts.v1') || 0x00 || jcs_v1(input))). Positive vectors give each of the five RFC 0014 outputs. limits, beside input and never part of the digested body, gives each Requirement's limits in TVL document form (kind, max_rate, aggregate and bound as TVL reads them) and, per monitor, its decision parameters (min_samples, confidence, false_alarm_budget as numbers). Monitor refs are unique within each Requirement verdict, not across the request: two Requirement verdicts may each use the same monitor ref (each vector is one request). Each Requirement's monitors in limits is an ordered JSON array, one item per declared promotion monitor, each carrying its monitor_ref beside its decision parameters; declaration order is the array order, and it is the order that breaks a reason tie in the join, never the order of the monitors in the input. Every monitor verdict and reason and every Requirement verdict and reason in a vector is what the TVL reference implementation returns for these limits and the monitor evidence. The vectors are data for a later verifier, not an upload rule: the server stores verdicts as client attestations and does not recompute them at upload. run_ref_cases gives the configuration_run_ref path values: accepted is exactly an issued configuration_run_ref (configuration_run_ plus 32 lowercase hex, or trial_ plus 16 lowercase hex); any value in refused, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run.",
   "domain": "traigent.specification.verdicts.v1",
   "vectors": [
     {
@@ -850,5 +850,26 @@
       },
       "expected_set_digest": "sha256:d90002c4b721525878c8bb7ba869b890f7485bb3e0e2b57002c15254660952d0"
     }
-  ]
+  ],
+  "run_ref_cases": {
+    "pattern": "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])",
+    "accepted": [
+      "configuration_run_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "configuration_run_0123456789abcdef0123456789abcdef",
+      "trial_0123456789abcdef"
+    ],
+    "refused": [
+      "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+      "cfg_vauthz_abc123",
+      "run.v2",
+      "configuration_run_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "configuration_run_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "configuration_run_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "trial_AAAAAAAAAAAAAAAA",
+      "trial_aaaaaaaaaaaaaaa",
+      "trial_aaaaaaaaaaaaaaaaa",
+      "configuration_run_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      ""
+    ]
+  }
 }

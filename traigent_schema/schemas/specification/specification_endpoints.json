@@ -328,7 +328,7 @@
             "name": "configuration_run_ref",
             "in": "path",
             "required": true,
-            "description": "The configuration run the verdicts judge, in the forms the configuration-run routes accept: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex), each resolved either as the run's issued reference or as the internal run id. The issued reference wins when both name a run the caller may access. A value naming no accessible run, including a run that is not this Agent's in this project and tenant, is the masked 404.",
+            "description": "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant.",
             "schema": {
               "$ref": "./specification_common_schema.json#/definitions/ConfigurationRunRef"
             }
@@ -376,7 +376,7 @@
             }
           },
           "403": {
-            "description": "forbidden. Closed envelope. Only for a signed service token calling this write (the write is for a signed-in person); a project member without the editor role gets the masked 404, never 403.",
+            "description": "forbidden. Closed envelope. Only for a signed service token calling this write (the write is for a signed-in person or an API key with the run grant); a project member without the editor role gets the masked 404, never 403.",
             "content": {
               "application/json": {
                 "schema": {
@@ -514,7 +514,7 @@
             "name": "configuration_run_ref",
             "in": "path",
             "required": true,
-            "description": "The configuration run the verdicts judge, in the forms the configuration-run routes accept: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex), each resolved either as the run's issued reference or as the internal run id. The issued reference wins when both name a run the caller may access. A value naming no accessible run, including a run that is not this Agent's in this project and tenant, is the masked 404.",
+            "description": "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant.",
             "schema": {
               "$ref": "./specification_common_schema.json#/definitions/ConfigurationRunRef"
             }

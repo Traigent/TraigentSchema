@@ -683,12 +683,7 @@ ROLE_DENIAL_TEXT = (
     "receives the masked 404 SpecificationNotFound, the same as a non-member, never 403."
 )
 RUN_ID_TEXT = (
-    "The configuration run the verdicts judge, in the forms the configuration-run routes accept: "
-    "a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference "
-    "(trial_ plus 16 lowercase hex), each resolved either as the run's issued reference or as the "
-    "internal run id. The issued reference wins when both name a run the caller may access. "
-    "A value naming no accessible run, including a run that is not this Agent's in this project "
-    "and tenant, is the masked 404."
+    "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant."
 )
 
 
@@ -784,3 +779,12 @@ def test_the_403_is_stated_on_the_put_and_absent_from_the_get():
     assert "signed service token" in ops["put"]["responses"]["403"]["description"]
     assert "403" not in ops["get"]["responses"]
     assert "403" not in ops["get"]["description"]
+
+
+def test_shared_run_ref_vectors_match_the_definition():
+    cases = VECTORS["run_ref_cases"]
+    assert cases["pattern"] == load_json(S / "specification" / "specification_common_schema.json")["definitions"]["ConfigurationRunRef"]["pattern"]
+    for good in cases["accepted"]:
+        assert _errors("specification/specification_common_schema.json", good, "#/definitions/ConfigurationRunRef") == []
+    for bad in cases["refused"]:
+        assert _errors("specification/specification_common_schema.json", bad, "#/definitions/ConfigurationRunRef"), repr(bad)

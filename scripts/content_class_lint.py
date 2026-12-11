@@ -158,13 +158,12 @@ SPEC_REF_MAX_LENGTH = 40
 # only in SPEC_REF_DOC and bounded to its exact length.
 SPEC_CHECKER_PATTERN = "^customer:[0-9a-f]{64}(?![\\s\\S])"
 SPEC_CHECKER_MAX_LENGTH = 73
-# configuration run reference as the configuration-run routes accept it: a minted ref, a trial id,
-# a uuid or a stored row id (ids are at most 100 characters). Closed charset (letters, digits,
-# underscore, hyphen; first character a letter or digit), so it cannot carry free text, spaces,
-# a slash, a dot or a control character. Approved only as this exact string in SPEC_REF_DOC,
-# bounded to the id column length.
-SPEC_RUN_REF_PATTERN = "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}(?![\\s\\S])"
-SPEC_RUN_REF_MAX_LENGTH = 100
+# configuration run reference: only an issued configuration_run_ref, exactly a minted reference
+# (configuration_run_ plus 32 lowercase hex) or a trial id (trial_ plus 16 lowercase hex). Closed
+# alternation, so it cannot carry free text, spaces, a slash, a dot or a control character.
+# Approved only as this exact string in SPEC_REF_DOC, bounded to 50 characters.
+SPEC_RUN_REF_PATTERN = "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])"
+SPEC_RUN_REF_MAX_LENGTH = 50
 # aggregate sum evidence: TVL's own decimal grammar (digits, at most one point, no sign or
 # exponent), up to TVL's 256-character numeric limit; approved only as this exact string in
 # SPEC_REF_DOC. It carries no text because the pattern admits only digits and one point.

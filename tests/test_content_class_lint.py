@@ -1919,6 +1919,48 @@ def test_a_mixed_alternative_fp1_pattern_is_rejected_as_a_digest(tmp_path: Path)
     assert lint.SPEC_FP1_PATTERN not in lint._FIXED_REF_PATTERNS
 
 
+# The configuration run reference is approved only as the exact SPEC_RUN_REF_PATTERN string in the
+# specification common document, bounded; any other pattern must still fail there.
+def _run_ref_doc(pattern: str, **extra) -> dict:
+    node = {
+        "type": "string",
+        "pattern": pattern,
+        "maxLength": lint.SPEC_RUN_REF_MAX_LENGTH,
+        "x-content-class": "opaque_ref",
+        **extra,
+    }
+    return {"type": "object", "additionalProperties": False, "definitions": {"R": node}}
+
+
+def test_the_run_ref_lint_approval_rejects_any_other_pattern(tmp_path: Path) -> None:
+    rel = lint.SPEC_REF_DOC
+    exact = lint.SPEC_RUN_REF_PATTERN
+    others = {
+        "unanchored_end": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}",
+        "dollar": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$",
+        "dot_star": "^.*(?![\\s\\S])",
+        "dot_charset": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(?![\\s\\S])",
+        "slash_charset": "^[A-Za-z0-9][A-Za-z0-9_/-]{0,99}(?![\\s\\S])",
+        "wider_count": "^[A-Za-z0-9][A-Za-z0-9_-]{0,999}(?![\\s\\S])",
+        "minted_only": "^configuration_run_[0-9a-f]{32}(?![\\s\\S])",
+    }
+    for name, pattern in others.items():
+        assert pattern != exact
+        result = _mini_at(tmp_path / name, _run_ref_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (name, result.invalid)
+    ok = _mini_at(tmp_path / "exact", _run_ref_doc(exact), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    too_long = _mini_at(tmp_path / "long", _run_ref_doc(exact, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in too_long.invalid), too_long.invalid
+    assert exact not in lint._FIXED_REF_PATTERNS and exact not in lint.SPEC_REF_PATTERNS
+
+
+def test_the_run_ref_pattern_is_refused_outside_the_specification_document(tmp_path: Path) -> None:
+    schema = _run_ref_doc(lint.SPEC_RUN_REF_PATTERN)
+    elsewhere = _mini_at(tmp_path / "else", schema, "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in line for line in elsewhere.invalid), elsewhere.invalid
+
+
 def test_hosted_checker_token_is_approved_only_in_the_specification_document(tmp_path: Path) -> None:
     pattern = lint.SPEC_CHECKER_PATTERN
     node = {"type": "string", "pattern": pattern, "maxLength": 73, "x-content-class": "opaque_ref"}
@@ -1931,3 +1973,38 @@ def test_hosted_checker_token_is_approved_only_in_the_specification_document(tmp
     bad = _mini_at(tmp_path / "long", {**schema, "definitions": {"C": too_long}}, lint.SPEC_REF_DOC)
     assert any(x.startswith(lint.SPEC_REF_DOC) for x in bad.invalid)
     assert pattern not in lint._FIXED_REF_PATTERNS and pattern not in lint.SPEC_REF_PATTERNS
+
+
+# The aggregate sum pattern is approved only as the exact SPEC_SUM_PATTERN string, bounded, in the
+# specification common document.
+def _sum_doc(pattern: str, **extra) -> dict:
+    node = {
+        "type": "string",
+        "pattern": pattern,
+        "maxLength": lint.SPEC_SUM_MAX_LENGTH,
+        "x-content-class": "opaque_ref",
+        **extra,
+    }
+    return {"type": "object", "additionalProperties": False, "definitions": {"S": node}}
+
+
+def test_the_aggregate_sum_lint_approval_is_exact_bounded_and_local(tmp_path: Path) -> None:
+    rel = lint.SPEC_REF_DOC
+    exact = lint.SPEC_SUM_PATTERN
+    ok = _mini_at(tmp_path / "ok", _sum_doc(exact), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    for name, pattern in (
+        ("loose", "^[0-9.]+"),
+        ("free", "^.*(?![\\s\\S])"),
+        ("signed", "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])"),
+    ):
+        result = _mini_at(tmp_path / name, _sum_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (name, result.invalid)
+    too_long = _mini_at(tmp_path / "long", _sum_doc(exact, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in too_long.invalid)
+    unbounded = _sum_doc(exact)
+    del unbounded["definitions"]["S"]["maxLength"]
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "nb", unbounded, rel).invalid)
+    elsewhere = _mini_at(tmp_path / "else", _sum_doc(exact), "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in x for x in elsewhere.invalid)
+    assert exact not in lint._FIXED_REF_PATTERNS and exact not in lint.SPEC_REF_PATTERNS

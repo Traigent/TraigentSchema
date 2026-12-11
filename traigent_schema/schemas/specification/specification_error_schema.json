@@ -371,6 +371,192 @@
         }
       },
       "description": "409: base_revision is greater than 0 but the Agent has no stored specification, so there is no head. Closed: no details and no client value is echoed."
+    },
+    "VerdictWithoutBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdict without binding",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdict_without_binding",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdict_without_binding"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "422: a verdict names a Requirement that is not bound to a Realization in the specification revision, or that declares no promotion monitor. Closed: no client value is echoed."
+    },
+    "VerdictDuplicateRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdict duplicate requirement",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdict_duplicate_requirement",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdict_duplicate_requirement"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "422: two verdict entries in one request name the same Requirement. Closed: no client value is echoed."
+    },
+    "VerdictMonitorsIncomplete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdict monitors incomplete",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdict_monitors_incomplete",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdict_monitors_incomplete"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "422: a verdict does not list every declared promotion monitor of its Requirement exactly once, or names a monitor the Requirement does not declare. Closed: no client value is echoed."
+    },
+    "VerdictBodyInvalid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdict body invalid",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdict_body_invalid",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdict_body_invalid"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "422: the verdicts body fails the request schema (for example a count above the Count maximum, or missing evidence with the verdict met); an unknown field is refused with 422, never 400. Closed: no field name and no value is echoed."
+    },
+    "VerdictEvidenceFormMismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdict evidence form mismatch",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdict_evidence_form_mismatch",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdict_evidence_form_mismatch"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "422: a monitor's evidence form does not follow the Requirement's limit form (count for rate_bound and zero_tolerance, aggregate for aggregate_bound; missing is always allowed with design_too_small). Closed: no client value, and not the limit form, is echoed."
+    },
+    "VerdictsConflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Verdicts conflict",
+          "x-content-class": "closed_enum"
+        },
+        "error": {
+          "const": "verdicts_conflict",
+          "x-content-class": "closed_enum"
+        },
+        "error_code": {
+          "enum": [
+            "verdicts_conflict"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "409: the configuration run already holds a verdict set with a different set_digest. Closed: no client value is echoed."
     }
   }
 }

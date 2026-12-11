@@ -132,6 +132,36 @@ AGENT_ID_LOCATIONS = frozenset(
         "optimization/tvl_reactive_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1agents~1{agent_ref}~1production-reactive~1notifications~1{notification_ref}/get/parameters/1/schema",
     }
 )
+# The specification projection's own ref patterns. They are approved ONLY at the
+# definitions of the specification family's common document (SPEC_REF_DOC#/definitions/...), never
+# globally in _FIXED_REF_PATTERNS, so no other schema may declare an opaque_ref with them. A node
+# that references one of those definitions inherits the class of its target, as everywhere else.
+SPEC_REF_DOC = "specification/specification_common_schema.json"
+SPEC_REF_PATTERNS = frozenset(
+    {
+        "^spr_[0-9a-f]{32}(?![\\s\\S])",  # specification revision id (server-minted)
+        "^req_[0-9a-f]{32}(?![\\s\\S])",  # Requirement id (server-minted)
+        "^rlz_[0-9a-f]{32}(?![\\s\\S])",  # Realization id (server-minted)
+        # local refs: minted by the local tool, digits-only, cannot carry text
+        "^R[1-9][0-9]{0,5}(?![\\s\\S])",  # Requirement ref
+        "^Z[1-9][0-9]{0,5}(?![\\s\\S])",  # Realization ref
+        "^P[1-9][0-9]{0,5}(?![\\s\\S])",  # promotion monitor ref
+        "^T[1-9][0-9]{0,5}(?![\\s\\S])",  # Tuned variable ref (the name is never sent)
+        # evaluator version id (uuid), absolute-end form
+        "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+        # decimal string: digits, one sign, one point; bounded (maxLength 32 required)
+        "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,6})?(?![\\s\\S])",
+    }
+)
+SPEC_REF_MAX_LENGTH = 40
+# hosted customer checker token (TVL hosted form): literal prefix plus 64 lowercase hex, approved
+# only in SPEC_REF_DOC and bounded to its exact length.
+SPEC_CHECKER_PATTERN = "^customer:[0-9a-f]{64}(?![\\s\\S])"
+SPEC_CHECKER_MAX_LENGTH = 73
+# content fingerprint (fp1 kind is always source here): approved only as this exact string in
+# SPEC_REF_DOC, bounded to its exact length; any other pattern needs the ordinary digest rules.
+SPEC_FP1_PATTERN = "^fp1:[0-9a-f]{64}(?![\\s\\S])"
+SPEC_FP1_MAX_LENGTH = 68
 _FIXED_REF_PATTERNS = frozenset(
     {
         UUID_PATTERN,
@@ -205,6 +235,14 @@ def semantic_problem(cls: str, node: dict, doc: str = "") -> str | None:
         if rx is None:
             return "digest needs an approved hash pattern"
         sha = "a" * 64
+        if (
+            doc == SPEC_REF_DOC
+            and pattern == SPEC_FP1_PATTERN
+            and node.get("type") == "string"
+            and type(node.get("maxLength")) is int
+            and node["maxLength"] <= SPEC_FP1_MAX_LENGTH
+        ):
+            return None  # the one approved content fingerprint pattern, exact string only
         if not (rx.search(sha) or rx.search("sha256:" + sha)):
             return "digest pattern does not accept a 64-hex digest"
         if any(rx.search(x) for x in ("a" * 63, "a" * 65, "Alice_has_diabetes", "sha256: " + sha)):
@@ -217,6 +255,22 @@ def semantic_problem(cls: str, node: dict, doc: str = "") -> str | None:
             return None
         return "timestamp needs format date-time/date or a timestamp pattern"
     if cls == "opaque_ref":
+        if (
+            doc == SPEC_REF_DOC
+            and pattern in SPEC_REF_PATTERNS
+            and node.get("type") == "string"
+            and type(node.get("maxLength")) is int
+            and node["maxLength"] <= SPEC_REF_MAX_LENGTH
+        ):
+            return None  # approved only in the specification common document
+        if (
+            doc == SPEC_REF_DOC
+            and pattern == SPEC_CHECKER_PATTERN
+            and node.get("type") == "string"
+            and type(node.get("maxLength")) is int
+            and node["maxLength"] <= SPEC_CHECKER_MAX_LENGTH
+        ):
+            return None
         if isinstance(pattern, str) and (
             pattern in _FIXED_REF_PATTERNS
             or _KINDED_REF.match(pattern)
@@ -298,6 +352,22 @@ EXTRA_ROOT_FILES = (
     "agent_decision/agent_decision_latest_response_schema.json",
     "agent_decision/agent_decision_error_schema.json",
     "agent_decision/agent_decision_rate_limited_error_schema.json",
+    # specification projection contracts are closed (enums, patterned local refs,
+    # decimal strings, digests, counts, timestamps)
+    "specification/realization_schema.json",
+    "specification/requirement_schema.json",
+    "specification/specification_common_schema.json",
+    "specification/specification_endpoints.json",
+    "specification/specification_error_schema.json",
+    "specification/specification_get_response_schema.json",
+    "specification/specification_sync_request_schema.json",
+    "specification/specification_sync_response_schema.json",
+    "specification/specification_read_endpoints.json",
+    "specification/specification_realization_item_schema.json",
+    "specification/specification_realization_list_response_schema.json",
+    "specification/specification_requirement_item_schema.json",
+    "specification/specification_requirement_list_response_schema.json",
+    "specification/specification_requirement_response_schema.json",
     # TRAIG-179: fleet Observe v1 contracts are closed (enums, server refs, digests, counts, timestamps).
     "fleet_observe/fleet_observe_common_schema.json",
     "fleet_observe/identity_cluster_schema.json",

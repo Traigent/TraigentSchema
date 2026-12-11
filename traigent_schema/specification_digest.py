@@ -20,9 +20,17 @@ from typing import Any, cast
 
 from traigent_schema import fp2
 
-__all__ = ["DIGEST_DOMAIN", "document_digest", "preimage"]
+__all__ = [
+    "DIGEST_DOMAIN",
+    "VERDICTS_DIGEST_DOMAIN",
+    "document_digest",
+    "preimage",
+    "verdicts_digest",
+    "verdicts_preimage",
+]
 
 DIGEST_DOMAIN = "traigent.specification.sync.v1"
+VERDICTS_DIGEST_DOMAIN = "traigent.specification.verdicts.v1"
 _DIGEST_FIELD = "document_digest"
 
 
@@ -49,3 +57,15 @@ def preimage(document: Mapping[str, Any]) -> bytes:
 def document_digest(document: Mapping[str, Any]) -> str:
     """Return ``sha256:<64 lowercase hex>`` for a sync document (its digest field is ignored)."""
     return "sha256:" + hashlib.sha256(preimage(document)).hexdigest()
+
+
+def verdicts_preimage(body: Mapping[str, Any]) -> bytes:
+    """Bytes hashed for a verdict set: domain, a NUL byte, then jcs_v1 of the whole request body."""
+    _refuse_floats(body)
+    canonical = cast(str, fp2.canonicalize(dict(body))).encode("utf-8")
+    return VERDICTS_DIGEST_DOMAIN.encode("utf-8") + b"\x00" + canonical
+
+
+def verdicts_digest(body: Mapping[str, Any]) -> str:
+    """Return ``sha256:<64 lowercase hex>`` (``set_digest``) for a verdicts request body."""
+    return "sha256:" + hashlib.sha256(verdicts_preimage(body)).hexdigest()

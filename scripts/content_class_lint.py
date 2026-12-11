@@ -158,6 +158,17 @@ SPEC_REF_MAX_LENGTH = 40
 # only in SPEC_REF_DOC and bounded to its exact length.
 SPEC_CHECKER_PATTERN = "^customer:[0-9a-f]{64}(?![\\s\\S])"
 SPEC_CHECKER_MAX_LENGTH = 73
+# configuration run reference: only an issued configuration_run_ref, exactly a minted reference
+# (configuration_run_ plus 32 lowercase hex) or a trial id (trial_ plus 16 lowercase hex). Closed
+# alternation, so it cannot carry free text, spaces, a slash, a dot or a control character.
+# Approved only as this exact string in SPEC_REF_DOC, bounded to 50 characters.
+SPEC_RUN_REF_PATTERN = "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])"
+SPEC_RUN_REF_MAX_LENGTH = 50
+# aggregate sum evidence: TVL's own decimal grammar (digits, at most one point, no sign or
+# exponent), up to TVL's 256-character numeric limit; approved only as this exact string in
+# SPEC_REF_DOC. It carries no text because the pattern admits only digits and one point.
+SPEC_SUM_PATTERN = "^(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])"
+SPEC_SUM_MAX_LENGTH = 256
 # content fingerprint (fp1 kind is always source here): approved only as this exact string in
 # SPEC_REF_DOC, bounded to its exact length; any other pattern needs the ordinary digest rules.
 SPEC_FP1_PATTERN = "^fp1:[0-9a-f]{64}(?![\\s\\S])"
@@ -271,6 +282,22 @@ def semantic_problem(cls: str, node: dict, doc: str = "") -> str | None:
             and node["maxLength"] <= SPEC_CHECKER_MAX_LENGTH
         ):
             return None
+        if (
+            doc == SPEC_REF_DOC
+            and pattern == SPEC_RUN_REF_PATTERN
+            and node.get("type") == "string"
+            and type(node.get("maxLength")) is int
+            and node["maxLength"] <= SPEC_RUN_REF_MAX_LENGTH
+        ):
+            return None
+        if (
+            doc == SPEC_REF_DOC
+            and pattern == SPEC_SUM_PATTERN
+            and node.get("type") == "string"
+            and type(node.get("maxLength")) is int
+            and node["maxLength"] <= SPEC_SUM_MAX_LENGTH
+        ):
+            return None
         if isinstance(pattern, str) and (
             pattern in _FIXED_REF_PATTERNS
             or _KINDED_REF.match(pattern)
@@ -368,6 +395,10 @@ EXTRA_ROOT_FILES = (
     "specification/specification_requirement_item_schema.json",
     "specification/specification_requirement_list_response_schema.json",
     "specification/specification_requirement_response_schema.json",
+    "specification/specification_verdict_item_schema.json",
+    "specification/specification_verdict_page_schema.json",
+    "specification/specification_verdicts_request_schema.json",
+    "specification/specification_verdicts_response_schema.json",
     # TRAIG-179: fleet Observe v1 contracts are closed (enums, server refs, digests, counts, timestamps).
     "fleet_observe/fleet_observe_common_schema.json",
     "fleet_observe/identity_cluster_schema.json",

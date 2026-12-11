@@ -174,6 +174,8 @@ def test_routes_and_operation_ids():
         (BASE + "/requirements", "get"): "specification.list_requirements",
         (BASE + "/requirements/{requirement_id}", "get"): "specification.get_requirement",
         (BASE + "/realizations", "get"): "specification.list_realizations",
+        (BASE + "/runs/{configuration_run_ref}/verdicts", "put"): "specification.put_verdicts",
+        (BASE + "/runs/{configuration_run_ref}/verdicts", "get"): "specification.get_verdicts",
     }
     put = paths[BASE]["put"]
     assert set(put["responses"]) >= {"200", "201", "409", "422", "413", "429", "503"}
@@ -306,7 +308,9 @@ EXAMPLES = {
     "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,6})?(?![\\s\\S])": "0.9",
     "^fp1:[0-9a-f]{64}(?![\\s\\S])": "fp1:" + "a" * 64,
     "^P[1-9][0-9]{0,5}(?![\\s\\S])": "P12",
+    "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])": "trial_" + "a" * 16,
     "^customer:[0-9a-f]{64}(?![\\s\\S])": "customer:" + "a" * 64,
+    "^(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])": "0.0000001",
     "^[0-9a-f]{64}(?![\\s\\S])": "a" * 64,
     (
         "^(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+"
@@ -393,12 +397,19 @@ def test_status_sets_match_the_release_routes_and_422_has_one_meaning():
     for path, item in paths.items():
         for method, op in item.items():
             codes = set(op["responses"])
-            assert {"401", "403", "404", "429", "500", "503"} <= codes, (method, path)
+            # the verdict read has no 403: nothing on it emits one (the masked 404 covers every denial)
+            required = {"401", "404", "429", "500", "503"} | (
+                set() if path.endswith("/verdicts") and method == "get" else {"403"}
+            )
+            assert required <= codes, (method, path)
             if method == "get" and path != BASE:
                 assert "400" in codes, path
             if "422" in codes:
                 body = json.dumps(op["responses"]["422"])
-                assert "DocumentDigestMismatch" in body and "ErrorBody" not in body
+                if path.endswith("/verdicts"):  # the verdict refusals have their own closed bodies
+                    assert "VerdictBodyInvalid" in body and "ErrorBody" not in body
+                else:
+                    assert "DocumentDigestMismatch" in body and "ErrorBody" not in body
     # 400 and 403 reuse the release routes' closed refusal body
     put = paths[BASE]["put"]["responses"]
     for code in ("400", "403"):
@@ -937,7 +948,7 @@ def test_every_operation_has_one_identical_closed_404_body():
                 path,
             )
             seen += 1
-    assert seen == 5
+    assert seen == 7
     errors = load_json(DOMAIN / "specification_error_schema.json")["definitions"]
     node = errors["SpecificationNotFound"]
     assert node["additionalProperties"] is False

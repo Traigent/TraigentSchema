@@ -87,7 +87,8 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 1000000000,
-      "x-content-class": "number"
+      "x-content-class": "number",
+      "description": "A count: an integer from 0 to 1000000000, written as a JSON integer token. A token with a fraction or an exponent, 1.0 and 1e0 included, is refused with the closed 422 verdict_body_invalid; the server checks the raw token, because a JSON Schema integer check accepts 1.0 and TVL rejects a float count."
     },
     "RequirementKind": {
       "type": "string",
@@ -519,6 +520,379 @@
         }
       ],
       "description": "Pinned Evaluator version of the Realization; null when none is pinned."
+    },
+    "ConfigurationRunRef": {
+      "type": "string",
+      "pattern": "^(?:configuration_run_[0-9a-f]{32}|trial_[0-9a-f]{16})(?![\\s\\S])",
+      "maxLength": 50,
+      "x-content-class": "opaque_ref",
+      "description": "Public reference of a configuration run: only an issued configuration_run_ref is accepted, in one of its two shapes, a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value that is a single URL path segment, including an internal row id or an optimizer-supplied id, is refused by the schema and answered with the same masked 404 as an unknown run; a value containing `/` (encoded or not) does not reach the verdict route and gets the service's generic 404 instead."
+    },
+    "RequirementVerdict": {
+      "enum": [
+        "met",
+        "not_met",
+        "design_too_small",
+        "not_shown",
+        "no_decision"
+      ],
+      "description": "The closed verdict set of RFC 0014: met, not_met, design_too_small, not_shown, and NoDecision(<reason>) written as no_decision with its reason.",
+      "x-content-class": "closed_enum"
+    },
+    "NoDecisionReason": {
+      "enum": [
+        "engine_required",
+        "incomplete",
+        "aggregate_precision_limit"
+      ],
+      "description": "The closed NoDecision reason set of RFC 0014: engine_required, incomplete, aggregate_precision_limit. Present exactly when the verdict is no_decision.",
+      "x-content-class": "closed_enum"
+    },
+    "MonitorVerdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monitor_ref",
+        "verdict",
+        "evidence"
+      ],
+      "properties": {
+        "monitor_ref": {
+          "$ref": "./specification_common_schema.json#/definitions/MonitorRef"
+        },
+        "verdict": {
+          "$ref": "./specification_common_schema.json#/definitions/RequirementVerdict"
+        },
+        "reason": {
+          "$ref": "./specification_common_schema.json#/definitions/NoDecisionReason"
+        },
+        "evidence": {
+          "$ref": "./specification_common_schema.json#/definitions/MonitorEvidence"
+        }
+      },
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "no_decision"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "description": "The verdict of one promotion monitor of a Requirement for one configuration run, with the evidence record it was computed from. reason is required exactly when verdict is no_decision. The evidence form must follow the Requirement's limit form, otherwise 422 verdict_evidence_form_mismatch.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "required": [
+                  "form",
+                  "sum"
+                ],
+                "properties": {
+                  "form": {
+                    "const": "aggregate"
+                  },
+                  "sum": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "required": [
+                "evidence"
+              ],
+              "properties": {
+                "evidence": {
+                  "required": [
+                    "complete"
+                  ],
+                  "properties": {
+                    "complete": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "properties": {
+                "verdict": {
+                  "const": "no_decision"
+                },
+                "reason": {
+                  "const": "incomplete"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "evidence"
+                ],
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "n"
+                    ],
+                    "properties": {
+                      "n": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "verdict"
+                ],
+                "properties": {
+                  "verdict": {
+                    "const": "design_too_small"
+                  }
+                }
+              },
+              "else": {
+                "required": [
+                  "verdict",
+                  "reason"
+                ],
+                "properties": {
+                  "verdict": {
+                    "const": "no_decision"
+                  },
+                  "reason": {
+                    "const": "aggregate_precision_limit"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "required": [
+                  "form"
+                ],
+                "properties": {
+                  "form": {
+                    "const": "missing"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "design_too_small"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RequirementVerdictEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement_ref",
+        "requirement_revision",
+        "monitors",
+        "verdict"
+      ],
+      "properties": {
+        "requirement_ref": {
+          "$ref": "./specification_common_schema.json#/definitions/RequirementRef"
+        },
+        "requirement_revision": {
+          "$ref": "./specification_common_schema.json#/definitions/Revision"
+        },
+        "monitors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "./specification_common_schema.json#/definitions/MonitorVerdict"
+          }
+        },
+        "verdict": {
+          "$ref": "./specification_common_schema.json#/definitions/RequirementVerdict"
+        },
+        "reason": {
+          "$ref": "./specification_common_schema.json#/definitions/NoDecisionReason"
+        }
+      },
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "no_decision"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "description": "The verdict of one Requirement for one configuration run. monitors lists every promotion monitor the Requirement declares, each once; in the payload the monitors may come in any order. The join uses the monitors' declaration order on the Requirement revision, so the first declared monitor decides a reason tie among several no_decision. reason is required exactly when verdict is no_decision. Each monitor carries its evidence record in place of bare counts."
+    },
+    "CountEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "n",
+        "k",
+        "u",
+        "pl",
+        "complete"
+      ],
+      "properties": {
+        "form": {
+          "const": "count",
+          "x-content-class": "closed_enum"
+        },
+        "n": {
+          "$ref": "./specification_common_schema.json#/definitions/Count"
+        },
+        "k": {
+          "$ref": "./specification_common_schema.json#/definitions/Count"
+        },
+        "u": {
+          "$ref": "./specification_common_schema.json#/definitions/Count"
+        },
+        "pl": {
+          "$ref": "./specification_common_schema.json#/definitions/Count"
+        },
+        "complete": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "The count record TVL reads for a rate_bound or zero_tolerance Requirement: n examples, k failing units, u unresolved units, pl units at the precision limit, all integers of at least 0. complete is the zero_tolerance completeness flag: null for rate_bound, a boolean for zero_tolerance (TVL ignores it for rate_bound, so a boolean there is refused). On the wire, for zero_tolerance an outcome with no complete flag is sent as complete: false, which TVL treats the same way, giving no_decision with reason incomplete; for rate_bound complete is always null, and false there is a form mismatch. complete is never absent on the wire. The body does not carry the limit form, so the server's evidence-form check covers complete and refuses a mismatch with the closed 422 verdict_evidence_form_mismatch. The rule k <= n cannot be expressed in JSON Schema. An invalid count outcome (k > n, or a negative or non-integer count) is not representable, and a local tool must not push it: the server refuses k > n and a negative count, or a count not written as a JSON integer token (1.0 and 1e0 included), is refused with the closed 422 verdict_body_invalid (a structural check, made without recomputing any verdict); a refused body stores nothing. Counts above the Schema's Count maximum are refused, never truncated."
+    },
+    "AggregateEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "n",
+        "sum",
+        "complete"
+      ],
+      "properties": {
+        "form": {
+          "const": "aggregate",
+          "x-content-class": "closed_enum"
+        },
+        "n": {
+          "$ref": "./specification_common_schema.json#/definitions/Count"
+        },
+        "sum": {
+          "oneOf": [
+            {
+              "$ref": "./specification_common_schema.json#/definitions/AggregateSum"
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ]
+        },
+        "complete": {
+          "type": "boolean",
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "The aggregate record TVL reads for an aggregate_bound Requirement: n examples, sum as an AggregateSum, and complete. sum is null exactly when TVL could not parse the sum (malformed, empty or longer than the numeric limit); the wire carries no free text, so the raw string never crosses. A null sum stands for an unparseable sum: a verifier passes TVL a sum string that TVL's decimal grammar rejects. A null sum is allowed only with the verdicts this schema names: no_decision with reason incomplete, design_too_small, or no_decision with reason aggregate_precision_limit. A non-null sum parses. The schema accepts a precision-limit verdict with a non-null sum, so an attestation can carry one; an honest TVL run on the hosted route does not produce it, because the stored bound is a DecimalString of at most 32 characters, below TVL's 256-character numeric limit, so a valid sum never meets an over-limit bound. Verification at certificate issuance judges such an attestation. An invalid aggregate outcome (a negative or non-integer n) is not representable: a local tool must not push it, and the server refuses it with the closed 422 verdict_body_invalid. Counts above the Schema's Count maximum are refused, never truncated."
+    },
+    "MissingEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form"
+      ],
+      "properties": {
+        "form": {
+          "const": "missing",
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "No outcome was recorded for the monitor; this is the only meaning of missing. Allowed only with verdict design_too_small."
+    },
+    "MonitorEvidence": {
+      "oneOf": [
+        {
+          "$ref": "./specification_common_schema.json#/definitions/CountEvidence"
+        },
+        {
+          "$ref": "./specification_common_schema.json#/definitions/AggregateEvidence"
+        },
+        {
+          "$ref": "./specification_common_schema.json#/definitions/MissingEvidence"
+        }
+      ],
+      "description": "The exact record TVL computed a monitor verdict from, closed and without free text. The form follows the Requirement's limit form: count for rate_bound and zero_tolerance, aggregate for aggregate_bound, or missing. The server compares the form with the stored limit form; that comparison needs two values and is not expressible here."
+    },
+    "AggregateSum": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])",
+      "maxLength": 256,
+      "description": "A nonnegative decimal sum as TVL parses it: digits with at most one decimal point and no sign or exponent, up to 256 characters. A string that does not match, or is longer, is sent as null instead.",
+      "x-content-class": "opaque_ref"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "unverified"
+      ],
+      "x-content-class": "closed_enum",
+      "description": "Verdicts are client attestations; the server stores them unverified. A later certificate issuance verifies them; until then every read reports unverified."
     }
   }
 }

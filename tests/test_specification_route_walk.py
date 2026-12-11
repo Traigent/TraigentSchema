@@ -34,6 +34,19 @@ EXTRA_ERROR_PROPERTIES = {
 SUCCESS_STATUSES = {"200", "201"}
 
 
+# Under draft-07 a ``$ref`` makes every sibling keyword ignored, so a node holding a ``$ref`` may carry
+# nothing but annotations (plus ``x-*`` extensions); anything else would be checked here and not enforced.
+REF_SIBLING_ANNOTATIONS = {"description", "title", "$comment", "examples"}
+
+
+def assert_ref_has_only_annotations(node: dict, where: str, location: str = "") -> None:
+    extra = sorted(
+        k for k in node
+        if k != "$ref" and k not in REF_SIBLING_ANNOTATIONS and not k.startswith("x-")
+    )
+    assert not extra, (where, location, "ref with sibling keywords", extra)
+
+
 def _split(ref: str, base: Path) -> tuple[Path, str]:
     target, _, pointer = ref.partition("#")
     path = (base.parent / target).resolve() if target else base
@@ -55,7 +68,8 @@ def resolve(ref: str, base: Path) -> tuple[Path, str, Any]:
         assert (path, pointer) not in seen, "ref cycle"
         seen.add((path, pointer))
         node = _pointer(load_json(path), pointer)
-        if isinstance(node, dict) and set(node) == {"$ref"}:
+        if isinstance(node, dict) and "$ref" in node:
+            assert_ref_has_only_annotations(node, str(path), pointer)
             ref, base = node["$ref"], path
             continue
         return path, pointer, node
@@ -89,8 +103,11 @@ def operations():
 
 def _alternatives(schema: dict, base: Path):
     """The error bodies a declared response can carry: the schema itself or each anyOf member."""
+    if "$ref" in schema:
+        assert_ref_has_only_annotations(schema, base.name, "response schema")
     if "anyOf" in schema:
         for member in schema["anyOf"]:
+            assert_ref_has_only_annotations(member, base.name, "anyOf member")
             yield resolve(member["$ref"], base)
     else:
         yield resolve(schema["$ref"], base)
@@ -163,6 +180,7 @@ def check_node(
     assert isinstance(node, dict), (where, location, "unrestricted node")
     count = 1
     if "$ref" in node:
+        assert_ref_has_only_annotations(node, where, location)
         path, pointer = _split(node["$ref"], base)
         if (path, pointer, object_fixed) not in seen:
             seen.add((path, pointer, object_fixed))
@@ -262,6 +280,8 @@ def test_every_route_response_resolves_to_a_closed_specification_schema():
         for status, response in op["responses"].items():
             where = f"{method} {route} {status}"
             schema = response["content"]["application/json"]["schema"]
+            if "$ref" in schema:
+                assert_ref_has_only_annotations(schema, where, "response schema")
             if status in SUCCESS_STATUSES:
                 seen_success += 1
                 _check_success(where, schema["$ref"], path)
@@ -342,3 +362,42 @@ def test_an_object_typed_parent_still_fixes_the_type_for_an_allof_branch() -> No
     parent = {"type": "object", "additionalProperties": False, "properties": {}}
     assert _walk({**parent, "allOf": [PROPS_ONLY]}) is None
     assert _walk({**parent, "allOf": [CLOSED_OBJECT, PROPS_ONLY]}) is None
+
+
+GENERIC_ENVELOPE_REF = "../error_envelope_schema.json"
+
+
+def _walk_response(response_schema: dict) -> None:
+    """Resolve a declared error response the way the route walk does, then walk every body."""
+    base = DOMAIN / "specification_endpoints.json"
+    for body_path, pointer, body in _alternatives(response_schema, base):
+        _check_error("synthetic", body_path, pointer, body)
+
+
+def test_a_ref_beside_anyof_in_a_response_is_refused() -> None:
+    import pytest
+
+    closed = [{"$ref": "specification_error_schema.json#/definitions/SpecificationNotFound"}]
+    for node in (
+        {"$ref": GENERIC_ENVELOPE_REF, "anyOf": closed},
+        {"anyOf": closed, "$ref": GENERIC_ENVELOPE_REF},
+    ):
+        with pytest.raises(AssertionError, match="ref with sibling"):
+            _walk_response(node)
+
+
+def test_a_ref_beside_a_schema_keyword_inside_a_body_is_refused() -> None:
+    import pytest
+
+    for sibling in ({"anyOf": [CLOSED_OBJECT]}, {"type": "string"}, {"properties": {}}):
+        for node in ({"$ref": GENERIC_ENVELOPE_REF, **sibling}, {**sibling, "$ref": GENERIC_ENVELOPE_REF}):
+            with pytest.raises(AssertionError, match="ref with sibling"):
+                _walk(node)
+
+
+def test_a_ref_with_only_annotation_siblings_is_still_accepted() -> None:
+    assert _walk({"$ref": "specification_error_schema.json#/definitions/SpecificationNotFound",
+                  "description": "annotation only"}) is None
+    assert _walk({"description": "annotation only",
+                  "$ref": "specification_error_schema.json#/definitions/SpecificationNotFound"}) is None
+    assert REF_SIBLING_ANNOTATIONS == {"description", "title", "$comment", "examples"}

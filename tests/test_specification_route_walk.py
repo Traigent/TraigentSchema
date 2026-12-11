@@ -281,9 +281,9 @@ def test_a_refinement_node_passes_only_where_the_value_is_already_an_object() ->
 
     refinement = {"properties": {"a": {"const": "x"}}}
     closed_object = {"type": "object", "additionalProperties": False, "properties": {}}
-    # under an object parent, and beside branches that all resolve to object
+    # under an object parent, or as an allOf sibling of a closed object
     _walk({**closed_object, "allOf": [refinement]})
-    _walk({"anyOf": [closed_object, refinement]})
+    _walk({"allOf": [closed_object, refinement]})
     # a bare refinement, or one beside a non-object branch, leaves the value unrestricted
     for bad in (
         refinement,
@@ -294,3 +294,33 @@ def test_a_refinement_node_passes_only_where_the_value_is_already_an_object() ->
     ):
         with pytest.raises(AssertionError, match="unrestricted node"):
             _walk(bad)
+
+
+PROPS_ONLY = {"properties": {"a": {"const": "x"}}}
+CLOSED_OBJECT = {"type": "object", "additionalProperties": False, "properties": {}}
+
+
+def test_a_properties_only_branch_beside_a_closed_object_fails_in_anyof() -> None:
+    import pytest
+
+    with pytest.raises(AssertionError):
+        _walk({"anyOf": [CLOSED_OBJECT, PROPS_ONLY]})
+
+
+def test_a_properties_only_branch_beside_a_closed_object_fails_in_oneof() -> None:
+    import pytest
+
+    with pytest.raises(AssertionError):
+        _walk({"oneOf": [CLOSED_OBJECT, PROPS_ONLY]})
+
+
+def test_a_properties_only_branch_fails_in_either_order_in_anyof_and_oneof() -> None:
+    import pytest
+
+    for key in ("anyOf", "oneOf"):
+        with pytest.raises(AssertionError):
+            _walk({key: [PROPS_ONLY, CLOSED_OBJECT]})
+
+
+def test_a_properties_only_allof_sibling_of_a_closed_object_still_passes() -> None:
+    assert _walk({"allOf": [CLOSED_OBJECT, PROPS_ONLY]}) is None

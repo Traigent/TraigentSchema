@@ -304,15 +304,15 @@ def test_the_new_documents_are_content_class_lint_roots_and_the_route_is_registe
 
 RUN_REF = "specification/specification_common_schema.json#/definitions/ConfigurationRunRef"
 ISSUED_REFS = ["configuration_run_" + "a" * 32, "trial_" + "0123456789abcdef"]
-# every form the configuration-run routes accept: both issued forms, a uuid4 row id, a backend
-# test-style row id, and the longest id the column holds
-GOOD_REFS = [
-    *ISSUED_REFS,
+# the verdict routes accept only an issued reference (owner ruling): exactly the two issued forms
+GOOD_REFS = list(ISSUED_REFS)
+BAD_REFS = [
     "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
     "cfg_vauthz_abc123",
     "a" * 100,
-]
-BAD_REFS = [
+    "run.v2",
+    "configuration_run_" + "a" * 32 + "\n",
+    "trial_" + "a" * 16 + "\n",
     "a" * 101,
     "",
     "_leading_underscore",
@@ -349,7 +349,7 @@ def _run_param_schema(op):
 
 
 @pytest.mark.parametrize("op", ["put", "get"])
-def test_run_id_accepts_every_form_the_run_routes_accept_and_refuses_the_rest(op):
+def test_run_id_accepts_only_the_two_issued_forms_and_refuses_the_rest(op):
     ref = _run_param_schema(op)
     assert ref["$ref"].endswith("#/definitions/ConfigurationRunRef")
     for good in GOOD_REFS:
@@ -368,11 +368,40 @@ def test_both_issued_forms_match_the_published_trial_reference_pattern():
 
 def test_run_ref_is_one_closed_anchored_node_with_the_column_length():
     node = load_json(S / "specification" / "specification_common_schema.json")["definitions"]["ConfigurationRunRef"]
-    assert node["pattern"] == "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}(?![\\s\\S])"
-    assert node["maxLength"] == 100 and node["type"] == "string"
+    assert node["type"] == "string" and node["maxLength"] <= 100
     assert node["x-content-class"] == "opaque_ref"
-    assert "oneOf" not in node and ".*" not in node["pattern"]
-    assert "the forms the configuration-run routes accept" in node["description"]
+    assert ".*" not in json.dumps(node)
+
+
+ISSUED_MALFORMED = [
+    "configuration_run_" + "A" * 32,
+    "configuration_run_" + "a" * 31,
+    "configuration_run_" + "a" * 33,
+    "configuration_run_" + "g" * 32,
+    "trial_" + "A" * 16,
+    "trial_" + "a" * 15,
+    "trial_" + "a" * 17,
+    "run.v2",
+    "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
+    "",
+    "configuration_run_" + "a" * 32 + "\n",
+    "trial_" + "a" * 16 + "\n",
+]
+
+
+@pytest.mark.parametrize("op", ["put", "get"])
+def test_the_run_path_parameter_uses_the_issued_ref_definition(op):
+    assert _run_param_schema(op) == {"$ref": "./specification_common_schema.json#/definitions/ConfigurationRunRef"}
+
+
+@pytest.mark.parametrize("good", ISSUED_REFS)
+def test_issued_ref_definition_accepts_each_issued_form(good):
+    assert _errors("specification/specification_common_schema.json", good, "#/definitions/ConfigurationRunRef") == []
+
+
+@pytest.mark.parametrize("bad", ISSUED_MALFORMED)
+def test_issued_ref_definition_refuses_everything_else(bad):
+    assert _errors("specification/specification_common_schema.json", bad, "#/definitions/ConfigurationRunRef"), repr(bad)
 
 
 def test_duplicate_requirement_refusal_is_documented_on_the_put():

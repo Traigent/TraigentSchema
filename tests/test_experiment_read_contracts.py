@@ -56,7 +56,7 @@ RETAINED = [
     (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
     (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
-    (EXEC, "get", "/api/v1/traces/{trace_id}", "trace.get_trace"),
+    (EXEC, "get", "/api/v1/projects/{project_id}/traces/{trace_id}", "trace.get_trace"),
     (EXEC, "get", "/api/v1/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
     (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),

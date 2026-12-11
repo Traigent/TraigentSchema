@@ -579,6 +579,13 @@ def test_400_and_422_descriptions_are_disjoint_about_unknown_fields():
     assert "an unknown field is refused with 422, never 400" in body["description"]
 
 
+def test_the_linked_422_definition_names_the_non_object_400_like_its_endpoint():
+    body = load_json(DOMAIN / "specification_error_schema.json")["definitions"]["VerdictBodyInvalid"]
+    assert "a JSON object body that fails the request schema" in body["description"]
+    assert "valid JSON but not an object is the 400 invalid_request" in body["description"]
+    assert "the verdicts body fails the request schema" not in body["description"]
+
+
 @pytest.mark.parametrize("verdict,reason", [("met", None), ("not_met", None), ("not_shown", None), ("no_decision", "incomplete")])
 def test_the_read_item_allows_missing_evidence_only_with_design_too_small(verdict, reason):
     monitor = {"monitor_ref": "P1", "verdict": verdict, "evidence": {"form": "missing"}}

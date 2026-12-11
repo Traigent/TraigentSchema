@@ -603,6 +603,8 @@ def test_every_read_document_is_a_lint_root_and_in_the_lint_walk():
     result = lint.run_lint()
     assert result.ok, (result.missing[:3], result.invalid[:3], result.unresolved[:3])
     roots = {p for p in lint.EXTRA_ROOT_FILES if p.startswith("specification/")}
+    on_disk = {f"specification/{p.name}" for p in DOMAIN.glob("*.json")}
+    assert on_disk and roots == on_disk, (sorted(on_disk - roots), sorted(roots - on_disk))
     walked = "\n".join(result.documents)
     for name in list(ITEMS.values()) + [
         READ,
@@ -678,8 +680,12 @@ def test_digest_reference_refuses_a_float_anywhere():
     vector = next(v for v in VECTORS["negative_vectors"] if v["name"] == "float_base_revision")
     assert vector["expected_outcome"] == FLOAT_REFUSED
     assert isinstance(vector["input"]["base_revision"], float) and vector["input"]["base_revision"] == 0.0
-    with pytest.raises(ValueError, match="float"):
+    with pytest.raises(ValueError, match="float") as refused:
         specification_digest.document_digest(vector["input"])
+    assert str(refused.value) == "float values are not allowed in a specification document"
+    assert "400 invalid_request" in VECTORS["description"]
+    put = load_json(DOMAIN / "specification_endpoints.json")["paths"][BASE]["put"]["description"]
+    assert "400 invalid_request" in put and "float" in put
     with pytest.raises(ValueError, match="float"):
         specification_digest.preimage(vector["input"])
     for mutate in (
@@ -892,7 +898,7 @@ def test_realization_revision_fields():
     for ok in ("agents/handler.py", "pkg/mod.py:Cls.method", "a-b/c_d.e.py", "handler.py"):
         assert not _errors(SYNC, with_(implementation=[{"code": ok}])), ok
     for bad_code in ("/etc/passwd", "../x.py", "a/../x.py", "./x.py", "a/./x.py", "a//b.py", "a/",
-                     "a b.py", "a.py\n", "a\nb.py", "a/b.py:", "a/b.py:1x", "a\\b.py", "x" * 129):
+                     "a b.py", "a.py\n", "a\nb.py", "a/b.py:", "a/b.py:-x", "a\\b.py", "x" * 129):
         assert _errors(SYNC, with_(implementation=[{"code": bad_code}])), repr(bad_code)
     # the checker is the catalogue checker or a hosted token
     assert not _errors(SYNC, with_(checker="traigent.refusal.v1"))

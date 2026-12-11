@@ -26,16 +26,16 @@ DIGEST_DOMAIN = "traigent.specification.sync.v1"
 _DIGEST_FIELD = "document_digest"
 
 
-def _refuse_floats(node: Any, where: str = "$") -> None:
+def _refuse_floats(node: Any) -> None:
     """Raise ``ValueError`` on any float (``0.0`` and ``1.0`` included) anywhere in the document."""
     if isinstance(node, float):
-        raise ValueError(f"specification document carries a float at {where}; numbers are integers")
+        raise ValueError("float values are not allowed in a specification document")
     if isinstance(node, Mapping):
-        for key, value in node.items():
-            _refuse_floats(value, f"{where}.{key}")
+        for value in node.values():
+            _refuse_floats(value)
     elif isinstance(node, (list, tuple)):
-        for index, value in enumerate(node):
-            _refuse_floats(value, f"{where}[{index}]")
+        for value in node:
+            _refuse_floats(value)
 
 
 def preimage(document: Mapping[str, Any]) -> bytes:

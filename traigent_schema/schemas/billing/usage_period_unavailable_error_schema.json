@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/usage_period_unavailable_error_schema.json",
+  "title": "Usage Quota Period Unavailable Error",
+  "description": "Body the usage read operations send as their 500 when the governing paid subscription has no usable quota period. Standalone: the endpoints declare the shared error formats for 500, not this body. Closed and masked: the server answers with the generic 5xx text in both `error` and `message` and the stable code. Verified against the server's real response.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "const": false
+    },
+    "message": {
+      "const": "Internal server error"
+    },
+    "error": {
+      "const": "Internal server error"
+    },
+    "error_code": {
+      "const": "BILLING_QUOTA_PERIOD_UNAVAILABLE"
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "error",
+    "error_code"
+  ]
+}

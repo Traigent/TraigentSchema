@@ -60,4 +60,11 @@ def test_best_config_routes_resolve_through_validator():
     )
     # ...and validate (was fail-open / [] before wiring): an empty body violates required `spec`.
     assert validator.validate_request("/api/v1/best-configs", "POST", {})
-    assert validator.validate_request("/api/v1/best-configs/c1/rollback", "POST", {}) is not None
+    template = "/api/v1/projects/{project_id}/best-configs/{config_id}/rollback"
+    concrete = "/api/v1/projects/p1/best-configs/c1/rollback"
+    # A concrete path resolves to the declared project-scoped template...
+    assert validator._normalize_endpoint("POST", concrete) == template
+    # ...which binds the rollback request schema.
+    assert validator._endpoint_schemas.get(f"POST:{template}") == (
+        "best_config_rollback_request_schema"
+    )

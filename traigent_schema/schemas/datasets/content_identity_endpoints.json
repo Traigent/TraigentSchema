@@ -177,7 +177,7 @@
       "get": {
         "operationId": "dataset_version.get_dataset_version_content_identity",
         "summary": "Get a hosted dataset version's server-computed content identity",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity. Same request, response and error bodies. The server binds project_id from the URL and checks that the dataset belongs to that project.",
+        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity. Same request, response and error bodies. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [

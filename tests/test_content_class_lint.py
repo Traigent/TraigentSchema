@@ -101,7 +101,7 @@ def test_lint_walks_the_best_config_publish_and_rollback_contracts() -> None:
     assert classes[get_one + "1/schema"] == "auth_header"  # If-None-Match
     assert classes[ep + "~1api~1v1~1best-configs/post/parameters/0/schema"] == "auth_header"
     assert (
-        classes[ep + "~1api~1v1~1best-configs~1{config_id}~1rollback/post/parameters/0/schema"]
+        classes[ep + "~1api~1v1~1projects~1{project_id}~1best-configs~1{config_id}~1rollback/post/parameters/1/schema"]
         == "auth_header"
     )
     for doc in ("publish", "rollback"):
@@ -1834,3 +1834,100 @@ def test_a_reference_into_the_exempt_file_from_an_unwalked_document_is_refused(
         monkeypatch,
     )
     assert _refused_at(result, f"{referring_dir}/x.json#/properties/a"), result.invalid
+
+
+# The specification family's ref patterns are approved only in its common document.
+def _spec_ref_doc(pattern: str, **extra) -> dict:
+    node = {"type": "string", "pattern": pattern, "x-content-class": "opaque_ref", **extra}
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "definitions": {"Ref": node},
+    }
+
+
+def test_specification_ref_patterns_are_not_in_the_global_allowlist() -> None:
+    assert not (lint.SPEC_REF_PATTERNS & lint._FIXED_REF_PATTERNS)
+
+
+def test_specification_ref_patterns_are_refused_outside_the_specification_document(
+    tmp_path: Path,
+) -> None:
+    for i, pattern in enumerate(sorted(lint.SPEC_REF_PATTERNS)):
+        # in an ordinary optimization schema, with or without a bound
+        assert _bad(tmp_path / f"a{i}", {"type": "string", "pattern": pattern, "maxLength": 32, "x-content-class": "opaque_ref"})
+        result = _mini_at(tmp_path / f"b{i}", _spec_ref_doc(pattern, maxLength=32), "optimization/t_schema.json")
+        assert any("opaque_ref needs an approved ref pattern" in line for line in result.invalid)
+
+
+def test_the_decimal_pattern_outside_specification_is_still_rejected(tmp_path: Path) -> None:
+    decimal = next(p for p in lint.SPEC_REF_PATTERNS if p.startswith("^-?"))
+    assert _bad(tmp_path, {"type": "string", "pattern": decimal, "maxLength": 32, "x-content-class": "opaque_ref"})
+
+
+def test_specification_ref_patterns_are_approved_in_the_common_document_only_when_bounded(
+    tmp_path: Path,
+) -> None:
+    rel = lint.SPEC_REF_DOC
+    for i, pattern in enumerate(sorted(lint.SPEC_REF_PATTERNS)):
+        ok = _mini_at(tmp_path / f"ok{i}", _spec_ref_doc(pattern, maxLength=32), rel)
+        assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+        unbounded = _mini_at(tmp_path / f"nb{i}", _spec_ref_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in unbounded.invalid)
+        too_long = _mini_at(tmp_path / f"tl{i}", _spec_ref_doc(pattern, maxLength=4096), rel)
+        assert any(x.startswith(rel) for x in too_long.invalid)
+
+
+# The content fingerprint is a digest; the hosted checker token is approved only in
+# the specification common document and only when bounded to its exact length.
+FP1 = "^fp1:[0-9a-f]{64}(?![\\s\\S])"
+
+
+def _fp1_doc(pattern: str, **extra) -> dict:
+    node = {"type": "string", "pattern": pattern, "maxLength": 68, "x-content-class": "digest", **extra}
+    return {"type": "object", "additionalProperties": False, "definitions": {"F": node}}
+
+
+def test_fp1_pattern_is_a_digest_only_as_the_exact_string_in_the_specification_document(
+    tmp_path: Path,
+) -> None:
+    rel = lint.SPEC_REF_DOC
+    assert lint.SPEC_FP1_PATTERN == FP1
+    ok = _mini_at(tmp_path / "ok", _fp1_doc(FP1), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    # elsewhere the fingerprint is not a digest
+    other = _mini_at(tmp_path / "other", _fp1_doc(FP1), "optimization/t_schema.json")
+    assert any(x.startswith("optimization/t_schema.json") for x in other.invalid)
+    # bounded
+    nb = _fp1_doc(FP1)
+    del nb["definitions"]["F"]["maxLength"]
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "nb", nb, rel).invalid)
+    long = _mini_at(tmp_path / "long", _fp1_doc(FP1, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in long.invalid)
+    # never an opaque_ref
+    ref = _fp1_doc(FP1)
+    ref["definitions"]["F"]["x-content-class"] = "opaque_ref"
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "ref", ref, rel).invalid)
+
+
+def test_a_mixed_alternative_fp1_pattern_is_rejected_as_a_digest(tmp_path: Path) -> None:
+    mixed = "^(?:fp1:[0-9a-f]{64}|secret_[A-Za-z]+)(?![\\s\\S])"
+    for rel in (lint.SPEC_REF_DOC, "optimization/t_schema.json"):
+        result = _mini_at(tmp_path / rel.replace("/", "_"), _fp1_doc(mixed), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (rel, result.invalid)
+    assert _bad(tmp_path / "plain", {"type": "string", "pattern": mixed, "maxLength": 68, "x-content-class": "digest"})
+    assert lint.SPEC_FP1_PATTERN not in lint._FIXED_REF_PATTERNS
+
+
+def test_hosted_checker_token_is_approved_only_in_the_specification_document(tmp_path: Path) -> None:
+    pattern = lint.SPEC_CHECKER_PATTERN
+    node = {"type": "string", "pattern": pattern, "maxLength": 73, "x-content-class": "opaque_ref"}
+    schema = {"type": "object", "additionalProperties": False, "definitions": {"C": node}}
+    ok = _mini_at(tmp_path / "ok", schema, lint.SPEC_REF_DOC)
+    assert not [x for x in ok.invalid if x.startswith(lint.SPEC_REF_DOC)], ok.invalid
+    elsewhere = _mini_at(tmp_path / "else", schema, "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in line for line in elsewhere.invalid)
+    too_long = {**node, "maxLength": 4096}
+    bad = _mini_at(tmp_path / "long", {**schema, "definitions": {"C": too_long}}, lint.SPEC_REF_DOC)
+    assert any(x.startswith(lint.SPEC_REF_DOC) for x in bad.invalid)
+    assert pattern not in lint._FIXED_REF_PATTERNS and pattern not in lint.SPEC_REF_PATTERNS

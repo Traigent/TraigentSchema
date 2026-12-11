@@ -12640,6 +12640,177 @@
       "reason": "Promotion of develop to main 2026-12-08: POST /api/v1/projects/{project_id}/experiment-groups/search caps the agent_id and dataset_id filters at maxLength 255 (previously unbounded), matching the identifier caps the backend already enforces; reviewed on develop in PR #775 (project-scoped contract batch 1).",
       "version": "Unreleased",
       "pr": "https://github.com/Traigent/TraigentSchema/pull/775"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "2d79172aad53cd555f2d8d621bbf5a60ebe1d6c7d2bf129d1d4979548152c812"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "7e26529bb9f6f79b3e61ebc5ab4ae995e2c0f7cacae98526eea11795fb234a93"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "477fb731fa85603ec90dc214e1754ed3c5987396b91b745d313c21db3d9dcb7a"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "a3301b96a808f36b5387dc57135ec61076463f5b285af608222b9a6e407003a7"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "93c30ce07f10bc7f8d807eb1ae36ecc48f47ff1a77970ee033f8a9a57df159d9"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "235151d5943f8a4054b944b26aea54e96a28eb3154e9be0760e32a1fc6330394"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "d091264e12ef2d454b26328107b63f5fbf0c1ee36c30146efaf0573a61acafbc"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "d3f23d2ad3ed40916fafae9fce50924e798894aed8d3c0902855df9e58de2611"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "0b4416f91da7423d0ef30937c080522c7ffd1332a0bdcc6d6a50f3cb207f5a63"
+        },
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get/responses/500/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "b6df756d34e37c9e27ee8312c039e5d231f9d636f75e3e977de3e546f5f28abc"
+        }
+      ],
+      "reason": "Usage reads now declare exactly the bodies the server sends: the 422 is the closed unsupported-metric body; the 500 is one of the shared formats other billing operations declare (the generic error envelope or the API catch-all body {success, error, code}); the quota-period error is not declared on the endpoint; limit accepts -1 or any number >= 0; the public trial meter name is optimization_trials (trials is refused). No released client depends on the old shape.",
+      "version": "Unreleased pending (TraigentSchema, billing usage reads closed contract)",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/794"
+    },
+    {
+      "file": "execution/best_config_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/best-configs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "19ffe68ef5a5785fe9beae74866b08307e18de7974a33f31fdd8bd6b2ee369ce"
+        },
+        {
+          "pointer": "#/paths//api/v1/best-configs/{config_id}/rollback/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8e872cc7ed656b88e17f9f096682f2e72397992c70885ff7f605683016b5e5b2"
+        },
+        {
+          "pointer": "#/paths//api/v1/best-configs/{config_id}/versions/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7073f6f972e2d8b08c7e979d7526cab1e1617e12f43e8b962f66a32a19927629"
+        }
+      ],
+      "reason": "API refactor: operation moves to its project-scoped address in place; no customers, no alias kept (owner rule, 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/traces/{trace_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e23a5f7b47a9ef2cc9fcd1569b3d12b26ff8d38df9df1117978f30f5f53d2ee6"
+        }
+      ],
+      "reason": "API refactor: operation moves to its project-scoped address in place; no customers, no alias kept (owner rule, 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

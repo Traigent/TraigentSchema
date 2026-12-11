@@ -93,6 +93,11 @@
       "paths_file": "./production_requirements/tvl_reactive_import_endpoints.json"
     },
     {
+      "name": "Project Production Requirement Writes",
+      "description": "Create, revise and retire of an Agent's production requirement (/api/v1/projects/{project_id}/production-requirements; flag-gated).",
+      "paths_file": "./production_requirements/production_requirement_write_endpoints.json"
+    },
+    {
       "name": "Best Config Deploy Target",
       "description": "Agent-head deploy publish-result lookup, finalize and exact pinned-version config read (TRAIG-101 plan 8; /api/v1/best-configs/agent-heads/{agent_ref}/...).",
       "paths_file": "./execution/best_config_deploy_endpoints.json"
@@ -261,6 +266,16 @@
       "name": "Agent Compliance Evidence Export",
       "description": "Evidence export pack of an Agent as a ZIP with an integrity manifest (AGB-74 slice 5): human project members only, synchronous, size-capped, never cached.",
       "paths_file": "./agent_readiness/compliance_export_endpoints.json"
+    },
+    {
+      "name": "Agent Specification",
+      "description": "Closed projection of an Agent's specification pushed by a local tool: the sync and the head revision. No free text.",
+      "paths_file": "./specification/specification_endpoints.json"
+    },
+    {
+      "name": "Agent Specification Reads",
+      "description": "Closed reads of the head revision's Requirements and Realizations by an authorised caller.",
+      "paths_file": "./specification/specification_read_endpoints.json"
     }
   ]
 }

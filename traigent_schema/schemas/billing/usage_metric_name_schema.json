@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/usage_metric_name_schema.json",
+  "title": "Usage Metric Name",
+  "description": "The one definition of the metrics the usage read operations accept and report. `optimization_trials` is the canonical public meter key (billing_limits_schema.json); the legacy name `trials` is refused, not aliased.",
+  "type": "string",
+  "enum": [
+    "optimization_trials",
+    "optimization_samples",
+    "llm_tokens",
+    "benchmarks"
+  ],
+  "default": "optimization_trials"
+}

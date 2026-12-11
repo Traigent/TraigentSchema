@@ -155,9 +155,9 @@ def check_node(
     branches are all closed, or has an explicit ``type`` where every listed type satisfies its rule.
     A refinement node (only properties, required and conditionals, no type) constrains nothing but
     an object, so it may pass only where the value's type is already fixed as object
-    (``object_fixed``): a branch of a node that itself has type object, or an allOf branch whose
-    sibling branches all resolve to type object. Every anyOf/oneOf branch is closed on its own,
-    never through its siblings. Anywhere else it is an unrestricted node.
+    (``object_fixed``): an allOf branch of a node that itself has type object, or an allOf branch
+    whose sibling branches all resolve to type object. Every anyOf/oneOf branch is closed on its
+    own, never through its siblings or its parent's type. Anywhere else it is an unrestricted node.
     """
     seen = set() if seen is None else seen
     assert isinstance(node, dict), (where, location, "unrestricted node")
@@ -176,8 +176,8 @@ def check_node(
         branches = node.get(key, [])
         typed = [b for b in branches if isinstance(b, dict) and not _is_refinement(b)]
         siblings_object = bool(typed) and all(_resolves_to_object(b, base) for b in typed)
-        # only allOf siblings may supply the object type; an anyOf/oneOf branch stands on its own
-        branch_fixed = _is_object_typed(node) or (key == "allOf" and key in node and siblings_object)
+        # only allOf may fix the type (parent or siblings); an anyOf/oneOf branch stands on its own
+        branch_fixed = key == "allOf" and (_is_object_typed(node) or siblings_object)
         for i, branch in enumerate(branches):
             count += check_node(branch, base, where, f"{location}/{key}/{i}", seen, branch_fixed)
     for key in CONDITIONAL:
@@ -326,3 +326,19 @@ def test_a_properties_only_branch_fails_in_either_order_in_anyof_and_oneof() -> 
 
 def test_a_properties_only_allof_sibling_of_a_closed_object_still_passes() -> None:
     assert _walk({"allOf": [CLOSED_OBJECT, PROPS_ONLY]}) is None
+
+
+def test_an_object_typed_parent_does_not_close_a_properties_only_anyof_or_oneof_branch() -> None:
+    import pytest
+
+    parent = {"type": "object", "additionalProperties": False, "properties": {}}
+    for key in ("anyOf", "oneOf"):
+        for branches in ([PROPS_ONLY], [PROPS_ONLY, CLOSED_OBJECT], [CLOSED_OBJECT, PROPS_ONLY]):
+            with pytest.raises(AssertionError, match="unrestricted node"):
+                _walk({**parent, key: branches})
+
+
+def test_an_object_typed_parent_still_fixes_the_type_for_an_allof_branch() -> None:
+    parent = {"type": "object", "additionalProperties": False, "properties": {}}
+    assert _walk({**parent, "allOf": [PROPS_ONLY]}) is None
+    assert _walk({**parent, "allOf": [CLOSED_OBJECT, PROPS_ONLY]}) is None

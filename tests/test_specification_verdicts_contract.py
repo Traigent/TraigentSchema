@@ -304,7 +304,7 @@ def test_the_new_documents_are_content_class_lint_roots_and_the_route_is_registe
 
 RUN_REF = "specification/specification_common_schema.json#/definitions/ConfigurationRunRef"
 ISSUED_REFS = ["configuration_run_" + "a" * 32, "trial_" + "0123456789abcdef"]
-# the verdict routes accept only an issued reference (owner ruling): exactly the two issued forms
+# the verdict routes accept only an issued reference: exactly the two issued forms
 GOOD_REFS = list(ISSUED_REFS)
 BAD_REFS = [
     "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d",
@@ -683,7 +683,7 @@ ROLE_DENIAL_TEXT = (
     "receives the masked 404 SpecificationNotFound, the same as a non-member, never 403."
 )
 RUN_ID_TEXT = (
-    "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant."
+    "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value that is a single URL path segment, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant. A value containing `/` (encoded or not) does not reach this route and gets the service's generic 404 instead."
 )
 
 
@@ -730,14 +730,14 @@ def test_verdict_paths_name_the_run_parameter_configuration_run_ref_by_exact_tex
 
 RUN_ACCESS_PUT = (
     "The existing configuration-run access policy also applies: the caller must be allowed to write the run under "
-    "the run routes' own rule, which is parent-experiment ownership in a shared tenant plus, for an API key, its "
-    "per-experiment grant. A caller who passes the project and agent checks but not the run access rule receives "
+    "the run routes' own rule, which is parent-experiment ownership in a shared tenant plus, for an API key, its experiment scope: "
+    "a key whose scope is project-wide has run access across the project with no grant; a grant-scoped key needs a grant for the run's experiment with the matching write permission, and a grant-scoped key with zero grants is refused. A caller who passes the project and agent checks but not the run access rule receives "
     "the masked 404 and nothing is written."
 )
 RUN_ACCESS_GET = (
     "The existing configuration-run access policy also applies: the caller must be allowed to read the run under "
-    "the run routes' own rule, which is parent-experiment ownership in a shared tenant plus, for an API key, its "
-    "per-experiment grant. A caller who passes the project and agent checks but not the run access rule receives "
+    "the run routes' own rule, which is parent-experiment ownership in a shared tenant plus, for an API key, its experiment scope: "
+    "a key whose scope is project-wide has run access across the project with no grant; a grant-scoped key needs a grant for the run's experiment with the matching read permission, and a grant-scoped key with zero grants is refused. A caller who passes the project and agent checks but not the run access rule receives "
     "the masked 404."
 )
 PRE_ROUTE_PUT = (

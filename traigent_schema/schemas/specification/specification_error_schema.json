@@ -146,7 +146,7 @@
           "x-content-class": "closed_enum"
         }
       },
-      "description": "422: two Requirements, Realizations or Metrics of the submitted document share one local ref. Closed: no client value is echoed."
+      "description": "422: two Requirements or Realizations of the submitted document share one local ref. Closed: no client value is echoed."
     },
     "DanglingLocalRef": {
       "type": "object",
@@ -271,68 +271,6 @@
         }
       },
       "description": "409: an entry with content_location hosted names content_fp1 that the service holds no content for. Closed: no client value is echoed."
-    },
-    "RevisionContentMismatch": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "success",
-        "message",
-        "error",
-        "error_code"
-      ],
-      "properties": {
-        "success": {
-          "const": false,
-          "x-content-class": "closed_enum"
-        },
-        "message": {
-          "const": "Revision content mismatch",
-          "x-content-class": "closed_enum"
-        },
-        "error": {
-          "const": "revision_content_mismatch",
-          "x-content-class": "closed_enum"
-        },
-        "error_code": {
-          "enum": [
-            "revision_content_mismatch"
-          ],
-          "x-content-class": "closed_enum"
-        }
-      },
-      "description": "409: the submitted document differs from the stored content of a revision it claims to repeat. Closed: no client value is echoed."
-    },
-    "AgentLinkConflict": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "success",
-        "message",
-        "error",
-        "error_code"
-      ],
-      "properties": {
-        "success": {
-          "const": false,
-          "x-content-class": "closed_enum"
-        },
-        "message": {
-          "const": "Agent link conflict",
-          "x-content-class": "closed_enum"
-        },
-        "error": {
-          "const": "agent_link_conflict",
-          "x-content-class": "closed_enum"
-        },
-        "error_code": {
-          "enum": [
-            "agent_link_conflict"
-          ],
-          "x-content-class": "closed_enum"
-        }
-      },
-      "description": "409: the submitted links to other Agents conflict with the links already recorded. Closed: no client value is echoed."
     },
     "SpecificationRateLimited": {
       "type": "object",

@@ -1,5 +1,5 @@
 {
-  "description": "Shared vectors for the specification sync document digest. expected_document_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.sync.v1') || 0x00 || jcs_v1(input without document_digest))). The input's own document_digest is ignored by the computation. negative_vectors are schema-valid documents that the server refuses with the closed expected_outcome: a Requirement with at least one promotion monitor needs exactly one Realization, matched by requirement_ref and requirement_revision (none: 409 realization_binding_missing; several, or a Realization that binds no such Requirement: 422 realization_binding_invalid).",
+  "description": "Shared vectors for the specification sync document digest. expected_document_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.sync.v1') || 0x00 || jcs_v1(input without document_digest))). The input's own document_digest is ignored by the computation. negative_vectors are schema-valid documents that the server refuses with the closed expected_outcome: a Requirement with at least one promotion monitor needs exactly one Realization, matched by requirement_ref and requirement_revision (none: 409 realization_binding_missing; several, or a Realization that binds no such Requirement: 422 realization_binding_invalid). A negative vector with expected_outcome digest_refused_float carries a float; the reference digest raises ValueError for it and the server refuses it.",
   "domain": "traigent.specification.sync.v1",
   "vectors": [
     {
@@ -975,6 +975,25 @@
       },
       "expected_outcome": "realization_binding_invalid",
       "expected_document_digest": "sha256:1d68a6e1f5c07d66051c840c47cf1500017c74ffbb289e93c94d9438f60cc335"
+    },
+    {
+      "name": "float_base_revision",
+      "input": {
+        "local_agent_uuid": "0123456789abcdef0123456789abcdef",
+        "base_revision": 0.0,
+        "document_digest": "sha256:0ea72b418751cd399e0e3ee5c3a40454f2260fda7a5a739bcc939080e68b7f4b",
+        "versions": {
+          "agent": 1,
+          "requirements": 0,
+          "realizations": 0,
+          "evaluation_set": 1,
+          "evaluator": 0,
+          "tuned_variables": 0
+        },
+        "requirements": [],
+        "realizations": []
+      },
+      "expected_outcome": "digest_refused_float"
     }
   ]
 }

@@ -298,7 +298,6 @@ EXAMPLES = {
     "^R[1-9][0-9]{0,5}(?![\\s\\S])": "R12",
     "^Z[1-9][0-9]{0,5}(?![\\s\\S])": "Z12",
     "^T[1-9][0-9]{0,5}(?![\\s\\S])": "T12",
-    "^M[1-9][0-9]{0,5}(?![\\s\\S])": "M12",
     "^spr_[0-9a-f]{32}(?![\\s\\S])": "spr_" + "a" * 32,
     "^req_[0-9a-f]{32}(?![\\s\\S])": "req_" + "a" * 32,
     "^rlz_[0-9a-f]{32}(?![\\s\\S])": "rlz_" + "a" * 32,
@@ -309,8 +308,11 @@ EXAMPLES = {
     "^P[1-9][0-9]{0,5}(?![\\s\\S])": "P12",
     "^customer:[0-9a-f]{64}(?![\\s\\S])": "customer:" + "a" * 64,
     "^[0-9a-f]{64}(?![\\s\\S])": "a" * 64,
-    ("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*"
-     "(:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)?(?![\\s\\S])"): "pkg.mod:fn",
+    (
+        "^(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+"
+        "(/(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+)*"
+        "(:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)?(?![\\s\\S])"
+    ): "pkg/mod.py:Cls.method",
     "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])": (
         "0f8fad5b-d9cb-469f-a165-70867728950e"
     ),
@@ -330,7 +332,7 @@ def test_every_family_pattern_has_an_example_and_rejects_a_trailing_newline():
         assert not re.search(pattern, example + " x")
 
 
-@pytest.mark.parametrize("ref", ["R1\n", "Z1\n", "M1\n"])
+@pytest.mark.parametrize("ref", ["R1\n", "Z1\n"])
 def test_local_ref_with_trailing_newline_is_rejected(ref):
     doc = _sync()
     doc["requirements"][0]["local_ref"] = ref
@@ -417,8 +419,6 @@ NEW_BODIES = {
     "DanglingLocalRef": ("Dangling local ref", "dangling_local_ref"),
     "RealizationBindingInvalid": (
         "Realization binding invalid", "realization_binding_invalid"),
-    "RevisionContentMismatch": ("Revision content mismatch", "revision_content_mismatch"),
-    "AgentLinkConflict": ("Agent link conflict", "agent_link_conflict"),
     "SpecificationConflictNoHead": (
         "Specification conflict: no head", "specification_conflict_no_head"),
     "SpecificationUnavailable": (
@@ -454,12 +454,11 @@ def test_put_refusal_wiring_and_descriptions():
     for n in ("DocumentDigestMismatch", "DuplicateLocalRef", "DanglingLocalRef",
               "RealizationBindingInvalid"):
         assert n in r422
-    for n in ("SpecificationConflict", "SpecificationConflictNoHead", "RevisionContentMismatch", "AgentLinkConflict"):
+    for n in ("SpecificationConflict", "SpecificationConflictNoHead"):
         assert n in r409
     assert "PayloadTooLarge" in json.dumps(put["responses"]["413"])
     text = put["description"]
     for code in ("duplicate_local_ref", "dangling_local_ref", "realization_binding_invalid",
-                 "revision_content_mismatch", "agent_link_conflict",
                  "specification_conflict_no_head"):
         assert code in text
     assert "before any write" in text and "no row changes" in text
@@ -672,6 +671,31 @@ def test_runtime_only_requirement_without_realization_is_a_valid_vector():
     assert binding_outcome(doc) is None
 
 
+FLOAT_REFUSED = "digest_refused_float"
+
+
+def test_digest_reference_refuses_a_float_anywhere():
+    vector = next(v for v in VECTORS["negative_vectors"] if v["name"] == "float_base_revision")
+    assert vector["expected_outcome"] == FLOAT_REFUSED
+    assert isinstance(vector["input"]["base_revision"], float) and vector["input"]["base_revision"] == 0.0
+    with pytest.raises(ValueError, match="float"):
+        specification_digest.document_digest(vector["input"])
+    with pytest.raises(ValueError, match="float"):
+        specification_digest.preimage(vector["input"])
+    for mutate in (
+        lambda d: d.update(base_revision=1.0),
+        lambda d: d["versions"].update(agent=1.0),
+        lambda d: d["requirements"][0].update(max_rate=0.9),
+        lambda d: d["requirements"][0]["promotion_monitors"][0]["decision"].update(min_samples=2.0),
+        lambda d: d.update(extra=[{"x": float("nan")}]),
+    ):
+        doc = _sync()
+        mutate(doc)
+        with pytest.raises(ValueError, match="float"):
+            specification_digest.document_digest(doc)
+    assert specification_digest.document_digest(_sync()).startswith("sha256:")  # ints still hash
+
+
 def test_binding_checker_flags_each_negative_vector_that_is_otherwise_valid():
     negatives = VECTORS["negative_vectors"]
     expected = {
@@ -679,9 +703,12 @@ def test_binding_checker_flags_each_negative_vector_that_is_otherwise_valid():
         "requirement_with_two_realizations": INVALID,
         "realization_with_wrong_requirement_revision": INVALID,
         "realization_for_runtime_only_requirement": INVALID,
+        "float_base_revision": FLOAT_REFUSED,
     }
     assert {v["name"]: v["expected_outcome"] for v in negatives} == expected
     for vector in negatives:
+        if vector["expected_outcome"] == FLOAT_REFUSED:
+            continue
         doc = vector["input"]
         assert not _errors(SYNC, doc), vector["name"]  # schema-valid: only the refusal applies
         assert binding_outcome(doc) == vector["expected_outcome"], vector["name"]
@@ -860,9 +887,13 @@ def test_realization_revision_fields():
     # implementation: exactly one of a Tuned variable local ref or a code identifier
     assert not _errors(SYNC, with_(implementation=[{"code": "pkg.mod:fn"}, {"tuned_variable": "T2"}]))
     assert not _errors(SYNC, with_(implementation=[]))
-    for bad in ([{"tuned_variable": "T1", "code": "b"}], [{}], [{"code": "has space"}], [{"code": "a/b.py"}],
-                [{"code": "x" * 129}], [{"function_name": "f"}]):
+    for bad in ([{"tuned_variable": "T1", "code": "b"}], [{}], [{"code": "has space"}], [{"code": "x" * 129}], [{"function_name": "f"}]):
         assert _errors(SYNC, with_(implementation=bad)), bad
+    for ok in ("agents/handler.py", "pkg/mod.py:Cls.method", "a-b/c_d.e.py", "handler.py"):
+        assert not _errors(SYNC, with_(implementation=[{"code": ok}])), ok
+    for bad_code in ("/etc/passwd", "../x.py", "a/../x.py", "./x.py", "a/./x.py", "a//b.py", "a/",
+                     "a b.py", "a.py\n", "a\nb.py", "a/b.py:", "a/b.py:1x", "a\\b.py", "x" * 129):
+        assert _errors(SYNC, with_(implementation=[{"code": bad_code}])), repr(bad_code)
     # the checker is the catalogue checker or a hosted token
     assert not _errors(SYNC, with_(checker="traigent.refusal.v1"))
     assert _errors(SYNC, with_(checker="customer:M4"))
@@ -1005,3 +1036,64 @@ def test_tuned_variable_ref_is_a_local_tool_id_never_checked_for_presence():
     assert "T<n>" in put and "never checked for presence" in put and "never a dangling_local_ref" in put
     err = load_json(DOMAIN / "specification_error_schema.json")["definitions"]["DanglingLocalRef"]["description"]
     assert "T<n> is never checked for presence" in err
+
+
+def _all_objects(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _all_objects(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _all_objects(value)
+
+
+def test_sync_documents_carry_no_wording_property():
+    wording = {"text", "statement", "description", "name", "wording"}
+    for file in ("requirement_schema.json", "realization_schema.json"):
+        schema = load_json(DOMAIN / file)
+        assert schema["additionalProperties"] is False, file
+        for obj in _all_objects(schema):
+            if isinstance(obj.get("properties"), dict):
+                assert not wording & set(obj["properties"]), (file, wording & set(obj["properties"]))
+        assert not wording & set(schema["properties"]), file
+    real = load_json(DOMAIN / "realization_schema.json")
+    assert set(real["properties"]) == {
+        "local_ref", "requirement_ref", "requirement_revision", "revision", "status", "implementation",
+        "checker", "evaluator_version_id", "example_counts", "missing_part", "lint_state",
+        "content_class", "content_fp1", "content_location",
+    }
+    z = _sync()["realizations"][0]
+    for field in sorted(wording):
+        assert _errors(SYNC, {**_sync(), "realizations": [{**z, field: "wording"}]}), field
+        doc = _sync()
+        doc["requirements"][0][field] = "wording"
+        assert _errors(SYNC, doc), field
+
+
+ERROR_BODY_PROPERTIES = {"success", "message", "error", "error_code"}
+
+
+def test_every_specification_error_body_declares_exactly_its_closed_properties():
+    errors = load_json(DOMAIN / "specification_error_schema.json")["definitions"]
+    extra = {
+        "SpecificationConflict": {"details"},
+        "SpecificationRateLimited": {"retry_after_seconds"},
+    }
+    seen = 0
+    for name, node in errors.items():
+        if node.get("type") != "object":
+            continue
+        seen += 1
+        props = node["properties"]
+        assert node["additionalProperties"] is False, name
+        assert set(props) == ERROR_BODY_PROPERTIES | extra.get(name, set()), (name, sorted(props))
+        assert not {"requirement_id", "realization_id", "agent_ref", "project_id", "path", "id"} & set(props), name
+        for prop, spec in props.items():
+            if prop in extra.get(name, set()):
+                continue
+            assert "const" in spec or "enum" in spec, (name, prop)
+    assert seen >= 10
+    not_found = errors["SpecificationNotFound"]["properties"]
+    assert set(not_found) == ERROR_BODY_PROPERTIES
+    assert all("const" in v or "enum" in v for v in not_found.values())

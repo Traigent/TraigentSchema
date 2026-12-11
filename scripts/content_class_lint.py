@@ -145,7 +145,6 @@ SPEC_REF_PATTERNS = frozenset(
         # local refs: minted by the local tool, digits-only, cannot carry text
         "^R[1-9][0-9]{0,5}(?![\\s\\S])",  # Requirement ref
         "^Z[1-9][0-9]{0,5}(?![\\s\\S])",  # Realization ref
-        "^M[1-9][0-9]{0,5}(?![\\s\\S])",  # Metric ref
         "^P[1-9][0-9]{0,5}(?![\\s\\S])",  # promotion monitor ref
         "^T[1-9][0-9]{0,5}(?![\\s\\S])",  # Tuned variable ref (the name is never sent)
         # evaluator version id (uuid), absolute-end form

@@ -20,13 +20,6 @@
       "description": "Local reference of a Realization.",
       "x-content-class": "opaque_ref"
     },
-    "MetricRef": {
-      "type": "string",
-      "pattern": "^M[1-9][0-9]{0,5}(?![\\s\\S])",
-      "maxLength": 7,
-      "description": "Local reference of a Metric.",
-      "x-content-class": "opaque_ref"
-    },
     "LocalAgentUuid": {
       "type": "string",
       "pattern": "^[0-9a-f]{32}(?![\\s\\S])",
@@ -504,14 +497,14 @@
           }
         }
       ],
-      "description": "Exactly one of a Tuned variable local ref (T<n>; the name is never sent) or a code identifier."
+      "description": "Exactly one of a Tuned variable local ref (T<n>; the name is never sent) or a code identifier. A code identifier never names a Tuned variable; Tuned variables are referenced only by T<n>."
     },
     "CodeIdentifier": {
       "type": "string",
-      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*(:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)?(?![\\s\\S])",
+      "pattern": "^(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+(/(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+)*(:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)?(?![\\s\\S])",
       "maxLength": 128,
       "x-content-class": "code_identifier",
-      "description": "A dotted code identifier, optionally followed by :qualname."
+      "description": "A code identifier: a dotted name or a repo-relative POSIX file path (segments of letters, digits, underscore, dot and hyphen; no leading slash, no empty segment, no . or .. segment), optionally followed by :qualname. It names code only, never a Tuned variable (Tuned variables are referenced only by T<n>)."
     },
     "EvaluatorVersionId": {
       "oneOf": [

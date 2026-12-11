@@ -6,10 +6,23 @@
     "description": "Backend routes for publishing, fetching, listing, and rolling back promoted runtime best configs."
   },
   "paths": {
-    "/api/v1/best-configs": {
+    "/api/v1/projects/{project_id}/best-configs": {
       "get": {
         "summary": "List current cloud best configs",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          },
           {
             "name": "environment",
             "in": "query",
@@ -34,7 +47,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1/best-configs": {
       "post": {
         "summary": "Publish current cloud best config",
         "parameters": [
@@ -348,9 +363,24 @@
         }
       }
     },
-    "/api/v1/best-configs/{config_id}/versions": {
+    "/api/v1/projects/{project_id}/best-configs/{config_id}/versions": {
       "get": {
         "summary": "List immutable cloud best-config versions",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Best config versions retrieved successfully"
@@ -368,10 +398,23 @@
         }
       }
     },
-    "/api/v1/best-configs/{config_id}/rollback": {
+    "/api/v1/projects/{project_id}/best-configs/{config_id}/rollback": {
       "post": {
         "summary": "Rollback current best config to a previous immutable version",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          },
           {
             "name": "If-Match",
             "in": "header",

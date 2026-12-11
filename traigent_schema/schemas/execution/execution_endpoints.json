@@ -1559,10 +1559,25 @@
         "x-asserted-against-backend": false
       }
     },
-    "/api/v1/traces/{trace_id}": {
+    "/api/v1/projects/{project_id}/traces/{trace_id}": {
       "get": {
         "operationId": "trace.get_trace",
         "summary": "Get trace spans",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Trace retrieved successfully"

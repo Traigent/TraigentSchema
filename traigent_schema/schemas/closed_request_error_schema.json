@@ -100,9 +100,9 @@
       "additionalProperties": false,
       "required": ["success", "error", "code"],
       "properties": {
-        "success": {"const": false},
-        "error": {"const": "Request Entity Too Large"},
-        "code": {"enum": ["REQUEST_ENTITY_TOO_LARGE"]}
+        "success": {"const": false, "x-content-class": "closed_enum"},
+        "error": {"const": "Request Entity Too Large", "x-content-class": "closed_enum"},
+        "code": {"enum": ["REQUEST_ENTITY_TOO_LARGE"], "x-content-class": "closed_enum"}
       }
     },
     "RequestTooLarge": {

@@ -130,17 +130,20 @@
             "string",
             "null"
           ],
-          "description": "Optional explanation; null when none is stored."
+          "description": "Free-text rationale supplied with the example; null when none is stored.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
         },
         "tags": {
           "type": [
             "array",
+            "object",
+            "string",
+            "number",
+            "boolean",
             "null"
           ],
-          "items": {
-            "type": "string"
-          },
-          "description": "Optional tags; null when none are stored."
+          "description": "Optional tags; any stored JSON value, passed through unchanged."
         }
       },
       "required": [

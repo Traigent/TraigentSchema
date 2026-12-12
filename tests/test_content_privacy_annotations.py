@@ -40,7 +40,7 @@ CONTENT_FIELDS = {
     "observability/trace_schema.json": ["input_data", "output_data"],
     "observability/observation_schema.json": ["input_data", "output_data"],
     "datasets/example_set_schema.json": ["input", "output"],
-    "agents/agent_detail_schema.json": ["input", "output"],
+    "agents/agent_detail_schema.json": ["input", "output", "explanation"],
     "datasets/evaluation_set_schema.json": ["input_text", "expected_output"],
     # #125: residual content-bearing carriers beyond the #78 hybrid-DTO scope.
     # agent_response.text is raw LLM completion text (both stream/non-stream

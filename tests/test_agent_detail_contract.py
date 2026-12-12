@@ -409,9 +409,11 @@ def test_measure_labels_are_free_strings_up_to_fifty_chars():
 PRIVACY_SOURCES = {
     "#top": ("agents/agent_schema.json", ["properties"]),
     "DetailExampleSet": ("datasets/example_set_schema.json", ["properties"]),
-    "DetailExample": ("datasets/example_set_schema.json", ["definitions", "Example", "properties"]),
+    "DetailExample": (
+        "datasets/example_set_examples_list_response_schema.json",
+        ["definitions", "SerializedExample", "properties"],
+    ),
     "DetailRetrievalConfig": ("agents/retriever_schema.json", ["properties"]),
-    "DetailUploadedFile": ("agents/retriever_schema.json", ["properties"]),
     "DetailMeasure": ("measures/measure_schema.json", ["properties"]),
     "DetailModelParameters": ("agents/model_parameters_schema.json", ["properties"]),
 }
@@ -429,13 +431,32 @@ def test_detail_keeps_shared_privacy_annotations(definition):
         if definition == "#top"
         else SCHEMA["definitions"][definition]["properties"]
     )
-    for name in sorted(set(source) & set(local)):
-        for key in PRIVACY_KEYS:
+    shared = sorted(set(source) & set(local))
+    assert shared, f"{definition} shares no property name with its source"
+    for name in shared:
+        keys = PRIVACY_KEYS
+        if definition == "DetailExample":
+            keys += ("type", "format", "maxLength", "x-identifier")
+        for key in keys:
             assert local[name].get(key) == source[name].get(key), (definition, name, key)
+
+
+def _example_body(**fields: Any) -> dict[str, Any]:
+    body = full()
+    body["example_sets"][0]["examples"][0].update(fields)
+    return body
+
+
+def test_example_explanation_and_any_json_tags_validate():
+    assert not _errors(_example_body(explanation="because the answer is cited"))
+    assert not _errors(_example_body(tags={"source": "x"}))
+    assert not _errors(_example_body(tags="solo"))
+    assert not _errors(_example_body(tags=3))
+    assert _errors(_example_body(explanation=5))
 
 
 def test_example_input_and_output_are_marked_user_content():
     props = SCHEMA["definitions"]["DetailExample"]["properties"]
-    for name in ("input", "output"):
+    for name in ("input", "output", "explanation"):
         assert props[name]["x-content"] is True
         assert props[name]["x-privacy-classification"] == "user_content"

@@ -14974,6 +14974,78 @@
       "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/evaluation_method",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": null,
+          "new": 50,
+          "fingerprint": "06ae240d2b3c9ac4baa0738e9136bc0ac17b1b5bbddd08d8f9b7734e416600f5"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/target_aspect",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": null,
+          "new": 50,
+          "fingerprint": "9a1d70557b4d73be1edbdf6e4f3e1bf7cc23ce9cf060c873d11c95ab9074b4b1"
+        }
+      ],
+      "reason": "Agent detail contract: a measure's evaluation_method and target_aspect are stored as free labels of at most 50 characters (a built-in measure stores manual), so the detail contract now declares exactly that bound instead of the shared enums. The detail shape is closed in place with no compatibility copy (pre-customer rule).",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/809"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/evaluation_method",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "<enum constraint removed entirely>"
+            ]
+          },
+          "old": [
+            "\"deterministic\"",
+            "\"hybrid\"",
+            "\"llm_based\"",
+            "\"statistical\""
+          ],
+          "new": null,
+          "fingerprint": "af1cd1a9299e02649aa09be7148ac297b876a59efa5512eab2cf51024fbaaaa3"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/target_aspect",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "<enum constraint removed entirely>"
+            ]
+          },
+          "old": [
+            "\"overall\"",
+            "\"prompt\"",
+            "\"reasoning\"",
+            "\"response\"",
+            "\"retrieval\"",
+            "\"tools\""
+          ],
+          "new": null,
+          "fingerprint": "430e2e19d7cfb09b0eac8d81a81313c079f4b5fbb73430f1f1d2a14c334896d4"
+        }
+      ],
+      "reason": "Agent detail contract: a measure's evaluation_method and target_aspect are stored as free labels of at most 50 characters (a built-in measure stores manual), so the shared enums no longer apply to the detail response and the free-label bound replaces them. Changed in place with no compatibility copy (pre-customer rule).",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/809"
     }
   ]
 }

@@ -112,14 +112,18 @@
         },
         "input": {
           "type": "string",
-          "description": "Example input."
+          "description": "Example input.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
         },
         "output": {
           "type": [
             "string",
             "null"
           ],
-          "description": "Example output; null when none is stored."
+          "description": "Example output; null when none is stored.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
         },
         "explanation": {
           "type": [
@@ -286,10 +290,14 @@
           "description": "Specific type of measurement; a free label for custom measures."
         },
         "evaluation_method": {
-          "$ref": "../measures/measure_schema.json#/definitions/EvaluationMethod"
+          "type": "string",
+          "maxLength": 50,
+          "description": "Stored evaluation method label, e.g. deterministic, llm_based, manual."
         },
         "target_aspect": {
-          "$ref": "../measures/measure_schema.json#/definitions/TargetAspect"
+          "type": "string",
+          "maxLength": 50,
+          "description": "Stored target aspect label, e.g. response, retrieval."
         },
         "agent_types": {
           "type": "array",

@@ -391,3 +391,51 @@ def test_payload_builders_are_independent():
     b = copy.deepcopy(a)
     a["name"] = "changed"
     assert b["name"] == "Support bot"
+
+
+def _measure_body(**fields: Any) -> dict[str, Any]:
+    body = full()
+    body["measures"][0].update(fields)
+    return body
+
+
+def test_measure_labels_are_free_strings_up_to_fifty_chars():
+    assert not _errors(_measure_body(evaluation_method="manual", target_aspect="response"))
+    assert _errors(_measure_body(evaluation_method="x" * 51))
+    assert _errors(_measure_body(target_aspect="x" * 51))
+
+
+# Detail-local definition -> (shared source file, pointer to the source properties).
+PRIVACY_SOURCES = {
+    "#top": ("agents/agent_schema.json", ["properties"]),
+    "DetailExampleSet": ("datasets/example_set_schema.json", ["properties"]),
+    "DetailExample": ("datasets/example_set_schema.json", ["definitions", "Example", "properties"]),
+    "DetailRetrievalConfig": ("agents/retriever_schema.json", ["properties"]),
+    "DetailUploadedFile": ("agents/retriever_schema.json", ["properties"]),
+    "DetailMeasure": ("measures/measure_schema.json", ["properties"]),
+    "DetailModelParameters": ("agents/model_parameters_schema.json", ["properties"]),
+}
+PRIVACY_KEYS = ("x-content", "x-privacy-classification", "x-secret")
+
+
+@pytest.mark.parametrize("definition", sorted(PRIVACY_SOURCES))
+def test_detail_keeps_shared_privacy_annotations(definition):
+    rel, pointer = PRIVACY_SOURCES[definition]
+    source: Any = json.loads((S / rel).read_text(encoding="utf-8"))
+    for part in pointer:
+        source = source[part]
+    local = (
+        SCHEMA["properties"]
+        if definition == "#top"
+        else SCHEMA["definitions"][definition]["properties"]
+    )
+    for name in sorted(set(source) & set(local)):
+        for key in PRIVACY_KEYS:
+            assert local[name].get(key) == source[name].get(key), (definition, name, key)
+
+
+def test_example_input_and_output_are_marked_user_content():
+    props = SCHEMA["definitions"]["DetailExample"]["properties"]
+    for name in ("input", "output"):
+        assert props[name]["x-content"] is True
+        assert props[name]["x-privacy-classification"] == "user_content"

@@ -12786,6 +12786,2100 @@
       "reason": "API refactor: operation moves to its project-scoped address in place; no customers, no alias kept (owner rule, 2026-12-04)",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "0f52575637691bf2cb38b647cd3eb1cd0539e86c884dea54b4a746005472e267"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "c4940aa0d4987f4d700111b14dbd5d0f58a635d6caa47d31a77c438ef1ea5b3c"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "allOf_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/allOf",
+          "role": "conservative",
+          "subject": "allOf",
+          "old": 1,
+          "new": 0,
+          "fingerprint": "441e04a6f1a40b7f45ed52ca60a56c7de3ca7129437a1db68777b9b1fc0a1b93"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "anyOf_added",
+      "findings": [
+        {
+          "pointer": "#/properties/agent_platform/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "bd7789f8ad1c1dfc1890cebcebd859d5add92f968e8dd14cbaba8dc0efea56fc"
+        },
+        {
+          "pointer": "#/properties/chat_history/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "ba1a0614481e2483b1c8c07c74d17e3821e5604bea8e5e50716b6c1243b83e5a"
+        },
+        {
+          "pointer": "#/properties/chat_history_params/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "ba97a156f1856854cbec4f25674172a110c8878686000f00a32203a7b1b9f827"
+        },
+        {
+          "pointer": "#/properties/created_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "cae22ec256d2ea98f6933574b159950f53e450c8795357ae6efde364fa6cef80"
+        },
+        {
+          "pointer": "#/properties/custom_responses/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "6ac164b4d306c997c922496a49a1d838c1ddf07695c77b7ec8a223c8601bdf79"
+        },
+        {
+          "pointer": "#/properties/custom_tools/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "8a8d8f56aad70da423ef62f2ce1d72a2c98b6a1e2c0b6af05dc85b0497c0ba08"
+        },
+        {
+          "pointer": "#/properties/custom_validations/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "6746b2652c49a46f43716f1a43019b8a48a889871e2e3c3fd85a8d0360180e04"
+        },
+        {
+          "pointer": "#/properties/description/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "6d7467140554a754682e82a409bd7ac6d05ff0bde6c6dda866afd36cdaf6fdc1"
+        },
+        {
+          "pointer": "#/properties/format/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "ef282d7433076c6e76b3482ad4a3f2098525adbe27130100f8c72553ddea2223"
+        },
+        {
+          "pointer": "#/properties/guidelines/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "f016b5ceb3a3905dfd17d2ed19981a016fe9f5f0aa1917dba4eed9bc3f406b25"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/created_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "cfb4a70aa793369e858e96549a075a7ae272457ff37c125901ad0174863b364e"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/updated_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "37bede29f62c4c43d914d14c27298afc35fd5b17a7974bf46a1294b9335bcbab"
+        },
+        {
+          "pointer": "#/properties/persona/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "01c63a97205340a4e3f746520ef2301e82946d5d65fcb5ceebdbbff35525ad7f"
+        },
+        {
+          "pointer": "#/properties/prompt_template/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "cdf8bb22239b69a6fd70d1c1e69bef29f0fef96d414bc451fc15a5cdb61bb6ae"
+        },
+        {
+          "pointer": "#/properties/reasoning/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "370019bf2de457f5c93a437e667533244a08aa40a88eacce8d1cc7a673f5f022"
+        },
+        {
+          "pointer": "#/properties/response_validation/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "0bf831fd0bae86fd6470071a04df7ee1628f65ae760b0efbc9746f4a2f8f113a"
+        },
+        {
+          "pointer": "#/properties/source/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "273874e0b52a9d4b24079c4155ab06c9e2ec66c23249b95c05135a860160675a"
+        },
+        {
+          "pointer": "#/properties/style/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "b703b10ce6c5d13ae96a02ad68bbc620db8134042be42d3ccd1d219d655a4ef1"
+        },
+        {
+          "pointer": "#/properties/tone/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "f3ae0fbf63f1b0da4a566817840c44a85c6034ac35162679aceff33aabfd5038"
+        },
+        {
+          "pointer": "#/properties/updated_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "331682f7249da2307b1578f79de43da57faddaf7078e5bb9abfc7993713c9bc5"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "<enum constraint removed entirely>"
+            ]
+          },
+          "old": [
+            "\"chat\"",
+            "\"classification\"",
+            "\"completion\"",
+            "\"function\"",
+            "\"qa\"",
+            "\"retrieval\"",
+            "\"tool\""
+          ],
+          "new": null,
+          "fingerprint": "fc122eb8fd706f2c8109878862ef621a4518c7fb1479052c5189d971a62c01d0"
+        },
+        {
+          "pointer": "#/properties/source",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "<enum constraint removed entirely>"
+            ]
+          },
+          "old": [
+            "\"api\"",
+            "\"import\"",
+            "\"local_import\"",
+            "\"sdk\"",
+            "\"ui\""
+          ],
+          "new": null,
+          "fingerprint": "4bd992b94ae2767eae7eec5a0c4424c3ff5d30a109900f16106a9f5ed79eb5eb"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "items",
+      "findings": [
+        {
+          "pointer": "#/properties/custom_tools/items",
+          "role": "conservative",
+          "subject": "items",
+          "old": {
+            "type": "string"
+          },
+          "new": null,
+          "fingerprint": "da99bfa9e691c49cb7264e530fb199dd1455af8affc9ebf72d6a32b048cfa713"
+        },
+        {
+          "pointer": "#/properties/custom_validations/items",
+          "role": "conservative",
+          "subject": "items",
+          "old": {
+            "type": "string"
+          },
+          "new": null,
+          "fingerprint": "4c3da29987dc35379d5ed3f4fe1a4d743ec8978082c3c3f78eb993d998728671"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/measure_parameters/items",
+          "role": "conservative",
+          "subject": "items",
+          "old": {
+            "additionalProperties": false,
+            "description": "Individual parameter definition",
+            "properties": {
+              "default": {
+                "description": "Default value for the parameter if not specified"
+              },
+              "description": {
+                "description": "Description of the parameter's purpose and usage",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name of the parameter",
+                "type": "string"
+              },
+              "required": {
+                "default": false,
+                "description": "Whether this parameter must be provided",
+                "type": "boolean"
+              },
+              "type": {
+                "description": "Data type of the parameter",
+                "enum": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "description"
+            ],
+            "type": "object"
+          },
+          "new": null,
+          "fingerprint": "c0c216a4b8f87b2b5769bbfd199ef19cf96fa049fddc025de09ff28b635bc1b4"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "maxItems",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/categories",
+          "role": "conservative",
+          "subject": "maxItems",
+          "old": 1000,
+          "new": null,
+          "fingerprint": "bad5c0a4bd2af18ab254e4568754909543a7e7db89f42e1b209f924a03421afc"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/description",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 1000,
+          "new": null,
+          "fingerprint": "ea0820c8f0abb1d1b1d0cc353e615799a2fe5db4e1e9f2ff761a539a4cf13af8"
+        },
+        {
+          "pointer": "#/properties/format",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 1000,
+          "new": null,
+          "fingerprint": "28f982cef36768cacbaf8cc23c41a34bc85c083478ddfe407627ee503e195f1d"
+        },
+        {
+          "pointer": "#/properties/persona",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 10000,
+          "new": null,
+          "fingerprint": "f91bb6cfa6a9b9417e6051b0c779fae88fe1dee27ecd07550ae49fc1b90e6378"
+        },
+        {
+          "pointer": "#/properties/prompt_template",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 10000,
+          "new": null,
+          "fingerprint": "dea655f079d1367ca0fedbbbd111dc47378c87967d248faabc48a15931e4b4fd"
+        },
+        {
+          "pointer": "#/properties/reasoning",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 10000,
+          "new": null,
+          "fingerprint": "0180ccd6bd8744c40f005be90d97ad24c7ff81eaa33ed019be5add5dc891f068"
+        },
+        {
+          "pointer": "#/properties/style",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 1000,
+          "new": null,
+          "fingerprint": "7a7d4e5552bb71e587c54c8ae5148ccb81e8d70eec08ef7ddec551853c64162f"
+        },
+        {
+          "pointer": "#/properties/tone",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 1000,
+          "new": null,
+          "fingerprint": "12050a3d116aabe0d1f3fd073623f22e93f07aed53e2b17587fb14718bb9abfb"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "minItems",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types",
+          "role": "conservative",
+          "subject": "minItems",
+          "old": 1,
+          "new": null,
+          "fingerprint": "497c919aa83f57a761f3f3741c38ae00ecef63b27b3e7a1b44c670c0789283d1"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/criteria",
+          "role": "conservative",
+          "subject": "minItems",
+          "old": 1,
+          "new": null,
+          "fingerprint": "4cf1e2e0191df1bdab97d3410b3baa5298798330b5d38ef069baa386d9192da2"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "minLength",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/measure_type",
+          "role": "conservative",
+          "subject": "minLength",
+          "old": 1,
+          "new": null,
+          "fingerprint": "87875356d011dcc363f26980de46e292a2559bd648af8aef56f3eb2e57174da0"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/guidelines/oneOf",
+          "role": "conservative",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "bfe7048504e24bd1f618cdb6ab489de0e347fd5a8479662abd53601468862f5d"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/items/properties/measure_type",
+          "role": "conservative",
+          "subject": "pattern",
+          "old": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u034f\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u115f-\\u1160\\u17b4-\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufffb\\U000110bd\\U000110cd\\U00013430-\\U0001343f\\U0001bca0-\\U0001bca3\\U0001d173-\\U0001d17a\\U000e0000-\\U000e0fff]+(?![\\s\\S])",
+          "new": null,
+          "fingerprint": "1d0fe848568d19bdb1ddcffc8eae10a8d39bb3926fa44c44d0a95b68a97e297d"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/agent_type_id",
+          "role": "conservative",
+          "subject": "agent_type_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "6cb8269d221a2b5c03a84d878ba6fedc91a97d75d789d22297ed60d1fbfcf9dc"
+        },
+        {
+          "pointer": "#/properties/archived_at",
+          "role": "conservative",
+          "subject": "archived_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "35154a6a46c2af51ea432e04c57f4a2eb9222792a87c0b9f337baafbc63b0abd"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items/properties/explanation",
+          "role": "conservative",
+          "subject": "explanation",
+          "old": false,
+          "new": true,
+          "fingerprint": "53be69d11998393bfec9cea633ad691877a65c611b4a8891c41dc5fbdbf180b2"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items/properties/tags",
+          "role": "conservative",
+          "subject": "tags",
+          "old": false,
+          "new": true,
+          "fingerprint": "fd6045ec71a15dd6f3c8bd3be08eeb232b6fa0f995bdba561eb3982558508073"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/num_examples",
+          "role": "conservative",
+          "subject": "num_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "0678bd2a822229fd4a2ae744231f045241c628cb195bce5121e689094dd8e0d8"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/selection_method",
+          "role": "conservative",
+          "subject": "selection_method",
+          "old": false,
+          "new": true,
+          "fingerprint": "67196c94191abc3eecb1636ccda17f6cd11d8fc2049212b057287d5ae41f08d1"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/similarity_threshold",
+          "role": "conservative",
+          "subject": "similarity_threshold",
+          "old": false,
+          "new": true,
+          "fingerprint": "47682d42ba0cff9cee6d1cd8b024bac289dfa425e0df64674d5099ac2d48905d"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/tags",
+          "role": "conservative",
+          "subject": "tags",
+          "old": false,
+          "new": true,
+          "fingerprint": "4db62317252883a1129deaea4131a4b25d605c34270788f50d901968dbc0037b"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/type",
+          "role": "conservative",
+          "subject": "type",
+          "old": false,
+          "new": true,
+          "fingerprint": "41d954491e778dd5f97ff273af14b1006787b894da2c95b00dce4a1a3e0082ee"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items/properties/agent_type_id",
+          "role": "conservative",
+          "subject": "agent_type_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "65397ebf85a08e9d987deb245a2ef42be4490793383db96b45a334ae96ed5614"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items/properties/description",
+          "role": "conservative",
+          "subject": "description",
+          "old": false,
+          "new": true,
+          "fingerprint": "b618af680fa23756325ee23d635374b25121bc483b9ee3e52c870a25a80b65fe"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items/properties/name",
+          "role": "conservative",
+          "subject": "name",
+          "old": false,
+          "new": true,
+          "fingerprint": "f05534f8b1987cad26dbb50e5bc59754b56d59afc6997b03406758ef21322748"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/created_at",
+          "role": "conservative",
+          "subject": "created_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "6dcb868b764f1e2f3998e4e03bd692cd39ec1d1a9505682fcd4b1aa353629487"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/domain",
+          "role": "conservative",
+          "subject": "domain",
+          "old": false,
+          "new": true,
+          "fingerprint": "1e69279b0b53a5a8dad18296570e23a9433e83ec658f725d8691b2553b4ed89b"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/linked_evaluator_count",
+          "role": "conservative",
+          "subject": "linked_evaluator_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "e72a5b4791e72eb834f3e9a966f3fc9cf42126ab97ee4cdd9df26d88a95cc1c8"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/unit",
+          "role": "conservative",
+          "subject": "unit",
+          "old": false,
+          "new": true,
+          "fingerprint": "5035237d19ae73771eb91b72717943d9dc8cb541f3cd4994b059ef04ec9a1d1b"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/updated_at",
+          "role": "conservative",
+          "subject": "updated_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "25c59942f05bd0eaea2f9993e39a6fb17bb2e78819652ec4594d5d3a01d93656"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/chunk_size",
+          "role": "conservative",
+          "subject": "chunk_size",
+          "old": false,
+          "new": true,
+          "fingerprint": "8298bf9bb06c011b4416300e6f4965f08d284c179f9be52fcaedfd7ea0659467"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/has_api_key",
+          "role": "conservative",
+          "subject": "has_api_key",
+          "old": false,
+          "new": true,
+          "fingerprint": "cde507cd004747c2a0688120ebc76a258d904736034ecf8ac76e256a88b71bc9"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/k",
+          "role": "conservative",
+          "subject": "k",
+          "old": false,
+          "new": true,
+          "fingerprint": "6d3ce942f341b1b1e949d25cb9c0063a9567df0d596a735b8f2c25a72712025d"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/overlap",
+          "role": "conservative",
+          "subject": "overlap",
+          "old": false,
+          "new": true,
+          "fingerprint": "c2824bf516f13f21e43fbc95fc33b9ab0f860434e22db6403fc969de86be8a54"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/reranking_strategy",
+          "role": "conservative",
+          "subject": "reranking_strategy",
+          "old": false,
+          "new": true,
+          "fingerprint": "cc93e1da45c35f5ae1652b403e1ed270f570578eb58ed4ac767cb6e231927470"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/retrieval_config_id",
+          "role": "conservative",
+          "subject": "retrieval_config_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "0320a946d16b2d73fe56b88ce055145567935237646a29e390986fa816bb0eb4"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/retrieval_k",
+          "role": "conservative",
+          "subject": "retrieval_k",
+          "old": false,
+          "new": true,
+          "fingerprint": "7255412bf2ba0ad24ecd1abaf84272a25bcbecf027100bfe2d84603c9f26aace"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/uploaded_files",
+          "role": "conservative",
+          "subject": "uploaded_files",
+          "old": false,
+          "new": true,
+          "fingerprint": "c3a14442e62e5ef5ee3aba70e7ac743a4ec80ecde63d3dff56b93702f911bf03"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/vector_store",
+          "role": "conservative",
+          "subject": "vector_store",
+          "old": false,
+          "new": true,
+          "fingerprint": "cd644da52636a7c8025447596ddb7963f1d9e6ab8cd01563ab1ab76cbd0d6ab9"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/agent_type",
+          "role": "conservative",
+          "subject": "agent_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "bd7d6915b1b0dcfa9d7dbc707f1db5363e1d1eb9dfade49bc6e79291f51d0d60"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items/properties/metadata",
+          "role": "conservative",
+          "subject": "metadata",
+          "old": true,
+          "new": false,
+          "fingerprint": "1ac58159a98d28b5454728d446151b7eb405b3492c2d326bde4380ec88da33a2"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/domain_max",
+          "role": "conservative",
+          "subject": "domain_max",
+          "old": true,
+          "new": false,
+          "fingerprint": "a42af69a7e1880a10274e9860b63a6bfb7f6b89e725b7a52838e60b686649e9b"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/domain_min",
+          "role": "conservative",
+          "subject": "domain_min",
+          "old": true,
+          "new": false,
+          "fingerprint": "fc41fa648dc2821ff751ad28ab371c9631f2507241cd9338130c9edf7adc53b5"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/metric_type",
+          "role": "conservative",
+          "subject": "metric_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "ee56e451dba8265066414d4ee6937f72ce34c78506495beb67014c8b1f13824f"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/output_type",
+          "role": "conservative",
+          "subject": "output_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "9268ad43e2dbe366cdac3289ba34d0a79fff6e50fc5a115913e3f9a4c5415094"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/metadata",
+          "role": "conservative",
+          "subject": "metadata",
+          "old": true,
+          "new": false,
+          "fingerprint": "86e03caec72eaa6b400372494450547b74b37d3cf60dac2ef2bcad5b3c7be209"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/config",
+          "role": "conservative",
+          "subject": "config",
+          "old": true,
+          "new": false,
+          "fingerprint": "0991e5b5e8c2ba252be5b3ff71b8cafd881c086ef119f277b4b6c48a29cc14fb"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/created_at",
+          "role": "conservative",
+          "subject": "created_at",
+          "old": true,
+          "new": false,
+          "fingerprint": "c95554ffe531270f1e60e48c983cf8365eb6699cb0b929a0256fe35c66d17ed9"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/description",
+          "role": "conservative",
+          "subject": "description",
+          "old": true,
+          "new": false,
+          "fingerprint": "c9ef4a5517b6ccf1ef72c37a9dac3d75d3721d246571444ee18c47fd752302d1"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/files",
+          "role": "conservative",
+          "subject": "files",
+          "old": true,
+          "new": false,
+          "fingerprint": "4ddbfc5a307743583959b7a30fabc4b74283c5396c3efddf1d9d81b6a4c5580e"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/id",
+          "role": "conservative",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "060d28d86a3e57ad7fff01071f522546a991370494d389b995f29f7a7fe8ba12"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/metadata",
+          "role": "conservative",
+          "subject": "metadata",
+          "old": true,
+          "new": false,
+          "fingerprint": "3ef56ae5209a70e9999fd8ec30e2a0432e0ee18de9ca9460d02273cfd089b6dc"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/type",
+          "role": "conservative",
+          "subject": "type",
+          "old": true,
+          "new": false,
+          "fingerprint": "a51f34995c7aa8d5349e079e25f7f7e460d882983955c8b9aba286c80ede19a2"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items/properties/updated_at",
+          "role": "conservative",
+          "subject": "updated_at",
+          "old": true,
+          "new": false,
+          "fingerprint": "965b8124ec32b74b3012da1700c2881b6be4c397b00dac85f96a327da3c409d1"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "agent_ref",
+          "old": false,
+          "new": true,
+          "fingerprint": "db47527ee2452e8307c137a6467510ac5ddb67052f4643cde866376008e9c400"
+        },
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "agent_type_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "e9b6fd82180df1c66201bfc8e174644674b64135d38547f0f8a588e8164d7907"
+        },
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "agent_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "5a6c86cfb065642917436cc5f995a4f1b37fd1ea521353de9c716023f009fce6"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "created_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "86140566a99327b9613d3726df33b160241d56ea0d8edc120857154ee2e3c283"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "num_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "5304f907e26762364e1ee138ac2defb4dc588d2fd8cfe9313032c4729b50cc39"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "selection_method",
+          "old": false,
+          "new": true,
+          "fingerprint": "6d71d84208447dfdfd01f1a68f156d03f30d5516a96a153ffa6ff7d0b4060057"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "similarity_threshold",
+          "old": false,
+          "new": true,
+          "fingerprint": "86a9751d4e3f38df7b0d061b7ff0e191e8182d200c2aa5cf60450bef27fa75c2"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "tags",
+          "old": false,
+          "new": true,
+          "fingerprint": "77d66c489e2aebd790649f413e67af3dcb4400ca555fd6a5eeebc30e0e540029"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "type",
+          "old": false,
+          "new": true,
+          "fingerprint": "6c54326df60169937cb1c873b3092685b92d59c7fd3b9dacb2a7c9193c4f3b6a"
+        },
+        {
+          "pointer": "#/properties/example_sets/items",
+          "role": "conservative",
+          "subject": "updated_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "69ed915f6321f95a211d5aba9692744e90dd7ed6afe008ba4120b635e7cad4ee"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items",
+          "role": "conservative",
+          "subject": "explanation",
+          "old": false,
+          "new": true,
+          "fingerprint": "f56fec8c8d4004fae02fc3186bbc8645df92ff3666f446ea66c0714613d446a7"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items",
+          "role": "conservative",
+          "subject": "tags",
+          "old": false,
+          "new": true,
+          "fingerprint": "98ace10b4095c0fb3036ed3b7818fe78520ede69999e86770e6ba6257c6cb020"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "allowed_score_sources",
+          "old": false,
+          "new": true,
+          "fingerprint": "bac28510633e991fb38c551d55a4f92d7ba31660818b819c01366b70b4a1cbff"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "categories",
+          "old": false,
+          "new": true,
+          "fingerprint": "e4b9f0be5b3a1b3df9120f9b6c047e5db6cb21bdcc1b875224c4c07f1a58aa5e"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "created_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "ab5caa4349d910b0a8362ca38d71288e9582a8d66848d717eeee517cbecd0eff"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "criteria",
+          "old": false,
+          "new": true,
+          "fingerprint": "55a0e3defc92bc2ad49e0d16f719bf455ec703bc30dfe7ba1acbf4915e246a86"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "domain",
+          "old": false,
+          "new": true,
+          "fingerprint": "1f85e58f24df73ec6864d0cecaa86f5f3291ce512cb19ad68dc4f2946c9f2e13"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "linked_evaluator_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "be6a6081689b11daeccfc19d1c8f7b52052542d148d146b7b8c3dc7039a795e2"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "measure_parameters",
+          "old": false,
+          "new": true,
+          "fingerprint": "baef777bca0124d0998ae67ce723e7af2d5643316a5612e8f084db58bbfea92a"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "python_packages",
+          "old": false,
+          "new": true,
+          "fingerprint": "1b56f096d3790adc4f74c0fcdf1080ba8ba9ee2da0157f8ed95bd186f89e5f21"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "target_types",
+          "old": false,
+          "new": true,
+          "fingerprint": "4a1513ca2bf84e4325c164cddb15a9b5fdb2cb119ddb2eed4a47eab0564dc40c"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "unit",
+          "old": false,
+          "new": true,
+          "fingerprint": "e203d21d808b4daf3c40765ccff0e12129ad9f1e613066372f0d48e47c932b9d"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "updated_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "e0d14bfc7941baa4297ef4d8563a8754b9dcd711c3ce73869481cfe429f4fefa"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "value_type",
+          "old": false,
+          "new": true,
+          "fingerprint": "616232027d6349ffbe146579a29666446e6ad3cbad8e18c1a5bbd0c2461637c0"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "domain_max",
+          "old": true,
+          "new": false,
+          "fingerprint": "991b14a1cda5089b91246ab885eddbaa6443b7a37b8dbc3fa77f0742822c5e3e"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "domain_min",
+          "old": true,
+          "new": false,
+          "fingerprint": "05f101d35517bea48f480de916c2d3e10dc4bb464b4db513e9919c52e467f35b"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "metric_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "faa85e828db09b2a9d06d25a3cb2367b11d93192e767040be901e5c0d627dbec"
+        },
+        {
+          "pointer": "#/properties/measures/items",
+          "role": "conservative",
+          "subject": "output_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "3d6de9dc03a6688013e64d38be2478d8002f1d5316358f8de7a1f8870793f205"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": "agent_type_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "3aafb40bbd29674638b4847e6492b890ae0a3e1ff4a86026d7b9eb81414feda7"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": "description",
+          "old": false,
+          "new": true,
+          "fingerprint": "f22a357d4fb18dc424f7c1d2236bdd97fb9ba0c4852e8bd4f9f186da284654b5"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": "name",
+          "old": false,
+          "new": true,
+          "fingerprint": "e0cfc02fe48e14a102106081b815f963d9ad9c8a2949fec52c651628cd93b351"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "created_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "0952df86af4534fadecb80526df90854b381d7dffff1fa17ec8a50acd387e8c1"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "frequency_penalty",
+          "old": false,
+          "new": true,
+          "fingerprint": "a2c5c3b199b0aff3fb9b9e9d34ae1f3fdf4699d63864ca21f3cf9bc01caf961e"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "max_tokens",
+          "old": false,
+          "new": true,
+          "fingerprint": "ebef5cc6b6c0c0afc58b58fd0b385ea640a680b8138bc2150004df5c99164faa"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "presence_penalty",
+          "old": false,
+          "new": true,
+          "fingerprint": "1212b69a2638fa8d3ff6ceacddb7385f0361c809b6f79799c136f66ccc73b892"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "repetition_penalty",
+          "old": false,
+          "new": true,
+          "fingerprint": "8b80c303a32ad51091dcacd141104e97a3ccc8faf005d2f30aae16e06159daa8"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "stop_sequences",
+          "old": false,
+          "new": true,
+          "fingerprint": "ead8df6471959a22dbbb4e83fa0725029bedfca49951630b2a1ba0a2a28c065f"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "temperature",
+          "old": false,
+          "new": true,
+          "fingerprint": "465e0397db0f437c5d424cc3bcd55f296c21c366a8a54af4499059c45a99f32c"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "top_k",
+          "old": false,
+          "new": true,
+          "fingerprint": "9f9d990d5b4430e55a3fcf4638530fd8fb8cf778fd9416fc22c4731bfeed0341"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "top_p",
+          "old": false,
+          "new": true,
+          "fingerprint": "87c1bfb97882add2287ed0560924ca2dc59959590ece44ee47af51657975af8e"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items",
+          "role": "conservative",
+          "subject": "updated_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "8a4abd4cf5eae3030f2ccc7c1fea12b03ced3b4c2d1156aeae7095f4b90e87cd"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "chunk_size",
+          "old": false,
+          "new": true,
+          "fingerprint": "d7a705ce442f5f9f00f5c5010db1e8c1ce6388581ddf74d17c59d4255edbde11"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "has_api_key",
+          "old": false,
+          "new": true,
+          "fingerprint": "c8e24de85eef85e50406fd47ba27f88a426a6154a608ab3bd5e5233255c088eb"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "k",
+          "old": false,
+          "new": true,
+          "fingerprint": "f19bb96c3e26ec83402c5621ce707ded6015fa0f21dd51884e01130014d60d69"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "name",
+          "old": false,
+          "new": true,
+          "fingerprint": "3327ccde5cf74caf9345ce1dabf9dbf387e49dcbe427b8234145810be7a8a92f"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "overlap",
+          "old": false,
+          "new": true,
+          "fingerprint": "cbdc18dde5adae91a1206559b16c3d83a632f30ff09a5c337b7e383963f22055"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "reranking_strategy",
+          "old": false,
+          "new": true,
+          "fingerprint": "778a7e503ced64a2b5d0b98d6ec11f94fe88d5a8528cea4f2cab8ea0024eec86"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "retrieval_config_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "be565c35fd9ecf92a8c6ed4a0c140ef7475bb1764af6d372584396b9f5027d67"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "retrieval_k",
+          "old": false,
+          "new": true,
+          "fingerprint": "6e83551279a8670fb70956b4dc1aecacf0b11924ddcd98bec0b6eb7c71603a26"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "uploaded_files",
+          "old": false,
+          "new": true,
+          "fingerprint": "f7028c654e1fc3a6c03db45e07e9cf26a4a9daeb1167a15d12ef2e19441157a6"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "vector_store",
+          "old": false,
+          "new": true,
+          "fingerprint": "2cf9f995a87bab3ef25d95dce83ea95c2172ee90d855a6f506eb98ee4d2b56a0"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "config",
+          "old": true,
+          "new": false,
+          "fingerprint": "939839af9b5d142f23057c72adbb49b86d81c15684f8a102c26cb0cbac2c17eb"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "0eb9cc6b000b7441bea4de9d895ffeda6da7efacf20bbb109744d02e540e07cd"
+        },
+        {
+          "pointer": "#/properties/retrieval_configs/items",
+          "role": "conservative",
+          "subject": "type",
+          "old": true,
+          "new": false,
+          "fingerprint": "92427e306fb7b2e0a240a865e2984ef76840e7fb5785993cbbe599de395ac65d"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/agent_platform",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "40d74ebf3f28f4d17423cb38a028c5eb59bbfd50340038f427ee14c134d446c9"
+        },
+        {
+          "pointer": "#/properties/agent_platform",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "737edf4992fe2597c09560c6efcb90fbf04d79b9bda7f89f2006b72c882e4825"
+        },
+        {
+          "pointer": "#/properties/chat_history",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "boolean"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "0f313abd4a56a4fd4719f41b6040b54e2b68144a0599617b6ab8773e8db63579"
+        },
+        {
+          "pointer": "#/properties/chat_history",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "b81b90db98c14e41f3956a45d2286fd286f3679ccf8ec386eef2d1c2cbcb3bad"
+        },
+        {
+          "pointer": "#/properties/chat_history_params",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "object"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "5d0726e3fa39884f67ce500ee31ba1e10fb2052607d0633a11d53355bf597881"
+        },
+        {
+          "pointer": "#/properties/chat_history_params",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "25b9c6647bd156af567976fcf39d2f5c719b9368c7ef705f4e26ec41185141cb"
+        },
+        {
+          "pointer": "#/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "4003a82aa446c191f87d0bd1e86433e4a7fd7c1def19410d14fa237dc2c15f6e"
+        },
+        {
+          "pointer": "#/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "d48363be95b5c3f662f33c45f9f607667107aba7ba2e88d838434af13091ca2a"
+        },
+        {
+          "pointer": "#/properties/custom_responses",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "array",
+              "object"
+            ]
+          },
+          "old": [
+            "array",
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "44405fbe922f8dd871dd720bf86517cc1e8972dd55b52e286f1837f5815982ab"
+        },
+        {
+          "pointer": "#/properties/custom_responses",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "array",
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "fc75b2470cdbcb8532b332b98b20bbccc000d786fafeba330567e9fbb2e71c4a"
+        },
+        {
+          "pointer": "#/properties/custom_tools",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "array"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": null,
+          "fingerprint": "06ddbd8e39c5783dbceede8e2a804ef99c37395722179918e4e1ee4e08562c32"
+        },
+        {
+          "pointer": "#/properties/custom_tools",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": null,
+          "fingerprint": "7c839108654e1ab71fac54f77a189c5fd26a8eb75ce216d94d7ddf7616950780"
+        },
+        {
+          "pointer": "#/properties/custom_validations",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "array"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": null,
+          "fingerprint": "9d6053055305b84a93746822d5d36221440a0c0dd2baa20bac1a4fd5fb74f158"
+        },
+        {
+          "pointer": "#/properties/custom_validations",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": null,
+          "fingerprint": "c412544ccd060e4de9b50d1b95b8ba82722ff83a029d8e8ee6cf7003fc9a8de5"
+        },
+        {
+          "pointer": "#/properties/description",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "9a3c3f6e6537bb7d01bf7b6151c5a07b40ebd315d2c362bf023ec5a57af15341"
+        },
+        {
+          "pointer": "#/properties/description",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "59d80a09d6b8c9991a804e6b1748eddbe8ef8a7dc62885779febb4c426bd3243"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/description",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "4780e77fba023678c93a4b5324edd77e8d922ae6f096ffc3611a5a2ed899e0d0"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/examples/items/properties/output",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "fefeea0cb44636ad53e30891e24b4675a6a56519a03b4c75bf9bb708784d5059"
+        },
+        {
+          "pointer": "#/properties/format",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "e66e0f14c35f1ebde8a1b5f34c7eb4dc91029190cadb815500065d68034a02d7"
+        },
+        {
+          "pointer": "#/properties/format",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "cc729510673f69937d5a772b61a1a0e52e9b90c02237ca314c11f0997916814a"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "object"
+          ],
+          "fingerprint": "22a1ab92bc1047120802029494cc06c8a9faf06f5cb0ee2896cb0009d6b32cd1"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/agent_types/items",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "object"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "object"
+          ],
+          "fingerprint": "0294853740cc2d812971bbb0428b073cb9e0f4323694fd6f952bb3bcf2e89a97"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/criteria",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": [
+            "array",
+            "null"
+          ],
+          "fingerprint": "c5631219ea78d3d930e99cfc3b39cfdf0cce9f9f692306096b037319d8ea0773"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/description",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "16a60adbcfae3e5a9971644308e24640dd0c265ae9b025b248eb48b67c2b3204"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/inverse",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": [
+            "boolean",
+            "null"
+          ],
+          "fingerprint": "4183be7fae70c1c94bce7402ab5d8c5915ef844098aec45fb8f2f6ea74b910c5"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/is_custom",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": [
+            "boolean",
+            "null"
+          ],
+          "fingerprint": "628e941abf450f91a588148efd19ee960960c1073a6ab357181d1af9f6f67fa2"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/measure_parameters",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "object"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": [
+            "array",
+            "object"
+          ],
+          "fingerprint": "0dac7a84011021723e8d241bae7c53ccb532bcc9653da9495a40493b5c493da1"
+        },
+        {
+          "pointer": "#/properties/measures/items/properties/version",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "be060b20622287209c064ca60f904b4bf9e853f50a31645be057d42e59d42da3"
+        },
+        {
+          "pointer": "#/properties/model_parameters",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "object"
+            ]
+          },
+          "old": [
+            "array",
+            "object"
+          ],
+          "new": [
+            "array"
+          ],
+          "fingerprint": "2c4932f55c637b8bc268d811996294b22805f42708371d42a80af01484c5e5a3"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "b4fc2d057dfe780a61280b66b8ec46a07a446833b6be8e868241898f77e53cf8"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "0bea2e2f6daa56f5e9887c04b40371040d67f2e2472fca39abdfcfe0bd31da0a"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/repetition_penalty",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "null",
+            "number"
+          ],
+          "fingerprint": "94b6d17f8362c264917d921c36a72a758a0b698ac49c38561878ef944975e19e"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/top_k",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "1b6788540320efd4f103b1b91423631f38c128123843fdced2c60bb1745d78ed"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "292ec4709aa7a447303faa4af36b8b3260d773a738ebe8d85accf14258e59f26"
+        },
+        {
+          "pointer": "#/properties/model_parameters/items/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "4a10a662bc240965d466e55c58aa90742a3dc75cb65834c2a9bf5368704f6027"
+        },
+        {
+          "pointer": "#/properties/persona",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "a5de558d06afe78b4be1092f195652e63cc11836370dd44a339c7df0ce91210e"
+        },
+        {
+          "pointer": "#/properties/persona",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "c5fc223fa442e7154d3241536c7995108c18b7acfe9e20d166803ba13fe19abe"
+        },
+        {
+          "pointer": "#/properties/prompt_template",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "3e58c5c6d69e5c71c6118f13609a3fc2109ab35414c69ce5cc5be112cf5b88b5"
+        },
+        {
+          "pointer": "#/properties/prompt_template",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "27971dc22cceaa4a0195dcfdba9dee1225086627d7a4dc02b84df42c16a45cfb"
+        },
+        {
+          "pointer": "#/properties/reasoning",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "b346b440b369e71de95da3adc62636ccd8bf6e2a74a25583877c7ff14f5ec4ea"
+        },
+        {
+          "pointer": "#/properties/reasoning",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "e5549f8f7c926fe61d4cac9020dd20fbbeb42f40bffe35b781c25e662009893c"
+        },
+        {
+          "pointer": "#/properties/response_validation",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "boolean"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "dd60e5c2328e44326491e652d7927b6acccc9afb19c8fc0e20ae6f4ac953310a"
+        },
+        {
+          "pointer": "#/properties/response_validation",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "boolean"
+          ],
+          "new": null,
+          "fingerprint": "3a8797e56bdd33dedfcaf58322031e5fbf7c218fdc92824452a02ccaf2009676"
+        },
+        {
+          "pointer": "#/properties/source",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "044122cae4d86ec98e7bd1271f102d5e77fe807d255937e3636b678594cd9418"
+        },
+        {
+          "pointer": "#/properties/source",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "874780fb84091de82cf976a49ec6822c843be48c72966b97cd9684d7e4ecb3e0"
+        },
+        {
+          "pointer": "#/properties/style",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "f54a0f2c264fba37e0285a069fd3f0a3d74e9dcb40fcc48770ccd40c70c34e06"
+        },
+        {
+          "pointer": "#/properties/style",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "6ba0ea3607aff6d6e82b7d9ff78738a3c6421ad1b80d85fc39345ffe08d98776"
+        },
+        {
+          "pointer": "#/properties/tone",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "e90cd737f704f68b618642fe6c5328950f0fa14a1d00ccc79d5d1767d129b32b"
+        },
+        {
+          "pointer": "#/properties/tone",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "3631631d64868c071cc4a0089aea35858c2e411fd2a25727e33a8756529390c5"
+        },
+        {
+          "pointer": "#/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "0b85d10d04476577e85b4dd7130de18a30a8ab220ddc6c381226ce5c478e3213"
+        },
+        {
+          "pointer": "#/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "2f7022d640812a89e6048044d0c944d4d46a2f6f6fc390c9f467f861373caf37"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

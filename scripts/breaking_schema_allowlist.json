@@ -14880,6 +14880,100 @@
       "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "anyOf_added",
+      "findings": [
+        {
+          "pointer": "#/properties/example_sets/items/properties/created_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "3425bc2b0c9311cf56825f9ce9f7da1f36c4e603df94f9611be73e64f449039c"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/updated_at/anyOf",
+          "role": "conservative",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "7304a9fd1bd83f24050ca73f9b9997a567516d079f29324b8d02d75a38e1b900"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/example_sets/items/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "81a1f9e507d8a3bd319af6c1fa90ccd0b8b4d6b7e0a997578a2140f7de7b3729"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/created_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "5ab75a0206ac2c8aced2d20239168b7fe4792dc5cd851647a3d10e1a123f9051"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "string"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "ffc813b778973f79bf2d3d56edb699a2fc1035cb3bf2877c15bd4837c317708e"
+        },
+        {
+          "pointer": "#/properties/example_sets/items/properties/updated_at",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": null,
+          "fingerprint": "803e18ebdfa90981658484c79960d07bfdb76a0f4288c89164ed47b4c66cd999"
+        }
+      ],
+      "reason": "Agent detail contract: the detail response `data` object is made a closed, contract-first shape in place (no aliases, no compatibility copy; pre-customer rule). It requires agent_type_id and agent_ref, replaces agent_type with agent_type_id, adds archived_at, allows null exactly where the stored column is nullable (the checker reads each nullable wrapper as a type change), uses detail-local closed child definitions that describe the stored shape and drop scope ids and aliases at every depth, and makes every timestamp an offset-bearing date-time. The shared agent and child schemas are unchanged. The backend detail projection and the portal move in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -194,7 +194,9 @@ def _nulled() -> dict[str, Any]:
     ):
         body[key] = None
     es = body["example_sets"][0]
-    for key in ("description", "num_examples", "similarity_threshold", "tags"):
+    for key in (
+        "description", "num_examples", "similarity_threshold", "tags", "created_at", "updated_at"
+    ):
         es[key] = None
     ex = es["examples"][0]
     for key in ("output", "explanation", "tags"):
@@ -206,7 +208,7 @@ def _nulled() -> dict[str, Any]:
         uf[key] = None
     ms = body["measures"][0]
     for key in ("description", "inverse", "unit", "is_custom", "version", "criteria",
-                "linked_evaluator_count"):
+                "linked_evaluator_count", "created_at", "updated_at"):
         ms[key] = None
     ms["domain"] = [None, 1e308]
     ms["agent_types"][0]["description"] = None

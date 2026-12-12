@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The 33 unchanged analytics operations are declared once, with backend ids.
+"""The 21 analytics operations are declared once, with backend ids.
 
 The API serves one set of handlers under three mounts
-(`analytics`, `legacy_analytics`, `project_analytics`). Eleven of its operations keep their
-URL; each is declared on each mount at its existing method and path, and the
-`operationId` equals the backend register `op_id` (`<family>.<suffix>`).
+(`analytics`, `legacy_analytics`, `project_analytics`). Eleven operations exist; the six
+project-scoped reads (summary, pricing catalog, four dashboards) have a single address on
+the `analytics` family, and the other five are declared on each mount at their existing
+method and path. The `operationId` equals the backend register `op_id` (`<family>.<suffix>`).
 
 Fixtures are built key-for-key from what the handlers and
 `core_domain_analytics_service` emit, not from the schemas' required lists.
@@ -69,6 +70,11 @@ MOVED_PROJECT_ANALYTICS_V1 = {
 }
 
 
+def _declared(family: str, suffix: str) -> bool:
+    """The six project-scoped reads exist only on the `analytics` family."""
+    return family == "analytics" or suffix not in MOVED_TO_PROJECT_PATH
+
+
 def _path(family: str, suffix: str) -> str:
     if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH:
         prefix = PROJECT_PREFIX
@@ -83,6 +89,7 @@ EXPECTED = sorted(
     ("get", _path(family, suffix), f"{family}.{suffix}")
     for family in FAMILIES
     for suffix in SUFFIXES
+    if _declared(family, suffix)
 )
 
 # suffix -> response schema (envelope) stem
@@ -144,7 +151,7 @@ def _operation(family: str, suffix: str) -> dict:
 
 
 def _all_cases():
-    return [(f, s) for f in FAMILIES for s in SUFFIXES]
+    return [(f, s) for f in FAMILIES for s in SUFFIXES if _declared(f, s)]
 
 
 def _validator(stem: str) -> Draft7Validator:
@@ -152,10 +159,10 @@ def _validator(stem: str) -> Draft7Validator:
     return Draft7Validator(v._schemas[stem], registry=v._registry, format_checker=FormatChecker())
 
 
-# ---- the exact 33 triples -------------------------------------------------------------
+# ---- the exact 21 triples -------------------------------------------------------------
 
 
-def test_exactly_the_33_method_path_operation_id_triples_are_declared():
+def test_exactly_the_21_method_path_operation_id_triples_are_declared():
     found = sorted(
         (method, path, op["operationId"])
         for path, item in CATALOG["paths"].items()
@@ -163,7 +170,15 @@ def test_exactly_the_33_method_path_operation_id_triples_are_declared():
         if op.get("operationId", "").split(".")[0] in FAMILIES
         and op["operationId"].split(".", 1)[1] in SUFFIXES
     )
-    assert len(EXPECTED) == 33
+    retired = {
+        (family, suffix)
+        for family in FAMILIES
+        for suffix in SUFFIXES
+        if not _declared(family, suffix)
+    }
+    assert len(retired) == 12
+    assert not [t for t in found if tuple(t[2].split(".", 1)) in retired]
+    assert len(EXPECTED) == 21
     assert found == EXPECTED
 
 
@@ -183,7 +198,7 @@ def test_operation_ids_are_unique_across_the_whole_backend_catalog():
     assert "getOptimizationOverviewDashboard" not in ids
 
 
-def test_all_33_are_reachable_through_the_backend_master_catalog():
+def test_all_21_are_reachable_through_the_backend_master_catalog():
     validator = SchemaValidator(contract="backend")
     for method, path, _ in EXPECTED:
         assert f"{method.upper()}:{path}" in validator._known_endpoints, path
@@ -312,7 +327,7 @@ def test_observability_summary_is_a_read_plus_required_admission_audit():
 
 
 def test_observability_is_never_called_privacy_safe_or_privacy_preserving():
-    obs_ops = [_operation(f, "get_project_observability_summary_dashboard") for f in FAMILIES]
+    obs_ops = [_operation(f, "get_project_observability_summary_dashboard") for f in FAMILIES if _declared(f, "get_project_observability_summary_dashboard")]
     payload = _load("projects/project_scoped_observability_summary_dashboard_schema.json")
     envelope = _load("analytics/project_observability_summary_dashboard_response_schema.json")
     texts = [json.dumps(x).lower() for x in (*obs_ops, payload, envelope)]
@@ -654,6 +669,8 @@ def test_fine_tuning_manifest_states_populated_empty_truncated_and_unrecorded_jo
 def test_planned_project_catalog_references_the_canonical_path_items():
     planned = _load("planned_projects_endpoints.json")["paths"]
     for suffix in SUFFIXES:
+        if not _declared("project_analytics", suffix):
+            continue
         path = _path("project_analytics", suffix)
         item = planned[path]
         pointer = path.replace("~", "~0").replace("/", "~1")
@@ -672,7 +689,7 @@ def test_run_scoring_and_other_declarations_are_preserved():
         "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
     ):
         assert path in paths
-    # the two run operations are not part of the 33 on the other mounts
+    # the two run operations are not part of the 21 on the other mounts
     for family in ("legacy_analytics", "project_analytics"):
         for url in ("/runs/{run_id}/decision-payload", "/runs/{run_id}/report"):
             assert FAMILIES[family] + url not in paths
@@ -682,4 +699,5 @@ def test_run_scoring_and_other_declarations_are_preserved():
 def test_planned_contract_still_knows_the_project_analytics_routes_through_the_refs():
     known = SchemaValidator(contract="planned_projects")._known_endpoints
     for suffix in SUFFIXES:
-        assert f"GET:{_path('project_analytics', suffix)}" in known, suffix
+        if _declared("project_analytics", suffix):
+            assert f"GET:{_path('project_analytics', suffix)}" in known, suffix

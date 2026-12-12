@@ -396,7 +396,7 @@ class TestValidateRequest:
     def test_default_backend_contract_knows_the_project_analytics_routes(self, validator):
         """the project analytics reads are declared in the backend contract itself."""
         errors = validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/summary",
+            "/api/v1/projects/project_abc/analytics/summary",
             "GET",
             {},
         )
@@ -529,7 +529,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_analytics_route(self, planned_validator):
         """Concrete project analytics paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/summary",
+            "/api/v1/projects/project_abc/analytics/summary",
             "GET",
             {},
         )
@@ -538,7 +538,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_pricing_catalog_route(self, planned_validator):
         """Concrete pricing catalog paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/pricing-catalog",
+            "/api/v1/projects/project_abc/analytics/pricing-catalog",
             "GET",
             {},
         )
@@ -547,7 +547,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_optimization_dashboard_route(self, planned_validator):
         """Concrete optimization dashboard paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/optimization-overview",
+            "/api/v1/projects/project_abc/analytics/dashboards/optimization-overview",
             "GET",
             {},
         )
@@ -558,7 +558,7 @@ class TestValidateRequest:
     ):
         """Concrete evaluator dashboard paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/evaluator-quality",
+            "/api/v1/projects/project_abc/analytics/dashboards/evaluator-quality",
             "GET",
             {},
         )
@@ -567,7 +567,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_project_usage_dashboard_route(self, planned_validator):
         """Concrete project usage dashboard paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/project-usage",
+            "/api/v1/projects/project_abc/analytics/dashboards/project-usage",
             "GET",
             {},
         )
@@ -578,7 +578,7 @@ class TestValidateRequest:
     ):
         """Concrete observability dashboard paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/observability-summary",
+            "/api/v1/projects/project_abc/analytics/dashboards/observability-summary",
             "GET",
             {},
         )

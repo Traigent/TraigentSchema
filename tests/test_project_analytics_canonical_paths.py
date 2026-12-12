@@ -204,8 +204,6 @@ def test_operation_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
-def test_beta_project_mount_is_untouched():
-    for suffix, name in PROJECT_SUFFIXES.items():
-        op = PATHS[f"/api/v1beta/projects/{{project_id}}/analytics/{suffix}"]["get"]
-        assert op["operationId"] == f"project_analytics.{name}"
-        assert "deprecated" not in op
+def test_beta_project_mount_declares_none_of_the_six_reads():
+    for suffix in PROJECT_SUFFIXES:
+        assert f"/api/v1beta/projects/{{project_id}}/analytics/{suffix}" not in PATHS

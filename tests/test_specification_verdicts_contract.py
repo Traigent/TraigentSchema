@@ -541,11 +541,35 @@ def test_negative_and_non_integer_counts_fail_the_request_schema(bad):
 
 
 EXPECTED_400 = (
-    "invalid_request. Closed envelope; nothing is echoed. A malformed request: the body is not parseable JSON, "
-    "the content type is wrong, or the query string carries a provider credential (the last is answered before "
-    "the route, for every caller alike). A body that parses but fails the request schema, an unknown field included, "
+    "invalid_request. Closed envelope; nothing is echoed. A malformed request: the body is absent, is not parseable "
+    "JSON, or is valid JSON that is not an object (an array, string, number, boolean or null), the content type is "
+    "wrong, or the query string carries a provider credential (the last is answered before the route, for every "
+    "caller alike). A body that is a JSON object and fails the request schema, an unknown field included, "
     "is the 422 verdict_body_invalid, not this."
 )
+EXPECTED_422 = (
+    "One of verdict_body_invalid (a JSON object body that fails the request schema; a body that is valid JSON but "
+    "not an object is the 400 invalid_request instead), verdict_without_binding, verdict_duplicate_requirement, "
+    "verdict_monitors_incomplete, verdict_evidence_form_mismatch; each body is closed and echoes nothing."
+)
+NON_OBJECT_BODY_TEXT = (
+    "For an authorized caller, a body that is valid JSON but not an object (an array, string, number, boolean "
+    "or null) is refused with the closed 400 invalid_request, never 422."
+)
+SCHEMA_FAIL_BODY_TEXT = (
+    "For an authorized caller, a JSON object body that fails the request schema (for example a count above the "
+    "Count maximum, or missing evidence with the verdict met) is refused before checks (2) to (6) with the closed "
+    "422 verdict_body_invalid"
+)
+
+
+def test_a_body_that_is_not_a_json_object_is_the_400_and_never_the_422_by_exact_text():
+    put = _ops()["put"]
+    assert put["responses"]["422"]["description"] == EXPECTED_422
+    assert NON_OBJECT_BODY_TEXT in put["description"]
+    assert SCHEMA_FAIL_BODY_TEXT in put["description"]
+    assert "A body that parses but fails the request schema" not in put["responses"]["400"]["description"]
+    assert "400" in put["responses"]
 
 
 def test_400_and_422_descriptions_are_disjoint_about_unknown_fields():
@@ -553,6 +577,13 @@ def test_400_and_422_descriptions_are_disjoint_about_unknown_fields():
     assert put["responses"]["400"]["description"] == EXPECTED_400
     body = load_json(DOMAIN / "specification_error_schema.json")["definitions"]["VerdictBodyInvalid"]
     assert "an unknown field is refused with 422, never 400" in body["description"]
+
+
+def test_the_linked_422_definition_names_the_non_object_400_like_its_endpoint():
+    body = load_json(DOMAIN / "specification_error_schema.json")["definitions"]["VerdictBodyInvalid"]
+    assert "a JSON object body that fails the request schema" in body["description"]
+    assert "valid JSON but not an object is the 400 invalid_request" in body["description"]
+    assert "the verdicts body fails the request schema" not in body["description"]
 
 
 @pytest.mark.parametrize("verdict,reason", [("met", None), ("not_met", None), ("not_shown", None), ("no_decision", "incomplete")])
@@ -683,7 +714,7 @@ ROLE_DENIAL_TEXT = (
     "receives the masked 404 SpecificationNotFound, the same as a non-member, never 403."
 )
 RUN_ID_TEXT = (
-    "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value that is a single URL path segment, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant. A value containing `/` (encoded or not) does not reach this route and gets the service's generic 404 instead."
+    "The configuration run the verdicts judge, named by its issued configuration_run_ref only, in one of exactly two shapes: a configuration-run reference (configuration_run_ plus 32 lowercase hex) or a trial reference (trial_ plus 16 lowercase hex). Any other value that is a non-empty single URL path segment, including an internal row id or an optimizer-supplied id, gets the same masked 404 as an unknown run, as does a value naming no accessible run, including a run that is not this Agent's in this project and tenant. An empty value, or a value containing `/` (encoded or not), is not a single path segment: it does not reach this route and gets the service's generic 404 instead."
 )
 
 
@@ -788,3 +819,36 @@ def test_shared_run_ref_vectors_match_the_definition():
         assert _errors("specification/specification_common_schema.json", good, "#/definitions/ConfigurationRunRef") == []
     for bad in cases["refused"]:
         assert _errors("specification/specification_common_schema.json", bad, "#/definitions/ConfigurationRunRef"), repr(bad)
+
+
+def _is_single_segment(value: str) -> bool:
+    return value != "" and "/" not in value and "%2f" not in value.lower()
+
+
+def test_run_ref_vectors_separate_the_masked_404_from_the_generic_404():
+    cases = VECTORS["run_ref_cases"]
+    ref = "specification/specification_common_schema.json"
+    # refused: a non-empty single path segment that reaches the route and gets the masked 404
+    assert cases["refused"] and all(_is_single_segment(v) for v in cases["refused"])
+    # generic_404: never reaches the route; every one fails the schema, none is a single non-empty segment
+    generic = cases["generic_404"]
+    assert not any(_is_single_segment(v) for v in generic)
+    assert not set(generic) & set(cases["refused"])
+    for v in generic:
+        assert _errors(ref, v, "#/definitions/ConfigurationRunRef"), repr(v)
+    # the four shapes the contract tells apart are all present
+    assert "" in generic
+    assert any("/" in v for v in generic)
+    assert any("%2F" in v for v in generic) and any("%2f" in v for v in generic)
+
+
+def test_run_ref_vector_description_promises_the_masked_404_only_for_a_single_segment():
+    text = VECTORS["description"]
+    assert (
+        "any value in refused is a non-empty single path segment, including an internal row id or an "
+        "optimizer-supplied id, and gets the same masked 404 as an unknown run; any value in generic_404 is an "
+        "empty value or a value that is not a single path segment (a literal or an encoded slash), does not reach "
+        "the verdict route, and gets the service's generic 404 instead, not the masked 404."
+    ) in text
+    assert "any value in refused, including" not in text
+

@@ -34,6 +34,51 @@ EXTRA_ERROR_PROPERTIES = {
 SUCCESS_STATUSES = {"200", "201"}
 
 
+# Under draft-07 a ``$ref`` makes every sibling keyword ignored, so a node holding a ``$ref`` may carry
+# nothing but annotations (plus ``x-*`` extensions); anything else would be checked here and not enforced.
+REF_SIBLING_ANNOTATIONS = {"description", "title", "$comment", "examples"}
+
+
+# Keys whose value is a map of NAMES to schemas (a name there is never a keyword), and keys whose value
+# is data or an annotation, never a schema.
+NAME_MAPS = {"properties", "patternProperties", "definitions", "$defs", "dependencies"}
+DATA_KEYS = {"const", "enum", "default", "examples"}
+
+
+def scan_ref_siblings(node: Any, base: Path, where: str, seen: set | None = None, location: str = "") -> None:
+    """Property: in every schema subtree reached, a node holding ``$ref`` has no sibling but annotations.
+
+    One generic scan: it descends into every dict and list value under any keyword (name maps are
+    scanned by their values), skips data positions, and follows every ``$ref`` target into its own
+    document, once.
+    """
+    seen = set() if seen is None else seen
+    if isinstance(node, list):
+        for i, item in enumerate(node):
+            scan_ref_siblings(item, base, where, seen, f"{location}/{i}")
+        return
+    if not isinstance(node, dict):
+        return
+    if isinstance(node.get("$ref"), str):
+        extra = sorted(
+            k for k in node
+            if k != "$ref" and k not in REF_SIBLING_ANNOTATIONS and not k.startswith("x-")
+        )
+        assert not extra, (where, location, "ref with sibling keywords", extra)
+        path, pointer = _split(node["$ref"], base)
+        if (path, pointer) not in seen:
+            seen.add((path, pointer))
+            scan_ref_siblings(_pointer(load_json(path), pointer), path, where, seen, f"{path.name}#{pointer}")
+    for key, value in node.items():
+        if key == "$ref" or key in DATA_KEYS or key.startswith("x-"):
+            continue
+        if key in NAME_MAPS and isinstance(value, dict):
+            for name, sub in value.items():
+                scan_ref_siblings(sub, base, where, seen, f"{location}/{key}/{name}")
+        else:
+            scan_ref_siblings(value, base, where, seen, f"{location}/{key}")
+
+
 def _split(ref: str, base: Path) -> tuple[Path, str]:
     target, _, pointer = ref.partition("#")
     path = (base.parent / target).resolve() if target else base
@@ -55,7 +100,7 @@ def resolve(ref: str, base: Path) -> tuple[Path, str, Any]:
         assert (path, pointer) not in seen, "ref cycle"
         seen.add((path, pointer))
         node = _pointer(load_json(path), pointer)
-        if isinstance(node, dict) and set(node) == {"$ref"}:
+        if isinstance(node, dict) and "$ref" in node:
             ref, base = node["$ref"], path
             continue
         return path, pointer, node
@@ -262,6 +307,7 @@ def test_every_route_response_resolves_to_a_closed_specification_schema():
         for status, response in op["responses"].items():
             where = f"{method} {route} {status}"
             schema = response["content"]["application/json"]["schema"]
+            scan_ref_siblings(schema, path, where)
             if status in SUCCESS_STATUSES:
                 seen_success += 1
                 _check_success(where, schema["$ref"], path)
@@ -275,6 +321,7 @@ def test_every_route_response_resolves_to_a_closed_specification_schema():
 
 
 def _walk(node: dict) -> None:
+    scan_ref_siblings(node, DOMAIN / "specification_endpoints.json", "synthetic")
     check_node(node, DOMAIN / "specification_endpoints.json", "synthetic", "/node")
 
 
@@ -342,3 +389,103 @@ def test_an_object_typed_parent_still_fixes_the_type_for_an_allof_branch() -> No
     parent = {"type": "object", "additionalProperties": False, "properties": {}}
     assert _walk({**parent, "allOf": [PROPS_ONLY]}) is None
     assert _walk({**parent, "allOf": [CLOSED_OBJECT, PROPS_ONLY]}) is None
+
+
+GENERIC_ENVELOPE_REF = "../error_envelope_schema.json"
+
+
+def _walk_response(response_schema: dict) -> None:
+    """Resolve a declared error response the way the route walk does, then walk every body."""
+    base = DOMAIN / "specification_endpoints.json"
+    scan_ref_siblings(response_schema, base, "synthetic")
+    for body_path, pointer, body in _alternatives(response_schema, base):
+        _check_error("synthetic", body_path, pointer, body)
+
+
+def test_a_ref_beside_anyof_in_a_response_is_refused() -> None:
+    import pytest
+
+    closed = [{"$ref": "specification_error_schema.json#/definitions/SpecificationNotFound"}]
+    for node in (
+        {"$ref": GENERIC_ENVELOPE_REF, "anyOf": closed},
+        {"anyOf": closed, "$ref": GENERIC_ENVELOPE_REF},
+    ):
+        with pytest.raises(AssertionError, match="ref with sibling"):
+            _walk_response(node)
+
+
+def test_a_ref_beside_a_schema_keyword_inside_a_body_is_refused() -> None:
+    import pytest
+
+    for sibling in ({"anyOf": [CLOSED_OBJECT]}, {"type": "string"}, {"properties": {}}):
+        for node in ({"$ref": GENERIC_ENVELOPE_REF, **sibling}, {**sibling, "$ref": GENERIC_ENVELOPE_REF}):
+            with pytest.raises(AssertionError, match="ref with sibling"):
+                _walk(node)
+
+
+def test_a_ref_with_only_annotation_siblings_is_still_accepted() -> None:
+    assert _walk({"$ref": "specification_error_schema.json#/definitions/SpecificationNotFound",
+                  "description": "annotation only"}) is None
+    assert _walk({"description": "annotation only",
+                  "$ref": "specification_error_schema.json#/definitions/SpecificationNotFound"}) is None
+    assert REF_SIBLING_ANNOTATIONS == {"description", "title", "$comment", "examples"}
+
+
+def _scan_doc(tmp_path: Path) -> Path:
+    import json
+
+    doc = tmp_path / "doc.json"
+    doc.write_text(json.dumps({"definitions": {
+        "C": {"type": "string", "pattern": "^x$"},
+        "Holder": {"properties": {"p": {"$ref": "#/definitions/C", "anyOf": [{"const": "x"}]}}},
+    }}))
+    return doc
+
+
+def _bad(sibling: str) -> dict:
+    return {"$ref": "#/definitions/C", **({"required": ["flag"]} if sibling == "required"
+                                          else {"anyOf": [{"const": "x"}]})}
+
+
+REF_SIBLING_POSITIONS = {
+    "if": lambda x: {"if": x},
+    "then": lambda x: {"then": x},
+    "else": lambda x: {"else": x},
+    "not": lambda x: {"not": x},
+    "items": lambda x: {"items": x},
+    "additionalProperties": lambda x: {"additionalProperties": x},
+    "property value": lambda x: {"properties": {"p": x}},
+    "patternProperties value": lambda x: {"patternProperties": {"^a": x}},
+    "allOf member": lambda x: {"allOf": [{"const": 1}, x]},
+    "anyOf member": lambda x: {"anyOf": [x]},
+    "oneOf member": lambda x: {"oneOf": [x]},
+    "definitions entry": lambda x: {"definitions": {"D": x}},
+    "nested in conditional in combinator": lambda x: {
+        "allOf": [{"if": {"properties": {"a": {"then": {"properties": {"b": x}}}}}}]
+    },
+    "through a ref to a definition": lambda x: {"$ref": "#/definitions/Holder"},
+}
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("sibling", ["required", "anyOf"])
+@pytest.mark.parametrize("position", sorted(REF_SIBLING_POSITIONS))
+def test_a_ref_with_a_schema_keyword_sibling_is_reported_at_every_position(tmp_path, position, sibling):
+    node = REF_SIBLING_POSITIONS[position](_bad(sibling))
+    with pytest.raises(AssertionError, match="ref with sibling"):
+        scan_ref_siblings(node, _scan_doc(tmp_path), "synthetic")
+
+
+@pytest.mark.parametrize("node", [
+    {"properties": {"$ref": {"type": "string", "pattern": "^x$"}}},
+    {"const": {"$ref": "#/definitions/C", "required": ["flag"]}},
+    {"enum": [{"$ref": "#/definitions/C", "required": ["flag"]}]},
+    {"default": {"$ref": "#/definitions/C", "required": ["flag"]}},
+    {"examples": [{"$ref": "#/definitions/C", "required": ["flag"]}], "type": "object"},
+    {"properties": {"p": {"$ref": "#/definitions/C", "description": "annotation only"}}},
+    {"$ref": "#/definitions/C", "x-note": "extension", "title": "t", "$comment": "c"},
+])
+def test_ref_scan_accepts_property_names_data_positions_and_annotations(tmp_path, node):
+    assert scan_ref_siblings(node, _scan_doc(tmp_path), "synthetic") is None

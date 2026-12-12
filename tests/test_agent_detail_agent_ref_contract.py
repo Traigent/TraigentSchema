@@ -1,8 +1,9 @@
 """Contract for the optional agent_ref on the agent detail response.
 
 GET /api/v1/projects/{project_id}/agents/{agent_ref} returns the success envelope; its
-``data`` is ``agent_detail_schema.json``: the shared agent schema plus the optional
-server-issued ``agent_ref``. The shared ``agent_schema.json`` must stay unchanged.
+``data`` is ``agent_detail_schema.json``: a closed object whose ``agent_ref`` is required
+and server-issued. The shared ``agent_schema.json`` must stay unchanged. The full field
+contract is covered in ``test_agent_detail_contract.py``.
 """
 
 from __future__ import annotations
@@ -43,7 +44,12 @@ DETAIL = _validator(_load(AGENTS / "agent_detail_schema.json"))
 
 
 def _agent(**extra: Any) -> dict[str, Any]:
-    body: dict[str, Any] = {"id": PLAIN_AGENT_ID, "name": "Support bot", "agent_type": "chat"}
+    body: dict[str, Any] = {
+        "id": PLAIN_AGENT_ID,
+        "name": "Support bot",
+        "agent_type_id": "chat",
+        "agent_ref": VALID_REF,
+    }
     body.update(extra)
     return body
 
@@ -53,7 +59,7 @@ def _errors(validator, body):
 
 
 def test_detail_accepts_a_valid_server_issued_reference():
-    assert not _errors(DETAIL, _agent(agent_ref=VALID_REF))
+    assert not _errors(DETAIL, _agent())
 
 
 def test_detail_rejects_a_plain_agent_id_in_the_reference_slot():
@@ -64,9 +70,11 @@ def test_detail_rejects_a_reference_with_uppercase_hex():
     assert _errors(DETAIL, _agent(agent_ref="agentref_" + "A" * 32))
 
 
-def test_detail_allows_absence_of_agent_ref():
-    assert "agent_ref" not in _load(AGENTS / "agent_detail_schema.json").get("required", [])
-    assert not _errors(DETAIL, _agent())
+def test_detail_requires_agent_ref():
+    assert "agent_ref" in _load(AGENTS / "agent_detail_schema.json")["required"]
+    body = _agent()
+    del body["agent_ref"]
+    assert _errors(DETAIL, body)
 
 
 def test_detail_stays_closed_to_unknown_keys():
@@ -86,17 +94,19 @@ def test_detail_agent_ref_is_the_shared_opaque_reference_definition():
     )
 
 
-def test_detail_property_set_tracks_shared_agent_schema_plus_agent_ref():
+def test_detail_property_set_tracks_shared_agent_schema_with_the_detail_changes():
     shared = set(_load(AGENTS / "agent_schema.json")["properties"])
     detail = set(_load(AGENTS / "agent_detail_schema.json")["properties"])
-    assert detail == shared | {"agent_ref"}
+    assert detail == (shared - {"agent_type"}) | {"agent_type_id", "archived_at", "agent_ref"}
 
 
 def test_shared_agent_schema_is_unchanged_and_still_rejects_agent_ref():
     shared = _load(AGENTS / "agent_schema.json")
     assert "agent_ref" not in shared["properties"]
     assert shared["additionalProperties"] is False
-    assert _errors(_validator(shared), _agent(agent_ref=VALID_REF))
+    shared_body = {"id": PLAIN_AGENT_ID, "name": "Support bot", "agent_type": "chat"}
+    assert not _errors(_validator(shared), shared_body)
+    assert _errors(_validator(shared), {**shared_body, "agent_ref": VALID_REF})
 
 
 def test_get_agent_200_data_is_wired_to_the_detail_schema():
@@ -106,7 +116,9 @@ def test_get_agent_200_data_is_wired_to_the_detail_schema():
     )
     envelope_ref = {"$ref": "https://schemas.traigent.ai/agents/agents_endpoints.json#" + get_200_pointer}
     envelope = _validator(envelope_ref)
-    ok = {"success": True, "message": "ok", "data": _agent(agent_ref=VALID_REF)}
+    ok = {"success": True, "message": "ok", "data": _agent()}
     assert not _errors(envelope, ok)
     assert _errors(envelope, {"success": True, "message": "ok", "data": _agent(agent_ref=PLAIN_AGENT_ID)})
-    assert not _errors(envelope, {"success": True, "message": "ok", "data": _agent()})
+    no_ref = _agent()
+    del no_ref["agent_ref"]
+    assert _errors(envelope, {"success": True, "message": "ok", "data": no_ref})

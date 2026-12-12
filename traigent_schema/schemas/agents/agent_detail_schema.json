@@ -3,41 +3,853 @@
   "$id": "https://schemas.traigent.ai/agents/agent_detail_schema.json",
   "type": "object",
   "title": "Agent Detail Schema",
-  "description": "The agent object returned as data by GET /api/v1/projects/{project_id}/agents/{agent_ref}. It is agent_schema.json plus the optional server-issued agent_ref. Every agent property is referenced from agent_schema.json by JSON pointer, so the shared agent schema is not changed and other endpoints keep their shape. agent_schema.json is closed (additionalProperties false), which is why this document lists the properties itself instead of extending it with allOf.",
+  "description": "The agent object returned as the `data` object of the success envelope of GET /api/v1/projects/{project_id}/agents/{agent_ref}. It is closed. It carries no agent_id, tenant_id, project_id or agent_key, at any depth, and identifies the agent type by agent_type_id. Its child collections use the detail-local definitions in this file (DetailExampleSet, DetailExample, DetailRetrievalConfig, DetailUploadedFile, DetailMeasure, DetailModelParameters), which describe the stored shape and leave the shared child schemas unchanged. Top-level fields that are optional in agent_schema.json are referenced from it by JSON pointer and made nullable where the stored column is. Every timestamp is an RFC 3339 date-time with an offset.",
+  "definitions": {
+    "DetailExampleSet": {
+      "type": "object",
+      "description": "One example set of an agent, as returned on agent detail.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the example set."
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Description; null when none is stored."
+        },
+        "type": {
+          "type": "string",
+          "description": "Kind of example set."
+        },
+        "selection_method": {
+          "type": "string",
+          "description": "How examples are selected from the set."
+        },
+        "num_examples": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of examples to select; null when unset."
+        },
+        "similarity_threshold": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Similarity threshold for selection; null when unset."
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional tags; null when none are stored."
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DetailExample"
+          },
+          "description": "Examples of the set."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type",
+        "selection_method",
+        "num_examples",
+        "similarity_threshold",
+        "tags",
+        "created_at",
+        "updated_at",
+        "examples"
+      ],
+      "additionalProperties": false
+    },
+    "DetailExample": {
+      "type": "object",
+      "description": "One example of an example set, as returned on agent detail.",
+      "properties": {
+        "example_id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the example."
+        },
+        "input": {
+          "type": "string",
+          "description": "Example input.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Example output; null when none is stored.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "explanation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free-text rationale supplied with the example; null when none is stored.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "tags": {
+          "type": [
+            "array",
+            "object",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "description": "Optional tags; any stored JSON value, passed through unchanged."
+        }
+      },
+      "required": [
+        "example_id",
+        "input",
+        "output",
+        "explanation",
+        "tags"
+      ],
+      "additionalProperties": false
+    },
+    "DetailRetrievalConfig": {
+      "type": "object",
+      "description": "One retrieval configuration of an agent, as returned on agent detail.",
+      "properties": {
+        "retrieval_config_id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the retrieval configuration."
+        },
+        "name": {
+          "type": "string"
+        },
+        "vector_store": {
+          "type": "object",
+          "description": "Vector store settings. Any credential value is replaced by a fixed mask before it is returned; a real credential is never present.",
+          "additionalProperties": true
+        },
+        "has_api_key": {
+          "type": "boolean",
+          "description": "Whether a credential is stored for the vector store. A presence flag only; the credential itself is never returned."
+        },
+        "retrieval_k": {
+          "type": "integer"
+        },
+        "k": {
+          "type": "integer"
+        },
+        "chunk_size": {
+          "type": "integer"
+        },
+        "overlap": {
+          "type": "integer"
+        },
+        "reranking_strategy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reranking strategy; null when none is set."
+        },
+        "uploaded_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DetailUploadedFile"
+          },
+          "description": "Files uploaded to the retrieval configuration."
+        }
+      },
+      "required": [
+        "retrieval_config_id",
+        "name",
+        "vector_store",
+        "has_api_key",
+        "retrieval_k",
+        "k",
+        "chunk_size",
+        "overlap",
+        "reranking_strategy",
+        "uploaded_files"
+      ],
+      "additionalProperties": false
+    },
+    "DetailUploadedFile": {
+      "type": "object",
+      "description": "One uploaded file of a retrieval configuration. The storage location is never exposed.",
+      "properties": {
+        "uploaded_file_id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the uploaded file."
+        },
+        "filename": {
+          "type": "string"
+        },
+        "file_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "File type; null when unknown."
+        },
+        "file_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "File size in bytes; null when unknown."
+        },
+        "uploaded_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upload time as an RFC 3339 date-time with an offset; null when unknown."
+        }
+      },
+      "required": [
+        "uploaded_file_id",
+        "filename",
+        "file_type",
+        "file_size",
+        "uploaded_at"
+      ],
+      "additionalProperties": false
+    },
+    "DetailMeasure": {
+      "type": "object",
+      "description": "One measure linked to an agent, as returned on agent detail.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the measure."
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Description; null when none is stored."
+        },
+        "category": {
+          "type": "string"
+        },
+        "measure_type": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Specific type of measurement; a free label for custom measures."
+        },
+        "evaluation_method": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Stored evaluation method label, e.g. deterministic, llm_based, manual."
+        },
+        "target_aspect": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Stored target aspect label, e.g. response, retrieval."
+        },
+        "agent_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "An agent type a measure applies to.",
+            "properties": {
+              "agent_type_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Description; null when none is stored."
+              }
+            },
+            "required": [
+              "agent_type_id",
+              "name",
+              "description"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Agent types the measure applies to."
+        },
+        "domain": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "Range of the measure as [minimum, maximum]. The minimum is null when unbounded; an unbounded maximum is reported as a very large finite number."
+        },
+        "inverse": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether lower values are better; null when unset."
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Unit of the measure; null when unset."
+        },
+        "is_custom": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether this is a user-defined measure; null when unset."
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Semantic version of the measure; null when unset."
+        },
+        "criteria": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Criteria used to evaluate; null when none are stored."
+        },
+        "python_packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Python packages that support the measure."
+        },
+        "measure_parameters": {
+          "type": [
+            "object",
+            "array"
+          ],
+          "description": "Parameters specific to the measure; an empty object when none are stored."
+        },
+        "value_type": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Scoring value type, for example numeric or categorical."
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": "Allowed category labels for categorical measures."
+        },
+        "target_types": {
+          "type": "array",
+          "items": {
+            "$ref": "../measures/measure_schema.json#/definitions/TargetType"
+          },
+          "description": "Review targets where the measure is valid."
+        },
+        "allowed_score_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "../measures/measure_schema.json#/definitions/AllowedScoreSource"
+          },
+          "description": "Score sources permitted to write the measure."
+        },
+        "linked_evaluator_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of evaluators linked to the measure that the caller may see; null when not visible."
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description",
+        "category",
+        "measure_type",
+        "evaluation_method",
+        "target_aspect",
+        "agent_types",
+        "domain",
+        "inverse",
+        "unit",
+        "is_custom",
+        "version",
+        "criteria",
+        "python_packages",
+        "measure_parameters",
+        "value_type",
+        "categories",
+        "target_types",
+        "allowed_score_sources",
+        "linked_evaluator_count",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "DetailModelParameters": {
+      "type": "object",
+      "description": "One model parameter set linked to an agent, as returned on agent detail.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-identifier": true,
+          "description": "Identifier of the model parameter set."
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "top_p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "frequency_penalty": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "presence_penalty": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "top_k": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Top-k sampling limit; null when unset."
+        },
+        "repetition_penalty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Repetition penalty; null when unset."
+        },
+        "stop_sequences": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Stop sequences; null when none are stored."
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "model_id",
+        "temperature",
+        "max_tokens",
+        "top_p",
+        "frequency_penalty",
+        "presence_penalty",
+        "top_k",
+        "repetition_penalty",
+        "stop_sequences",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    }
+  },
   "properties": {
-    "id": { "$ref": "./agent_schema.json#/properties/id" },
-    "name": { "$ref": "./agent_schema.json#/properties/name" },
-    "description": { "$ref": "./agent_schema.json#/properties/description" },
-    "agent_type": { "$ref": "./agent_schema.json#/properties/agent_type" },
-    "agent_platform": { "$ref": "./agent_schema.json#/properties/agent_platform" },
-    "prompt_template": { "$ref": "./agent_schema.json#/properties/prompt_template" },
-    "reasoning": { "$ref": "./agent_schema.json#/properties/reasoning" },
-    "style": { "$ref": "./agent_schema.json#/properties/style" },
-    "tone": { "$ref": "./agent_schema.json#/properties/tone" },
-    "format": { "$ref": "./agent_schema.json#/properties/format" },
-    "persona": { "$ref": "./agent_schema.json#/properties/persona" },
-    "guidelines": { "$ref": "./agent_schema.json#/properties/guidelines" },
-    "response_validation": { "$ref": "./agent_schema.json#/properties/response_validation" },
-    "chat_history": { "$ref": "./agent_schema.json#/properties/chat_history" },
-    "chat_history_params": { "$ref": "./agent_schema.json#/properties/chat_history_params" },
-    "custom_validations": { "$ref": "./agent_schema.json#/properties/custom_validations" },
-    "custom_tools": { "$ref": "./agent_schema.json#/properties/custom_tools" },
-    "custom_responses": { "$ref": "./agent_schema.json#/properties/custom_responses" },
-    "source": { "$ref": "./agent_schema.json#/properties/source" },
-    "created_at": { "$ref": "./agent_schema.json#/properties/created_at" },
-    "updated_at": { "$ref": "./agent_schema.json#/properties/updated_at" },
-    "example_sets": { "$ref": "./agent_schema.json#/properties/example_sets" },
-    "retrieval_configs": { "$ref": "./agent_schema.json#/properties/retrieval_configs" },
-    "measures": { "$ref": "./agent_schema.json#/properties/measures" },
-    "model_parameters": { "$ref": "./agent_schema.json#/properties/model_parameters" },
+    "id": {
+      "$ref": "./agent_schema.json#/properties/id"
+    },
+    "name": {
+      "$ref": "./agent_schema.json#/properties/name"
+    },
+    "agent_type_id": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Identifier of the agent type this agent belongs to (a stored reference to an agent type record)."
+    },
+    "description": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/description"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "agent_platform": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/agent_platform"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_template": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/prompt_template"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasoning": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/reasoning"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "style": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/style"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tone": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/tone"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "format": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/format"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "persona": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/persona"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guidelines": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/guidelines"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "response_validation": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/response_validation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chat_history": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/chat_history"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chat_history_params": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/chat_history_params"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "custom_validations": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/custom_validations"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "custom_tools": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/custom_tools"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "custom_responses": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/custom_responses"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "./agent_schema.json#/properties/source"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updated_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "archived_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When the agent was archived, as an RFC 3339 date-time with an offset; null while the agent is active."
+    },
+    "example_sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/DetailExampleSet"
+      },
+      "description": "Example sets of the agent, each with its examples."
+    },
+    "retrieval_configs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/DetailRetrievalConfig"
+      },
+      "description": "Retrieval configurations of the agent, each with its uploaded files. Credentials are never present."
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/DetailMeasure"
+      },
+      "description": "Measures linked to the agent."
+    },
+    "model_parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/DetailModelParameters"
+      },
+      "description": "Model parameter sets linked to the agent."
+    },
     "agent_ref": {
       "allOf": [
-        { "$ref": "../labels/label_common_schema.json#/definitions/AgentRef" }
+        {
+          "$ref": "../labels/label_common_schema.json#/definitions/AgentRef"
+        }
       ],
       "x-content-class": "opaque_ref",
       "description": "Server-issued release reference of this agent (an `agentref_` digest), scoped to the tenant and project and derived one-way from the agent id. It is not the agent id used in this request's path: the release-acceptance and release routes take this reference in their `{agent_ref}` path segment."
     }
   },
-  "required": ["id", "name", "agent_type"],
+  "required": [
+    "id",
+    "name",
+    "agent_type_id",
+    "agent_ref"
+  ],
   "additionalProperties": false
 }

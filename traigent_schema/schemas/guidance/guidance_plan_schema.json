@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/guidance/guidance_plan_schema.json",
   "title": "GuidancePlan",
-  "description": "The opaque guidance primitive returned to clients. It conveys SELECTION (which seeds, what action, a coarse priority) but no proprietary tuning signals: no signal names, no numeric signal values, no formulas, and no per-seed count. Plans are deterministic and idempotent per (run, policy_version); items are returned in the server selector order. additionalProperties is false at every level so no signal field can be smuggled in.",
+  "description": "The opaque guidance primitive returned to clients. It conveys SELECTION (which seeds, what action, a coarse priority) but no proprietary tuning signals: no signal names, no numeric signal values, no formulas, and no per-seed count. Plans are deterministic and idempotent per (run, policy_version); items are returned in the server selector order. additionalProperties is false at every level so no signal field can be smuggled.",
   "type": "object",
   "required": [
     "plan_id",

@@ -483,7 +483,7 @@
           "else": {"not": {"required": ["off_menu_action_class"]}}
         }
       ],
-      "description": "Advisory behavior: what was recommended, what the client did, and what the planner could not see. Uptake x deployment is the single most decision-sensitive assumption in the value model; this is where it gets measured."
+      "description": "Advisory behavior: what was recommended, what the client did, and what the planner could not. Uptake x deployment is the single most decision-sensitive assumption in the value model; this is where it gets measured."
     },
     "LaborProxies": {
       "type": "object",

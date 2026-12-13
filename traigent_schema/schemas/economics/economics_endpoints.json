@@ -77,7 +77,7 @@
     "/api/v1/economics/telemetry": {
       "post": {
         "summary": "Ingest a batch of economics telemetry events",
-        "description": "Accepts one idempotent batch of exposure-funnel events, run-economics records, and machine-verifiable receipts. Idempotent: replaying a batch with the same Idempotency-Key returns the original result (200) instead of re-applying it; a first ingest returns 201. IMPLEMENTED: TraigentBackend serves this route and validates its responses against these schema files.",
+        "description": "Accepts one idempotent batch of exposure-funnel events, run-economics records, and machine-verifiable receipts. Idempotent: replaying a batch with the same Idempotency-Key returns the original result (200) instead of re-applying it; a first ingest returns 201. IMPLEMENTED: the server serves this route and validates its responses against these schema files.",
         "x-asserted-against-backend": true,
         "operationId": "ingestEconomicsTelemetry",
         "parameters": [

@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Evaluation System Validation Routes",
+    "title": "Traigent Evaluation System Validation Routes",
     "version": "1.0.0",
-    "description": "Project-scoped expert sign-off records for an evaluator version or eval-set fingerprint (evaluation-system-validations), and the reviewer capability grants that authorize signing (evaluation-system-reviewer-grants). A separate family from Agent Readiness: agent_readiness_endpoints.json's path set is pinned by test_endpoint_inventory_registers_project_scoped_read_and_target_routes."
+    "description": "Project-scoped expert sign-off records for an evaluator version or eval-set fingerprint (evaluation-system-validations), and the reviewer capability grants that authorize signing (evaluation-system-reviewer-grants). A separate family from Agent Readiness: see agent_readiness_endpoints.json."
   },
   "paths": {
     "/api/v1beta/projects/{project_id}/evaluation-system-validations": {

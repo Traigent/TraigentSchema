@@ -21,7 +21,7 @@
     "Method": {
       "type": "string",
       "enum": ["expert_review"],
-      "description": "Only value accepted now. This definition is $ref'd by BOTH ValidationCreateRequest (request) and ValidationRecord (response) -- widening it later (e.g. adding calibration_study) is a RESPONSE enum widening under scripts/breaking_schema_check.py's mirror-image rule (a response getting looser is BREAKING for a strict consumer), not a free request-side addition. It needs its own scripts/breaking_schema_allowlist.json entry when it happens."
+      "description": "Only value accepted now. This definition is $ref'd by BOTH ValidationCreateRequest (request) and ValidationRecord (response) -- widening it later (e.g. adding calibration_study) is a RESPONSE enum widening under the breaking-change check's mirror-image rule (a response getting looser is BREAKING for a strict consumer), not a free request-side addition. It needs its own entry in the breaking-change allowlist when it happens."
     },
     "Outcome": {
       "type": "string",

@@ -536,7 +536,7 @@
         "not_shown",
         "no_decision"
       ],
-      "description": "The closed verdict set: met, not_met, design_too_small, not_shown, and NoDecision(<reason>) written as no_decision with its reason.",
+      "description": "The closed verdict set of RFC 0014: met, not_met, design_too_small, not_shown, and NoDecision(<reason>) written as no_decision with its reason.",
       "x-content-class": "closed_enum"
     },
     "NoDecisionReason": {
@@ -545,7 +545,7 @@
         "incomplete",
         "aggregate_precision_limit"
       ],
-      "description": "The closed NoDecision reason set: engine_required, incomplete, aggregate_precision_limit. Present exactly when the verdict is no_decision.",
+      "description": "The closed NoDecision reason set of RFC 0014: engine_required, incomplete, aggregate_precision_limit. Present exactly when the verdict is no_decision.",
       "x-content-class": "closed_enum"
     },
     "MonitorVerdict": {

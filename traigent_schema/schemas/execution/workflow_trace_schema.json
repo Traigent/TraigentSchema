@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/workflow_trace_schema.json",
   "title": "Workflow Trace Ingestion Request",
-  "description": "Request body for POST /api/v1/traces/ingest — the Python-only LangGraph workflow-trace surface. Models the SDK producer traigent/integrations/observability/workflow_traces.py (WorkflowGraphPayload topology + the spans wrapper carrying SpanPayload). At least one of `graph` or `spans` must be present.",
+  "description": "Request body for POST /api/v1/traces/ingest — the Python-only LangGraph workflow-trace surface. Models the SDK producer (WorkflowGraphPayload topology + the spans wrapper carrying SpanPayload). At least one of `graph` or `spans` must be present.",
   "$comment": "DISTINCT from observability/trace_schema.json (the v1beta OTel-style observability surface). The two back different backend DB models (TraceSpan vs ObservabilityTrace) and MUST NOT share types or cross-reference.",
   "type": "object",
   "additionalProperties": false,
@@ -103,7 +103,7 @@
           "minLength": 1,
           "description": "Span kind. Canonical SDK values (SpanType): node, llm_call, tool, edge. Free string — may be set from the OTel `span.type` attribute."
         },
-        "start_time": { "type": "string", "minLength": 1, "description": "ISO 8601 start timestamp. NOT yet machine-enforced (format: date-time): the Python SDK ingest producer (traigent/integrations/observability/workflow_traces.py add_span path) accepts datetime|str and can emit offset-less or free-form strings; tighten producers first, then add the format assertion (TraigentSchema#316 residual)." },
+        "start_time": { "type": "string", "minLength": 1, "description": "ISO 8601 start timestamp. NOT yet machine-enforced (format: date-time): the Python SDK ingest producer accepts datetime|str and can emit offset-less or free-form strings; tighten producers first, then add the format assertion (TraigentSchema#316 residual)." },
         "status": {
           "$ref": "../status_schema.json#/definitions/ObservabilitySpanStatus",
           "description": "Canonical UPPER-case span status vocabulary aligned to backend SpanStatus native PG enum; not the raw OTel status set. See TraigentSchema#175."

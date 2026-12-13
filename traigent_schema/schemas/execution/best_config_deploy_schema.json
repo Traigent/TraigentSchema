@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/best_config_deploy_schema.json",
   "title": "BestConfigDeploy",
-  "description": "Deploy publish-result and finalize contracts of the agent-configuration-head deploy target (TRAIG-101 plan 8.7). Closed: refs, digests, enums, integers and timestamps only. The published CONFIGURATION itself is customer content (plan 8.4), is NOT part of this closed contract and is not covered by the Director bridge guarantee; it is classified in best_config_agent_head_config_schema.json.",
+  "description": "Deploy publish-result and finalize contracts of the agent-configuration-head deploy target. Closed: refs, digests, enums, integers and timestamps only. The published CONFIGURATION itself is customer content (plan 8.4), is NOT part of this closed contract and is not covered by the Director bridge guarantee; it is classified in best_config_agent_head_config_schema.json.",
   "definitions": {
     "DeployIdempotencyKey": {
       "x-content-class": "opaque_ref",

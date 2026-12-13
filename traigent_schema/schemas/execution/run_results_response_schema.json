@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/run_results_response_schema.json",
   "title": "Run Results Response Schema",
-  "description": "Response schema for GET /api/v1/experiment-runs/runs/{run_id}/results. The route is in the 'bare' wrap-map list (experiment_run_routes), so there is no {success,message,data} envelope. The payload is directly the results object. Configurations are paginated via configurations_pagination (a run-results-specific extension of the standard pagination shape). Over-materialization of this surface is tracked in TraigentBackend#1106.",
+  "description": "Response schema for GET /api/v1/experiment-runs/runs/{run_id}/results. The route is in the 'bare' wrap-map list, so there is no {success,message,data} envelope. The payload is directly the results object. Configurations are paginated via configurations_pagination (a run-results-specific extension of the standard pagination shape).",
   "type": "object",
   "definitions": {
     "MetricRole": {

@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Agent-head Pinned Config and Deploy Publication Routes",
     "version": "1.0.0",
-    "description": "Exact pinned-version config read of the agent-head deploy target (TRAIG-101 plan 8.5). CARRIES CUSTOMER CONTENT: deliberately NOT a content-class lint root (explicit exception in scripts/content_class_lint.py EXPLICIT_CONTENT_EXCEPTIONS); outside the closed reactive contract and the Director bridge guarantee."
+    "description": "Exact pinned-version config read of the agent-head deploy target. CARRIES CUSTOMER CONTENT: deliberately NOT a content-class lint root; outside the closed reactive contract and the Director bridge guarantee."
   },
   "paths": {
     "/api/v1/best-configs/agent-heads/{agent_ref}/deploy-publications": {

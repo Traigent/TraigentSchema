@@ -897,7 +897,7 @@
     },
     "ExperimentGroupListResponse": {
       "type": "object",
-      "description": "Success-envelope response for GET /api/v1/experiment-groups. experiment_group_routes uses response_handler.paginated_response, so the paginated group-list payload is nested under data.",
+      "description": "Success-envelope response for GET /api/v1/experiment-groups. The experiment-group routes use the shared paginated response helper, so the paginated group-list payload is nested under data.",
       "allOf": [
         {
           "$ref": "../success_envelope_schema.json"
@@ -962,7 +962,7 @@
     },
     "GroupedConfigurationRunListResponse": {
       "type": "object",
-      "description": "Success-envelope response for GET /api/v1/experiment-groups/{group_id}/configuration-runs. experiment_group_routes uses response_handler.paginated_response, so the paginated configuration-run payload is nested under data.",
+      "description": "Success-envelope response for GET /api/v1/experiment-groups/{group_id}/configuration-runs. The experiment-group routes use the shared paginated response helper, so the paginated configuration-run payload is nested under data.",
       "allOf": [
         {
           "$ref": "../success_envelope_schema.json"
@@ -1257,7 +1257,7 @@
     },
     "GroupedConfigurationRunQueryResponse": {
       "type": "object",
-      "description": "Success-envelope response for POST /api/v1/experiment-groups/{group_id}/configuration-runs/query. experiment_group_routes is in the wrapped set, so the query payload is nested under data using the existing canonical success envelope.",
+      "description": "Success-envelope response for POST /api/v1/experiment-groups/{group_id}/configuration-runs/query. The experiment-group routes are in the wrapped set, so the query payload is nested under data using the existing canonical success envelope.",
       "allOf": [
         {
           "$ref": "../success_envelope_schema.json"

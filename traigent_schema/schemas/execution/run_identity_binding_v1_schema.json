@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/run_identity_binding_v1_schema.json",
   "title": "Run Identity Binding V1",
-  "description": "The exact identities and versions one optimization run consumed and produced, under traigent.content_identity.v1: the agent version, the dataset version (dataset_root), the evaluator version and HOW it was resolved, and per trial the multiset of examples actually evaluated (evaluated_root + members) and the provider versions actually observed. This is the record a certificate binds (docs/identity/content-identity-v1.md, 'What certificates bind'). It records CANDIDATES only: applying or promoting a winner is a separate, compare-and-set event on the agent head owned by the Director contract, and is never implied by a run record. Additive; no existing contract changes. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
+  "description": "The exact identities and versions one optimization run consumed and produced, under traigent.content_identity.v1: the agent version, the dataset version (dataset_root), the evaluator version and HOW it was resolved, and per trial the multiset of examples actually evaluated (evaluated_root + members) and the provider versions actually observed. This is the record a certificate binds. It records CANDIDATES only: applying or promoting a winner is a separate, compare-and-set event on the agent head owned by the Director contract, and is never implied by a run record. Additive; no existing contract changes. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
   "version": "1.0.0",
   "definitions": {
     "EvaluatorVersionBindingV1": {
@@ -120,7 +120,7 @@
           }
         }
       },
-      "description": "record_state='complete' requires: base_head_generation; a certifiable agent (manifest inlined, coverage complete); a complete dataset identity; every trial's candidate as a certifiable agent version; and the evaluator manifest inlined. Only complete records are certifiable. What the issuer may then BIND is further restricted to server-recorded linkage and server-witnessed evaluator versions (docs/identity/content-identity-v1.md section 11).",
+      "description": "record_state='complete' requires: base_head_generation; a certifiable agent (manifest inlined, coverage complete); a complete dataset identity; every trial's candidate as a certifiable agent version; and the evaluator manifest inlined. Only complete records are certifiable. What the issuer may then BIND is further restricted to server-recorded linkage and server-witnessed evaluator versions.",
       "if": {
         "required": [
           "record_state"

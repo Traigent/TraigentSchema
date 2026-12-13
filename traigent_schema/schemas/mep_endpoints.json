@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend API Contract",
+    "title": "Traigent API Contract",
     "version": "1.0.0",
-    "description": "Canonical contract root for the current TraigentBackend implementation."
+    "description": "Canonical contract root for the current server implementation."
   },
   "x-traigent-contract": {
     "name": "backend",
@@ -69,12 +69,12 @@
     },
     {
       "name": "TVL Reactive Contracts",
-      "description": "TVL 1.4 reactive layer (TRAIG-101): evaluation-batch staging, producer watermarks, human approval grants, reservations, start authorization, effect outcomes, cancel, attempt and notification read models (/api/v1/production-reactive/...; flag-gated, closed contract).",
+      "description": "TVL 1.4 reactive layer: evaluation-batch staging, producer watermarks, human approval grants, reservations, start authorization, effect outcomes, cancel, attempt and notification read models (/api/v1/production-reactive/...; flag-gated, closed contract).",
       "paths_file": "./optimization/tvl_reactive_endpoints.json"
     },
     {
       "name": "TVL Reactive Policy Read",
-      "description": "Authorized human portal read of an agent's declared reactive policy (TRAIG-101; /api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive-policy; flag-gated, closed response).",
+      "description": "Authorized human portal read of an agent's declared reactive policy (/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive-policy; flag-gated, closed response).",
       "paths_file": "./production_requirements/tvl_reactive_policy_endpoints.json"
     },
     {
@@ -84,12 +84,12 @@
     },
     {
       "name": "Fleet Observe",
-      "description": "Fleet Observe v1 routes (/api/v1beta/projects/{project_id}/fleet-observe: imports, clusters, coverage, diff, findings; flag-gated, human principals only; TRAIG-179).",
+      "description": "Fleet Observe v1 routes (/api/v1beta/projects/{project_id}/fleet-observe: imports, clusters, coverage, diff, findings; flag-gated, human principals only).",
       "paths_file": "./fleet_observe/fleet_observe_endpoints.json"
     },
     {
       "name": "TVL Reactive Import",
-      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (TRAIG-101; /api/v1/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
+      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (/api/v1/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
       "paths_file": "./production_requirements/tvl_reactive_import_endpoints.json"
     },
     {
@@ -99,12 +99,12 @@
     },
     {
       "name": "Best Config Deploy Target",
-      "description": "Agent-head deploy publish-result lookup, finalize and exact pinned-version config read (TRAIG-101 plan 8; /api/v1/best-configs/agent-heads/{agent_ref}/...).",
+      "description": "Agent-head deploy publish-result lookup, finalize and exact pinned-version config read (/api/v1/best-configs/agent-heads/{agent_ref}/...).",
       "paths_file": "./execution/best_config_deploy_endpoints.json"
     },
     {
       "name": "Agent Head Pinned Config",
-      "description": "Exact pinned-version config read of an agent head (TRAIG-101 plan 8.5; customer content, not a content-class lint root).",
+      "description": "Exact pinned-version config read of an agent head (customer content, not a content-class lint root).",
       "paths_file": "./execution/best_config_agent_head_config_endpoints.json"
     },
     {

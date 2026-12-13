@@ -120,7 +120,7 @@
         "TIMEOUT",
         "CANCELLED"
       ],
-      "description": "Execution status for workflow trace spans (UPPER arm). Canonical UPPER vocabulary aligned to the backend SpanStatus native PG enum (spanstatus); values sourced from SpanStatus in status_enums.py. Served verbatim by /api/v1/traces workflow-span family. Non-colliding with ObservabilityTraceStatus — these two families ride separate URL prefixes. See TraigentSchema#175."
+      "description": "Execution status for workflow trace spans (UPPER arm). Canonical UPPER vocabulary aligned to the backend SpanStatus native PG enum (spanstatus); values sourced from the span status enumeration. Served verbatim by /api/v1/traces workflow-span family. Non-colliding with ObservabilityTraceStatus — these two families ride separate URL prefixes. See TraigentSchema#175."
     }
   },
   "properties": {

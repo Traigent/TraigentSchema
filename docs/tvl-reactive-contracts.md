@@ -89,7 +89,7 @@ silent skip.
 
 `traigent_schema/data/tvl/` holds byte-exact copies of `tvl-runtime-contract` (/1, includes `deploy`),
 `tvl-runtime-contract-v2` (/2), `tvl-runtime-local` (/1) and `tvl-runtime-local-v2` (/2) from the tvl
-repository (`spec/grammar/`). `SOURCE.json` records the source commit, the v1.4.0 tag and per-file
+repository (`spec/grammar/`). `SOURCE.json` records the source commit, the v2.0.0 tag and per-file
 SHA-256; `tests/test_tvl_vendored_schemas.py` fails if any byte drifts. To refresh: copy the four files
 from the new pin with `git show <ref>:spec/grammar/<file>`, update `SOURCE.json`, and say so in the PR.
 
@@ -109,7 +109,7 @@ from the new pin with `git show <ref>:spec/grammar/<file>`, update `SOURCE.json`
   gate-result digest, optimization-start generation and current head generation (both shown) and the attempt state.
 - **Cancel is optimization-only** (`effect: optimize` is required): it appends `finished{cancelled}`, which the
   reference trace rejects once optimization has finished ("optimization not running"). A lapsed deployment recovers
-  via finalize and then a `deploy_result`. Tested against the real checker (`tvl-spec==1.4.0`, a dev dependency on Python >= 3.12; the tests fail, not skip, there if it is missing).
+  via finalize and then a `deploy_result`. Tested against the real checker (`tvl-spec==2.0.0`, a dev dependency on Python >= 3.12; the tests fail, not skip, there if it is missing).
 - **Lease**: the lease of an effect is its reservation. `POST .../attempts/{attempt_ref}/heartbeat` renews it, bound to the
   existing reservation and generation. No new reservation, no second start.
 - **Rate limiting** is the closed `rate_limited` code (429) plus a `Retry-After` header; no free-text message or details.

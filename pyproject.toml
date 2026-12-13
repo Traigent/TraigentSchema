@@ -45,7 +45,7 @@ dev = [
 # (numpy/scipy/ortools/pandas wheels) and Python >= 3.12 only, so it is NOT in `dev`; the test job installs
 # `.[dev,tvl]`, and on Python >= 3.12 a missing package fails those tests (no skip).
 tvl = [
-    "tvl-spec==1.4.0; python_version >= '3.12'",
+    "tvl-spec==2.0.0; python_version >= '3.12'",
 ]
 
 [project.urls]

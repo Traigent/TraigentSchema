@@ -1,12 +1,12 @@
 {
   "description": "Byte-exact copies of the TVL runtime contract and runtime-local JSON Schemas (tvl-runtime-contract/1 and /2, tvl-runtime-local/1 and /2). Do not edit: refresh from the pinned source and update this record. Pinned by tests/test_tvl_vendored_schemas.py.",
   "source_repo": "tvl",
-  "source_ref": "origin/main",
-  "source_commit": "098bcdfba0b7347eda9cdbad2e351aad39d25f95",
-  "release_tag": "v1.4.0",
-  "release_tag_commit": "260f15eae3b810f7a88ed9360bcf39d4a9837dd0",
+  "source_ref": "v2.0.0",
+  "source_commit": "bda1007121b11bb497508af931a3c78603046c8e",
+  "release_tag": "v2.0.0",
+  "release_tag_commit": "bda1007121b11bb497508af931a3c78603046c8e",
   "identical_at_release_tag": true,
-  "note": "tvl-runtime-contract.schema.json (/1) at this pin includes the deploy member (rule deploy: never | if_promoted) and is byte-equal at v1.4.0; /1 keeps format tvl-runtime-contract/1 and tvl_version 1.3.",
+  "note": "tvl-runtime-contract.schema.json (/1) at this pin includes the deploy member (rule deploy: never | if_promoted) and is byte-equal at v2.0.0 (and unchanged since v1.4.0); /1 keeps format tvl-runtime-contract/1 and tvl_version 1.3.",
   "source_dir": "spec/grammar/",
   "file_names_equal_source_basenames": true,
   "files": {

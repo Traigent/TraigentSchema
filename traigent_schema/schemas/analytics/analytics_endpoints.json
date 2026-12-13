@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Analytics Routes",
+    "title": "Traigent Analytics Routes",
     "version": "1.0.0",
     "description": "Canonical backend routes for example-scoring analytics, the terminal-first run-analytics surface (decision payload, Pareto, correlations, leaderboard, parameter insights, example insights) and the eleven unchanged project analytics reads and exports. Each of the eleven is declared on /api/v1beta/analytics (legacy_analytics.*). The summary, pricing-catalog and four dashboard reads are also declared on /api/v1/projects/{project_id}/analytics (analytics.*) and on /api/v1beta/projects/{project_id}/analytics (project_analytics.*). The run-volume trend, measure distribution, fine-tuning manifest and the two export-job reads are also declared on /api/v1/analytics (analytics.*) and on /api/v1/projects/{project_id}/analytics (project_analytics.*). Per-run evaluator quality, which is not one of the eleven, is declared on /api/v1/analytics/runs/{run_id}/evaluator-quality (analytics_runs.*) and on /api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality (project_analytics_runs.*). Operation ids equal the backend register ids (analytics.*, legacy_analytics.*, project_analytics.*, analytics_runs.*, project_analytics_runs.*)."
   },
@@ -4214,7 +4214,7 @@
         }
       },
       "AnalyticsProjectNotFound": {
-        "description": "Project not found (error_code PROJECT_NOT_FOUND, ordinary error envelope). Raised by project-context resolution (TraigentBackend src/security/project_context.py, ProjectContextError status 404) when the requested project (X-Project-Id or route project_id) does not exist or the caller holds no role in it; unified_auth (src/security/unified_auth.py:2072-2073, :1980-1985) renders it through error_response (src/utils/response_handler.py:332-378) as the ordinary JSON envelope, not application/problem+json. The analytics mounts carry no project-entry guards today.",
+        "description": "Project not found (error_code PROJECT_NOT_FOUND, ordinary error envelope). Raised by project-context resolution when the requested project (X-Project-Id or route project_id) does not exist or the caller holds no role in it; unified_auth renders it through error_response as the ordinary JSON envelope, not application/problem+json. The analytics mounts carry no project-entry guards today.",
         "content": {
           "application/json": {
             "schema": {
@@ -4224,7 +4224,7 @@
         }
       },
       "AnalyticsResourceNotFound": {
-        "description": "Not found (error_code NOT_FOUND or PROJECT_NOT_FOUND, ordinary error envelope). A missing experiment, measure or export job is emitted by the handler through not_found_response (src/routes/analytics_routes.py); an unknown or inaccessible project comes from project-context resolution. Never application/problem+json: the analytics mounts carry no project-entry guards today.",
+        "description": "Not found (error_code NOT_FOUND or PROJECT_NOT_FOUND, ordinary error envelope). A missing experiment, measure or export job is emitted by the handler through not_found_response; an unknown or inaccessible project comes from project-context resolution. Never application/problem+json: the analytics mounts carry no project-entry guards today.",
         "content": {
           "application/json": {
             "schema": {

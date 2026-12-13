@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/run_evaluator_quality_schema.json",
   "title": "Run Evaluator Quality",
-  "description": "IP-safe per-run evaluator-quality verdict: a hard allowlist projection of the internal evaluator-quality audit, mirroring the backend RunEvaluatorQuality model (src/shared_infrastructure/schemas/run_analytics.py). The internal audit report, its axis vector, veto reasons, bias battery and tensor internals are never part of this payload; every object is closed. This is the per-run payload, not the project dashboard (project_evaluator_quality_dashboard_response_schema.json). Returned by experiment_run.compute_evaluator_quality, whether the audit was computed by that request or was already stored.",
+  "description": "IP-safe per-run evaluator-quality verdict: a hard allowlist projection of the internal evaluator-quality audit, mirroring the backend RunEvaluatorQuality model. The internal audit report, its axis vector, veto reasons, bias battery and tensor internals are never part of this payload; every object is closed. This is the per-run payload, not the project dashboard (project_evaluator_quality_dashboard_response_schema.json). Returned by experiment_run.compute_evaluator_quality, whether the audit was computed by that request or was already stored.",
   "type": "object",
   "additionalProperties": false,
   "required": [

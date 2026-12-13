@@ -585,7 +585,7 @@
           }
         ]
       },
-      "description": "Deepest container the sanitizer keeps content in. Its children sit at the sanitizer depth limit: scalars, or an EMPTY object or array, which the sanitizer emits as {} and []; a non-empty container at that depth is dropped, so it is rejected here."
+      "description": "Deepest container the sanitizer keeps content. Its children sit at the sanitizer depth limit: scalars, or an EMPTY object or array, which the sanitizer emits as {} and []; a non-empty container at that depth is dropped, so it is rejected here."
     },
     "ConfigDepth2List": {
       "type": "array",
@@ -615,7 +615,7 @@
           }
         ]
       },
-      "description": "Deepest container the sanitizer keeps content in. Its children sit at the sanitizer depth limit: scalars, or an EMPTY object or array, which the sanitizer emits as {} and []; a non-empty container at that depth is dropped, so it is rejected here."
+      "description": "Deepest container the sanitizer keeps content. Its children sit at the sanitizer depth limit: scalars, or an EMPTY object or array, which the sanitizer emits as {} and []; a non-empty container at that depth is dropped, so it is rejected here."
     },
     "ConfigDepth1Object": {
       "type": "object",

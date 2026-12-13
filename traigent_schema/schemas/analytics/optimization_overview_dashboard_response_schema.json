@@ -4,7 +4,7 @@
   "title": "Optimization Overview Dashboard Response",
   "x-wrap-status": "wrapped",
   "description": "GET /api/v1/projects/{project_id}/analytics/dashboards/optimization-overview. Success envelope: {success, message, data}, with the dashboard payload under data.",
-  "$comment": "Added by TraigentSchema#591 review. The mounts previously pointed their 200 straight at project_scoped_optimization_overview_dashboard_schema.json, the bare payload, which a real response never matches. The payload schema is unchanged and remains the definition an SDK client validates after unwrapping; only the wire-level 200 moved to this envelope. The payload requires summary_cards.experiments_in_range, and the backend does emit it (core_domain_analytics_service.get_optimization_overview_dashboard, summary_cards.experiments_in_range), so a real response validates (the earlier claim that no producer emitted it, TraigentSchema#594, was stale).",
+  "$comment": "Added by TraigentSchema#591 review. The mounts previously pointed their 200 straight at project_scoped_optimization_overview_dashboard_schema.json, the bare payload, which a real response never matches. The payload schema is unchanged and remains the definition an SDK client validates after unwrapping; only the wire-level 200 moved to this envelope. The payload requires summary_cards.experiments_in_range, and the backend does emit it, so a real response validates (the earlier claim that no producer emitted it, TraigentSchema#594, was stale).",
   "allOf": [
     {
       "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"

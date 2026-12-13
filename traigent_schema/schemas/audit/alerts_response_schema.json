@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/alerts_response_schema.json",
   "title": "Audit Alerts Response",
-  "description": "Response shape for GET /api/v1/audit/alerts. Mirrors TraigentBackend audit_routes.get_security_alerts, including both canonical `data` and dashboard `alerts` lists plus the configured thresholds and observed 24-hour metrics. The failure path uses the standard `success=false`, `error`, and `message` envelope.",
+  "description": "Response shape for GET /api/v1/audit/alerts. Mirrors the server response, including both canonical `data` and dashboard `alerts` lists plus the configured thresholds and observed 24-hour metrics. The failure path uses the standard `success=false`, `error`, and `message` envelope.",
   "type": "object",
   "required": [
     "success"

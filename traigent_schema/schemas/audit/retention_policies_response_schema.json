@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/retention_policies_response_schema.json",
   "title": "Audit Retention Policies Response",
-  "description": "Response shape for GET /api/v1/audit/retention-policies. Mirrors TraigentBackend audit_routes.get_retention_policies, which returns both a canonical `data` list and a `policies` alias so dashboard clients reading either field stay in sync.",
+  "description": "Response shape for GET /api/v1/audit/retention-policies. Mirrors the server response, which returns both a canonical `data` list and a `policies` alias so dashboard clients reading either field stay in sync.",
   "type": "object",
   "required": [
     "success",

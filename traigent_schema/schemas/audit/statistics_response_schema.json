@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/statistics_response_schema.json",
   "title": "Audit Statistics Response",
-  "description": "Response shape for GET /api/v1/audit/statistics. Mirrors TraigentBackend audit_routes.get_audit_statistics: a success payload wraps summary counts, event-type counts, and the ISO-8601 date range under `data`; the failure path uses the standard `success=false`, `error`, and `message` envelope.",
+  "description": "Response shape for GET /api/v1/audit/statistics. Mirrors the server response: a success payload wraps summary counts, event-type counts, and the ISO-8601 date range under `data`; the failure path uses the standard `success=false`, `error`, and `message` envelope.",
   "type": "object",
   "required": [
     "success"

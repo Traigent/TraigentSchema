@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/audit_log_entry_response_schema.json",
   "title": "Audit Log Entry Response",
-  "description": "Response shape for GET /api/v1/audit/logs/{log_id}. The row fields mirror TraigentBackend SecurityAuditLogger._event_to_dict.",
+  "description": "Response shape for GET /api/v1/audit/logs/{log_id}. The row fields mirror the server SecurityAuditLogger._event_to_dict.",
   "type": "object",
   "required": [
     "success",

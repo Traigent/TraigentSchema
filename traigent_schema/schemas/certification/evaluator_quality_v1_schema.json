@@ -284,7 +284,7 @@
       }
     },
     "IntervalParamsEmpiricalBernsteinV1": {
-      "description": "The one-sided empirical-Bernstein bound (Maurer & Pontil, COLT 2009 Thm 4) already shipped in traigent_smartopt/guarantee/noninf.py. delta1_ppm is the per-one-sided-bound failure probability AFTER multiplicity allocation, which that module makes explicit; carrying it means a bound tightened by quietly skipping the multiplicity correction is visible.",
+      "description": "The one-sided empirical-Bernstein bound (Maurer & Pontil, COLT 2009 Thm 4) already shipped in the optimizer's guarantee module. delta1_ppm is the per-one-sided-bound failure probability AFTER multiplicity allocation, which that module makes explicit; carrying it means a bound tightened by quietly skipping the multiplicity correction is visible.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -355,7 +355,7 @@
       ]
     },
     "IntervalKindV1": {
-      "description": "Closed uncertainty-interval vocabulary. This is the discriminant of IntervalParamsV1 and the key the shipped measurement registry uses to state which interval kinds each estimator admits. empirical_bernstein_one_sided is the one-sided Maurer-Pontil (COLT 2009, Thm 4) bound already shipped in traigent_smartopt/guarantee/noninf.py; bootstrap_percentile is what the shipped ACET service computes.",
+      "description": "Closed uncertainty-interval vocabulary. This is the discriminant of IntervalParamsV1 and the key the shipped measurement registry uses to state which interval kinds each estimator admits. empirical_bernstein_one_sided is the one-sided Maurer-Pontil (COLT 2009, Thm 4) bound already shipped in the optimizer's guarantee module; bootstrap_percentile is what the shipped ACET service computes.",
       "type": "string",
       "enum": [
         "bootstrap_percentile",
@@ -368,7 +368,7 @@
       ]
     },
     "SampleUnitV1": {
-      "description": "Closed sample-unit vocabulary. REQUIRED on every measurement because an interval whose n counts the wrong unit is not conservative, it is wrong: the shipped ACET service records that flattening [C, I] cells 'pseudo-replicates the sample and inflates the advertised effective-vote / redundancy precision' (traigent_smartopt/evaluator_quality/service.py Issue #141 comment). Naming the unit makes that mistake visible in the artifact.",
+      "description": "Closed sample-unit vocabulary. REQUIRED on every measurement because an interval whose n counts the wrong unit is not conservative, it is wrong: the shipped ACET service records that flattening [C, I] cells 'pseudo-replicates the sample and inflates the advertised effective-vote / redundancy precision'. Naming the unit makes that mistake visible in the artifact.",
       "type": "string",
       "enum": [
         "evaluation_item",

@@ -553,8 +553,8 @@ EXPECTED_422 = (
     "verdict_monitors_incomplete, verdict_evidence_form_mismatch; each body is closed and echoes nothing."
 )
 NON_OBJECT_BODY_TEXT = (
-    "For an authorized caller, a body that is valid JSON but not an object (an array, string, number, boolean "
-    "or null) is refused with the closed 400 invalid_request, never 422."
+    "For an authorized caller, an absent body, or a body that is valid JSON but not an object (an array, "
+    "string, number, boolean or null), is refused with the closed 400 invalid_request, never 422."
 )
 SCHEMA_FAIL_BODY_TEXT = (
     "For an authorized caller, a JSON object body that fails the request schema (for example a count above the "
@@ -852,3 +852,38 @@ def test_run_ref_vector_description_promises_the_masked_404_only_for_a_single_se
     ) in text
     assert "any value in refused, including" not in text
 
+
+
+def test_put_text_states_the_400_and_422_body_rules():
+    text = _ops()["put"]["description"]
+    assert "an absent body, or a body that is valid JSON but not an object" in text
+    assert (
+        "a JSON object whose specification_revision is missing, is not an integer or is below 1, and a "
+        "verdicts item that carries any key outside the closed verdict item shape, a value of the wrong "
+        "type or a value outside a closed enum; no client key or value is echoed in any error body"
+    ) in text
+
+
+@pytest.mark.parametrize("case", VECTORS["body_cases"], ids=lambda c: c["name"])
+def test_body_cases_pin_the_400_and_the_422(case):
+    if case["status"] == 400:
+        assert case["error"] == "invalid_request"
+        assert not isinstance(case["body"], dict)
+        return
+    assert case["status"] == 422 and case["error"] == "verdict_body_invalid"
+    assert isinstance(case["body"], dict)
+    assert _errors(REQUEST, case["body"]), case["name"]
+
+
+def test_body_cases_cover_every_stated_refusal():
+    names = {c["name"] for c in VECTORS["body_cases"]}
+    assert {
+        "absent_body",
+        "array_body",
+        "revision_missing",
+        "revision_not_integer",
+        "revision_below_one",
+        "item_unknown_key",
+        "item_wrong_type",
+        "item_unknown_enum",
+    } <= names

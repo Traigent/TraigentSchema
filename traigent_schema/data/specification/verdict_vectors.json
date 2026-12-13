@@ -1,5 +1,5 @@
 {
-  "description": "Shared vectors for the specification verdict set. expected_set_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.verdicts.v1') || 0x00 || jcs_v1(input))). Positive vectors give each of the five RFC 0014 outputs. limits, beside input and never part of the digested body, gives each Requirement's limits in TVL document form (kind, max_rate, aggregate and bound as TVL reads them) and, per monitor, its decision parameters (min_samples, confidence, false_alarm_budget as numbers). Monitor refs are unique within each Requirement verdict, not across the request: two Requirement verdicts may each use the same monitor ref (each vector is one request). Each Requirement's monitors in limits is an ordered JSON array, one item per declared promotion monitor, each carrying its monitor_ref beside its decision parameters; declaration order is the array order, and it is the order that breaks a reason tie in the join, never the order of the monitors in the input. Every monitor verdict and reason and every Requirement verdict and reason in a vector is what the TVL reference implementation returns for these limits and the monitor evidence. The vectors are data for a later verifier, not an upload rule: the server stores verdicts as client attestations and does not recompute them at upload. run_ref_cases gives the configuration_run_ref path values: accepted is exactly an issued configuration_run_ref (configuration_run_ plus 32 lowercase hex, or trial_ plus 16 lowercase hex); any value in refused is a non-empty single path segment, including an internal row id or an optimizer-supplied id, and gets the same masked 404 as an unknown run; any value in generic_404 is an empty value or a value that is not a single path segment (a literal or an encoded slash), does not reach the verdict route, and gets the service's generic 404 instead, not the masked 404.",
+  "description": "Shared vectors for the specification verdict set. expected_set_digest = sha256: + hex(SHA-256(UTF8('traigent.specification.verdicts.v1') || 0x00 || jcs_v1(input))). Positive vectors give each of the five RFC 0014 outputs. limits, beside input and never part of the digested body, gives each Requirement's limits in TVL document form (kind, max_rate, aggregate and bound as TVL reads them) and, per monitor, its decision parameters (min_samples, confidence, false_alarm_budget as numbers). Monitor refs are unique within each Requirement verdict, not across the request: two Requirement verdicts may each use the same monitor ref (each vector is one request). Each Requirement's monitors in limits is an ordered JSON array, one item per declared promotion monitor, each carrying its monitor_ref beside its decision parameters; declaration order is the array order, and it is the order that breaks a reason tie in the join, never the order of the monitors in the input. Every monitor verdict and reason and every Requirement verdict and reason in a vector is what the TVL reference implementation returns for these limits and the monitor evidence. The vectors are data for a later verifier, not an upload rule: the server stores verdicts as client attestations and does not recompute them at upload. run_ref_cases gives the configuration_run_ref path values: accepted is exactly an issued configuration_run_ref (configuration_run_ plus 32 lowercase hex, or trial_ plus 16 lowercase hex); any value in refused is a non-empty single path segment, including an internal row id or an optimizer-supplied id, and gets the same masked 404 as an unknown run; any value in generic_404 is an empty value or a value that is not a single path segment (a literal or an encoded slash), does not reach the verdict route, and gets the service's generic 404 instead, not the masked 404. body_cases gives request bodies and the refusal each gets from an authorized caller: an absent body or a valid-JSON non-object is 400 invalid_request; a JSON object without a valid specification_revision, or with a verdicts item that has a key outside the closed item shape, a wrong type or an unknown enum, is 422 verdict_body_invalid; no error body echoes a client key or value.",
   "domain": "traigent.specification.verdicts.v1",
   "vectors": [
     {
@@ -879,5 +879,271 @@
       "a%2fb",
       "configuration_run_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%2Fx"
     ]
-  }
+  },
+  "body_cases": [
+    {
+      "name": "absent_body",
+      "body": null,
+      "status": 400,
+      "error": "invalid_request"
+    },
+    {
+      "name": "array_body",
+      "body": [],
+      "status": 400,
+      "error": "invalid_request"
+    },
+    {
+      "name": "string_body",
+      "body": "verdicts",
+      "status": 400,
+      "error": "invalid_request"
+    },
+    {
+      "name": "revision_missing",
+      "body": {
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": 1,
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "met"
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    },
+    {
+      "name": "revision_not_integer",
+      "body": {
+        "specification_revision": "1",
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": 1,
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "met"
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    },
+    {
+      "name": "revision_below_one",
+      "body": {
+        "specification_revision": 0,
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": 1,
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "met"
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    },
+    {
+      "name": "item_unknown_key",
+      "body": {
+        "specification_revision": 1,
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": 1,
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "met",
+            "extra_key": 1
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    },
+    {
+      "name": "item_wrong_type",
+      "body": {
+        "specification_revision": 1,
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": "1",
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "met"
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    },
+    {
+      "name": "item_unknown_enum",
+      "body": {
+        "specification_revision": 1,
+        "verdicts": [
+          {
+            "requirement_ref": "R1",
+            "requirement_revision": 1,
+            "monitors": [
+              {
+                "monitor_ref": "P1",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              },
+              {
+                "monitor_ref": "P2",
+                "verdict": "met",
+                "evidence": {
+                  "form": "count",
+                  "n": 29,
+                  "k": 0,
+                  "u": 0,
+                  "pl": 0,
+                  "complete": null
+                }
+              }
+            ],
+            "verdict": "unknown"
+          }
+        ]
+      },
+      "status": 422,
+      "error": "verdict_body_invalid"
+    }
+  ]
 }

@@ -28,7 +28,9 @@ FORBIDDEN = {
     "internal document name": re.compile(r"PART1_CONTRACT|OWNER_DECISION"),
     "backend repository name": re.compile(r"TraigentBackend|Traigent Backend"),
     "route module name": re.compile(r"\b\w+_routes\b"),
-    "service class or module name": re.compile(r"\b\w+[a-z]Service\b|\b\w+_service\b|\b\w+_dal\b"),
+    "service class or module name": re.compile(
+        r"\b\w+[a-z]Service\b|\b\w+_service\b|\b\w+_dal\b|\b\w+[a-z]DAL\b"
+    ),
     "test or script path": re.compile(r"\b(?:tests|scripts)/"),
     "internal phase marker": re.compile(r"\b[Pp]hase[- ]?\d+\b"),
     "internal rfc number": re.compile(r"\bRFC[- ]?0\d{3}\b"),
@@ -93,6 +95,7 @@ def test_public_text_names_no_server_internals(path: Path) -> None:
         ("backend repository name", "the TraigentBackend handler"),
         ("route module name", "analytics_routes wraps it"),
         ("service class or module name", "OptimizationComparisonService builds it"),
+        ("service class or module name", "resolved through AgentDAL"),
         ("internal phase marker", "API revision Phase 3"),
         ("internal rfc number", "RFC 0014 outputs"),
         ("reviewer or committee name", "revised after sol P2"),

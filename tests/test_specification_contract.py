@@ -312,6 +312,7 @@ EXAMPLES = {
     "^customer:[0-9a-f]{64}(?![\\s\\S])": "customer:" + "a" * 64,
     "^(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])": "0.0000001",
     "^[0-9a-f]{64}(?![\\s\\S])": "a" * 64,
+    "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])": "eyJhIjoxfQ==." + "a" * 64,
     (
         "^(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+"
         "(/(?!\\.\\.?(?:/|:|(?![\\s\\S])))[A-Za-z0-9_.-]+)*"
@@ -1114,3 +1115,36 @@ def test_every_specification_error_body_declares_exactly_its_closed_properties()
     not_found = errors["SpecificationNotFound"]["properties"]
     assert set(not_found) == ERROR_BODY_PROPERTIES
     assert all("const" in v or "enum" in v for v in not_found.values())
+
+
+CURSOR = "specification/specification_common_schema.json"
+
+
+def _cursor_errors(value):
+    schema = {"$ref": "https://schemas.traigent.ai/" + CURSOR + "#/definitions/Cursor"}
+    return list(Draft7Validator(schema, registry=REGISTRY).iter_errors(value))
+
+
+def test_the_specification_cursor_is_the_padded_base64url_dot_64_hex_form():
+    assert not _cursor_errors("eyJhIjoxfQ==." + "a" * 64)
+    assert not _cursor_errors("eyJhIjoxfQ." + "0" * 64)
+    assert _cursor_errors("eyJhIjoxfQ==." + "a" * 32)
+    assert _cursor_errors("eyJhIjoxfQ==." + "A" * 64)
+    assert _cursor_errors("eyJhIjoxfQ==." + "a" * 64 + "\n")
+    assert _cursor_errors("x" * (4096 - 64) + "." + "a" * 64)
+    assert not _cursor_errors("x" * (4096 - 65) + "." + "a" * 64)
+
+
+def test_no_specification_document_points_at_the_fleet_cursor_or_page():
+    for path in DOMAIN.glob("*.json"):
+        text = path.read_text()
+        assert "fleet_observe_responses_schema.json#/definitions/Cursor" not in text, path.name
+        assert "fleet_observe_responses_schema.json#/definitions/Page" not in text, path.name
+
+
+def test_list_pages_accept_the_specification_cursor():
+    page = {"limit": 10, "next_cursor": "eyJhIjoxfQ==." + "a" * 64, "has_more": True}
+    schema = {"$ref": "https://schemas.traigent.ai/" + CURSOR + "#/definitions/Page"}
+    assert not list(Draft7Validator(schema, registry=REGISTRY).iter_errors(page))
+    page["next_cursor"] = "eyJhIjoxfQ." + "a" * 32
+    assert list(Draft7Validator(schema, registry=REGISTRY).iter_errors(page))

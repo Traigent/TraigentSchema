@@ -1378,6 +1378,19 @@ def test_the_real_cursor_definition_is_the_only_cursor_location() -> None:
     assert lint.run_lint().invalid == []
 
 
+def test_the_specification_cursor_is_approved_only_at_its_own_definition(tmp_path: Path) -> None:
+    assert lint.SPEC_CURSOR_LOCATIONS == {
+        "specification/specification_common_schema.json#/definitions/Cursor"
+    }
+    node = _cursor_node(pattern=lint.SPEC_CURSOR_PATTERN, maxLength=4096)
+    result = _mini_at(
+        tmp_path,
+        {"type": "object", "additionalProperties": False, "properties": {"a": node}},
+        "optimization/t_schema.json",
+    )
+    assert any("signed-cursor pattern is approved only" in line for line in result.invalid)
+
+
 def _agent_id_node(**over) -> dict:
     node = {
         "x-content-class": "opaque_ref",

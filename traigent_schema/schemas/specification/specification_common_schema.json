@@ -6,6 +6,46 @@
   "type": "object",
   "additionalProperties": false,
   "definitions": {
+    "Cursor": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 4096,
+      "pattern": "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])",
+      "x-content-class": "opaque_ref",
+      "description": "Opaque server-signed pagination cursor: base64url body, a dot and a 64-hex HMAC bound to the tenant and project. Pass it back unchanged."
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "next_cursor",
+        "has_more"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "x-content-class": "number"
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/Cursor"
+            }
+          ]
+        },
+        "has_more": {
+          "type": "boolean",
+          "x-content-class": "closed_enum"
+        }
+      },
+      "description": "Page position of a specification list: the page size, the cursor of the next page or null, and whether another page follows."
+    },
     "RequirementRef": {
       "type": "string",
       "pattern": "^R[1-9][0-9]{0,5}(?![\\s\\S])",

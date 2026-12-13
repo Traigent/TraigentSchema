@@ -107,6 +107,13 @@ CURSOR_MAX_LENGTH = 512
 CURSOR_LOCATIONS = frozenset(
     {"fleet_observe/fleet_observe_responses_schema.json#/definitions/Cursor"}
 )
+# The specification routes sign their cursor with a 64-hex HMAC over a padded base64url body, so
+# their cursor has its own pattern, length bound and single location; same rule as above.
+SPEC_CURSOR_PATTERN = "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])"
+SPEC_CURSOR_MAX_LENGTH = 4096
+SPEC_CURSOR_LOCATIONS = frozenset(
+    {"specification/specification_common_schema.json#/definitions/Cursor"}
+)
 # An agent id is server-generated. The public contract declares the same agent_ref as a plain
 # string with minLength 1 and maxLength 128 (traigent_schema/schemas/agents/agents_endpoints.json,
 # ~lines 504-511). The production-reactive agent_ref path parameter therefore carries opaque_ref
@@ -198,6 +205,7 @@ _FIXED_REF_PATTERNS = frozenset(
         # CURSOR_LOCATIONS, checked in _check_cursor_site) and the 16-hex id of the customer-held
         # digest key (derived by HMAC, so it carries no text).
         CURSOR_PATTERN,
+        SPEC_CURSOR_PATTERN,
         "^[0-9a-f]{16}(?![\\s\\S])",
     }
 )
@@ -760,16 +768,21 @@ class Linter:
             )
 
     def _check_cursor_site(self, loc: str, node: dict) -> None:
-        if node.get("pattern") != CURSOR_PATTERN:
+        pattern = node.get("pattern")
+        if pattern == CURSOR_PATTERN:
+            allowed, cap = CURSOR_LOCATIONS, CURSOR_MAX_LENGTH
+        elif pattern == SPEC_CURSOR_PATTERN:
+            allowed, cap = SPEC_CURSOR_LOCATIONS, SPEC_CURSOR_MAX_LENGTH
+        else:
             return
         max_length = node.get("maxLength")
-        if loc not in CURSOR_LOCATIONS:
+        if loc not in allowed:
             self.result.invalid.append(
                 f"{loc}: the signed-cursor pattern is approved only at its server-issued "
                 "definitions (CURSOR_LOCATIONS), never elsewhere"
             )
-        elif not isinstance(max_length, int) or max_length > CURSOR_MAX_LENGTH:
-            self.result.invalid.append(f"{loc}: a cursor needs maxLength <= {CURSOR_MAX_LENGTH}")
+        elif not isinstance(max_length, int) or max_length > cap:
+            self.result.invalid.append(f"{loc}: a cursor needs maxLength <= {cap}")
 
     def _record_value(self, loc: str, node: dict, doc, scope, kind: str = "value") -> None:
         self._check_cursor_site(loc, node)

@@ -536,7 +536,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "../fleet_observe/fleet_observe_responses_schema.json#/definitions/Cursor"
+              "$ref": "./specification_common_schema.json#/definitions/Cursor"
             }
           }
         ],

@@ -44,7 +44,7 @@
           }
         },
         "page": {
-          "$ref": "../fleet_observe/fleet_observe_responses_schema.json#/definitions/Page"
+          "$ref": "./specification_common_schema.json#/definitions/Page"
         },
         "verification_status": {
           "$ref": "./specification_common_schema.json#/definitions/VerificationStatus"

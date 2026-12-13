@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Planner Contract (registered routes)",
     "version": "1.0.0",
-    "description": "Documented planner routes registered in TraigentBackend/src/routes/planner_routes.py."
+    "description": "Documented planner routes."
   },
   "paths": {
     "/api/v1/planner/status/{draft_id}": {

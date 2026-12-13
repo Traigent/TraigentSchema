@@ -1301,7 +1301,7 @@
                   },
                   "stop_reason": {
                     "$ref": "https://schemas.traigent.ai/optimization/stop_reason_schema.json",
-                    "description": "OPTIONAL closed-enum reason the SDK stopped the optimization (Traigent#2508). The backend stores it and echoes it as stop_reason in the finalize response; the portal displays it. Closed list only: no free text, no customer content."
+                    "description": "OPTIONAL closed-enum reason the SDK stopped the optimization. The backend stores it and echoes it as stop_reason in the finalize response; the portal displays it. Closed list only: no free text, no customer content."
                   }
                 },
                 "additionalProperties": true

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/agents/agent_update_request_schema.json",
   "title": "Agent Update Request",
-  "description": "Body of PUT /api/v1/projects/{project_id}/agents/{agent_ref}: a partial update, every field optional (UpdateAgentRequest, TraigentBackend src/shared_infrastructure/schemas/agent.py). `agent_type` is accepted as an alias of `agent_type_id`. The backend refuses unknown keys (422), and in fact also `measures`, `created_at` and `updated_at`, which this schema still lists so the request does not narrow.",
+  "description": "Body of PUT /api/v1/projects/{project_id}/agents/{agent_ref}: a partial update, every field optional. `agent_type` is accepted as an alias of `agent_type_id`. The backend refuses unknown keys (422), and in fact also `measures`, `created_at` and `updated_at`, which this schema still lists so the request does not narrow.",
   "type": "object",
   "required": [],
   "additionalProperties": false,

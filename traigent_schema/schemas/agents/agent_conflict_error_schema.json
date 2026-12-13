@@ -38,7 +38,7 @@
     "archive_url_template": {
       "type": "string",
       "const": "/api/v1/projects/{project_id}/agents/{agent_ref}/archive",
-      "description": "Deletion refusals only: fixed server-built path template with `{project_id}` and `{agent_ref}` placeholders the client fills in. Not a resolved URL."
+      "description": "Deletion refusals only: fixed server-built path template with `{project_id}` and `{agent_ref}` placeholders the client fills. Not a resolved URL."
     },
     "affected_experiments": {
       "type": "array",

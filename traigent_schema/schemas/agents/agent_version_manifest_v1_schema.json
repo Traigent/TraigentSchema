@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/agents/agent_version_manifest_v1_schema.json",
   "title": "Agent Version Manifest V1",
-  "description": "What an agent version IS under traigent.content_identity.v1. Identity and version are separate: agent_id is a declared, project-owned, server-minted identity that never changes when the code changes; the agent VERSION is the digest of a build manifest (what was built) and is complemented, per trial, by the provider/model versions actually OBSERVED at run time (what ran). build_digest = 'sha256:' + lowercase hex SHA-256(UTF8('traigent.content_identity.agent_build.v1') || 0x00 || jcs_v1(AgentBuildManifestV1)). It is unkeyed: the manifest carries only digests, revisions and version strings, never prompts or user content. Normative text: docs/identity/content-identity-v1.md. Versions decide comparability, never identity (the rule already stated on optimization_endpoints.json agent_id / artifact_versions). Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
+  "description": "What an agent version IS under traigent.content_identity.v1. Identity and version are separate: agent_id is a declared, project-owned, server-minted identity that never changes when the code changes; the agent VERSION is the digest of a build manifest (what was built) and is complemented, per trial, by the provider/model versions actually OBSERVED at run time (what ran). build_digest = 'sha256:' + lowercase hex SHA-256(UTF8('traigent.content_identity.agent_build.v1') || 0x00 || jcs_v1(AgentBuildManifestV1)). It is unkeyed: the manifest carries only digests, revisions and version strings, never prompts or user content. Versions decide comparability, never identity (the rule already stated on optimization_endpoints.json agent_id / artifact_versions). Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
   "version": "1.0.0",
   "definitions": {
     "Sha256DigestV1": {
@@ -106,7 +106,7 @@
         },
         "source_digest": {
           "$ref": "#/definitions/Sha256DigestV1",
-          "description": "The SDK's afp2 agent fingerprint (docs/fingerprints/fp2.md) of the callable plus bound state."
+          "description": "The SDK's afp2 agent fingerprint of the callable plus bound state."
         },
         "dependency_lock_digest": {
           "$ref": "#/definitions/Sha256DigestV1",

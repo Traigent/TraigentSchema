@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/evaluator_version_manifest_v1_schema.json",
   "title": "Evaluator Version Manifest V1",
-  "description": "What an evaluator version IS under traigent.content_identity.v1: everything that changes a score. evaluator_version_digest = 'sha256:' + lowercase hex SHA-256(UTF8('traigent.content_identity.evaluator_version.v1') || 0x00 || jcs_v1(EvaluatorVersionManifestV1)). Unkeyed: the manifest carries digests, model ids and version strings only. This spec does not change fp2 or efp2; it only consumes the efp2 digest as code_digest. Reference: traigent_schema.example_identity.compute_evaluator_version_digest. Normative text: docs/identity/content-identity-v1.md section 9. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
+  "description": "What an evaluator version IS under traigent.content_identity.v1: everything that changes a score. evaluator_version_digest = 'sha256:' + lowercase hex SHA-256(UTF8('traigent.content_identity.evaluator_version.v1') || 0x00 || jcs_v1(EvaluatorVersionManifestV1)). Unkeyed: the manifest carries digests, model ids and version strings only. This spec does not change fp2 or efp2; it only consumes the efp2 digest as code_digest. Reference: traigent_schema.example_identity.compute_evaluator_version_digest. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $: in Python's re (which Python jsonschema uses) $ also matches before a trailing newline, so '^x$' would accept 'x\\n' -- a second spelling of one identifier. (?![\\s\\S]) means end-of-string in both ECMA-262 and Python.",
   "version": "1.0.0",
   "definitions": {
     "Sha256DigestV1": {
@@ -97,7 +97,7 @@
         },
         "code_digest": {
           "$ref": "#/definitions/Sha256DigestV1",
-          "description": "The fp2 efp2 digest of the evaluator code (docs/fingerprints/fp2.md)."
+          "description": "The fp2 efp2 digest of the evaluator code."
         },
         "config_digest": {
           "$ref": "#/definitions/Sha256DigestV1",

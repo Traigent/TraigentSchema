@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Result Routes",
+    "title": "Traigent Result Routes",
     "version": "1.0.0",
     "description": "Canonical backend routes for optimization comparisons and report surfaces."
   },

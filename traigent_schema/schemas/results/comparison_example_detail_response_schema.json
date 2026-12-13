@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/results/comparison_example_detail_response_schema.json",
   "title": "Comparison Example Detail Response Schema",
-  "description": "Success-envelope response schema for GET /api/v1/optimization-comparisons/{comparison_id}/examples/{example_id}. Route is wrapped (optimization_comparison_routes). The data field contains the payload from OptimizationComparisonService.get_example_detail.",
+  "description": "Success-envelope response schema for GET /api/v1/optimization-comparisons/{comparison_id}/examples/{example_id}. Route is wrapped. The data field contains the example detail payload.",
   "type": "object",
   "properties": {
     "success": {

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Dataset Routes",
+    "title": "Traigent Dataset Routes",
     "version": "1.0.0",
     "description": "Canonical backend routes for dataset management."
   },
@@ -9,12 +9,12 @@
     "/api/v1/example-sets": {
       "get": {
         "summary": "List example sets (paginated)",
-        "description": "TraigentBackend src/routes/example_set_routes.py:96 `get_example_sets`, blueprint url_prefix `/example-sets` registered under /api/v1 at src/routes/api_v1.py:119. Previously undeclared in this repo — which is why TraigentBackend#3353 could change its pagination shape with no schema lane objecting. Query parameters: `page` (default 1), `per_page` (default 20; a value above 100 is rejected with a 400 `invalid_page_size`, never clamped), and the `name` / `created_after` / `created_before` filters (:111-136).",
+        "description": "Previously undeclared in this repo — so the server could change its pagination shape with no schema lane objecting. Query parameters: `page` (default 1), `per_page` (default 20; a value above 100 is rejected with a 400 `invalid_page_size`, never clamped), and the `name` / `created_after` / `created_before` filters.",
         "operationId": "listExampleSets",
         "x-wrap-status": "wrapped",
         "responses": {
           "200": {
-            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}} since TraigentBackend#3353.",
+            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44,7 +44,7 @@
             }
           },
           "500": {
-            "description": "BARE failure body, not the canonical error envelope: `{\"success\": false, \"error\": \"Failed to fetch example sets\"}` with no `message` (src/routes/example_set_routes.py:154-156). Declared as it is rather than as error_envelope_schema.json, which requires `message`.",
+            "description": "BARE failure body, not the canonical error envelope: `{\"success\": false, \"error\": \"Failed to fetch example sets\"}` with no `message`. Declared as it is rather than as error_envelope_schema.json, which requires `message`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -71,12 +71,12 @@
     "/api/v1/example-sets/{set_id}/examples": {
       "get": {
         "summary": "List examples in an example set (paginated)",
-        "description": "TraigentBackend src/routes/example_set_routes.py:326 `get_example_set_examples`. Previously undeclared in this repo. Query parameters: `page` (default 1), `per_page` (default 20, clamped to [1, 100], :340). The parent set is resolved through `_get_scoped_example_set`, so ownership is transitive through the parent agent (:51-62).",
+        "description": "Previously undeclared in this repo. Query parameters: `page` (default 1), `per_page` (default 20, clamped to [1, 100], :340). The parent set is resolved through `_get_scoped_example_set`, so ownership is transitive through the parent agent.",
         "operationId": "listExampleSetExamples",
         "x-wrap-status": "wrapped",
         "responses": {
           "200": {
-            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}} since TraigentBackend#3353. The pre-#3353 bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
+            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}. The pre-#3353 bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
             "content": {
               "application/json": {
                 "schema": {
@@ -86,7 +86,7 @@
             }
           },
           "404": {
-            "description": "Example set not found, or owned by another caller (the two are deliberately indistinguishable). BARE `{\"error\": \"Example set not found\"}` — src/routes/example_set_routes.py:335-336.",
+            "description": "Example set not found, or owned by another caller (the two are deliberately indistinguishable). BARE `{\"error\": \"Example set not found\"}`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -106,7 +106,7 @@
             }
           },
           "500": {
-            "description": "BARE `{\"error\": \"Failed to fetch examples\"}` — src/routes/example_set_routes.py:359-361. Note this route's failure body differs from GET /api/v1/example-sets's, which also carries `success: false`.",
+            "description": "BARE `{\"error\": \"Failed to fetch examples\"}`. Note this route's failure body differs from GET /api/v1/example-sets's, which also carries `success: false`.",
             "content": {
               "application/json": {
                 "schema": {

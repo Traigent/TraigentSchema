@@ -78,7 +78,7 @@
       }
     },
     "DatasetVersionV1": {
-      "description": "An immutable dataset version resource, keyed by `id`, referencing the mutable dataset it snapshots via `dataset_id`. Matches the Backend's real dataset-version wire shape (src/routes/dataset_version_routes.py:_build_version_payload): a labeled snapshot of a dataset's example membership, not a row keyed by the dataset's `revision` counter -- `revision` is an OPTIONAL field carried only by producers that additionally store versions as rows with a monotonic counter (dataset_schema.json#/properties/revision is a separate, mutable-dataset concept and is NOT the same value).",
+      "description": "An immutable dataset version resource, keyed by `id`, referencing the mutable dataset it snapshots via `dataset_id`. Matches the Backend's real dataset-version wire shape: a labeled snapshot of a dataset's example membership, not a row keyed by the dataset's `revision` counter -- `revision` is an OPTIONAL field carried only by producers that additionally store versions as rows with a monotonic counter (dataset_schema.json#/properties/revision is a separate, mutable-dataset concept and is NOT the same value).",
       "type": "object",
       "additionalProperties": false,
       "required": [

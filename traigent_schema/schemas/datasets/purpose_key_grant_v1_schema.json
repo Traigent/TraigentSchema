@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/purpose_key_grant_v1_schema.json",
   "title": "Purpose Key Grant V1",
-  "description": "The Backend's response to an authenticated SDK session asking for content-identity purpose keys (ruling D1; docs/identity/content-identity-v1.md sections 3, 12, 18). It carries ONLY the two derived purpose keys of one tenant key version, never the tenant master. SECRET: example_id_key and example_version_key are key material. They MUST never be logged, cached on disk, echoed in errors, exported or forwarded; SDKs hold them in memory only and redact them from every rendering. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $ (see content_identity_v1_schema.json).",
+  "description": "The Backend's response to an authenticated SDK session asking for content-identity purpose keys. It carries ONLY the two derived purpose keys of one tenant key version, never the tenant master. SECRET: example_id_key and example_version_key are key material. They MUST never be logged, cached on disk, echoed in errors, exported or forwarded; SDKs hold them in memory only and redact them from every rendering. Every string pattern in this file ends with the portable end anchor (?![\\s\\S]) instead of $ (see content_identity_v1_schema.json).",
   "version": "1.0.0",
   "definitions": {
     "PurposeKeyGrantV1": {

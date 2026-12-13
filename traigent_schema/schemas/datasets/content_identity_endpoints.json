@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Content Identity Routes",
+    "title": "Traigent Content Identity Routes",
     "version": "1.0.0",
-    "description": "Content identity v1 routes (docs/identity/content-identity-v1.md): the tenant purpose-key grant the SDKs need to mint example ids, the server-computed identity of a hosted dataset version, root-to-version resolution, and the per-dataset public-benchmark opt-in. Each operation is x-asserted-against-backend false until the backend implementation lands with parity tests."
+    "description": "Content identity v1 routes: the tenant purpose-key grant the SDKs need to mint example ids, the server-computed identity of a hosted dataset version, root-to-version resolution, and the per-dataset public-benchmark opt-in. Each operation is x-asserted-against-backend false until the backend implementation lands with parity tests."
   },
   "paths": {
     "/api/v1/content-identity/purpose-keys": {

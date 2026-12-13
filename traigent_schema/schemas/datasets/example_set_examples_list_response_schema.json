@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/example_set_examples_list_response_schema.json",
   "title": "Example Set Examples List Response Schema",
-  "description": "200 body of GET /api/v1/example-sets/{set_id}/examples after TraigentBackend#3353. The route now returns `response_handler.paginated_response(...)` — {success, message, data: {items, pagination}} (src/utils/response_handler.py:288-296, :349-356). Before #3353 it emitted a bare {examples, current_page, per_page, total_examples, total_pages} with no envelope (src/routes/example_set_routes.py:349-357); that form is gone, and `examples`/`current_page`/`total_examples` no longer exist on the wire. x-wrap-status: wrapped — one of the two enveloped operations in the otherwise-bare `example_set_routes` (see success_envelope_schema.json#/x-wrap-map/mixed). The item shape is Example.to_dict() (src/models/agent.py:338-349) and is deliberately NOT a $ref to example_set_schema.json#/definitions/Example: that closed definition requires a non-null `output`, declares a `metadata` field the serializer never emits, and omits `explanation` / `tags` / `tenant_id` / `project_id` / `example_set_id`, all of which this serializer does emit.",
+  "description": "200 body of GET /api/v1/example-sets/{set_id}/examples. The route now returns `response_handler.paginated_response(...)` — {success, message, data: {items, pagination}}. Before #3353 it emitted a bare {examples, current_page, per_page, total_examples, total_pages} with no envelope; that form is gone, and `examples`/`current_page`/`total_examples` no longer exist on the wire. x-wrap-status: wrapped — one of the two enveloped operations in the otherwise-bare example-set routes (see success_envelope_schema.json#/x-wrap-map/mixed). The item shape is Example.to_dict() and is deliberately NOT a $ref to example_set_schema.json#/definitions/Example: that closed definition requires a non-null `output`, declares a `metadata` field the serializer never emits, and omits `explanation` / `tags` / `tenant_id` / `project_id` / `example_set_id`, all of which this serializer does emit.",
   "type": "object",
   "x-wrap-status": "wrapped",
   "required": ["success", "message", "data"],
@@ -30,7 +30,7 @@
         },
         "pagination": {
           "$ref": "../pagination_schema.json",
-          "description": "Canonical {page, per_page, total, total_pages, has_next, has_prev}. `per_page` is clamped to [1, 100] by the route (src/routes/example_set_routes.py:340)."
+          "description": "Canonical {page, per_page, total, total_pages, has_next, has_prev}. `per_page` is clamped to [1, 100] by the route."
         }
       }
     }
@@ -38,7 +38,7 @@
   "definitions": {
     "SerializedExample": {
       "type": "object",
-      "description": "Exactly what Example.to_dict() emits (src/models/agent.py:338-349). Every key is always present; nullability follows the column definitions at src/models/agent.py:313-333.",
+      "description": "Exactly what Example.to_dict() emits. Every key is always present; nullability follows the column definitions.",
       "required": [
         "example_id",
         "tenant_id",
@@ -58,7 +58,7 @@
         },
         "tenant_id": {
           "type": "string",
-          "description": "Owning tenant; the caller's own, because the parent set is owner-scoped before the query runs (src/routes/example_set_routes.py:333-336)."
+          "description": "Owning tenant; the caller's own, because the parent set is owner-scoped before the query runs."
         },
         "project_id": {
           "type": ["string", "null"],
@@ -77,7 +77,7 @@
         },
         "output": {
           "type": ["string", "null"],
-          "description": "Expected/reference output. NULLABLE — the column has no nullable=False (src/models/agent.py:331), which is why example_set_schema.json#/definitions/Example's `required: [example_id, input, output]` cannot describe this payload.",
+          "description": "Expected/reference output. NULLABLE — the column has no nullable=False, which is why example_set_schema.json#/definitions/Example's `required: [example_id, input, output]` cannot describe this payload.",
           "x-content": true,
           "x-privacy-classification": "user_content"
         },

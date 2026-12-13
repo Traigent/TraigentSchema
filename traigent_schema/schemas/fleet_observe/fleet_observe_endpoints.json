@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent API Fleet Observe Routes (project level)",
     "version": "1.0.0",
-    "description": "Fleet Observe v1 routes (TRAIG-179), grounded in the API server. Tenant and project come from the canonical context, never a header or the body. Errors are closed. The route wrapper rewrites only 403 and 404 to the closed 404; a 401 from the shared authentication layer keeps its status and is declared. The platform masks unhandled 5xx and the limiter's fail-closed 503 to a generic body. Customer-chosen names are content and are not accepted: digests only."
+    "description": "Fleet Observe v1 routes, grounded in the API server. Tenant and project come from the canonical context, never a header or the body. Errors are closed. The route wrapper rewrites only 403 and 404 to the closed 404; a 401 from the shared authentication layer keeps its status and is declared. The platform masks unhandled 5xx and the limiter's fail-closed 503 to a generic body. Customer-chosen names are content and are not accepted: digests only."
   },
   "paths": {
     "/api/v1beta/projects/{project_id}/fleet-observe/imports": {

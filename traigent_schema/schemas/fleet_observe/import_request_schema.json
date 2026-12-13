@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/fleet_observe/import_request_schema.json",
   "title": "import_request_schema.json",
-  "description": "Body of POST /api/v1beta/projects/{project_id}/fleet-observe/imports (TRAIG-179). Field names are the API server's own. Closed: unknown keys are a 400. source_kind lists the producer states the API server accepts in Observe v1; the reserved mediated_enforcement_connector is rejected. observed_at has a future-skew bound only (5 minutes, API server-enforced). The canonical request digest and the derived idempotency_key are specified in data/fleet_observe/request_digest_v1.md.",
+  "description": "Body of POST /api/v1beta/projects/{project_id}/fleet-observe/imports. Field names are the API server's own. Closed: unknown keys are a 400. source_kind lists the producer states the API server accepts in Observe v1; the reserved mediated_enforcement_connector is rejected. observed_at has a future-skew bound only (5 minutes, API server-enforced). The canonical request digest and the derived idempotency_key are specified in data/fleet_observe/request_digest_v1.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [

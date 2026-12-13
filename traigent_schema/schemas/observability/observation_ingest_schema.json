@@ -3,7 +3,7 @@
   "$id": "https://schemas.traigent.ai/observability/observation_ingest_schema.json",
   "title": "Observation Ingest Schema",
   "description": "Ingest-side observation payload mirroring the backend ObservationPayload (extra=\"forbid\"): additionalProperties:false, the full 11-value ObservationType enum, and the backend rule that event observations carry no children. `children` nesting is bounded in breadth (maxItems 500) and depth (max 6, finite definition chain) — the SDK flattens observations via parent_observation_id, so deep `children` nesting is not used on the wire. Read responses use observation_schema.json.",
-  "$comment": "SCHEMA-FIRST ROLLOUT: the cached-token fields are not asserted against the current backend ObservationPayload yet (TraigentBackend#2511). Land Schema first, then Backend acceptance/parity, then SDK producer emission. Until Backend parity lands, SDKs MUST NOT emit these fields to the live ingest route.",
+  "$comment": "SCHEMA-FIRST ROLLOUT: the cached-token fields are not asserted against the current backend ObservationPayload yet. Land Schema first, then Backend acceptance/parity, then SDK producer emission. Until Backend parity lands, SDKs MUST NOT emit these fields to the live ingest route.",
   "x-asserted-against-backend": false,
   "$ref": "#/definitions/Observation_d1",
   "definitions": {

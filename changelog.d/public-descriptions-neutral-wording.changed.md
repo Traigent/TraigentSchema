@@ -1,0 +1,1 @@
+- **Neutral wording in a few shared descriptions.** The Fleet Observe and label-service shared definitions no longer name tickets, internal documents or server source files in their descriptions. Descriptions only; no schema semantics change.

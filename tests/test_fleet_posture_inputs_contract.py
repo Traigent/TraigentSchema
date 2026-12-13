@@ -300,14 +300,14 @@ def test_e4_criticality_is_the_owner_ruled_vocabulary() -> None:
 
 
 def test_e4_posture_is_optional_for_rollout_but_validated_when_present() -> None:
-    # Optional until TraigentBackend emits it, so unrelated Backend schema-pin
+    # Optional until the server emits it, so unrelated Backend schema-pin
     # bumps keep validating today's bodies (review nit 1).
     assert "agent_posture" not in (
         _load(PORTFOLIO_SCHEMA_PATH)["properties"]["items"]["items"]["required"]
     )
     assert "agent_posture" not in _load(DETAIL_SCHEMA_PATH)["required"]
     for schema_path in (PORTFOLIO_SCHEMA_PATH, DETAIL_SCHEMA_PATH):
-        assert "becomes required once TraigentBackend emits it" in json.dumps(
+        assert "becomes required once the server emits it" in json.dumps(
             _load(schema_path)
         )
 

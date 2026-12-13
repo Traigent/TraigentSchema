@@ -536,7 +536,7 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
         assert set(responses) == {"202", "410"}, path
         assert operation["x-stability"] == "pre-release", path
         assert operation["x-asserted-against-backend"] is False, path
-        assert "declared ahead of TraigentBackend #2127" in operation["description"], path
+        assert "declared ahead of the server implementation" in operation["description"], path
         assert "Current backend behavior" in responses["202"]["description"], path
         ref = responses["410"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith("observability_v2_error_schema.json"), (path, ref)

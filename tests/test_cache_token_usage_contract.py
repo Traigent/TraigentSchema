@@ -386,7 +386,8 @@ def test_ingest_contract_marks_backend_rollout_as_not_yet_asserted():
     ingest = _schema("observability", "observation_ingest_schema.json")
 
     assert ingest["x-asserted-against-backend"] is False
-    assert "TraigentBackend#2511" in ingest["$comment"]
+    assert "SCHEMA-FIRST ROLLOUT" in ingest["$comment"]
+    assert "not asserted against the current backend" in ingest["$comment"]
 
 
 def test_harness_disjointness_instruction_does_not_hide_unreported_cache_reads():

@@ -787,7 +787,7 @@ class TestProjectContracts:
 
     def test_project_analytics_summary_path_normalizes_and_validates(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/analytics/summary",
+            "/api/v1/projects/proj_123/analytics/summary",
             "GET",
             {},
         )

@@ -7650,111 +7650,6 @@
       "pr": "Traigent/TraigentSchema#557"
     },
     {
-      "file": "planned_projects_endpoints.json",
-      "rule": "property_added",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/activity_trend/items/properties/cost_status",
-          "role": "response",
-          "subject": "cost_status",
-          "old": false,
-          "new": true,
-          "fingerprint": "c6bdac57e02714620d3e6efe6cecc49a2aa03e43758ef7ee95ed082fba1a279b"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/activity_trend/items/properties/priced_cost_usd",
-          "role": "response",
-          "subject": "priced_cost_usd",
-          "old": false,
-          "new": true,
-          "fingerprint": "e4e235f8855ad4d866ccc2130f0c939458a6a56097caf5b8957fa2eda079aa5b"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/activity_trend/items/properties/unpriced_trace_count",
-          "role": "response",
-          "subject": "unpriced_trace_count",
-          "old": false,
-          "new": true,
-          "fingerprint": "083c5bfe39554432578e6d7e9eaf083a94e6e59cb7ecba00093eb24ac3d1f935"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/summary_cards/properties/cost_status",
-          "role": "response",
-          "subject": "cost_status",
-          "old": false,
-          "new": true,
-          "fingerprint": "fa91756632682d70eb28e5bf855070ab8fa1097494be434847e074fdf8bf1751"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/summary_cards/properties/priced_cost_usd",
-          "role": "response",
-          "subject": "priced_cost_usd",
-          "old": false,
-          "new": true,
-          "fingerprint": "4db2beab766e57381f12a20c82f03599c319dc629086e610b15f607276ed2b0b"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/summary_cards/properties/total_cost_usd",
-          "role": "response",
-          "subject": "total_cost_usd",
-          "old": false,
-          "new": true,
-          "fingerprint": "5f0cf284a176f80ac42d6d9943d1cfd48cf79b289d02887d7d218dcf757006d5"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/summary_cards/properties/unpriced_trace_count",
-          "role": "response",
-          "subject": "unpriced_trace_count",
-          "old": false,
-          "new": true,
-          "fingerprint": "ce0c9cdb7b74b3d8204cb6034da03eae992d7964320979daaf0c7bbc1204402d"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/top_traces/items/properties/cost_status",
-          "role": "response",
-          "subject": "cost_status",
-          "old": false,
-          "new": true,
-          "fingerprint": "a9093dbdff27a63a908f28f86eba7ae59d1b252f78191ad0dcfcaf216131c797"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/top_traces/items/properties/priced_cost_usd",
-          "role": "response",
-          "subject": "priced_cost_usd",
-          "old": false,
-          "new": true,
-          "fingerprint": "607938e3805440778cf58e09d9a08979f58eed3a15e8685c9f55e712f4be8fb1"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/top_traces/items/properties/unpriced_observation_count",
-          "role": "response",
-          "subject": "unpriced_observation_count",
-          "old": false,
-          "new": true,
-          "fingerprint": "d1a3119a15e75a8ee7a6ea3a77c944bf88db3828af2c1297fe7d26c2975dc551"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get/responses/200/content/application/json/schema/properties/top_experiments/items/properties/priced_configuration_runs",
-          "role": "response",
-          "subject": "priced_configuration_runs",
-          "old": false,
-          "new": true,
-          "fingerprint": "872b191f19ef69fe1631d26285f0baa91217da5375e14269e98e647b1986930c"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get/responses/200/content/application/json/schema/properties/top_experiments/items/properties/unpriced_configuration_runs",
-          "role": "response",
-          "subject": "unpriced_configuration_runs",
-          "old": false,
-          "new": true,
-          "fingerprint": "4b6400ecac79cdd50899549d47f1e19f86a24eac90805d077708a330cd8f5f67"
-        }
-      ],
-      "reason": "Deliberate and announced: the endpoint catalog inherits the optional cost-coverage members (cost_status, priced_cost_usd, total_cost_usd, unpriced_* counts, priced_/unpriced_configuration_runs) already acknowledged on the standalone project-scoped observability-summary and project-usage dashboard schemas (owner-approved 2026-09-30 and 2026-10-13; TraigentSchema#534 and #546). They are new optional response members on closed objects, so a strict old consumer could reject them. Known consumers tolerate extra members: Python SDK traigent/core_metrics/dtos.py from_dict reads named keys only; traigent-js core-metrics returns unwrapData() payloads without schema validation; Frontend uses TypeScript types. Scoped to these exact pointers.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#546"
-    },
-    {
       "file": "observability/observability_endpoints.json",
       "rule": "property_added",
       "findings": [
@@ -7946,231 +7841,6 @@
       "pr": "Traigent/TraigentSchema#534"
     },
     {
-      "file": "planned_projects_endpoints.json",
-      "rule": "type",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality/get/responses/200/content/application/json/schema/properties/recent_evaluators/items/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "816e56db3115d085a85c90ede012e1813f0ef7e0c295274c19c08e61f231d873"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality/get/responses/200/content/application/json/schema/properties/summary_cards/properties/total_cost_usd_in_range",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "96a5d265eabbec232124ae44fdfc5b784834d5252423fed3a9d09392172c80af"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/activity_trend/items/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "b9fd35e5f7a8d90d76c7f9236e1ec6869efd74686a5d278cc3ba4c75b018d912"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/summary_cards/properties/total_cost_usd_in_range",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "12d667c5e488ed612585d97d2b3f272b9effbc6b52a0e569a1754c829dba21f2"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get/responses/200/content/application/json/schema/properties/top_traces/items/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "ba841fa44759cb33c6ecf21926210c4a3ad34849becd9a67c34526f8c4cb7e80"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema/properties/recent_experiments/items/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "01128c7c0657cd54c6cfde11c662ccc0d375727e9700580b122131258845c788"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema/properties/summary_cards/properties/total_cost_usd_in_range",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "679de0a36053ed55b421942f0c65c02a48d21b61f699ce06d56f5066338ba066"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get/responses/200/content/application/json/schema/properties/summary_cards/properties/total_cost_usd_in_range",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "650e65c2833de0616217c215e794027e8625f218348de9e290335ecd745cb802"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get/responses/200/content/application/json/schema/properties/top_experiments/items/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "0e46caf57c389419f8148b11349178786137a9a1e60f6247e44252a6df1ddf05"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get/responses/200/content/application/json/schema/properties/usage_trend/items/properties/cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "627e077d663fbe41a17884899414ff08523c7529866864aade9b446479f6f2b0"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/summary/get/responses/200/content/application/json/schema/properties/usage_summary/properties/avg_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "6422b90f4e54290173389f43989feb9f5c40b7d5cdf8f6b80ea1e4c5555ccf82"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/summary/get/responses/200/content/application/json/schema/properties/usage_summary/properties/total_cost_usd",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "null"
-            ]
-          },
-          "old": [
-            "number"
-          ],
-          "new": [
-            "null",
-            "number"
-          ],
-          "fingerprint": "706521307cfa8de503ce05a77a9d1cbcd91487c1bc612de38c2e03dbb49fc0e2"
-        }
-      ],
-      "reason": "Owner-approved (decision cards product-2026-09-30-legacy-cost-null A, release-2026-10-01-schema-acks-analytics-cost A, product-2026-10-10-trial-cost-nullable A, as recorded on the TraigentSchema#554 entries for the standalone project-scoped dashboard schemas): these planned-projects endpoint catalog dashboard cost fields become number|null (minimum 0 on the number branch) so an unknown cost is reported as null instead of a false 0. Response-side widening; a priced aggregate still returns a number. The earlier hold-back was that the Python SDK crashed on null dashboard costs; Traigent Python SDK PR #2619 (https://github.com/Traigent/Traigent/pull/2619, commit f0f10e50, independently reviewed and approved) updates the consumer so it parses these members without crashing. Consumers must treat null as unknown, never zero. Scoped to these exact pointers.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#554"
-    },
-    {
       "file": "x_extensions_meta_schema.json",
       "rule": "oneOf_added",
       "findings": [
@@ -8225,113 +7895,6 @@
       "reason": "TraigentSchema#573. x_extensions_meta_schema.json is the annotation vocabulary for x-* keywords, not a wire body: nothing serialises it and no request or response is validated against it, so the conservative bare-resource-name rule applies both request- and response-breaking rule sets to a document neither side ever sends. The widening also removes no accepted value. x-reference was declared \"type\": \"string\" (a $ref-style pointer) while 80 of its 109 shipped sites carry the boolean true, meaning \"references a canonical identifier, target not yet pinned\"; 29 carry the pointer. The declaration, not the usage, was wrong, and #573 made that visible by adding the first test that validates x-* VALUES against this meta-schema. Widening to oneOf [string, const true] makes the declaration describe what ships; tightening it the other way would mean rewriting 80 sites with pointers nobody has chosen yet. The boolean branch is a ratchet, not a second blessed form: tests/data/x_reference_boolean_baseline.txt freezes the 80 sites by file and JSON pointer, and tests/test_x_extensions_governance.py::test_boolean_x_reference_sites_match_the_frozen_baseline fails on any site added AND on any removed without its baseline line being deleted. A per-site inventory rather than a count, because a count reports no change when one site is deleted and another added, and names no file when it does fire. One alternative was weighed and rejected: keep \"type\": \"string\" and exempt the 80 sites in the test instead, which would need no acknowledgement here. It was rejected because it leaves the PUBLISHED meta-schema stating a rule that 73% of its own shipped uses break, moving the contradiction out of the contract and into a test where consumers cannot see it; this package's schemas are the product, and the test is not. Rewriting the 80 sites with real pointers was also rejected: the targets have not been chosen, and inventing them would be fabricated data that no test resolves. Scoped to this one pointer.",
       "version": "Unreleased",
       "pr": "Traigent/TraigentSchema#573"
-    },
-    {
-      "file": "planned_projects_endpoints.json",
-      "rule": "additionalProperties",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "additionalProperties",
-          "old": "closed (false)",
-          "new": "open (true/absent)",
-          "fingerprint": "43b3c93cdd71c7a0810fd9dfbd58d83111d3b1128e7923b5b924e1f7ab681c32"
-        }
-      ],
-      "reason": "TraigentSchema#591 review. The declared 200 for this route matched NO real response and therefore cannot have a working consumer to break. The analytics blueprint handler returns response_handler.success_response(...), so the wire body is {success, message, data} with the dashboard payload under data; the entry declared the bare payload, which requires its five fields at the ROOT with additionalProperties:false. Every successful call failed that schema. The repository's own authoritative record agrees: success_envelope_schema.json's x-wrap-map lists analytics_routes under `wrapped`, not `bare`, and the route is not among the per-operation exceptions in x-wrap-map.mixed. The findings below are the artefacts of moving the declaration from the payload to the envelope that contains it: additionalProperties opens because the canonical envelope is open, `data` appears, and the five payload fields stop being root-level requirements because they are now required one level down, inside data, by the SAME unchanged payload schema (projects/project_scoped_optimization_overview_dashboard_schema.json is not touched). Nothing is loosened in substance: a body that satisfies the new declaration contains exactly the same required payload. No cross-repo coordination is needed for THIS change because its direction is forced, not chosen: making the server return a bare body instead would contradict the repo's own wrap-map and the convention of twelve route files, so there is no second option to coordinate. (The separate residual in TraigentSchema#594 - summary_cards.experiments_in_range is required and emitted by nobody - is deliberately NOT fixed here precisely because its direction IS a choice: either the schema drops the field or the backend emits it, and nothing on record picks one. So this change narrows the contract-vs-wire gap to one field; it does not close it.) One handler serves this v1beta mount and the unscoped /api/v1 mount, so fixing one and leaving the other would have left the two declarations of a single handler disagreeing. Scoped to this one route's 200.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#591"
-    },
-    {
-      "file": "planned_projects_endpoints.json",
-      "rule": "property_added",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema/properties/data",
-          "role": "response",
-          "subject": "data",
-          "old": false,
-          "new": true,
-          "fingerprint": "4c885a895a32ed49a13d0ab12ca9bc37a23a8a89a85329e9490d4ce56e7a3f23"
-        }
-      ],
-      "reason": "TraigentSchema#591 review. The declared 200 for this route matched NO real response and therefore cannot have a working consumer to break. The analytics blueprint handler returns response_handler.success_response(...), so the wire body is {success, message, data} with the dashboard payload under data; the entry declared the bare payload, which requires its five fields at the ROOT with additionalProperties:false. Every successful call failed that schema. The repository's own authoritative record agrees: success_envelope_schema.json's x-wrap-map lists analytics_routes under `wrapped`, not `bare`, and the route is not among the per-operation exceptions in x-wrap-map.mixed. The findings below are the artefacts of moving the declaration from the payload to the envelope that contains it: additionalProperties opens because the canonical envelope is open, `data` appears, and the five payload fields stop being root-level requirements because they are now required one level down, inside data, by the SAME unchanged payload schema (projects/project_scoped_optimization_overview_dashboard_schema.json is not touched). Nothing is loosened in substance: a body that satisfies the new declaration contains exactly the same required payload. No cross-repo coordination is needed for THIS change because its direction is forced, not chosen: making the server return a bare body instead would contradict the repo's own wrap-map and the convention of twelve route files, so there is no second option to coordinate. (The separate residual in TraigentSchema#594 - summary_cards.experiments_in_range is required and emitted by nobody - is deliberately NOT fixed here precisely because its direction IS a choice: either the schema drops the field or the backend emits it, and nothing on record picks one. So this change narrows the contract-vs-wire gap to one field; it does not close it.) One handler serves this v1beta mount and the unscoped /api/v1 mount, so fixing one and leaving the other would have left the two declarations of a single handler disagreeing. Scoped to this one route's 200.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#591"
-    },
-    {
-      "file": "planned_projects_endpoints.json",
-      "rule": "required",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "context",
-          "old": true,
-          "new": false,
-          "fingerprint": "80a177552c9d1d7d7ca149ea6491a61e885e723aa80ec66aa68a2732772884f5"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "cost_source_breakdown",
-          "old": true,
-          "new": false,
-          "fingerprint": "d9391709d1f4e4e3b528386c5750159d9c1e45952f33d455e248ccb8e74af6d4"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "range_days",
-          "old": true,
-          "new": false,
-          "fingerprint": "17165b909226c3f55993482d730e8abafb05c21cb0ed04b99bf3e1032fc40d7b"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "recent_experiments",
-          "old": true,
-          "new": false,
-          "fingerprint": "1e97ef9535d7ec9862b56900901ae07b63642e5380d337abeadf0f54e6852f09"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": "summary_cards",
-          "old": true,
-          "new": false,
-          "fingerprint": "e7a51c59c46ddbff9e75057f49593d39427e31e442d03269e6164a0acded13da"
-        }
-      ],
-      "reason": "TraigentSchema#591 review. The declared 200 for this route matched NO real response and therefore cannot have a working consumer to break. The analytics blueprint handler returns response_handler.success_response(...), so the wire body is {success, message, data} with the dashboard payload under data; the entry declared the bare payload, which requires its five fields at the ROOT with additionalProperties:false. Every successful call failed that schema. The repository's own authoritative record agrees: success_envelope_schema.json's x-wrap-map lists analytics_routes under `wrapped`, not `bare`, and the route is not among the per-operation exceptions in x-wrap-map.mixed. The findings below are the artefacts of moving the declaration from the payload to the envelope that contains it: additionalProperties opens because the canonical envelope is open, `data` appears, and the five payload fields stop being root-level requirements because they are now required one level down, inside data, by the SAME unchanged payload schema (projects/project_scoped_optimization_overview_dashboard_schema.json is not touched). Nothing is loosened in substance: a body that satisfies the new declaration contains exactly the same required payload. No cross-repo coordination is needed for THIS change because its direction is forced, not chosen: making the server return a bare body instead would contradict the repo's own wrap-map and the convention of twelve route files, so there is no second option to coordinate. (The separate residual in TraigentSchema#594 - summary_cards.experiments_in_range is required and emitted by nobody - is deliberately NOT fixed here precisely because its direction IS a choice: either the schema drops the field or the backend emits it, and nothing on record picks one. So this change narrows the contract-vs-wire gap to one field; it does not close it.) One handler serves this v1beta mount and the unscoped /api/v1 mount, so fixing one and leaving the other would have left the two declarations of a single handler disagreeing. Scoped to this one route's 200.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#591"
-    },
-    {
-      "file": "planned_projects_endpoints.json",
-      "rule": "type",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get/responses/200/content/application/json/schema",
-          "role": "response",
-          "subject": {
-            "direction": "added",
-            "values": [
-              "<now unconstrained>"
-            ]
-          },
-          "old": [
-            "object"
-          ],
-          "new": null,
-          "fingerprint": "6cd631757b2b0accb7821b40dd6f1c26b47a2bd66bde8aca280252c402cfb3d8"
-        }
-      ],
-      "reason": "TraigentSchema#591 review. The declared 200 for this route matched NO real response and therefore cannot have a working consumer to break. The analytics blueprint handler returns response_handler.success_response(...), so the wire body is {success, message, data} with the dashboard payload under data; the entry declared the bare payload, which requires its five fields at the ROOT with additionalProperties:false. Every successful call failed that schema. The repository's own authoritative record agrees: success_envelope_schema.json's x-wrap-map lists analytics_routes under `wrapped`, not `bare`, and the route is not among the per-operation exceptions in x-wrap-map.mixed. The findings below are the artefacts of moving the declaration from the payload to the envelope that contains it: additionalProperties opens because the canonical envelope is open, `data` appears, and the five payload fields stop being root-level requirements because they are now required one level down, inside data, by the SAME unchanged payload schema (projects/project_scoped_optimization_overview_dashboard_schema.json is not touched). Nothing is loosened in substance: a body that satisfies the new declaration contains exactly the same required payload. No cross-repo coordination is needed for THIS change because its direction is forced, not chosen: making the server return a bare body instead would contradict the repo's own wrap-map and the convention of twelve route files, so there is no second option to coordinate. (The separate residual in TraigentSchema#594 - summary_cards.experiments_in_range is required and emitted by nobody - is deliberately NOT fixed here precisely because its direction IS a choice: either the schema drops the field or the backend emits it, and nothing on record picks one. So this change narrows the contract-vs-wire gap to one field; it does not close it.) One handler serves this v1beta mount and the unscoped /api/v1 mount, so fixing one and leaving the other would have left the two declarations of a single handler disagreeing. Scoped to this one route's 200.",
-      "version": "Unreleased",
-      "pr": "Traigent/TraigentSchema#591"
     },
     {
       "file": "auth/auth_endpoints.json",
@@ -10635,103 +10198,6 @@
         }
       ],
       "reason": "The 401/403/404/500 responses of GET /api/v1/analytics/dashboards/optimization-overview keep a body schema: they moved into shared #/components/responses entries (AnalyticsUnauthenticated, AnalyticsForbidden, AnalyticsProjectNotFound, AnalyticsInternalError) that all 33 analytics operations share, and the checker does not follow response $refs, so it reads the move as removal. The 401, 403 and 500 bodies are unchanged (error_envelope_schema.json). The 404 body is unchanged in shape: it stays the ordinary application/json error envelope (error_envelope_schema.json), now shared as AnalyticsProjectNotFound; a project that does not exist, or in which the caller holds no role, returns 404 PROJECT_NOT_FOUND through project-context resolution (TraigentBackend src/security/project_context.py, caught by unified_auth in src/security/unified_auth.py:2072-2073, rendered via src/security/unified_auth.py:1980-1985 and error_response in src/utils/response_handler.py:332-378). No application/problem+json 404 is declared because the analytics mounts carry no project-entry guards (src/routes/api_v1beta.py:117, src/api_kit/mounts.py:247). AnalyticsResourceNotFound additionally covers the handler not_found_response branches (missing experiment, measure or export job); this overview has no such branch.",
-      "version": "Unreleased (analytics contracts)",
-      "pr": "pending (TraigentSchema, feature/api-p33-c3-analytics-contracts, not yet opened)"
-    },
-    {
-      "file": "planned_projects_endpoints.json",
-      "rule": "endpoint_removed",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "6e6ddc9be4cded798b2cc87ae1933958302ca395fb4e460c59d5ff18c8e07c3b"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "5c961acc361ebd99f382186cb1199d745947fbbdf128803a9c9a0560ab36e8fa"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "38ca77f4821c8ba8f3c774e279f4c8448af463b257e73ce135d000efcd92ff4f"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "55062a7aea5deaee2e5c6ec8e980ba63735ece18ef87d3d2b1cee58276db7422"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "1d02ebb26b1326729f0e72a2936fdaa0cb147ef6daaabdb4238333aef9b18139"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "1d5ec6158c1231e9a0fa92385f102bcd17722a13185ceb759aff7b5f41dbc588"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "2c97937598136d8db03d0bd8cd1680128a643979d1b38aaa8d718d468cce5113"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "7f17801cbca0fa777031b091b6d0cd34033435c2bdf8f14006f35d625eed5936"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/pricing-catalog/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "bd2fb342e0b556b0206d09eb9588288e30fd5dd8acf14b9df9b6e5ed9d739bfa"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/summary/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "20c13706224700309dc195422d8b350f7d116b779446f7bf850304e2ee7bb993"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/trends/run-volume/get",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "87678426d7d73c644504d032dbfd5103e870c4fce4eb2ba2843b7b204a203114"
-        }
-      ],
-      "reason": "The eleven project analytics path keys in planned_projects_endpoints.json are not removed from the contract: each keeps its path key and now carries a path-item $ref to the canonical declaration in analytics/analytics_endpoints.json (the backend master catalog loads that file), where it is declared once with its backend operation id project_analytics.<suffix>, the same method and the same path. The checker reads the planned catalog without following path-item $refs, so it reports the move as removal; the same operations appear as endpoint_added in analytics/analytics_endpoints.json for all three mounts. SchemaValidator resolves the path-item $ref, so contract=planned_projects still knows all eleven (tests/test_validator.py, tests/test_planned_projects_endpoint_paths.py). The operationIds change from camel-case ids (getProjectAnalyticsSummary and ten siblings) to the backend ids; the Python SDK, JS SDK and portal pins checked for the plan do not dispatch through them.",
       "version": "Unreleased (analytics contracts)",
       "pr": "pending (TraigentSchema, feature/api-p33-c3-analytics-contracts, not yet opened)"
     },
@@ -15046,6 +14512,217 @@
       "reason": "Agent detail contract: a measure's evaluation_method and target_aspect are stored as free labels of at most 50 characters (a built-in measure stores manual), so the shared enums no longer apply to the detail response and the free-label bound replaces them. Changed in place with no compatibility copy (pre-customer rule).",
       "version": "Unreleased",
       "pr": "https://github.com/Traigent/TraigentSchema/pull/809"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/distributions/measures/{measure_key}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d02ebb26b1326729f0e72a2936fdaa0cb147ef6daaabdb4238333aef9b18139"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d5ec6158c1231e9a0fa92385f102bcd17722a13185ceb759aff7b5f41dbc588"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/export-jobs/{job_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2c97937598136d8db03d0bd8cd1680128a643979d1b38aaa8d718d468cce5113"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/exports/fine-tuning.manifest/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7f17801cbca0fa777031b091b6d0cd34033435c2bdf8f14006f35d625eed5936"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/trends/run-volume/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "87678426d7d73c644504d032dbfd5103e870c4fce4eb2ba2843b7b204a203114"
+        }
+      ],
+      "reason": "The eleven project analytics path keys in planned_projects_endpoints.json are not removed from the contract: each keeps its path key and now carries a path-item $ref to the canonical declaration in analytics/analytics_endpoints.json (the backend master catalog loads that file), where it is declared once with its backend operation id project_analytics.<suffix>, the same method and the same path. The checker reads the planned catalog without following path-item $refs, so it reports the move as removal; the same operations appear as endpoint_added in analytics/analytics_endpoints.json for all three mounts. SchemaValidator resolves the path-item $ref, so contract=planned_projects still knows all eleven (tests/test_validator.py, tests/test_planned_projects_endpoint_paths.py). The operationIds change from camel-case ids (getProjectAnalyticsSummary and ten siblings) to the backend ids; the Python SDK, JS SDK and portal pins checked for the plan do not dispatch through them.",
+      "version": "Unreleased (analytics contracts)",
+      "pr": "pending (TraigentSchema, feature/api-p33-c3-analytics-contracts, not yet opened)"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/analytics/dashboards/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "567fb5c188471d9b2a6b5528aba97e0cf479161f888340067fbed094513deb04"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/dashboards/observability-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0be1255902510bbf7a452821a0676299abdac91c48399611d4a45d105df8fa3f"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/dashboards/optimization-overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5487b4944ff0728bdbb4c064a40ea6b35ce836fdb674f34855b584ee9ae3d897"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/dashboards/project-usage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "83ba101a2fd807167d962d631bb19d279511655e5cfd2908dbe357a024bff889"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/pricing-catalog/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "959a17e8f70a22c457e1c715a97e71f6803b1fb1c1d58f3930bfe1c90bb3731f"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0040adcb2451c981f9a910e231c27ce5b5476b80ad90644cdc6f77a8e2beb59a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b0ad4c825934541ad3c4674b7262514fd81050926c02b25971cd419ad529e570"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "285d77b83e615811233b682b249ed17ca735559049c69e7109b55f7fd0ce5f71"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e952a14c2ebdf62af7924799145d72b32ccd024a1260d590efd35b370ff32e55"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23dcb43434e97ffc917092d2f6965345f4af92162f6ae1ec4a1e76722839d765"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/pricing-catalog/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "58828ff04f10b61878c3b00f89ece0fc8f898c26e7be789a08ae408305974e19"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "180a438384962827144cea1b802e4158964f007470939425cbe03560fd46364b"
+        }
+      ],
+      "reason": "Retired duplicate addresses: the six project-scoped analytics reads (summary, pricing catalog and four dashboards) each keep one address at /api/v1/projects/{project_id}/analytics/...; the v1beta root and v1beta project copies are removed in place with no alias or redirect (pre-customer; owner ruling 2026-12-12). Shapes at the surviving address are unchanged.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/evaluator-quality/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7f3feec8c861522bf647eaf9bdffad2ed8955d1dfbe946c682dbb64c5c318620"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/observability-summary/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c3e8633d426699db4be886fb19894d5d02ee76d5b70b2ffa1d9b0643e51b46d7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f2acd1907ae3445639b0a9d2bd8df0ceab9fed0a61967ec34d04ff38788af5a5"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/dashboards/project-usage/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0dc80719cf30f2ea059f9007679392b85f7310a9558740a52233b0a140e19d49"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/pricing-catalog/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "642833884ae8f9524e96ca573d91ba95c7f9c6dbb33c620d458c1c05de5654bf"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/analytics/summary/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1cb70575f54a8af2e0bec571561b039eab39fac760e2a6072f96c8559ccd9561"
+        }
+      ],
+      "reason": "Retired duplicate addresses: the six project-scoped analytics reads (summary, pricing catalog and four dashboards) each keep one address at /api/v1/projects/{project_id}/analytics/...; the v1beta root and v1beta project copies are removed in place with no alias or redirect (pre-customer; owner ruling 2026-12-12). Shapes at the surviving address are unchanged.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

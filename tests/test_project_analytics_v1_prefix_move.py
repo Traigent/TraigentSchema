@@ -77,15 +77,8 @@ def test_moved_operations_404_component_body_is_pinned(suffix):
     assert CATALOG["components"]["responses"][name]["content"] == EXPECTED_404_BODY, name
 
 
-def test_no_other_beta_project_analytics_declaration_moved():
+def test_no_beta_project_analytics_declaration_remains():
     still_beta = sorted(
         p for p in CATALOG["paths"] if p.startswith("/api/v1beta/projects/{project_id}/analytics/")
     )
-    assert still_beta == [
-        OLD_PREFIX + "dashboards/evaluator-quality",
-        OLD_PREFIX + "dashboards/observability-summary",
-        OLD_PREFIX + "dashboards/optimization-overview",
-        OLD_PREFIX + "dashboards/project-usage",
-        OLD_PREFIX + "pricing-catalog",
-        OLD_PREFIX + "summary",
-    ]
+    assert still_beta == []

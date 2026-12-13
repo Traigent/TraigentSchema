@@ -382,9 +382,6 @@ def test_example_set_read_responses_nest_pagination_under_data():
 # ---- #591 review: the analytics dashboard 200 must describe the WIRE body ----
 
 _OVERVIEW_V1 = "/api/v1/projects/{project_id}/analytics/dashboards/optimization-overview"
-_OVERVIEW_V1BETA = (
-    "/api/v1beta/projects/{project_id}/analytics/dashboards/optimization-overview"
-)
 
 # Built key-for-key from what the backend actually emits
 # (core_domain_analytics_service.get_optimization_overview_dashboard), NOT from
@@ -453,18 +450,14 @@ def test_overview_dashboard_response_is_the_envelope_not_the_bare_payload():
     assert list(val.iter_errors({"success": True, "message": "ok", "data": {"range_days": 30}}))
 
 
-def test_both_overview_mounts_declare_the_envelope_response():
-    """One analytics handler serves both mounts, so both must declare the same body."""
+def test_overview_mount_declares_the_envelope_response():
+    """The analytics handler returns the envelope, so its 200 must declare that body."""
     v1 = _load("analytics/analytics_endpoints.json")["paths"][_OVERVIEW_V1]["get"]
-    # The planned catalog's path key is a path-item $ref to this same declaration
-    #; read the canonical item.
-    v1beta = _load("analytics/analytics_endpoints.json")["paths"][_OVERVIEW_V1BETA]["get"]
 
     def ref(op):
         return op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
 
     assert ref(v1).endswith("optimization_overview_dashboard_response_schema.json")
-    assert ref(v1beta).endswith("optimization_overview_dashboard_response_schema.json")
 
 
 def test_overview_response_wraps_the_unchanged_payload_definition():

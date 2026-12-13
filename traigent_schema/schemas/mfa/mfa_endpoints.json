@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent MFA Contract (registered routes)",
     "version": "1.1.0",
-    "description": "Documented Flask MFA routes registered in TraigentBackend/src/routes/mfa_routes.py, plus the platform-admin MFA reset in admin_routes.py. Response schemas are typed per operation; step-up (`X-MFA-Code` header or `{code}` body) is documented on DELETE /mfa/disable and GET /mfa/backup-codes."
+    "description": "Documented MFA routes, plus the platform-admin MFA reset. Response schemas are typed per operation; step-up (`X-MFA-Code` header or `{code}` body) is documented on DELETE /mfa/disable and GET /mfa/backup-codes."
   },
   "paths": {
     "/api/v1/mfa/disable": {

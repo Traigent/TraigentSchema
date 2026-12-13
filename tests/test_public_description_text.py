@@ -47,6 +47,8 @@ OWNED_BY_OTHER_BRANCH = frozenset(
         "fleet_observe_common_schema.json",
         "fleet_observe_responses_schema.json",
         "label_common_schema.json",
+        "specification_common_schema.json",
+        "verdict_vectors.json",
     }
 )
 

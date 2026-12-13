@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/auth/register_created_response_schema.json",
   "title": "Register Created Response DTO",
-  "description": "Canonical HTTP 201 body for POST /api/v1/auth/register. Every successful registration returns a standard success envelope. The deployed Backend produces the no-session variant for cohort, invite, and ordinary registrations. The verified self-serve session variant coordinates with TraigentBackend #2481 and remains contract-first until that producer is deployed. The two variants are explicit so a response cannot carry only one member of the access/refresh token pair.",
+  "description": "Canonical HTTP 201 body for POST /api/v1/auth/register. Every successful registration returns a standard success envelope. The deployed Backend produces the no-session variant for cohort, invite, and ordinary registrations. The verified self-serve session variant coordinates with the server and remains contract-first until that producer is deployed. The two variants are explicit so a response cannot carry only one member of the access/refresh token pair.",
   "x-asserted-against-backend": false,
   "type": "object",
   "additionalProperties": false,

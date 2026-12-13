@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Auth Contract (registered routes)",
     "version": "1.0.0",
-    "description": "Documented Flask auth routes registered in TraigentBackend/src/routes/auth_routes.py. V1: minimal path + method declarations to satisfy the cross-repo conformance gate. Full request/response schemas, JWT field definitions, and error-shape contracts are follow-up authoring work (Batch 3d). Codex review of Batch 3: response codes replaced with `default` until each handler is traced; this prevents the OpenAPI from contradicting actual handler returns."
+    "description": "Documented auth routes. V1: minimal path + method declarations to satisfy the cross-repo conformance gate. Full request/response schemas, JWT field definitions, and error-shape contracts are follow-up authoring work (Batch 3d). Codex review of Batch 3: response codes replaced with `default` until each handler is traced; this prevents the OpenAPI from contradicting actual handler returns."
   },
   "paths": {
     "/api/v1/auth/.well-known/jwks.json": {
@@ -11,7 +11,7 @@
         "summary": "Public JWKS for verifying Traigent-issued JWTs (RFC 7517)",
         "responses": {
           "default": {
-            "description": "Response shape pending — see Flask handler in TraigentBackend/src/routes/ for actual return shape; full request/response schemas tracked as follow-up."
+            "description": "Response shape pending; full request/response schemas tracked as follow-up."
           }
         }
       }
@@ -231,7 +231,7 @@
         "summary": "Authentication-service health and feature flags",
         "responses": {
           "default": {
-            "description": "Response shape pending — see Flask handler in TraigentBackend/src/routes/ for actual return shape; full request/response schemas tracked as follow-up."
+            "description": "Response shape pending; full request/response schemas tracked as follow-up."
           }
         }
       }
@@ -1043,7 +1043,7 @@
             }
           },
           "200": {
-            "description": "Deprecated 5.x compatibility contract. Current TraigentBackend producers return HTTP 201 with register_created_response_schema.json; this legacy flat response is retained until the next major version.",
+            "description": "Deprecated 5.x compatibility contract. Current producers return HTTP 201 with register_created_response_schema.json; this legacy flat response is retained until the next major version.",
             "x-deprecated": "Use the HTTP 201 register_created_response_schema.json contract instead. The legacy HTTP 200 response contract will be removed in the next major release (6.0.0).",
             "content": {
               "application/json": {

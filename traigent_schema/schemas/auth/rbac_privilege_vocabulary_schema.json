@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/auth/rbac_privilege_vocabulary_schema.json",
   "title": "RBAC Privilege Vocabulary",
-  "description": "Canonical contract vocabulary for the request-scoping / privilege rules the backend applies to data-access routes (experiments, datasets, agents, results, observability). Implemented in TraigentBackend request handlers; documented here so SDK / FE / E2E consumers read the contract instead of reverse-engineering it. Advisory documentation: it names the privilege roles and the scoping rules but does NOT constrain any request/response payload.",
+  "description": "Canonical contract vocabulary for the request-scoping / privilege rules the backend applies to data-access routes (experiments, datasets, agents, results, observability). Implemented in the server request handlers; documented here so SDK / FE / E2E consumers read the contract instead of reverse-engineering it. Advisory documentation: it names the privilege roles and the scoping rules but does NOT constrain any request/response payload.",
   "type": "object",
   "additionalProperties": false,
   "x-source-of-truth": "rbac_privilege_vocabulary",
@@ -32,7 +32,7 @@
       "applies_to": ["member"],
       "admin_bypass": true,
       "admin_override_header": "X-Tenant-Id",
-      "description": "Admins MAY target another tenant's data by supplying X-Tenant-Id; this header is honored ONLY for admin principals. For members it is ignored — tenant is fixed by canonical context (see TraigentBackend tenant-routing policy: request X-Tenant-Id is not trusted for ordinary principals)."
+      "description": "Admins MAY target another tenant's data by supplying X-Tenant-Id; this header is honored ONLY for admin principals. For members it is ignored — tenant is fixed by canonical context."
     },
     "project_membership": {
       "rule": "Access to a project-scoped resource requires the principal to be a member of that project UNLESS the principal is an admin.",

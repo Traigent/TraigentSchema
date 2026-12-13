@@ -125,7 +125,7 @@
       ],
       "properties": {
         "role": {
-          "description": "The least role the actor needs; null when none is needed. viewer and editor are the project roles of src/security/project_rbac.py PROJECT_ROLE_RANK (the roles project_role_required checks); tenant_owner_or_admin is a human session whose tenant role is in TENANT_ADMIN_ROLES (owner, admin), as enforced for team-ownership writes by require_tenant_owner_or_admin_human.",
+          "description": "The least role the actor needs; null when none is needed. viewer and editor are the project roles of PROJECT_ROLE_RANK (the roles project_role_required checks); tenant_owner_or_admin is a human session whose tenant role is in TENANT_ADMIN_ROLES (owner, admin), as enforced for team-ownership writes by require_tenant_owner_or_admin_human.",
           "enum": [
             "viewer",
             "editor",

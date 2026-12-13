@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Agent Posture Routes",
+    "title": "Traigent Agent Posture Routes",
     "version": "1.0.0",
-    "description": "E4 (fleet posture): the manager-set Agent posture write (deployment stage + criticality). The path follows the closest existing agent-readiness write, target-revisions: a project-scoped, per-Agent sub-resource of agent-readiness that creates an immutable revision guarded by expected_current_revision_id and answers a stale form with a const-bodied 409 revision_conflict. The current posture is read through the existing readiness portfolio and detail responses (agent_posture), so no GET is declared here. A separate endpoint module from agent_readiness_endpoints.json, whose path set is pinned by test_endpoint_inventory_registers_project_scoped_read_and_target_routes."
+    "description": "E4 (fleet posture): the manager-set Agent posture write (deployment stage + criticality). The path follows the closest existing agent-readiness write, target-revisions: a project-scoped, per-Agent sub-resource of agent-readiness that creates an immutable revision guarded by expected_current_revision_id and answers a stale form with a const-bodied 409 revision_conflict. The current posture is read through the existing readiness portfolio and detail responses (agent_posture), so no GET is declared here. A separate endpoint module from agent_readiness_endpoints.json."
   },
   "paths": {
     "/api/v1/projects/{project_id}/agents/{agent_ref}/posture-revisions": {

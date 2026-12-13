@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Agent Readiness Routes",
+    "title": "Traigent Agent Readiness Routes",
     "version": "1.0.0",
     "description": "Project-scoped Agent readiness routes at /api/v1/projects/{project_id}/agent-readiness (search) and /api/v1/projects/{project_id}/agents/{agent_ref} (readiness, lifecycle history, target revisions, next step)."
   },

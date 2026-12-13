@@ -90,7 +90,7 @@
             "$ref": "https://schemas.traigent.ai/agent_readiness/agent_readiness_common_schema.json#/definitions/EvaluationSystemValidity"
           },
           "agent_posture": {
-            "description": "E4: the Agent's current manager-set posture (deployment stage and criticality), or NONE_DECLARED. Optional for rollout: becomes required once TraigentBackend emits it (follow-up), so unrelated Backend schema-pin bumps keep validating today's bodies. Closed and validated whenever present.",
+            "description": "E4: the Agent's current manager-set posture (deployment stage and criticality), or NONE_DECLARED. Optional for rollout: becomes required once the server emits it (follow-up), so unrelated Backend schema-pin bumps keep validating today's bodies. Closed and validated whenever present.",
             "$ref": "https://schemas.traigent.ai/agent_readiness/agent_posture_schema.json#/definitions/AgentPosture"
           },
           "anchor_evaluation_dataset_ref": {
@@ -275,7 +275,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["limit", "next_cursor", "has_more"],
-      "description": "Cursor page block (API revision Phase 3): the server-issued opaque next_cursor is null on the last page; there is no total, page number or offset.",
+      "description": "Cursor page block: the server-issued opaque next_cursor is null on the last page; there is no total, page number or offset.",
       "properties": {
         "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "The page size used (default 20, maximum 100; above 100 is rejected, never clamped)."},
         "next_cursor": {"type": ["string", "null"], "maxLength": 4096, "description": "Opaque cursor for the next page, bound to the caller, project, filters and sort; null when has_more is false."},

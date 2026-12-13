@@ -91,7 +91,7 @@
         "obligation_id": { "$ref": "#/definitions/ObligationId" },
         "carry": { "const": true }
       },
-      "description": "Keep the predecessor's decision for this obligation exactly as it is, including its rationale and the revision it was decided in. Refused (400) when the predecessor holds no decision for the obligation."
+      "description": "Keep the predecessor's decision for this obligation exactly as it is, including its rationale and the revision it was decided. Refused (400) when the predecessor holds no decision for the obligation."
     },
     "DecisionItem": {
       "oneOf": [{ "$ref": "#/definitions/DecisionInput" }, { "$ref": "#/definitions/DecisionCarry" }],
@@ -149,7 +149,7 @@
         },
         "decided_in_revision_id": {
           "$ref": "#/definitions/OpaqueId",
-          "description": "The revision in which this decision was made. A decision made in a submission carries that submission's id; a carried decision keeps the id of the revision it was first made in."
+          "description": "The revision in which this decision was made. A decision made in a submission carries that submission's id; a carried decision keeps the id of the revision it was first made."
         }
       }
     },

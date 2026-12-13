@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Agent Compliance Evidence Routes",
+    "title": "Traigent Agent Compliance Evidence Routes",
     "version": "1.0.0",
     "description": "Read-only, project-scoped evidence-coverage view of one Agent (AGB-74 slice 1). Ships dark behind an operator flag: while the flag is off the route answers the standard not-found envelope as if it did not exist."
   },

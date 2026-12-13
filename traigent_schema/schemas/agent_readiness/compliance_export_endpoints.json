@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Compliance Evidence Export Routes (project level)",
+    "title": "Traigent Compliance Evidence Export Routes (project level)",
     "version": "1.0.0",
     "description": "Project-scoped evidence export pack (AGB-74 slice 5). Ships dark behind the same operator flag as the evidence view: while off, the route answers the standard not-found envelope as if it did not exist. Human project members only; an API key is refused. The ZIP carries customer content and is never cached."
   },

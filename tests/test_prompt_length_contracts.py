@@ -61,7 +61,7 @@ def test_evaluator_execute_override_judge_config_enforces_prompt_caps():
     validator = SchemaValidator()
 
     errors = validator.validate_request(
-        "/api/v1beta/evaluators/eval_123/execute",
+        "/api/v1beta/projects/proj_abc/evaluators/eval_123/execute",
         "POST",
         {
             "target_type": "observability_trace",

@@ -53,7 +53,7 @@ FULLY_COVERED = (
 DELIBERATE_EXCEPTIONS = {
     # Pre-release v1beta ingest pins its response set to exactly {202, 410}
     # (test_observability_v2_contract.py).
-    ("observability/observability_endpoints.json", "post", "/api/v1beta/observability/ingest"),
+    ("observability/observability_endpoints.json", "post", "/api/v1beta/projects/{project_id}/observability/ingest"),
     (
         "observability/observability_endpoints.json",
         "post",
@@ -75,7 +75,7 @@ DELIBERATE_EXCEPTIONS = {
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/evaluators/{evaluator_id}/execute",
+        "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute",
     ),
 }
 

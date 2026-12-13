@@ -31,6 +31,8 @@ FORBIDDEN = {
     "service class or module name": re.compile(
         r"\b\w+[a-z]Service\b|\b\w+_service\b|\b\w+_dal\b|\b\w+[a-z]DAL\b"
     ),
+    "server response helper name": re.compile(r"\bresponse_handler\b"),
+    "cross-repo issue reference": re.compile(r"\b(?:Traigent\w*(?:/\w+)?|BE|FE)#\d+\b"),
     "test or script path": re.compile(r"\b(?:tests|scripts)/"),
     "internal phase marker": re.compile(r"\b[Pp]hase[- ]?\d+\b"),
     "internal rfc number": re.compile(r"\bRFC[- ]?0\d{3}\b"),
@@ -124,6 +126,8 @@ def test_public_text_names_no_server_internals(path: Path) -> None:
         ("route module name", "analytics_routes wraps it"),
         ("service class or module name", "OptimizationComparisonService builds it"),
         ("service class or module name", "resolved through AgentDAL"),
+        ("server response helper name", "built by response_handler.success_response"),
+        ("cross-repo issue reference", "tracked in TraigentSchema#175 and BE#659"),
         ("internal phase marker", "API revision Phase 3"),
         ("internal rfc number", "RFC 0014 outputs"),
         ("reviewer or committee name", "revised after sol P2"),

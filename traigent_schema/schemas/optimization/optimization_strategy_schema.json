@@ -94,7 +94,7 @@
     "OptimizationCapabilityExecutionMode": {
       "x-content-class": "closed_enum",
       "type": "string",
-      "description": "Canonical execution-mode capability metadata for an algorithm (Traigent#2271: legacy execution_mode request selector and its edge_analytics/hybrid/hybrid_api values are removed). 'local' = client-side orchestration (grid, random algorithms) with no backend egress. 'cloud' = backend-driven trial suggestion (auto, bayesian/tpe, hyperband, frontier_scout). An external evaluator is a separate, orthogonal concern selected via hybrid_api_options, not an execution_mode value.",
+      "description": "Canonical execution-mode capability metadata for an algorithm (legacy execution_mode request selector and its edge_analytics/hybrid/hybrid_api values are removed). 'local' = client-side orchestration (grid, random algorithms) with no backend egress. 'cloud' = backend-driven trial suggestion (auto, bayesian/tpe, hyperband, frontier_scout). An external evaluator is a separate, orthogonal concern selected via hybrid_api_options, not an execution_mode value.",
       "enum": [
         "local",
         "cloud"

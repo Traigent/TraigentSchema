@@ -431,7 +431,7 @@
   ],
   "allOf": [
     {
-      "description": "Legacy execution selectors removed (Traigent#2271): execution_mode and the flat hybrid_api_* keys are no longer accepted request selectors. Use algorithm/offline for execution behavior and the nested hybrid_api_options object for external evaluator configuration.",
+      "description": "Legacy execution selectors removed: execution_mode and the flat hybrid_api_* keys are no longer accepted request selectors. Use algorithm/offline for execution behavior and the nested hybrid_api_options object for external evaluator configuration.",
       "not": {
         "anyOf": [
           { "required": ["execution_mode"] },

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/session_aggregation_schema.json",
   "title": "SessionAggregationDTO",
-  "description": "Session-level rollup for a finalized optimization run (Traigent#1720/#1724 g2:agg-summary). Folded into POST /sessions/{id}/finalize as a top-level field and echoed back in the finalize response so the SDK can confirm the backend actually persisted it (never a pseudo-trial, never a local-only shim). CONTENT-FREE CONTRACT: every field is numeric, a metric-name label, a config identity (a config dict or a config HASH), or an anchored version token. Example inputs, prompts, expected outputs, and LLM responses are NEVER carried here — the producer builds this by an explicit allowlist, not by forwarding an internal summary object, and the server rebuilds it by the same allowlist, dropping any unknown key.",
+  "description": "Session-level rollup for a finalized optimization run. Folded into POST /sessions/{id}/finalize as a top-level field and echoed back in the finalize response so the SDK can confirm the backend actually persisted it (never a pseudo-trial, never a local-only shim). CONTENT-FREE CONTRACT: every field is numeric, a metric-name label, a config identity (a config dict or a config HASH), or an anchored version token. Example inputs, prompts, expected outputs, and LLM responses are NEVER carried here — the producer builds this by an explicit allowlist, not by forwarding an internal summary object, and the server rebuilds it by the same allowlist, dropping any unknown key.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

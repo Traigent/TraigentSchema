@@ -82,7 +82,7 @@
     },
     "session_aggregation": {
       "$ref": "https://schemas.traigent.ai/optimization/session_aggregation_schema.json",
-      "description": "OPTIONAL session-level rollup, echoed back IFF the finalize request carried a session_aggregation the server persisted (Traigent#1720/#1724 g2:agg-summary). Its presence is the SDK's confirmation that the rollup was actually stored — absence means an older backend dropped it, and the SDK reports persistence as degraded rather than succeeded."
+      "description": "OPTIONAL session-level rollup, echoed back IFF the finalize request carried a session_aggregation the server persisted. Its presence is the SDK's confirmation that the rollup was actually stored — absence means an older backend dropped it, and the SDK reports persistence as degraded rather than succeeded."
     },
     "total_trials": {
       "x-content-class": "number",

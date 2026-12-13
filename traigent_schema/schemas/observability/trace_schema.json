@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/observability/trace_schema.json",
   "title": "Trace Schema",
-  "$comment": "metadata is persisted as-is by the backend (trace_metadata column; rename tracked by BE#665). correlation_ids is split into OTel columns and prompt_reference is materialized in the observability_prompt_links join table — structured platform data must use those dedicated top-level fields, never metadata sub-keys.",
+  "$comment": "metadata is persisted as-is by the backend (trace_metadata column; rename tracked separately). correlation_ids is split into OTel columns and prompt_reference is materialized in the observability_prompt_links join table — structured platform data must use those dedicated top-level fields, never metadata sub-keys.",
   "type": "object",
   "additionalProperties": true,
   "properties": {

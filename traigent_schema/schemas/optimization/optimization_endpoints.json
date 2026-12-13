@@ -590,7 +590,7 @@
                     }
                   },
                   {
-                    "description": "Legacy execution selectors removed (Traigent#2271): execution_mode and the flat hybrid_api_* keys are no longer accepted request selectors. Use algorithm/offline for execution behavior and the nested hybrid_api_options object for external evaluator configuration.",
+                    "description": "Legacy execution selectors removed: execution_mode and the flat hybrid_api_* keys are no longer accepted request selectors. Use algorithm/offline for execution behavior and the nested hybrid_api_options object for external evaluator configuration.",
                     "not": {
                       "anyOf": [
                         { "required": ["execution_mode"] },
@@ -1297,7 +1297,7 @@
                   },
                   "session_aggregation": {
                     "$ref": "https://schemas.traigent.ai/optimization/session_aggregation_schema.json",
-                    "description": "OPTIONAL content-free session-level rollup (Traigent#1720/#1724 g2:agg-summary). Accepted only at this top-level key; the SERVER additionally rejects rollups tunneled under metadata. Persisted into the run's results and echoed back in the finalize response so the SDK can confirm the rollup was stored (not silently dropped)."
+                    "description": "OPTIONAL content-free session-level rollup. Accepted only at this top-level key; the SERVER additionally rejects rollups tunneled under metadata. Persisted into the run's results and echoed back in the finalize response so the SDK can confirm the rollup was stored (not silently dropped)."
                   },
                   "stop_reason": {
                     "$ref": "https://schemas.traigent.ai/optimization/stop_reason_schema.json",

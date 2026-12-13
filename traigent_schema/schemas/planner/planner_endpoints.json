@@ -27,7 +27,7 @@
             }
           },
           "404": {
-            "description": "Draft not found or deleted. Per BE#659 this is a 404 error envelope (error_code NOT_FOUND), not a 200 with a not_found status.",
+            "description": "Draft not found or deleted. This is a 404 error envelope (error_code NOT_FOUND), not a 200 with a not_found status.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "../error_envelope_schema.json" }

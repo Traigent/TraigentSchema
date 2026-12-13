@@ -76,7 +76,7 @@
         "x-wrap-status": "wrapped",
         "responses": {
           "200": {
-            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}. The pre-#3353 bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
+            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}. The previous bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
             "content": {
               "application/json": {
                 "schema": {

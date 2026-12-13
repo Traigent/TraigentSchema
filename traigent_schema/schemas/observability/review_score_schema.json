@@ -23,7 +23,7 @@
     "source": {
       "type": "string",
       "enum": ["manual", "evaluator", "api", "human", "user", "llm", "model", "sdk"],
-      "description": "Origin of the score. Shares one vocabulary with the create-request source enum so a POSTed value round-trips on read-back (TraigentSchema#318)."
+      "description": "Origin of the score. Shares one vocabulary with the create-request source enum so a POSTed value round-trips on read-back."
     },
     "value_type": { "$ref": "../measures/measure_schema.json#/definitions/MeasureValueType" },
     "value": {},

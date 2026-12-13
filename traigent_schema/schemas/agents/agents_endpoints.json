@@ -1354,7 +1354,7 @@
             "$ref": "#/components/responses/AgentsConflict"
           },
           "422": {
-            "description": "Validation failed. Emitted as a field-attributed VALIDATION_ERROR by response_handler.validation_error_response, which pins the status to 422, from the BoundaryValidationError raised by validate_model_parameter_bounds. This includes an unresolvable `model_id`: `model_parameters.model_id` is a NOT NULL FK onto `models.id`, so the id is resolved against the catalog before the row is constructed and `details` carries `{\"model_id\": [\"Field does not reference an existing model\"]}` instead of the request reaching the insert and surfacing as a 500.",
+            "description": "Validation failed. Emitted as a field-attributed VALIDATION_ERROR by the canonical validation-error helper, which pins the status to 422, from the BoundaryValidationError raised by validate_model_parameter_bounds. This includes an unresolvable `model_id`: `model_parameters.model_id` is a NOT NULL FK onto `models.id`, so the id is resolved against the catalog before the row is constructed and `details` carries `{\"model_id\": [\"Field does not reference an existing model\"]}` instead of the request reaching the insert and surfacing as a 500.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1544,7 +1544,7 @@
             }
           },
           "500": {
-            "description": "Unhandled failure; the transaction is rolled back. response_handler suppresses 5xx detail, so the body is the canonical envelope with a generic message and a sanitized error_code.",
+            "description": "Unhandled failure; the transaction is rolled back. The server suppresses 5xx detail, so the body is the canonical envelope with a generic message and a sanitized error_code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1756,7 +1756,7 @@
       },
       "AgentDetailEnvelope": {
         "type": "object",
-        "description": "Success envelope {success, message, data} from response_handler.success_response; data is the agent plus the optional server-issued agent_ref.",
+        "description": "Success envelope {success, message, data} from the shared success helper; data is the agent plus the optional server-issued agent_ref.",
         "properties": {
           "success": {
             "type": "boolean"
@@ -1969,7 +1969,7 @@
       },
       "AgentsLegacyError": {
         "type": "object",
-        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by response_handler.error_response / not_found_response / validation_error_response, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family is not in PROBLEM_FORMAT_FAMILIES, so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
+        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by the shared error helpers, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family is not in PROBLEM_FORMAT_FAMILIES, so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
         "properties": {
           "success": {
             "type": "boolean"

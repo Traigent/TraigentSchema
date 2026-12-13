@@ -62,7 +62,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512,
-      "description": "Id of the owning agent. Bounded by the AGENT_ID_MAX_LENGTH column width. REQUIRED: the handler returns 422 VALIDATION_ERROR when it is absent or blank, because a ModelParameters row with no agent association is attributable to nobody. Resolved through the owner-scoped AgentDAL, so a foreign or unknown id yields a non-disclosing 404.",
+      "description": "Id of the owning agent. Bounded by the AGENT_ID_MAX_LENGTH column width. REQUIRED: the handler returns 422 VALIDATION_ERROR when it is absent or blank, because a ModelParameters row with no agent association is attributable to nobody. Resolved through the owner-scoped agent lookup, so a foreign or unknown id yields a non-disclosing 404.",
       "x-reference": true
     },
     "modelId": {

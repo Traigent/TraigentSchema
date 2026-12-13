@@ -8,6 +8,7 @@
   "paths": {
     "/api/v1/projects/{project_id}/best-configs": {
       "get": {
+        "operationId": "best_configs.list_best_configs",
         "summary": "List current cloud best configs",
         "parameters": [
           {
@@ -365,6 +366,7 @@
     },
     "/api/v1/projects/{project_id}/best-configs/{config_id}/versions": {
       "get": {
+        "operationId": "best_configs.list_best_config_versions",
         "summary": "List immutable cloud best-config versions",
         "parameters": [
           {
@@ -400,6 +402,7 @@
     },
     "/api/v1/projects/{project_id}/best-configs/{config_id}/rollback": {
       "post": {
+        "operationId": "best_configs.rollback_best_config",
         "summary": "Rollback current best config to a previous immutable version",
         "parameters": [
           {

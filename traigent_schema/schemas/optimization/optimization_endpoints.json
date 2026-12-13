@@ -100,7 +100,7 @@
                   },
                   "artifact_versions": {
                     "type": "object",
-                    "description": "Derived content versions for the artifacts this run used. A version is a digest over a specified manifest (see docs/fingerprints/fp2.md) and is algorithm-tagged so the algorithm can change without invalidating history. Versions decide COMPARABILITY; they are never identity. A version whose manifest could not be completed is state='unknown', and unknown must never be treated as equal to anything, including another unknown. Under identity_version 2 all four slots are REQUIRED, because an ABSENT slot is the same failure as an unknown one wearing a disguise: two runs that both omit a slot look alike to any consumer that compares what it was given, so silence would be read as agreement. Saying 'unknown' costs one field and is honest; saying nothing is not. Each slot's schema is bound to its own algorithm family so a dataset digest cannot be filed under agent, which would make two unrelated artifacts compare equal. 'fp1' stays admissible in every slot: legacy fp1 digests are valid history, are never recomputed, and are not comparable with fp2 digests.",
+                    "description": "Derived content versions for the artifacts this run used. A version is a digest over a specified manifest and is algorithm-tagged so the algorithm can change without invalidating history. Versions decide COMPARABILITY; they are never identity. A version whose manifest could not be completed is state='unknown', and unknown must never be treated as equal to anything, including another unknown. Under identity_version 2 all four slots are REQUIRED, because an ABSENT slot is the same failure as an unknown one wearing a disguise: two runs that both omit a slot look alike to any consumer that compares what it was given, so silence would be read as agreement. Saying 'unknown' costs one field and is honest; saying nothing is not. Each slot's schema is bound to its own algorithm family so a dataset digest cannot be filed under agent, which would make two unrelated artifacts compare equal. 'fp1' stays admissible in every slot: legacy fp1 digests are valid history, are never recomputed, and are not comparable with fp2 digests.",
                     "properties": {
                       "agent": {
                         "allOf": [
@@ -164,7 +164,7 @@
                   },
                   "agent_ref": {
                     "$ref": "../labels/label_common_schema.json#/definitions/AgentRef",
-                    "description": "Content-less opaque reference for the agent, sent INSTEAD of agent_key/agent_id by content-less clients (phase 2, additive). Legacy fields stay accepted during the mixed-version window."
+                    "description": "Content-less opaque reference for the agent, sent INSTEAD of agent_key/agent_id by content-less clients. Legacy fields stay accepted during the mixed-version window."
                   },
                   "dataset_ref": {
                     "$ref": "../labels/label_common_schema.json#/definitions/DatasetRef",
@@ -457,7 +457,7 @@
                     "additionalProperties": true
                   },
                   "content_identity": {
-                    "description": "Optional content identity envelope (content identity M3 PR-5-lite; execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: TraigentBackend src/services/content_identity/run_binding.py never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
+                    "description": "Optional content identity envelope (execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: the server never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
                     "anyOf": [
                       {
                         "$ref": "../execution/content_identity_wire_v1_schema.json#/definitions/SessionContentIdentityWireV1"
@@ -1183,7 +1183,7 @@
     "/api/v1/sessions/{session_id}/identity-binding": {
       "get": {
         "summary": "Get the session's stored content-identity binding",
-        "description": "TraigentBackend src/routes/traigent_session_routes.py get_session_identity_binding (content identity M3 PR-5-lite). Returns what the Backend stored when the session's create body and its trials' results carried content_identity: the run binding (record_state is 'draft' in Release 1) and its trial bindings, served by src/services/content_identity/run_binding.py RunIdentityBindingService.read. No identity rule is evaluated here -- this is a read of stored facts, never a verdict. Requires experiment.read; the session must be a typed (interactive) session visible to the caller. Declared ahead of the Backend branch landing on develop with parity tests.",
+        "description": "Returns what the Backend stored when the session's create body and its trials' results carried content_identity: the run binding (record_state is 'draft' in Release 1) and its trial bindings, served by the server. No identity rule is evaluated here -- this is a read of stored facts, never a verdict. Requires experiment.read; the session must be a typed (interactive) session visible to the caller. Declared ahead of the Backend branch landing on develop with parity tests.",
         "operationId": "getSessionIdentityBinding",
         "x-asserted-against-backend": false,
         "parameters": [

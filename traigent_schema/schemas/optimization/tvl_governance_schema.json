@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_governance_schema.json",
   "title": "TvlGovernanceDTO",
-  "description": "Content-free TVL 1.1 governance summary (RFC 0001, property P8): identifies WHICH calibrated variables, certificates, and policies governed a session \u2014 never their values, evidence, prompts, or signal contents. Certificates use the per-CVAR decision vocabulary shared with guarantee_certificate_schema.json (one ontology, two scopes: per-CVAR value certification here, per-config selection there). Echoed by the backend from an ALLOWLIST it constructs server-side; never caller-metadata passthrough.",
+  "description": "Content-free TVL 1.1 governance summary: identifies WHICH calibrated variables, certificates, and policies governed a session \u2014 never their values, evidence, prompts, or signal contents. Certificates use the per-CVAR decision vocabulary shared with guarantee_certificate_schema.json (one ontology, two scopes: per-CVAR value certification here, per-config selection there). Echoed by the backend from an ALLOWLIST it constructs server-side; never caller-metadata passthrough.",
   "type": "object",
   "properties": {
     "cvars": {

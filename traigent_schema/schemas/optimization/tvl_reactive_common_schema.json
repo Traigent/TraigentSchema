@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_reactive_common_schema.json",
   "title": "TvlReactiveCommon",
-  "description": "Shared closed vocabularies of the TVL 1.4 reactive layer (TRAIG-101, S1): hosted tokens, server-issued refs, digests, bounded integers, the closed refusal envelope. Reviewed closed-contract expansion (GNFR-PRIV-002(f)): every field of the reactive wire contracts is a hosted token or server ref, an enum, a bounded integer, a boolean, a digest or a server timestamp. No free text and no customer-chosen name crosses this channel. See docs/tvl-reactive-contracts.md.",
+  "description": "Shared closed vocabularies of the TVL 1.4 reactive layer: hosted tokens, server-issued refs, digests, bounded integers, the closed refusal envelope. Closed-contract expansion: every field of the reactive wire contracts is a hosted token or server ref, an enum, a bounded integer, a boolean, a digest or a server timestamp. No free text and no customer-chosen name crosses this channel.",
   "definitions": {
     "SchemaVersion": {
       "x-content-class": "closed_enum",

@@ -5,7 +5,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/session_identity_binding_response_schema.json",
   "title": "Session Identity Binding Response",
-  "description": "GET /api/v1/sessions/{session_id}/identity-binding (content identity M3 PR-5-lite). Success envelope (response_handler.success_response): {success, message, data} where data is SessionIdentityBindingResponseV1 -- TraigentBackend src/routes/traigent_session_routes.py get_session_identity_binding, serialized by src/services/content_identity/run_binding.py RunIdentityBindingService.read (_run_binding_json / _trial_binding_json / _stored_members). Returns exactly what the Backend STORED when the session and its trials sent content_identity: record_state is 'draft' in Release 1 (RunIdentityBindingRowV1.record_state / TrialIdentityBindingRowV1 carry no completion state of their own yet). No identity rule is evaluated here -- this is a read of stored facts, never a verdict. NOT the same shape as execution/run_identity_binding_v1_schema.json's RunIdentityBindingV1: that is the future normalized, certificate-oriented record (agent/dataset/evaluator/trials assembled from server-witnessed facts); this is the raw run_identity_bindings / trial_identity_bindings ROW as stored today, columns and all (rejection_reason, declared, facts, agent_key, ...). The Row* names here are deliberately distinct so the two are never confused. Declared ahead of Backend parity tests: x-asserted-against-backend false on the catalog operation until TraigentBackend feat/content-identity-run-binding lands on develop.",
+  "description": "GET /api/v1/sessions/{session_id}/identity-binding. Success envelope (response_handler.success_response): {success, message, data} where data is SessionIdentityBindingResponseV1 -- serialized by the server. Returns exactly what the Backend STORED when the session and its trials sent content_identity: record_state is 'draft' in Release 1 (RunIdentityBindingRowV1.record_state / TrialIdentityBindingRowV1 carry no completion state of their own yet). No identity rule is evaluated here -- this is a read of stored facts, never a verdict. NOT the same shape as execution/run_identity_binding_v1_schema.json's RunIdentityBindingV1: that is the future normalized, certificate-oriented record (agent/dataset/evaluator/trials assembled from server-witnessed facts); this is the raw run_identity_bindings / trial_identity_bindings ROW as stored today, columns and all (rejection_reason, declared, facts, agent_key, ...). The Row* names here are deliberately distinct so the two are never confused. Declared ahead of Backend parity tests: x-asserted-against-backend false on the catalog operation until the server implements it.",
   "version": "1.0.0",
   "definitions": {
     "RunIdentityBindingRecordStateV1": {
@@ -13,7 +13,7 @@
     },
     "RunIdentityBindingRejectionReasonV1": {
       "x-content-class": "closed_enum",
-      "description": "Closed vocabulary of why the declared content_identity block was not accepted as evidence (TraigentBackend src/services/content_identity/run_binding.py REASON_*). A rejection never fails the run: the binding is still stored, as record_state draft. content_identity_too_large: the declared block exceeded the server's byte cap and was discarded (declared is null). content_identity_not_an_object: the value was not a JSON object (declared is null). wire_schema_invalid: the value was an object but failed SessionContentIdentityWireV1 / TrialContentIdentityWireV1 (declared is still stored, raw). wire_schema_unavailable: the wire contract itself could not be loaded server-side; fails closed to draft rather than 5xx.",
+      "description": "Closed vocabulary of why the declared content_identity block was not accepted as evidence. A rejection never fails the run: the binding is still stored, as record_state draft. content_identity_too_large: the declared block exceeded the server's byte cap and was discarded (declared is null). content_identity_not_an_object: the value was not a JSON object (declared is null). wire_schema_invalid: the value was an object but failed SessionContentIdentityWireV1 / TrialContentIdentityWireV1 (declared is still stored, raw). wire_schema_unavailable: the wire contract itself could not be loaded server-side; fails closed to draft rather than 5xx.",
       "type": ["string", "null"],
       "enum": [
         "content_identity_too_large",
@@ -24,7 +24,7 @@
       ]
     },
     "MemberListWireV1": {
-      "description": "One SERVER-STORED member list a binding points at, recomputed on every load (ContentIdentityMemberListStore.load / RunIdentityBindingService._stored_members). members are MultisetMemberV1, in canonical order (sorted by (example_id, example_version)), so a consumer can recompute root from server data alone without trusting root, distinct_count or total_count on their own.",
+      "description": "One SERVER-STORED member list a binding points at, recomputed on every load. members are MultisetMemberV1, in canonical order (sorted by (example_id, example_version)), so a consumer can recompute root from server data alone without trusting root, distinct_count or total_count on their own.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -86,7 +86,7 @@
       }
     },
     "MemberListLoadErrorV1": {
-      "description": "The rare case where the stored member list a binding points at no longer recomputes or cannot be found (ContentIdentityMemberList integrity failure, or the row is gone). RunIdentityBindingService._stored_members never serves a partial or unverified member list; this narrower shape is what is served instead. status is a stable code (an exception's .code, or its class name when it has none) but its exact closed vocabulary is NOT pinned by this contract yet -- x-asserted-against-backend is false for the whole operation, and this branch in particular has no Backend test coverage as of M3 PR-5-lite.",
+      "description": "The rare case where the stored member list a binding points at no longer recomputes or cannot be found (member list integrity failure, or the row is gone). The server never serves a partial or unverified member list; this narrower shape is what is served instead. status is a stable code (an exception's .code, or its class name when it has none) but its exact closed vocabulary is NOT pinned by this contract yet -- x-asserted-against-backend is false for the whole operation, and this branch in particular has no Backend test coverage.",
       "type": "object",
       "additionalProperties": false,
       "required": ["members_ref", "status"],
@@ -112,7 +112,7 @@
       ]
     },
     "RunIdentityBindingRowV1": {
-      "description": "run_identity_bindings row (TraigentBackend src/models/run_identity_binding.py RunIdentityBinding), as served by _run_binding_json plus the resolved dataset_members. Every key is always present; most are nullable, reflecting the draft-by-default, append-only, one-row-per-run contract.",
+      "description": "run_identity_bindings row, as served by _run_binding_json plus the resolved dataset_members. Every key is always present; most are nullable, reflecting the draft-by-default, append-only, one-row-per-run contract.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -235,7 +235,7 @@
       }
     },
     "TrialIdentityBindingRowV1": {
-      "description": "trial_identity_bindings row (TraigentBackend src/models/run_identity_binding.py TrialIdentityBinding), as served by _trial_binding_json plus the resolved evaluated_members. One row per configuration run (trial) whose submitted result carried metadata.content_identity under an already-bound run.",
+      "description": "trial_identity_bindings row, as served by _trial_binding_json plus the resolved evaluated_members. One row per configuration run (trial) whose submitted result carried metadata.content_identity under an already-bound run.",
       "type": "object",
       "additionalProperties": false,
       "required": [

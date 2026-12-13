@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/token_refs_schema.json",
   "title": "TokenRefs",
-  "description": "Content-less token issuance (plan v2.1 phase 1b-2a): POST /api/v1/optimization/token-refs. The Backend issues the opaque knobref_, choiceref_, metricref_ and templateref_ values that later registrations and labels attach to; names never travel here (they are labels, sealed client-side). Document root is the request; TokenRefsRequest, TokenRefsResponse and TokenRefsRefusal in definitions are the three bodies of the route. Idempotent by operation_key (one receipt per tenant, project and key).",
+  "description": "Content-less token issuance: POST /api/v1/optimization/token-refs. The Backend issues the opaque knobref_, choiceref_, metricref_ and templateref_ values that later registrations and labels attach to; names never travel here (they are labels, sealed client-side). Document root is the request; TokenRefsRequest, TokenRefsResponse and TokenRefsRefusal in definitions are the three bodies of the route. Idempotent by operation_key (one receipt per tenant, project and key).",
   "type": "object",
   "additionalProperties": false,
   "required": [

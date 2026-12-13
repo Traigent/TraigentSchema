@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_reactive_policy_schema.json",
   "title": "TvlReactivePolicy",
-  "description": "Closed policy-read contract of the TVL 1.4 reactive layer (TRAIG-101 follow-up to S1): what a P-human portal read returns for the declared reactive policy of one agent. Registered under the same reviewed closed-contract expansion as the S1 routes (GNFR-PRIV-002(f); docs/tvl-reactive-contracts.md).",
+  "description": "Closed policy-read contract of the TVL 1.4 reactive layer: what a P-human portal read returns for the declared reactive policy of one agent. Registered under the same closed-contract expansion as the S1 routes.",
   "definitions": {
     "GuardDeclaration": {
       "oneOf": [
@@ -724,7 +724,7 @@
           "description": "One entry per environment that has been imported or declared for the agent; each environment_ref appears at most once (not expressible in JSON Schema, enforced by the Backend). Empty when the agent has no environment."
         }
       },
-      "description": "Closed response of the authoritative policy read (TRAIG-101): the declared rules (including rules that never fired and local guards), promotion gates and monitor control limits of an agent's current reactive policy in each environment. Declarations only: no human-readable names, no occurrence-specific records, no verdicts. Per-environment: a list of {environment_ref, policy|null} (TRAIG-101 env-scope amendment 2026-10-24)."
+      "description": "Closed response of the authoritative policy read: the declared rules (including rules that never fired and local guards), promotion gates and monitor control limits of an agent's current reactive policy in each environment. Declarations only: no human-readable names, no occurrence-specific records, no verdicts. Per-environment: a list of {environment_ref, policy|null}."
     },
     "EnvironmentPolicy": {
       "type": "object",

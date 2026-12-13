@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_reactive_stage_schema.json",
   "title": "TvlReactiveStage",
-  "description": "Evaluation-batch staging and producer watermarks (TRAIG-101 plan 4.3, 5.3). POST .../evaluations/{instant}/stage stages facts for one evaluation instant; POST .../evaluations/{instant}/complete records a producer watermark or slot completion.",
+  "description": "Evaluation-batch staging and producer watermarks. POST .../evaluations/{instant}/stage stages facts for one evaluation instant; POST .../evaluations/{instant}/complete records a producer watermark or slot completion.",
   "definitions": {
     "EvaluationStageRequest": {
       "type": "object",

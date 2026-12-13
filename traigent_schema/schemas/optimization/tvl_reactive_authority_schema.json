@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_reactive_authority_schema.json",
   "title": "TvlReactiveAuthority",
-  "description": "Human approval grants, reservations, start authorization, effect outcome facts, cancel and the attempt read model of the TVL 1.4 reactive layer (TRAIG-101 plan 4.2, 5.3, 7). Authority is created only by the principal named for each record; ingestion facts merely report.",
+  "description": "Human approval grants, reservations, start authorization, effect outcome facts, cancel and the attempt read model of the TVL 1.4 reactive layer. Authority is created only by the principal named for each record; ingestion facts merely report.",
   "definitions": {
     "HeartbeatRequest": {
       "type": "object",

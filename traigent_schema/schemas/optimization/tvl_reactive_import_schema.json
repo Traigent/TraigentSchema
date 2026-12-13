@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/tvl_reactive_import_schema.json",
   "title": "TvlReactiveImport",
-  "description": "Closed import receipt of a zero-native TVL Reactive Contracts import (TRAIG-101 monitor-roles amendment 2026-10-24): a contract with no native backend_v1 latency monitor creates no production requirement, so the import route returns this receipt instead of the legacy native requirement view. Tokens, digests, refs and closed enums only; never a name or free text.",
+  "description": "Closed import receipt of a zero-native TVL Reactive Contracts import: a contract with no native backend_v1 latency monitor creates no production requirement, so the import route returns this receipt instead of the legacy native requirement view. Tokens, digests, refs and closed enums only; never a name or free text.",
   "definitions": {
     "ReactiveImportReceipt": {
       "type": "object",

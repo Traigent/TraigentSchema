@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/session_finalize_response_schema.json",
   "title": "SessionFinalizeResponseDTO",
-  "description": "Finalization result of an optimization session. FAIL-CLOSED CONTRACT (RFC 0001 \u00a73.6 / root Rule 1): when the session's promotion_policy declares a strict evidence mode (require_calibration.enabled) and no certified selection evidence exists, best_config is EMPTY and reason_code is NO_CERTIFIED_SELECTION \u2014 the server never synthesizes a raw best for strict sessions. CLOSED TAXONOMY (v4.5.0, enforced by oneOf): every response carries EXACTLY ONE of selection_basis (a winner and how it was selected) or reason_code (an honest no-winner and why) \u2014 producers must emit selection_basis=objective_best for non-strict winners and NO_RANKING_ELIGIBLE_TRIALS for empty non-strict sessions.",
+  "description": "Finalization result of an optimization session. FAIL-CLOSED CONTRACT: when the session's promotion_policy declares a strict evidence mode (require_calibration.enabled) and no certified selection evidence exists, best_config is EMPTY and reason_code is NO_CERTIFIED_SELECTION \u2014 the server never synthesizes a raw best for strict sessions. CLOSED TAXONOMY (v4.5.0, enforced by oneOf): every response carries EXACTLY ONE of selection_basis (a winner and how it was selected) or reason_code (an honest no-winner and why) \u2014 producers must emit selection_basis=objective_best for non-strict winners and NO_RANKING_ELIGIBLE_TRIALS for empty non-strict sessions.",
   "type": "object",
   "required": [
     "session_id",
@@ -221,7 +221,7 @@
       }
     },
     {
-      "description": "reason_code (honest no-winner) requires an EMPTY best_config — the fail-closed Phase 7 contract, now enforced.",
+      "description": "reason_code (honest no-winner) requires an EMPTY best_config — the fail-closed contract.",
       "if": {
         "required": [
           "reason_code"

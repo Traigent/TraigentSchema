@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/session_create_response_schema.json",
   "title": "SessionCreateResponseDTO",
-  "description": "Response of POST /api/v1/sessions (TraigentBackend InteractiveSessionService.create_session typed return; route docstring in src/routes/traigent_session_routes.py create_session). Carries the new session_id and status, plus the experiment's server-issued owning scope (project_id, tenant_id) which the Python and JS SDKs combine with metadata.experiment_id to build the portal link /experiments/view/<experiment_id>?run_id=..&project_id=..&tenant_id=... The legacy route path additionally wraps the payload in success/data and adds message and total_configurations; those keys stay permitted so existing consumers do not break.",
+  "description": "Response of POST /api/v1/sessions. Carries the new session_id and status, plus the experiment's server-issued owning scope (project_id, tenant_id) which the Python and JS SDKs combine with metadata.experiment_id to build the portal link /experiments/view/<experiment_id>?run_id=..&project_id=..&tenant_id=... The legacy route path additionally wraps the payload in success/data and adds message and total_configurations; those keys stay permitted so existing consumers do not break.",
   "type": "object",
   "x-content-class": "legacy_content",
   "x-content-key-class": "legacy_content",

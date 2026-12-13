@@ -404,7 +404,7 @@
     "/api/v1/projects/{project_id}/agents/{agent_ref}/release-acceptances": {
       "post": {
         "summary": "Record a person's acceptance of one candidate for release",
-        "description": "TraigentBackend (planned). Person only: an authenticated user session with editor role and agent WRITE; an API key is 403 forbidden. Tenant and project come from the authenticated request context and the path project, never from a header. The server validates the binding against the stored best-config version, checks the head generation now, stamps decided_by_user_id and sets expires_at. Every error body is the closed envelope release_acceptance_schema.json#/definitions/ReleaseRefusal except 429.",
+        "description": "Planned. Person only: an authenticated user session with editor role and agent WRITE; an API key is 403 forbidden. Tenant and project come from the authenticated request context and the path project, never from a header. The server validates the binding against the stored best-config version, checks the head generation now, stamps decided_by_user_id and sets expires_at. Every error body is the closed envelope release_acceptance_schema.json#/definitions/ReleaseRefusal except 429.",
         "operationId": "best_configs.create_release_acceptance",
         "x-asserted-against-backend": false,
         "parameters": [
@@ -526,7 +526,7 @@
       },
       "get": {
         "summary": "List release acceptances of an agent",
-        "description": "TraigentBackend (planned). Read access to the agent. Newest decision first, at most `limit` items. Closed refusal envelope on every error except 429.",
+        "description": "Planned. Read access to the agent. Newest decision first, at most `limit` items. Closed refusal envelope on every error except 429.",
         "operationId": "best_configs.list_release_acceptances",
         "x-asserted-against-backend": false,
         "parameters": [
@@ -651,7 +651,7 @@
     "/api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/release": {
       "post": {
         "summary": "Release an accepted candidate: move the agent head",
-        "description": "TraigentBackend (planned). Editor with agent WRITE, including an SDK API key: the person's decision is the acceptance. One transaction locks the head, rechecks the acceptance and moves the head, then marks the acceptance consumed. A refused call moves no head. Every error body is the closed envelope release_acceptance_schema.json#/definitions/ReleaseRefusal except 429.",
+        "description": "Planned. Editor with agent WRITE, including an SDK API key: the person's decision is the acceptance. One transaction locks the head, rechecks the acceptance and moves the head, then marks the acceptance consumed. A refused call moves no head. Every error body is the closed envelope release_acceptance_schema.json#/definitions/ReleaseRefusal except 429.",
         "operationId": "best_configs.release_agent_head",
         "x-asserted-against-backend": false,
         "parameters": [

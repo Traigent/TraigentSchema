@@ -75,7 +75,7 @@
       "x-content-class": "legacy_content",
       "x-content-note": "INV-GAP H1: not inventoried (free object/array): LegacyObjectObjectiveDefinition",
       "type": "object",
-      "description": "Legacy SDK/backend objective object accepted by TraigentBackend interactive_session_service._normalize_objectives.",
+      "description": "Legacy SDK/backend objective object accepted by the server objective normalizer.",
       "required": [
         "metric"
       ],

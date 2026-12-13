@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/certified_selection_schema.json",
   "title": "CertifiedSelectionReport",
-  "description": "CLIENT-ATTESTED, CONTENT-FREE certified-selection report (RFC 0001 P8) sent by an SDK at session finalize when strict evidence mode (promotion_policy.require_calibration) certified a winner locally. The server CANNOT verify the certificates (their evidence never crosses the wire); it cross-checks per-CVAR coverage against the session's create-time governance and binds the winner to ITS OWN trial record — the winner's config/metrics come from the server's trial store, never from this report. NEVER carries configurations, metric values, calibrated values, value hashes, evidence counts, pool hashes, or target details: a hash of a low-entropy calibrated value is dictionary-invertible, so only the certificate's issued (freshness-context) hash crosses.",
+  "description": "CLIENT-ATTESTED, CONTENT-FREE certified-selection report sent by an SDK at session finalize when strict evidence mode (promotion_policy.require_calibration) certified a winner locally. The server CANNOT verify the certificates (their evidence never crosses the wire); it cross-checks per-CVAR coverage against the session's create-time governance and binds the winner to ITS OWN trial record — the winner's config/metrics come from the server's trial store, never from this report. NEVER carries configurations, metric values, calibrated values, value hashes, evidence counts, pool hashes, or target details: a hash of a low-entropy calibrated value is dictionary-invertible, so only the certificate's issued (freshness-context) hash crosses.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -55,7 +55,7 @@
             "x-content-class": "digest",
             "type": "string",
             "pattern": "^[a-f0-9]{64}$",
-            "description": "The certificate's issued hash: lowercase sha256 hex over the canonical freshness context (RFC 0001 §3.5). The context itself never crosses the wire. REQUIRED here (a certified report must bind freshness) even though tvl_governance.certificates[] keeps it optional — declaration-time entries (e.g. NO_DECISION at create) may not have one yet."
+            "description": "The certificate's issued hash: lowercase sha256 hex over the canonical freshness context. The context itself never crosses the wire. REQUIRED here (a certified report must bind freshness) even though tvl_governance.certificates[] keeps it optional — declaration-time entries (e.g. NO_DECISION at create) may not have one yet."
           }
         }
       },

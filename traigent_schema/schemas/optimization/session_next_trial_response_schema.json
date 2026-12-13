@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/optimization/session_next_trial_response_schema.json",
   "title": "Session Next-Trial Response",
-  "description": "200 response of POST /api/v1/sessions/{session_id}/next-trial. Mirrors the backend handler (traigent_session_routes.get_next_trial -> _normalize_session_payload, which only canonicalizes session_status). A read response: additionalProperties:true so server-added fields validate. When the trial queue is exhausted, has_next is false and trial is null. Two producers share this schema: the classic handler (has_next, trial, remaining_trials, session_status) and the typed handler, which serves the same fields plus suggestion, should_continue, reason and stop_reason; the SDK reads should_continue and suggestion from the typed reply. Cross-field consistency is enforced: a terminal session_status never offers work (has_next false), has_next false carries trial null and no remaining work, and has_next true carries a concrete trial object (remaining_trials may be 0 for the final allocated trial) and, when the typed suggestion is present, an object.",
+  "description": "200 response of POST /api/v1/sessions/{session_id}/next-trial. Mirrors the backend handler. A read response: additionalProperties:true so server-added fields validate. When the trial queue is exhausted, has_next is false and trial is null. Two producers share this schema: the classic handler (has_next, trial, remaining_trials, session_status) and the typed handler, which serves the same fields plus suggestion, should_continue, reason and stop_reason; the SDK reads should_continue and suggestion from the typed reply. Cross-field consistency is enforced: a terminal session_status never offers work (has_next false), has_next false carries trial null and no remaining work, and has_next true carries a concrete trial object (remaining_trials may be 0 for the final allocated trial) and, when the typed suggestion is present, an object.",
   "type": "object",
   "x-content-class": "legacy_content",
   "x-content-key-class": "legacy_content",
@@ -33,7 +33,7 @@
         },
         "config_refs": {
           "$ref": "../labels/label_common_schema.json#/definitions/ConfigRefMap",
-          "description": "Content-less suggested configuration as knob_ref -> choice_ref|number (phase 2, additive), present instead of the name-keyed suggestion in agent_specification."
+          "description": "Content-less suggested configuration as knob_ref -> choice_ref|number, present instead of the name-keyed suggestion in agent_specification."
         },
         "agent_specification": {
           "x-content-key-class": "legacy_content",
@@ -103,7 +103,7 @@
       "x-content-class": "closed_enum",
       "type": "string",
       "enum": ["aborted", "active", "awaiting_results", "cancelled", "cold_start_a", "cold_start_b", "complete", "completed", "created", "elimination_round", "expired", "failed", "not_started", "partially_deleted", "paused", "pending", "pruned", "registered", "running", "starting", "unknown"],
-      "description": "Canonical session lifecycle status (normalized server-side, lowercase). Terminal values never coexist with has_next true. Inlined, not $ref-ed, so this schema stays valid for a standalone validator; kept equal to session_lifecycle_status_schema.json by tests/test_session_lifecycle_status_contract.py."
+      "description": "Canonical session lifecycle status (normalized server-side, lowercase). Terminal values never coexist with has_next true. Inlined, not $ref-ed, so this schema stays valid for a standalone validator; kept equal to session_lifecycle_status_schema.json by the contract test suite."
     },
     "suggestion": {
       "$ref": "#/properties/trial",

@@ -1,5 +1,5 @@
 {
-  "description": "Shared test vectors for the Fleet Observe canonical request digest (request_digest_v1.md). SDK and API server tests feed each input through their own implementation and compare. valid[*].expected_request_digest and expected_idempotency_key are exact; entries sharing same_digest_group must all produce the group's digest. invalid[*] must be rejected (the API server answers its closed 400). Generated with traigent_schema.fleet_observe_digest and checked by tests/test_fleet_observe_digest_vectors.py.",
+  "description": "Shared test vectors for the Fleet Observe canonical request digest (request_digest_v1.md). SDK and API server tests feed each input through their own implementation and compare. valid[*].expected_request_digest and expected_idempotency_key are exact; entries sharing same_digest_group must all produce the group's digest. invalid[*] must be rejected (the API server answers its closed 400).",
   "vector_version": 1,
   "preimage_version": "fleet_import_request_v1",
   "valid": [

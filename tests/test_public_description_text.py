@@ -53,6 +53,30 @@ OWNED_BY_OTHER_BRANCH = frozenset(
 )
 
 
+# Byte-pinned files, exempt until each family is re-pinned (owner ruling "3 A", 2026-12-13).
+# Rewording their text changes pinned bytes, so each family needs its own re-pin change that
+# consumers adopt; that re-pinning is a follow-up, after which this list is removed.
+BYTE_PINNED = frozenset(
+    {
+        # Frozen v0 certification contracts: test_frozen_v0_files_are_byte_identical_to_the
+        # _merge_base plus the disclosed-exception pins (tests/_frozen_signatures_exception.py).
+        "agent_certificate_v0_schema.json",  # frozen v0 byte-identity pin
+        "certificate_claim_payloads_v0_schema.json",  # frozen v0 + disclosed-exception pin
+        "certificate_claims_v0_schema.json",  # frozen v0 byte-identity pin
+        "certificate_client_evidence_manifest_v0_schema.json",  # frozen v0 byte-identity pin
+        "certificate_registry_agent_revision_v0_schema.json",  # frozen v0 byte-identity pin
+        "certificate_registry_measurement_contract_v0_schema.json",  # frozen v0 byte-identity pin
+        "certificate_signatures_v0_schema.json",  # frozen v0 + disclosed-exception pin
+        "certification_common_v0_schema.json",  # frozen v0 + disclosed-exception pin
+        "identity_vectors_v1.json",  # VECTORS_SHA256 in test_identity_vectors_v1.py
+        "SOURCE.json",  # vendored TVL record; digest pins in test_tvl_vendored_schemas.py
+        "trace-history-shape.json",  # vendored TVL file, digest pinned in SOURCE.json
+        "tvl-runtime-contract-v2.schema.json",  # vendored TVL file, digest pinned in SOURCE.json
+        "tvl-runtime-contract.schema.json",  # vendored TVL file, digest pinned in SOURCE.json
+    }
+)
+
+
 def _text_values(node: object, pointer: str = "") -> Iterator[tuple[str, str]]:
     if isinstance(node, dict):
         for key, value in node.items():
@@ -77,6 +101,8 @@ def test_scan_covers_the_shipped_json() -> None:
 def test_public_text_names_no_server_internals(path: Path) -> None:
     if path.name in OWNED_BY_OTHER_BRANCH:
         pytest.skip("reworded on another branch; see OWNED_BY_OTHER_BRANCH")
+    if path.name in BYTE_PINNED:
+        pytest.skip("byte-pinned; see BYTE_PINNED")
     document = json.loads(path.read_text(encoding="utf-8"))
     hits = [
         f"{pointer}: {label}"
@@ -108,5 +134,7 @@ def test_patterns_detect_each_forbidden_class(label: str, sample: str) -> None:
 
 
 def test_patterns_allow_public_standards_and_file_extensions() -> None:
-    clean = "RFC 8785 and RFC 3339 apply; must end in .py, .ts or .json; see error_envelope_schema.json"
+    clean = (
+        "RFC 8785 and RFC 3339 apply; must end in .py, .ts or .json; see error_envelope_schema.json"
+    )
     assert not any(pattern.search(clean) for pattern in FORBIDDEN.values())

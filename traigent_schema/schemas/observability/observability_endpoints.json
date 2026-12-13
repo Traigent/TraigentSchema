@@ -1314,6 +1314,28 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Trace comments retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_comments_response_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1329,6 +1351,28 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Trace feedback updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_feedback_response_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1341,6 +1385,28 @@
             "application/json": {
               "schema": {
                 "$ref": "./trace_collaboration_update_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trace collaboration state updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_collaboration_state_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
               }
             }
           }

@@ -149,39 +149,6 @@
         }
       }
     },
-    "/api/v1beta/observability/ingest": {
-      "post": {
-        "summary": "Ingest observability traces (v1beta snapshot protocol)",
-        "description": "Current backend behavior accepts the legacy snapshot-ingest and returns 202. The v2 direct-cutover retirement in 14-observability-ingest-v2 §7 is declared ahead of TraigentBackend #2127: once that backend change lands, this endpoint returns typed 410 SNAPSHOT_PROTOCOL_RETIRED and does not admit, translate, or materialize the payload. This pre-release operation is not asserted against current backend parity because its declared retirement is not live yet.",
-        "x-stability": "pre-release",
-        "x-asserted-against-backend": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./observability_ingest_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Current backend behavior: the v1beta snapshot payload is accepted for asynchronous observability ingestion."
-          },
-          "410": {
-            "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v2/observability/events.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./observability_v2_error_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1beta/projects/{project_id}/observability/ingest": {
       "post": {
         "summary": "Ingest project observability traces (v1beta snapshot protocol)",
@@ -1309,43 +1276,6 @@
         }
       }
     },
-    "/api/v1beta/observability/traces/{trace_id}/comments": {
-      "post": {
-        "summary": "Create trace comment",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./trace_comment_create_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Trace comments retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_comments_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments": {
       "get": {
         "summary": "List project trace comments",
@@ -1384,12 +1314,34 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Trace comments retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_comments_response_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "/api/v1beta/observability/traces/{trace_id}/feedback": {
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback": {
       "put": {
-        "summary": "Upsert trace feedback",
+        "summary": "Upsert project trace feedback",
         "requestBody": {
           "required": true,
           "content": {
@@ -1424,24 +1376,9 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback": {
-      "put": {
-        "summary": "Upsert project trace feedback",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./trace_feedback_upsert_request_schema.json"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/observability/traces/{trace_id}/collaboration": {
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
       "patch": {
-        "summary": "Update trace collaboration state",
+        "summary": "Update project trace collaboration state",
         "requestBody": {
           "required": true,
           "content": {
@@ -1459,48 +1396,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_collaboration_state_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
-      "patch": {
-        "summary": "Update project trace collaboration state",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./trace_collaboration_update_request_schema.json"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/observability/traces/{trace_id}/score-summary": {
-      "get": {
-        "summary": "Get trace score summary",
-        "responses": {
-          "200": {
-            "description": "Trace score summary retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_score_summary_schema.json"
                 }
               }
             }
@@ -1545,7 +1440,7 @@
         }
       }
     },
-    "/api/v1beta/observability/traces/{trace_id}/evaluation-dataset-example-candidate": {
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate": {
       "post": {
         "summary": "Generate evaluation dataset example candidate",
         "description": "Builds an operator-reviewable evaluation dataset example candidate from a stored trace plus any operator-supplied input or expected-output overrides. Stored trace content may be redacted; callers should provide input_text when redaction prevents safe derivation. The response returns selected example fields, source_trace_id lineage, and a deterministic recommended evaluator plan.",
@@ -1951,7 +1846,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1beta/projects/{project_id}/scores": {
       "post": {
         "summary": "Create trace review scores",
         "requestBody": {
@@ -2071,7 +1968,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1beta/projects/{project_id}/evaluators": {
       "post": {
         "summary": "Create evaluator definition",
         "requestBody": {
@@ -2108,7 +2007,7 @@
         }
       }
     },
-    "/api/v1beta/evaluators/{evaluator_id}": {
+    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
         "summary": "Get evaluator definition",
         "responses": {
@@ -2170,7 +2069,7 @@
         }
       }
     },
-    "/api/v1beta/evaluators/{evaluator_id}/execute": {
+    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute": {
       "post": {
         "summary": "Execute evaluator synchronously",
         "requestBody": {
@@ -2197,7 +2096,7 @@
         }
       }
     },
-    "/api/v1beta/evaluators/{evaluator_id}/backfill": {
+    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/backfill": {
       "post": {
         "summary": "Backfill evaluator over existing traces",
         "requestBody": {

@@ -14723,6 +14723,111 @@
       "reason": "Retired duplicate addresses: the six project-scoped analytics reads (summary, pricing catalog and four dashboards) each keep one address at /api/v1/projects/{project_id}/analytics/...; the v1beta root and v1beta project copies are removed in place with no alias or redirect (pre-customer; owner ruling 2026-12-12). Shapes at the surviving address are unchanged.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eca46cc03ddc53125e3333fa338da31452897085aab6a3b20578db97ad58c3b7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/{evaluator_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "349159aa5b828f41efe742b0a1c2c589406d2f5f92d79f20a598d730bb9f3fac"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/{evaluator_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "983047316d5663986513279f32088e2edd887dd3ff34dbe0d587800faa8f7da2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/{evaluator_id}/backfill/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6bad7fe80a97612288ed5bde4bd9fd21b8b7ebf767a4a3eb18e59d0f05ad3119"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/{evaluator_id}/execute/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "accfca5fae071bcd4ab8f9ff3a3599ac911981ed5a11c25c8ccaa38900371c04"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/ingest/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3afcfb34e687aad47ffb17598f8d5d2174af9fe0292a7a098c5ad6da4b92b5a1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/traces/{trace_id}/collaboration/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b358383e5ee452eefabea8c37d561a1b8f6737ed2800921d3e3e499bb8cdacf3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/traces/{trace_id}/comments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b2a05459ff7ec82868e1b6ffb8488f24a7769d4d3df798282bee151db6dd9075"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/traces/{trace_id}/evaluation-dataset-example-candidate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c8c58012860bd7e74cc45c2d7f888bdd1ebf47f3f91d2adb98141326ea79435a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/traces/{trace_id}/feedback/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "61c1d98c9542c8f3debd66e409fc88881aad44a7be0f27b79ea784dc4bb524c0"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/observability/traces/{trace_id}/score-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0b8cae2db98ad156e07b9e747928f882a7f2414caab8fa5d8aa42ebcf650f05e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/scores/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7e42b626e759ffa9339a8584940ad69947929c02fa14309cc25b6046d41ae82c"
+        }
+      ],
+      "reason": "The duplicate unscoped addresses of twelve operations are retired in favour of the single project-scoped address of each: evaluator create, get, update, execute and backfill, score create, observability ingest, trace comments, feedback, collaboration, score summary and the evaluation-dataset example candidate. The project-scoped operations keep the same request and response contracts; only the address changes, and the project id now appears in the path. No alias or redirect is kept: there are no external clients (owner ruling), and consumers regenerate from the project paths.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

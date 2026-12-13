@@ -528,7 +528,6 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path in (
-        "/api/v1beta/observability/ingest",
         "/api/v1beta/projects/{project_id}/observability/ingest",
     ):
         operation = catalog["paths"][path]["post"]

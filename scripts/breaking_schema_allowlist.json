@@ -14723,6 +14723,150 @@
       "reason": "Retired duplicate addresses: the six project-scoped analytics reads (summary, pricing catalog and four dashboards) each keep one address at /api/v1/projects/{project_id}/analytics/...; the v1beta root and v1beta project copies are removed in place with no alias or redirect (pre-customer; owner ruling 2026-12-12). Shapes at the surviving address are unchanged.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "specification/specification_endpoints.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/runs/{configuration_run_ref}/verdicts/get/parameters/cursor/schema",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[A-Za-z0-9_-]+\\.[0-9a-f]{32}(?![\\s\\S])",
+          "new": "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])",
+          "fingerprint": "e7751998f6c91a46e951f0233cf0d73e15458c4bce8e3620b427f5f4ff4c7330"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/runs/{configuration_run_ref}/verdicts/get/responses/200/content/application/json/schema/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "748eaca9ac6f0d3c52f43911b7c7218d8d454b2c6a32786842af1c09eb48f10c"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_read_endpoints.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/realizations/get/parameters/cursor/schema",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[A-Za-z0-9_-]+\\.[0-9a-f]{32}(?![\\s\\S])",
+          "new": "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])",
+          "fingerprint": "6086d1a6a64d16d6b17a28b70df44aa98f9bd16ef430473b71707376de08d4ba"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/requirements/get/parameters/cursor/schema",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[A-Za-z0-9_-]+\\.[0-9a-f]{32}(?![\\s\\S])",
+          "new": "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])",
+          "fingerprint": "380f19b2be0ad1a3b15e0a5ef62ec59d41bd7aa15051dcc19d264763d301da97"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_read_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/realizations/get/responses/200/content/application/json/schema/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "8cd4cd00fdde173a97b22134de8694047d164882f55966c62e27c34a7ccedc9b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/requirements/get/responses/200/content/application/json/schema/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "1d0a95dd199eb457870ad2c2d302308f55e7da52f0b5b352e1cef9baf5f91cc5"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_realization_list_response_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "6adce9c8d65e04dcd567876072cacec3c50a649a4842d8768991459646c49f04"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_requirement_list_response_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "9c123c6ca29eb33eeedbd12012e2d631ce4cf2418ce45792766ccb17abe32b5a"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_verdict_page_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "conservative",
+          "subject": "pattern",
+          "old": "^[A-Za-z0-9_-]+\\.[0-9a-f]{32}(?![\\s\\S])",
+          "new": "^[A-Za-z0-9_=-]+\\.[0-9a-f]{64}(?![\\s\\S])",
+          "fingerprint": "928f4cebf0b6d289e755b39822e80d9b135770520bc912687836ce6d9fe0cc3a"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
+    },
+    {
+      "file": "specification/specification_verdict_page_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/page/properties/next_cursor/oneOf/1",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 512,
+          "new": 4096,
+          "fingerprint": "84c5925e50a4b6b0791836f574e8ac84778a7155ed8165a26ae75d9c7f71e1ef"
+        }
+      ],
+      "reason": "The specification endpoints and list pages now declare their own cursor shape (a 64-hex signature after the dot and up to 4096 characters), matching what the server emits. The previous reference to the fleet-observe cursor (32-hex signature, up to 512 characters) rejected real server cursors, so the change widens the bound to the true wire form. Intentional contract correction, reviewed.",
+      "version": "Unreleased"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Traigent Backend Agent Production Status Routes",
+    "title": "Traigent Agent Production Status Routes",
     "version": "1.0.0",
     "description": "Project-scoped read-only production status and breach history of one Agent, at /api/v1/projects/{project_id}/agents/{agent_ref}/production-status and .../production-breaches."
   },

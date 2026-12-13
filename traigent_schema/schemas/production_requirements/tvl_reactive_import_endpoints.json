@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent TVL Reactive Import Route",
     "version": "1.0.0",
-    "description": "Import of a compiled TVL runtime contract; this contract models only the zero-native ReactiveImportReceipt response (TRAIG-101). The legacy native response and the request body are outside this contract. Portal catalog outside the optimization lint roots; the receipt schema stays closed and content-class checked."
+    "description": "Import of a compiled TVL runtime contract; this contract models only the zero-native ReactiveImportReceipt response. The legacy native response and the request body are outside this contract. Portal catalog outside the optimization lint roots; the receipt schema stays closed and content-class checked."
   },
   "paths": {
     "/api/v1/projects/{project_id}/production-requirements/tvl-import": {

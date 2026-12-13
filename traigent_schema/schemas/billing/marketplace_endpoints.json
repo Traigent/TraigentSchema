@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Billing — AWS Marketplace Integration",
     "version": "1.0.0",
-    "description": "Public-surface Flask routes covering the AWS Marketplace purchase-to-account bridge: the anonymous registration landing page, the authenticated claim step, and the inbound EventBridge lifecycle-event webhook. Modeled on billing/paddle_endpoints.json. Source: src/routes/marketplace_routes.py, registered under url_prefix=/api/v1/billing/marketplace in src/routes/api_v1.py."
+    "description": "Public-surface Flask routes covering the AWS Marketplace purchase-to-account bridge: the anonymous registration landing page, the authenticated claim step, and the inbound EventBridge lifecycle-event webhook. Modeled on billing/paddle_endpoints.json."
   },
   "paths": {
     "/api/v1/billing/marketplace/register": {

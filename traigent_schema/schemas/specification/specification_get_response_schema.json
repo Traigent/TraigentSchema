@@ -26,7 +26,8 @@
         "specification_revision_id",
         "revision",
         "document_digest",
-        "versions"
+        "versions",
+        "readiness"
       ],
       "properties": {
         "specification_revision_id": {
@@ -40,6 +41,9 @@
         },
         "versions": {
           "$ref": "./specification_common_schema.json#/definitions/Versions"
+        },
+        "readiness": {
+          "$ref": "./specification_common_schema.json#/definitions/Readiness"
         }
       }
     }

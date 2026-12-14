@@ -7,7 +7,7 @@
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 0,
-        "document_digest": "sha256:0ea72b418751cd399e0e3ee5c3a40454f2260fda7a5a739bcc939080e68b7f4b",
+        "document_digest": "sha256:3880aec34c850b1075adf7d17d69c51f4e35cff6a35a57c35c0a3cac32a0e879",
         "versions": {
           "agent": 1,
           "requirements": 0,
@@ -17,16 +17,38 @@
           "tuned_variables": 0
         },
         "requirements": [],
-        "realizations": []
+        "realizations": [],
+        "readiness": {
+          "confirmed": 0,
+          "realized": 0,
+          "percent": null,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "unknown",
+            "test_set_sealed": "unknown",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "unknown",
+            "requirements_supported": "unknown"
+          },
+          "pillars": {
+            "agent": "unknown",
+            "evaluator": "unknown",
+            "evaluation_set": "unknown"
+          },
+          "explanations": [],
+          "explanations_truncated": false,
+          "baseline_counts": null,
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:0ea72b418751cd399e0e3ee5c3a40454f2260fda7a5a739bcc939080e68b7f4b"
+      "expected_document_digest": "sha256:3880aec34c850b1075adf7d17d69c51f4e35cff6a35a57c35c0a3cac32a0e879"
     },
     {
       "name": "two_requirements_two_realizations",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 4,
-        "document_digest": "sha256:580cfdef4039704dc739082e2c13d8eb7ee4875a484b0b7dfcba71aca112b4fe",
+        "document_digest": "sha256:b1c3263c832dd56c72fee5894132e7211780fc62be741709da931500c2197151",
         "versions": {
           "agent": 2,
           "requirements": 2,
@@ -146,16 +168,50 @@
             "content_location": "connector",
             "status": "confirmed"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:580cfdef4039704dc739082e2c13d8eb7ee4875a484b0b7dfcba71aca112b4fe"
+      "expected_document_digest": "sha256:b1c3263c832dd56c72fee5894132e7211780fc62be741709da931500c2197151"
     },
     {
       "name": "runtime_only_requirement_no_realization",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 0,
-        "document_digest": "sha256:fe2ac2d2f4ab49502634135a40a6dc0f7f72efa5423bad1b9786dc10d3ec4eaf",
+        "document_digest": "sha256:e0e6813eae7426e8dc1a89b527c54c8ea17261465402d254969baa102a2d1a50",
         "versions": {
           "agent": 1,
           "requirements": 1,
@@ -180,16 +236,50 @@
             "content_location": "connector"
           }
         ],
-        "realizations": []
+        "realizations": [],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:fe2ac2d2f4ab49502634135a40a6dc0f7f72efa5423bad1b9786dc10d3ec4eaf"
+      "expected_document_digest": "sha256:e0e6813eae7426e8dc1a89b527c54c8ea17261465402d254969baa102a2d1a50"
     },
     {
       "name": "one_requirement_one_realization_and_a_runtime_only_one",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 0,
-        "document_digest": "sha256:45ad1e26e431613f7f7e3c6c5e55bd80654fa13db663ca99e4a4a089ee587684",
+        "document_digest": "sha256:ae95ff6cab0b177d4f8632543f09bf17c8af2cd138aec9b96378fa063fba2ae1",
         "versions": {
           "agent": 1,
           "requirements": 2,
@@ -270,16 +360,50 @@
             "status": "confirmed",
             "checker": "customer:43268c520acc23cb7aba68fa5fb619be75d0238fc6bcb2c9c47ea100da05ed1a"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:45ad1e26e431613f7f7e3c6c5e55bd80654fa13db663ca99e4a4a089ee587684"
+      "expected_document_digest": "sha256:ae95ff6cab0b177d4f8632543f09bf17c8af2cd138aec9b96378fa063fba2ae1"
     },
     {
       "name": "stale_realization_with_missing_parts",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 1,
-        "document_digest": "sha256:17b18442aa6e6c481832e0ca2436fa0a6f6c29d0f0a517d3cc3825f172511e4b",
+        "document_digest": "sha256:0154bcd415ac89a2906e7e992ecdaf62ffdf86a6756709804f2cddc43a6be084",
         "versions": {
           "agent": 1,
           "requirements": 1,
@@ -344,16 +468,50 @@
             "content_fp1": "fp1:cd8108183b5634db7478dd5ae8796a8d403d8cc0594e8033b59986cfe8fa2e56",
             "content_location": "hosted"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:17b18442aa6e6c481832e0ca2436fa0a6f6c29d0f0a517d3cc3825f172511e4b"
+      "expected_document_digest": "sha256:0154bcd415ac89a2906e7e992ecdaf62ffdf86a6756709804f2cddc43a6be084"
     },
     {
       "name": "realizations_without_text",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 2,
-        "document_digest": "sha256:d829a858fdd3eea4d3c865f25afebeb675b7ebf1d66a8db7049ed7f691e529d8",
+        "document_digest": "sha256:a42523c370742f99da552ffc5a20774c27a0b805d5cc167897bfc1b8e58711ea",
         "versions": {
           "agent": 2,
           "requirements": 2,
@@ -467,9 +625,43 @@
             "missing_part": [],
             "status": "confirmed"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
-      "expected_document_digest": "sha256:d829a858fdd3eea4d3c865f25afebeb675b7ebf1d66a8db7049ed7f691e529d8"
+      "expected_document_digest": "sha256:a42523c370742f99da552ffc5a20774c27a0b805d5cc167897bfc1b8e58711ea"
     }
   ],
   "negative_vectors": [
@@ -478,7 +670,7 @@
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 4,
-        "document_digest": "sha256:3deb66b4e50d9960e4f5f6d05ecc9c86676f165ddf8e594ccf5f3ff60ebcae4a",
+        "document_digest": "sha256:13f09d89f11b6a425b0be017c68675b0cf27569e2e8cefaa540f1f401b3f65a7",
         "versions": {
           "agent": 2,
           "requirements": 2,
@@ -576,17 +768,51 @@
             "status": "confirmed",
             "checker": "customer:43268c520acc23cb7aba68fa5fb619be75d0238fc6bcb2c9c47ea100da05ed1a"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
       "expected_outcome": "realization_binding_missing",
-      "expected_document_digest": "sha256:3deb66b4e50d9960e4f5f6d05ecc9c86676f165ddf8e594ccf5f3ff60ebcae4a"
+      "expected_document_digest": "sha256:13f09d89f11b6a425b0be017c68675b0cf27569e2e8cefaa540f1f401b3f65a7"
     },
     {
       "name": "requirement_with_two_realizations",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 4,
-        "document_digest": "sha256:ef2afc61ae1e43189332d5bab4be5ed4ad22db23f8b55336989db065abb1a272",
+        "document_digest": "sha256:af6974c5469bbf91d1f02abd80fcc95a8295119db4d836b9141229dd0c2ae1e2",
         "versions": {
           "agent": 2,
           "requirements": 2,
@@ -728,17 +954,51 @@
             "content_location": "hosted",
             "status": "confirmed"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
       "expected_outcome": "realization_binding_invalid",
-      "expected_document_digest": "sha256:ef2afc61ae1e43189332d5bab4be5ed4ad22db23f8b55336989db065abb1a272"
+      "expected_document_digest": "sha256:af6974c5469bbf91d1f02abd80fcc95a8295119db4d836b9141229dd0c2ae1e2"
     },
     {
       "name": "realization_with_wrong_requirement_revision",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 4,
-        "document_digest": "sha256:37189dbaa02941339b7ab288de54ad89c39eec285f5ecb021455e2a6314e96ff",
+        "document_digest": "sha256:90f15976ee8ea2aa8cd35ddf79e6a99f744893cf6263be547b6f1663b5365f42",
         "versions": {
           "agent": 2,
           "requirements": 2,
@@ -858,17 +1118,51 @@
             "content_location": "hosted",
             "status": "confirmed"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
       "expected_outcome": "realization_binding_invalid",
-      "expected_document_digest": "sha256:37189dbaa02941339b7ab288de54ad89c39eec285f5ecb021455e2a6314e96ff"
+      "expected_document_digest": "sha256:90f15976ee8ea2aa8cd35ddf79e6a99f744893cf6263be547b6f1663b5365f42"
     },
     {
       "name": "realization_for_runtime_only_requirement",
       "input": {
         "local_agent_uuid": "0123456789abcdef0123456789abcdef",
         "base_revision": 0,
-        "document_digest": "sha256:1d68a6e1f5c07d66051c840c47cf1500017c74ffbb289e93c94d9438f60cc335",
+        "document_digest": "sha256:dfa610095cb43c42d2598da61fa4f05f3b29a21eecac8b2a1767f171a7dc0510",
         "versions": {
           "agent": 1,
           "requirements": 2,
@@ -971,10 +1265,44 @@
             "content_location": "hosted",
             "status": "confirmed"
           }
-        ]
+        ],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
       "expected_outcome": "realization_binding_invalid",
-      "expected_document_digest": "sha256:1d68a6e1f5c07d66051c840c47cf1500017c74ffbb289e93c94d9438f60cc335"
+      "expected_document_digest": "sha256:dfa610095cb43c42d2598da61fa4f05f3b29a21eecac8b2a1767f171a7dc0510"
     },
     {
       "name": "float_base_revision",
@@ -991,7 +1319,41 @@
           "tuned_variables": 0
         },
         "requirements": [],
-        "realizations": []
+        "realizations": [],
+        "readiness": {
+          "confirmed": 2,
+          "realized": 1,
+          "percent": 50,
+          "gate_met": false,
+          "conditions": {
+            "requirements_realized": "not_met",
+            "test_set_sealed": "met",
+            "evaluator_checked": "unknown",
+            "baseline_measured": "not_met",
+            "requirements_supported": "not_met"
+          },
+          "pillars": {
+            "agent": "incomplete",
+            "evaluator": "unknown",
+            "evaluation_set": "ready"
+          },
+          "explanations": [
+            {
+              "code": "realization_stale",
+              "requirement_ref": "R1"
+            },
+            {
+              "code": "evidence_out_of_date",
+              "requirement_ref": null
+            }
+          ],
+          "explanations_truncated": false,
+          "baseline_counts": {
+            "passed": 3,
+            "failed": 1
+          },
+          "computed_by": "local_tool"
+        }
       },
       "expected_outcome": "digest_refused_float"
     }

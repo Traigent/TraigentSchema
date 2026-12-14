@@ -11,7 +11,8 @@
     "document_digest",
     "versions",
     "requirements",
-    "realizations"
+    "realizations",
+    "readiness"
   ],
   "properties": {
     "local_agent_uuid": {
@@ -43,6 +44,9 @@
       "items": {
         "$ref": "./realization_schema.json"
       }
+    },
+    "readiness": {
+      "$ref": "./specification_common_schema.json#/definitions/Readiness"
     }
   }
 }

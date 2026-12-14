@@ -14828,6 +14828,40 @@
       "reason": "The duplicate unscoped addresses of twelve operations are retired in favour of the single project-scoped address of each: evaluator create, get, update, execute and backfill, score create, observability ingest, trace comments, feedback, collaboration, score summary and the evaluation-dataset example candidate. The project-scoped operations keep the same request and response contracts; only the address changes, and the project id now appears in the path. No alias or redirect is kept: there are no external clients (owner ruling), and consumers regenerate from the project paths.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "specification/specification_get_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/readiness",
+          "role": "response",
+          "subject": "readiness",
+          "old": false,
+          "new": true,
+          "fingerprint": "d20166048dff5a63fe2354810ca3f2acd5afa734e63d0d4addf4172b0f9ab613"
+        }
+      ],
+      "reason": "The specification sync request and the specification get response now require a closed readiness block, computed by the local tool and stored as sent. The sync body gains a required member and the get response gains a required member of its data object. No compatibility path is kept: there are no external clients (owner ruling), and the producer and every consumer regenerate in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_sync_request_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "request",
+          "subject": "readiness",
+          "old": false,
+          "new": true,
+          "fingerprint": "808003c5737a96a88db9922b103911aace3e213016a4df2f9b388b6becdef8a6"
+        }
+      ],
+      "reason": "The specification sync request and the specification get response now require a closed readiness block, computed by the local tool and stored as sent. The sync body gains a required member and the get response gains a required member of its data object. No compatibility path is kept: there are no external clients (owner ruling), and the producer and every consumer regenerate in the same piece of work.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -1596,13 +1596,202 @@
         "x-asserted-against-backend": false
       }
     },
-    "/api/v1/traces/graphs/{graph_id}": {
+    "/api/v1/projects/{project_id}/harness/sessions": {
       "get": {
-        "operationId": "trace.get_graph",
-        "summary": "Get workflow graph",
+        "operationId": "harness.list_harness_sessions",
+        "summary": "List the project's harness sessions",
+        "description": "Paginated, newest first; optional status filter (any other status value is ignored). Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, default 1, maximum 1000000; an invalid value is a closed 400, never clamped.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size, default 20, maximum 100; an invalid or larger value is a closed 400, never clamped.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "final"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Graph retrieved successfully"
+            "description": "One page of harness sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "session_id",
+                              "project_id",
+                              "harness_name",
+                              "harness_version",
+                              "data_sharing_mode",
+                              "status",
+                              "ingest_source",
+                              "record",
+                              "created_at",
+                              "updated_at"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "session_id": {
+                                "type": "string"
+                              },
+                              "project_id": {
+                                "type": "string"
+                              },
+                              "harness_name": {
+                                "type": "string"
+                              },
+                              "harness_version": {
+                                "type": "string"
+                              },
+                              "data_sharing_mode": {
+                                "type": "string",
+                                "enum": [
+                                  "privacy",
+                                  "hybrid",
+                                  "transparent"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "open",
+                                  "final"
+                                ]
+                              },
+                              "ingest_source": {
+                                "type": "string",
+                                "enum": [
+                                  "otel",
+                                  "hooks",
+                                  "merged",
+                                  "backfill"
+                                ]
+                              },
+                              "record": {
+                                "type": "object",
+                                "description": "The stored metadata-only session record."
+                              },
+                              "created_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "pagination": {
+                          "$ref": "../pagination_schema.json"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or per_page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -1614,8 +1803,1671 @@
               }
             }
           }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/harness/sessions/{session_id}": {
+      "get": {
+        "operationId": "harness.get_harness_session",
+        "summary": "Get a harness session",
+        "description": "One session of the caller's project. Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "description": "Harness session id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The harness session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "session_id",
+                        "project_id",
+                        "harness_name",
+                        "harness_version",
+                        "data_sharing_mode",
+                        "status",
+                        "ingest_source",
+                        "record",
+                        "created_at",
+                        "updated_at"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "session_id": {
+                          "type": "string"
+                        },
+                        "project_id": {
+                          "type": "string"
+                        },
+                        "harness_name": {
+                          "type": "string"
+                        },
+                        "harness_version": {
+                          "type": "string"
+                        },
+                        "data_sharing_mode": {
+                          "type": "string",
+                          "enum": [
+                            "privacy",
+                            "hybrid",
+                            "transparent"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "final"
+                          ]
+                        },
+                        "ingest_source": {
+                          "type": "string",
+                          "enum": [
+                            "otel",
+                            "hooks",
+                            "merged",
+                            "backfill"
+                          ]
+                        },
+                        "record": {
+                          "type": "object",
+                          "description": "The stored metadata-only session record."
+                        },
+                        "created_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/harness/sessions/{session_id}/backfill": {
+      "post": {
+        "operationId": "harness.post_harness_session_backfill",
+        "summary": "Backfill a harness session",
+        "description": "Replaces the session with a metadata-only backfill record (harness_session_record.json). Created now answers 201, replacing an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "description": "Harness session id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../harness_session_record.json"
+              }
+            }
+          }
         },
-        "x-asserted-against-backend": false
+        "responses": {
+          "200": {
+            "description": "Backfill applied to an existing session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "session_id",
+                        "status"
+                      ],
+                      "properties": {
+                        "session_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "final"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Backfill created the session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "session_id",
+                        "status"
+                      ],
+                      "properties": {
+                        "session_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "final"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body (closed validation error), session id mismatch, or a content-bearing field rejected whole by the privacy guard; nothing is persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/harness/sessions/{session_id}/events": {
+      "post": {
+        "operationId": "harness.post_harness_session_event",
+        "summary": "Post a harness session event",
+        "description": "Applies one adapter hook event. Created now answers 201, an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "description": "Harness session id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "schema_version",
+                  "event",
+                  "occurred_at_utc",
+                  "data_sharing_mode"
+                ],
+                "properties": {
+                  "schema_version": {
+                    "const": 1
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "session_start",
+                      "session_end",
+                      "subagent_start",
+                      "subagent_stop",
+                      "post_tool_use_failure",
+                      "stop"
+                    ]
+                  },
+                  "session_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]{1,128}$",
+                    "description": "When present it must equal the session id in the URL."
+                  },
+                  "harness_name": {
+                    "type": "string",
+                    "enum": [
+                      "claude_code",
+                      "codex_cli",
+                      "cursor",
+                      "vscode_copilot"
+                    ]
+                  },
+                  "occurred_at_utc": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "clear",
+                      "logout",
+                      "exit",
+                      "prompt_input_exit",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "tool_name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._ -]{1,64}$"
+                  },
+                  "error_category": {
+                    "type": "string",
+                    "enum": [
+                      "timeout",
+                      "permission",
+                      "not_found",
+                      "execution",
+                      "other"
+                    ]
+                  },
+                  "repo_id_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "branch_category": {
+                    "type": "string",
+                    "enum": [
+                      "main",
+                      "develop",
+                      "feature",
+                      "fix",
+                      "release",
+                      "chore",
+                      "other"
+                    ]
+                  },
+                  "data_sharing_mode": {
+                    "type": "string",
+                    "enum": [
+                      "privacy",
+                      "hybrid",
+                      "transparent"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event applied to an existing session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "session_id",
+                        "status"
+                      ],
+                      "properties": {
+                        "session_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "final"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Event created the session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "session_id",
+                        "status"
+                      ],
+                      "properties": {
+                        "session_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "final"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body (closed validation error), session id mismatch, or a content-bearing field rejected whole by the privacy guard; nothing is persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/harness/telemetry/v1/logs": {
+      "post": {
+        "operationId": "harness.ingest_harness_logs",
+        "summary": "Ingest harness telemetry logs",
+        "description": "OTLP/HTTP JSON logs export; records are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OTLP/HTTP JSON logs export. Content-bearing batches are rejected whole.",
+                "required": [
+                  "resourceLogs"
+                ],
+                "properties": {
+                  "resourceLogs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logs ingested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "sessions",
+                        "accepted_points",
+                        "skipped_no_session",
+                        "skipped_invalid_session",
+                        "ignored_unknown",
+                        "deduplicated"
+                      ],
+                      "properties": {
+                        "sessions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "accepted_points": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "skipped_no_session": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "skipped_invalid_session": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ignored_unknown": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "deduplicated": {
+                          "type": "boolean",
+                          "description": "True when the identical batch was already applied; nothing was written."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, or resourceLogs is not a list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body (closed validation error), session id mismatch, or a content-bearing field rejected whole by the privacy guard; nothing is persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/harness/telemetry/v1/metrics": {
+      "post": {
+        "operationId": "harness.ingest_harness_metrics",
+        "summary": "Ingest harness telemetry metrics",
+        "description": "OTLP/HTTP JSON metrics export; datapoints are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OTLP/HTTP JSON metrics export. Content-bearing batches are rejected whole.",
+                "required": [
+                  "resourceMetrics"
+                ],
+                "properties": {
+                  "resourceMetrics": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Metrics ingested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "sessions",
+                        "accepted_points",
+                        "skipped_no_session",
+                        "skipped_invalid_session",
+                        "ignored_unknown",
+                        "deduplicated"
+                      ],
+                      "properties": {
+                        "sessions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "accepted_points": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "skipped_no_session": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "skipped_invalid_session": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ignored_unknown": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "deduplicated": {
+                          "type": "boolean",
+                          "description": "True when the identical batch was already applied; nothing was written."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, or resourceMetrics is not a list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body (closed validation error), session id mismatch, or a content-bearing field rejected whole by the privacy guard; nothing is persisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/search": {
+      "get": {
+        "operationId": "search.power_search",
+        "summary": "Search the project's resources",
+        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The server binds project_id from the URL.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search text. Blank or absent is a closed 400.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "resources",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated resource types to search; default all four. An unknown type is a closed 400.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(agents|experiments|benchmarks|measures)(,(agents|experiments|benchmarks|measures))*$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum results per resource type, default 20, maximum 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, default 1, maximum 1000000; an invalid value is a closed 400, never clamped.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "query",
+                        "results",
+                        "metadata"
+                      ],
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "results": {
+                          "type": "object",
+                          "description": "One entry per searched resource type.",
+                          "additionalProperties": false,
+                          "properties": {
+                            "agents": {
+                              "type": "object",
+                              "required": [
+                                "items",
+                                "total",
+                                "page",
+                                "per_page",
+                                "has_more"
+                              ],
+                              "properties": {
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object"
+                                  }
+                                },
+                                "total": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "per_page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "has_more": {
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "experiments": {
+                              "type": "object",
+                              "required": [
+                                "items",
+                                "total",
+                                "page",
+                                "per_page",
+                                "has_more"
+                              ],
+                              "properties": {
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object"
+                                  }
+                                },
+                                "total": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "per_page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "has_more": {
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "benchmarks": {
+                              "type": "object",
+                              "required": [
+                                "items",
+                                "total",
+                                "page",
+                                "per_page",
+                                "has_more"
+                              ],
+                              "properties": {
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object"
+                                  }
+                                },
+                                "total": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "per_page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "has_more": {
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "measures": {
+                              "type": "object",
+                              "required": [
+                                "items",
+                                "total",
+                                "page",
+                                "per_page",
+                                "has_more"
+                              ],
+                              "properties": {
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object"
+                                  }
+                                },
+                                "total": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "per_page": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "has_more": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "required": [
+                            "query",
+                            "resources_searched",
+                            "total_results",
+                            "results_per_resource",
+                            "search_time_ms",
+                            "page",
+                            "limit_per_resource",
+                            "has_more"
+                          ],
+                          "properties": {
+                            "query": {
+                              "type": "string"
+                            },
+                            "resources_searched": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "total_results": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "results_per_resource": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "search_time_ms": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "page": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "limit_per_resource": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "has_more": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Search text missing, unknown resource type, or invalid page or limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Project viewer role denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/traces/graphs/{graph_id}": {
+      "get": {
+        "operationId": "trace.get_graph",
+        "summary": "Get workflow graph",
+        "description": "One workflow graph of the project with its topology. Nodes, edges and loops are cut to 500, 1000 and 100 entries; each cut sets the matching *_truncated flag. Requires project viewer role. For an API key holding experiment grants, a graph of an experiment not granted is a 404.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "graph_id",
+            "in": "path",
+            "required": true,
+            "description": "Workflow graph id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "experiment_id",
+                        "nodes",
+                        "edges",
+                        "loops",
+                        "metadata",
+                        "sdk_version",
+                        "graph_hash",
+                        "created_at",
+                        "updated_at",
+                        "nodes_truncated",
+                        "edges_truncated",
+                        "loops_truncated"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "experiment_id": {
+                          "type": "string"
+                        },
+                        "nodes": {
+                          "type": "array",
+                          "maxItems": 500,
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "edges": {
+                          "type": "array",
+                          "maxItems": 1000,
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "loops": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "metadata": {},
+                        "sdk_version": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graph_hash": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "nodes_truncated": {
+                          "type": "boolean"
+                        },
+                        "edges_truncated": {
+                          "type": "boolean"
+                        },
+                        "loops_truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Project viewer role denied, or an API key without experiment grants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Graph not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The stored graph exceeds the maximum allowed size (error code GRAPH_TOO_LARGE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs": {
+      "get": {
+        "operationId": "trace.get_experiment_graphs",
+        "summary": "List an experiment's workflow graphs",
+        "description": "Paginated summaries (identifiers, hash and element counts; no nodes, edges or loops) of the workflow graphs of one experiment of the project. The path names the stored experiment id. Requires project viewer role and read access to the experiment. For an API key holding experiment grants, a graph of an experiment not granted is a 404.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "description": "The stored experiment id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, default 1, maximum 1000000; an invalid value is a closed 400, never clamped.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size, default 20, maximum 100; an invalid or larger value is a closed 400, never clamped.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The experiment's graphs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "experiment_id",
+                        "graph_count",
+                        "graphs",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "experiment_id": {
+                          "type": "string"
+                        },
+                        "graph_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "graphs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "experiment_id",
+                              "graph_hash",
+                              "sdk_version",
+                              "node_count",
+                              "edge_count",
+                              "loop_count",
+                              "created_at",
+                              "updated_at"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "experiment_id": {
+                                "type": "string"
+                              },
+                              "graph_hash": {
+                                "type": "string"
+                              },
+                              "sdk_version": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "node_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "edge_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "loop_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "created_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "pagination": {
+                          "$ref": "../pagination_schema.json"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or per_page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Project viewer role or experiment read access denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such experiment visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/experiment-context/resolve": {
@@ -2070,132 +3922,6 @@
           }
         },
         "x-max-response-bytes": 33554432
-      }
-    },
-    "/api/v1/projects/{project_id}/experiments/{experiment_ref}/graphs": {
-      "get": {
-        "operationId": "trace.get_experiment_graphs",
-        "summary": "List an experiment's workflow graphs",
-        "description": "Replaces GET /api/v1/traces/experiments/{experiment_id}/graphs. One cursor page, at most 100 graph summaries (hash, element counts and timestamps; no raw graph id, no nodes, edges or loops). New canonical-operation budgets that the backend window-1b cutover will enforce: per-graph element counts follow the backend stored-graph caps (500 nodes, 1000 edges, 100 loops) and the response is bounded by the schema's x-max-response-bytes. The historical experiment id is not returned.",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "experiment_ref",
-            "in": "path",
-            "required": true,
-            "description": "Server-minted experiment reference (experiment_ plus 32 lowercase hex). Not the historical experiment id; a malformed reference is a closed 400 before any lookup, and the reference never appears in an error body.",
-            "schema": {
-              "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentRef"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Page size, default 20, maximum 100; above 100 is rejected with a 400, never clamped.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "Opaque next_cursor of the previous page, bound to the caller, project, parent, operation, filters and sort.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page of graphs",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentGraphsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request (closed body; never echoes inputs).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadBadRequestError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadAuthenticationRequiredError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The project scope or credential does not permit this read.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadForbiddenError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such experiment visible to the caller (identical for missing and foreign).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadNotFoundError"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server failure (closed body, fixed generic message).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
-                }
-              }
-            }
-          }
-        },
-        "x-max-response-bytes": 8388608
       }
     },
     "/api/v1/experiments/bulk-update-status": {

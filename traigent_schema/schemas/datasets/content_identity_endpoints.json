@@ -92,84 +92,95 @@
         }
       }
     },
-    "/api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity": {
+    "/api/v1/projects/{project_id}/datasets/versions/by-root/{root}": {
       "get": {
-        "summary": "Get a hosted dataset version's server-computed content identity",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity. Removal is unscheduled.",
-        "description": "Read access to the dataset (project viewer) through the owner-scoped parent load. Returns the identity under the tenant's ACTIVE key (root, counts, members_ref and the per-example map), re-verified on every read; or status unavailable with a reason. The version object (DatasetVersionV1) is unchanged.",
-        "operationId": "getDatasetVersionContentIdentity",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {"name": "dataset_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}},
-          {"name": "version_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}
-        ],
-        "responses": {
-          "200": {
-            "description": "The version's content identity (status available) or why there is none (status unavailable). An integrity failure is status unavailable, reason stored_identity_mismatch, never a 5xx with a partial identity.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_version_content_identity_response_schema.json"}}}
-          },
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset read access or project viewer role denied.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "Dataset not found in the caller's owner scope, or the version is not a version of that dataset.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
-        }
-      }
-    },
-    "/api/v1/datasets/versions/by-root/{dataset_root}": {
-      "get": {
-        "summary": "Resolve a dataset_root to the caller's dataset versions",
-        "description": "Tenant from the canonical context; each match filtered through the owner-scoped parent dataset load.",
+        "summary": "Resolve a dataset_root to the project's dataset versions",
+        "description": "Project-scoped. The server binds project_id from the URL; each match is filtered through the owner-scoped parent dataset load and must belong to that project.",
         "operationId": "getDatasetVersionsByRoot",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
           {
-            "name": "dataset_root",
+            "name": "project_id",
             "in": "path",
             "required": true,
-            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>). The Backend's route variable is named root.",
-            "schema": {"$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"}
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "root",
+            "in": "path",
+            "required": true,
+            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>).",
+            "schema": {
+              "$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "The readable versions with that root, newest first.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_versions_by_root_response_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_versions_by_root_response_schema.json"
+                }
+              }
+            }
           },
-          "400": {"description": "Malformed dataset_root.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset read access or project viewer role denied, or no tenant context.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "No version the caller may read has that root (indistinguishable from an unknown root).", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/public-benchmark": {
-      "put": {
-        "summary": "Set or clear the dataset's public-benchmark opt-in",
-        "deprecated": true,
-        "x-deprecated": "Use PUT /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark. Removal is unscheduled.",
-        "description": "Requires dataset write access and project editor role, THEN tenant owner/admin (or platform admin) membership; API-key principals are refused even when the key's owner is a tenant admin. Refusals and changes are audited; a change is not applied if its audit write fails. The flag is also returned as public_benchmark on the dataset read; dataset_schema.json is closed and does not declare it yet, so adding it is a separate, acknowledged contract change.",
-        "operationId": "setDatasetPublicBenchmark",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {"name": "dataset_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {"application/json": {"schema": {"$ref": "./dataset_public_benchmark_request_schema.json"}}}
-        },
-        "responses": {
-          "200": {
-            "description": "The flag after the change.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_public_benchmark_response_schema.json"}}}
+          "400": {
+            "description": "Malformed root.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
-          "400": {"description": "public_benchmark missing or not a boolean.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset write access or project editor role denied, or the caller is not a tenant owner/admin (error_code FORBIDDEN), or the principal is an API key.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "Dataset not found in the caller's owner scope.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "500": {"description": "The change or its audit record could not be written; nothing was applied.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Dataset read access or project viewer role denied, or no tenant context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No version the caller may read in that project has that root (indistinguishable from an unknown root).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -177,7 +188,7 @@
       "get": {
         "operationId": "dataset_version.get_dataset_version_content_identity",
         "summary": "Get a hosted dataset version's server-computed content identity",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity. Same request, response and error bodies. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
+        "description": "Server-computed content identity of a hosted dataset version. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
@@ -268,7 +279,7 @@
       "put": {
         "operationId": "dataset_version.set_dataset_public_benchmark",
         "summary": "Set or clear the dataset's public-benchmark opt-in",
-        "description": "Project-scoped form of PUT /api/v1/datasets/{dataset_id}/public-benchmark. Same request, response and error bodies. Requires dataset write access and the project editor role, then tenant owner or admin membership; API-key principals are refused.",
+        "description": "Sets or clears the dataset's public-benchmark opt-in. Requires dataset write access and the project editor role, then tenant owner or admin membership; API-key principals are refused.",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [

@@ -4,8 +4,8 @@ Four Backend routes (M3; declared ahead of the Backend merge):
 
 * POST /api/v1/content-identity/purpose-keys -> bare PurposeKeyGrantV1, no-store;
 * GET  /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity;
-* GET  /api/v1/datasets/versions/by-root/{dataset_root};
-* PUT  /api/v1/datasets/{dataset_id}/public-benchmark (public-benchmark opt-in).
+* GET  /api/v1/projects/{project_id}/datasets/versions/by-root/{root};
+* PUT  /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark (public-benchmark opt-in).
 
 The valid bodies below mirror the Backend's own serializers
 (HostedDatasetIdentityView.to_wire / unavailable_wire, DatasetVersion.to_dict,
@@ -43,9 +43,9 @@ NEW_SCHEMA_FILES = [
 ]
 
 PURPOSE_KEYS = "/api/v1/content-identity/purpose-keys"
-IDENTITY = "/api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity"
-BY_ROOT = "/api/v1/datasets/versions/by-root/{dataset_root}"
-PUBLIC_BENCHMARK = "/api/v1/datasets/{dataset_id}/public-benchmark"
+IDENTITY = "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity"
+BY_ROOT = "/api/v1/projects/{project_id}/datasets/versions/by-root/{root}"
+PUBLIC_BENCHMARK = "/api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark"
 
 
 def _registry() -> Registry:
@@ -203,30 +203,22 @@ def test_catalog_declares_exactly_the_routes_ahead_of_the_backend() -> None:
         for path, methods in CATALOG["paths"].items()
         for method, op in methods.items()
     }
-    scoped = "/api/v1/projects/{project_id}/datasets/{dataset_id}"
-    scoped_identity = (scoped + "/versions/{version_id}/content-identity", "get")
-    scoped_benchmark = (scoped + "/public-benchmark", "put")
     assert set(operations) == {
         (PURPOSE_KEYS, "post"),
         (IDENTITY, "get"),
         (BY_ROOT, "get"),
         (PUBLIC_BENCHMARK, "put"),
-        scoped_identity,
-        scoped_benchmark,
     }
     for key, op in operations.items():
         assert op["x-asserted-against-backend"] is False, key
         assert op["operationId"], key
-    # Both forms resolve; the unscoped pair is deprecated and keeps its operationIds.
-    assert operations[scoped_identity]["operationId"] == "dataset_version.get_dataset_version_content_identity"
-    assert operations[scoped_benchmark]["operationId"] == "dataset_version.set_dataset_public_benchmark"
-    assert operations[(IDENTITY, "get")]["operationId"] == "getDatasetVersionContentIdentity"
-    assert operations[(PUBLIC_BENCHMARK, "put")]["operationId"] == "setDatasetPublicBenchmark"
-    assert operations[(IDENTITY, "get")]["deprecated"] is True
-    assert operations[(PUBLIC_BENCHMARK, "put")]["deprecated"] is True
-    # The tenant routes keep their contracts and are not deprecated.
-    assert "deprecated" not in operations[(PURPOSE_KEYS, "post")]
-    assert "deprecated" not in operations[(BY_ROOT, "get")]
+    assert operations[(IDENTITY, "get")]["operationId"] == "dataset_version.get_dataset_version_content_identity"
+    assert operations[(PUBLIC_BENCHMARK, "put")]["operationId"] == "dataset_version.set_dataset_public_benchmark"
+    assert operations[(BY_ROOT, "get")]["operationId"] == "getDatasetVersionsByRoot"
+    # No unscoped (root) declaration remains.
+    assert not [path for path in CATALOG["paths"] if path.startswith("/api/v1/datasets")]
+    for key in operations:
+        assert "deprecated" not in operations[key], key
 
 
 def test_every_catalog_ref_resolves() -> None:
@@ -255,7 +247,7 @@ def test_validator_binds_the_routes() -> None:
     assert validator._endpoint_schemas.get(f"PUT:{PUBLIC_BENCHMARK}") == (
         "dataset_public_benchmark_request_schema"
     )
-    url = "/api/v1/datasets/ds_1/public-benchmark"
+    url = "/api/v1/projects/p_1/datasets/ds_1/public-benchmark"
     assert validator.validate_request(url, "PUT", {"public_benchmark": True}) == []
     assert validator.validate_request(url, "PUT", {"public_benchmark": "yes"})
     assert validator.validate_request(url, "PUT", {})
@@ -499,7 +491,7 @@ def test_identity_is_enveloped() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 4. GET /api/v1/datasets/versions/by-root/{dataset_root}
+# 4. GET /api/v1/projects/{project_id}/datasets/versions/by-root/{root}
 # ---------------------------------------------------------------------------
 
 BY_ROOT_OK = _response_validator(BY_ROOT, "get", "200")
@@ -538,18 +530,18 @@ def test_by_root_rejections(data: dict[str, Any]) -> None:
 
 
 def test_by_root_path_parameter_is_a_multiset_root() -> None:
-    (param,) = CATALOG["paths"][BY_ROOT]["get"]["parameters"]
+    param = next(p for p in CATALOG["paths"][BY_ROOT]["get"]["parameters"] if p["name"] == "root")
     validator = Draft7Validator(
         {"$id": CATALOG_BASE, "allOf": [param["schema"]]}, registry=_REGISTRY
     )
     assert validator.is_valid(MULTISET.root)
     assert not validator.is_valid("not-a-root")
     assert not validator.is_valid(MULTISET.root + "\n")
-    assert set(CATALOG["paths"][BY_ROOT]["get"]["responses"]) == {"200", "400", "401", "403", "404"}
+    assert set(CATALOG["paths"][BY_ROOT]["get"]["responses"]) == {"200", "400", "401", "403", "404", "429"}
 
 
 # ---------------------------------------------------------------------------
-# 5. PUT /api/v1/datasets/{dataset_id}/public-benchmark
+# 5. PUT /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark
 # ---------------------------------------------------------------------------
 
 

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/agents/standalone_model_parameters_create_response_schema.json",
   "title": "Standalone Model Parameters Create Response",
-  "description": "201 body of POST /api/v1/model-parameters. BARE (not the success envelope): the handler returns `jsonify(response), 201` where `response` is built literally at src/routes/model_parameters_routes.py:298-317. `model_parameters_routes` is classified bare in success_envelope_schema.json#/x-wrap-map. Field names are camelCase at the top level and snake_case inside each item — that asymmetry is what the code emits, not a transcription error.",
+  "description": "201 body of POST /api/v1/projects/{project_id}/model-parameters. BARE (not the success envelope): the handler returns `jsonify(response), 201`. `model_parameters_routes` is classified bare in success_envelope_schema.json#/x-wrap-map. Field names are camelCase at the top level and snake_case inside each item — that asymmetry is what the code emits, not a transcription error.",
   "type": "object",
   "required": [
     "modelParametersId",

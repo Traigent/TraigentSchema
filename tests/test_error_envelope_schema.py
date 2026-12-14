@@ -360,10 +360,10 @@ def test_standalone_model_parameters_400_declares_both_live_shapes():
     """The envelope branch and the un-migrated bare {error} branch coexist on
     one status. Declaring only the envelope would let a conformance lane pass
     while two live branches violate it."""
-    op = _schema("agents/agents_endpoints.json")["paths"]["/api/v1/model-parameters"][
+    op = _schema("agents/agents_endpoints.json")["paths"]["/api/v1/projects/{project_id}/model-parameters"][
         "post"
     ]
-    assert set(op["responses"]) == {"201", "400", "404", "422", "500"}
+    assert set(op["responses"]) == {"201", "400", "401", "403", "404", "422", "429", "500"}
     variants = op["responses"]["400"]["content"]["application/json"]["schema"]["oneOf"]
     assert len(variants) == 2
     assert {"$ref": "../validation_error_schema.json"} in variants
@@ -392,7 +392,7 @@ def test_standalone_model_parameters_400_variants_are_mutually_exclusive():
     assert validator.validate_json(bare_body, "validation_error_schema"), (
         "the bare branch must not satisfy the envelope arm"
     )
-    op = _schema("agents/agents_endpoints.json")["paths"]["/api/v1/model-parameters"][
+    op = _schema("agents/agents_endpoints.json")["paths"]["/api/v1/projects/{project_id}/model-parameters"][
         "post"
     ]
     bare_arm = next(

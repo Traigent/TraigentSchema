@@ -14862,6 +14862,81 @@
       "reason": "The specification sync request and the specification get response now require a closed readiness block, computed by the local tool and stored as sent. The sync body gains a required member and the get response gains a required member of its data object. No compatibility path is kept: there are no external clients (owner ruling), and the producer and every consumer regenerate in the same piece of work.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/model-parameters/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f478612f6d7908cb99a461acdb2a8f30b843c0f2559eb7b7096deb8e1318fd56"
+        }
+      ],
+      "reason": "The standalone model-parameters create moves under /api/v1/projects/{project_id}/model-parameters; the unscoped declaration is removed with no alias (pre-release, no customers).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/content_identity_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/versions/by-root/{dataset_root}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f85aee69bf56afbf2add26c42637dc5c6aae5b6a78fe83fcca9ba0e522d167f8"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/public-benchmark/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9f35fd4b7fbe87ecf3822ff6b33075e45f10c78e4946c0c6cb961f1cbb64073a"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e9bc3b610989b563e0aa6512b21cb130c74a4b242a17093cc4545ea54bc7897e"
+        }
+      ],
+      "reason": "Dataset-version content identity, public-benchmark marking and dataset versions by root are declared only at their project-scoped addresses; the unscoped declarations are removed with no alias (pre-release, no customers).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_ref}/graphs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a62cce980ba33ae783ef2de017dc2914969cda1f20dc3c000baad9b42e2da6aa"
+        },
+        {
+          "pointer": "#/paths//api/v1/traces/graphs/{graph_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "98fd32bc8521a56064d56f0b12a10d182ba12f0b7e99699c848be2ba4472b0b1"
+        }
+      ],
+      "reason": "The workflow graph read moves under /api/v1/projects/{project_id}/traces/graphs/{graph_id}, and the experiment graphs list moves from the experiments path to /api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs; the old declarations are removed with no alias (pre-release, no customers).",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

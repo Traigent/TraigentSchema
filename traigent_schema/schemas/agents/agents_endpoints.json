@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Backend Agents Routes",
     "version": "1.0.0",
-    "description": "Backend routes for agent management (API refactor Phase 3). Agents are served only under /api/v1/projects/{project_id}/agents with opaque agent_ref paths and problem+json denials; GET /api/v1/agent-types lists the agent types. The retired /api/v1/agents/... and /api/v1beta/projects/{project_id}/agents mounts are no longer declared. The standalone POST /api/v1/model-parameters remains live and unchanged. The platform-admin agent statistics route is private and not declared here."
+    "description": "Backend routes for agent management (API refactor Phase 3). Agents are served only under /api/v1/projects/{project_id}/agents with opaque agent_ref paths and problem+json denials; GET /api/v1/agent-types lists the agent types. The retired /api/v1/agents/... and /api/v1beta/projects/{project_id}/agents mounts are no longer declared. The standalone model-parameters create is declared at POST /api/v1/projects/{project_id}/model-parameters. The platform-admin agent statistics route is private and not declared here."
   },
   "paths": {
     "/api/v1/agent-types": {
@@ -1467,12 +1467,24 @@
         }
       }
     },
-    "/api/v1/model-parameters": {
+    "/api/v1/projects/{project_id}/model-parameters": {
       "post": {
-        "summary": "Create model parameters (standalone, agent named in the body)",
-        "description": "The STANDALONE create route — TraigentBackend src/routes/model_parameters_routes.py:92 `create_model_parameters`, blueprint url_prefix `/model-parameters` registered under /api/v1 at src/routes/api_v1.py:121. It is NOT a synonym for POST /api/v1/agents/{agent_id}/model-parameters: it takes a camelCase `modelParameters` array, names the owning agent in the body, and does not reject an unresolvable `modelId`. Declared here because it was previously undeclared in this repo, which is why TraigentBackend#3352 could reshape its error body with no contract objecting.",
+        "summary": "Create model parameters (project-scoped, agent named in the body)",
+        "description": "Creates model parameter rows for an agent of the project. Takes a camelCase `modelParameters` array and names the owning agent in the body; it is not a synonym for POST /api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters, and it does not reject an unresolvable `modelId`. Requires project editor role. The server binds project_id from the URL and checks that the agent belongs to that project.",
         "operationId": "createModelParametersStandalone",
-        "x-wrap-status": "mixed — `model_parameters_routes` is classified bare in success_envelope_schema.json#/x-wrap-map and the 201 IS bare, but four of this operation's error branches emit the canonical error envelope via response_handler while two emit a bare {error} body. Per-branch shapes are declared on each response below; do not assume one shape for the operation.",
+        "x-wrap-status": "mixed — the 201 is bare, four of the error branches emit the canonical error envelope and two emit a bare {error} body. Per-branch shapes are declared on each response below; do not assume one shape for the operation.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1485,7 +1497,7 @@
         },
         "responses": {
           "201": {
-            "description": "Model parameters created. BARE body (not the success envelope) — src/routes/model_parameters_routes.py:298-317.",
+            "description": "Model parameters created. BARE body (not the success envelope).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1495,7 +1507,7 @@
             }
           },
           "400": {
-            "description": "Bad request — TWO DIFFERENT SHAPES, by branch. (a) Canonical field-attributed VALIDATION_ERROR envelope: a missing required entry field (since TraigentBackend#3352, src/routes/model_parameters_routes.py:128-141 replacing the previous hard-coded \"Missing required fields\" blob), a non-numeric/non-integral value (:134-139, :148-167 via `_model_parameter_validation_error_response`, src/routes/model_parameters_routes.py:42-49), or an out-of-bounds value (:189-196). (b) BARE `{error}` body, still un-migrated: `modelParameters` absent (:114-115) or not a non-empty array (:116-117). Both branches are declared because declaring only (a) would make a conformance lane pass while two live branches violate it.",
+            "description": "Bad request — TWO DIFFERENT SHAPES, by branch. (a) Canonical field-attributed VALIDATION_ERROR envelope: a missing required entry field, a non-numeric or non-integral value, or an out-of-bounds value. (b) BARE `{error}` body, not yet migrated: `modelParameters` absent or not a non-empty array. Both branches are declared because declaring only (a) would let a conformance lane pass while two live branches violate it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1506,7 +1518,7 @@
                     {
                       "type": "object",
                       "title": "Bare model-parameters request error",
-                      "description": "Pre-envelope shape retained by the payload-level guards at src/routes/model_parameters_routes.py:114-117. Not the canonical envelope: no `success`, no `message`, no `error_code`.",
+                      "description": "Pre-envelope shape kept by the payload-level guards. Not the canonical envelope: no `success`, no `message`, no `error_code`.",
                       "required": [
                         "error"
                       ],
@@ -1523,8 +1535,14 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/AgentsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentsForbidden"
+          },
           "404": {
-            "description": "The `agentId` names no agent the caller owns. Non-disclosing by design: an unknown id and another customer's id return the same body (src/routes/model_parameters_routes.py:250-258). Canonical error envelope with error_code NOT_FOUND; `details` happens to be field-attributed.",
+            "description": "The `agentId` names no agent the caller owns in the project. Non-disclosing by design: an unknown id and another customer's id return the same body. Canonical error envelope with error_code NOT_FOUND; `details` happens to be field-attributed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1534,7 +1552,7 @@
             }
           },
           "422": {
-            "description": "`agentId` absent or blank. ModelParameters carries no tenant/project column, so the agent association is its only possible ownership record and a row created without one is attributable to nobody — the handler refuses rather than mint it (src/routes/model_parameters_routes.py:240-248). Field-attributed VALIDATION_ERROR at 422, NOT the 400 the sibling validation branches above use — see validation_error_schema.json's note on the 400/422 split.",
+            "description": "`agentId` absent or blank. ModelParameters carries no tenant/project column, so the agent association is its only possible ownership record and a row created without one is attributable to nobody — the handler refuses rather than mint it. Field-attributed VALIDATION_ERROR at 422, NOT the 400 the sibling validation branches above use — see validation_error_schema.json's note on the 400/422 split.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1543,8 +1561,18 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
           "500": {
-            "description": "Unhandled failure; the transaction is rolled back. response_handler suppresses 5xx detail, so the body is the canonical envelope with a generic message and a sanitized error_code (src/routes/model_parameters_routes.py:319-331; src/utils/response_handler.py:124-131).",
+            "description": "Unhandled failure; the transaction is rolled back. The body is the canonical envelope with a generic message and a sanitized error_code.",
             "content": {
               "application/json": {
                 "schema": {

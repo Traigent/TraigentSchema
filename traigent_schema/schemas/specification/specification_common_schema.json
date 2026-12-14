@@ -893,6 +893,227 @@
       ],
       "x-content-class": "closed_enum",
       "description": "Verdicts are client attestations; the server stores them unverified. A later certificate issuance verifies them; until then every read reports unverified."
+    },
+    "Readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed",
+        "realized",
+        "percent",
+        "gate_met",
+        "conditions",
+        "pillars",
+        "explanations",
+        "explanations_truncated",
+        "baseline_counts",
+        "computed_by"
+      ],
+      "description": "Readiness of the Agent towards evaluation, computed by the local tool and stored as sent; the service does not recompute it. Closed: only counts, booleans, enums and opaque references; no wording. confirmed and realized are counts of confirmed Requirements and of those realized (realized <= confirmed is checked by the producer). percent is an integer 0..100 or null (null exactly when confirmed is 0 and 100 only when gate_met is true: the schema enforces that percent 100 requires gate_met true, the rest is checked by the producer). conditions is an object keyed by condition name with exactly the 5 keys requirements_realized, test_set_sealed, evaluator_checked, baseline_measured and requirements_supported, each required and each valued met, not_met or unknown; pillars is an object keyed by pillar name with exactly the 3 keys agent, evaluator and evaluation_set, each valued ready, incomplete or unknown. Keying by name makes a repeated, missing or free-form key impossible (all keys required, no other key allowed). explanations holds at most 64 items and explanations_truncated is true when more were dropped (the first 64 in Requirement order are kept). baseline_counts is the passed and failed counts of the baseline measurement, or null. The requirement references in this block are treated as customer content: the block is returned only to the owning tenant through specification.get and must not be used as input to hosted advisory services or emitted in telemetry or observability events.",
+      "properties": {
+        "confirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000,
+          "x-content-class": "number"
+        },
+        "realized": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000,
+          "x-content-class": "number"
+        },
+        "percent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100,
+          "x-content-class": "number",
+          "description": "Integer 0..100, or null when nothing is confirmed."
+        },
+        "gate_met": {
+          "type": "boolean",
+          "x-content-class": "closed_enum"
+        },
+        "conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requirements_realized",
+            "test_set_sealed",
+            "evaluator_checked",
+            "baseline_measured",
+            "requirements_supported"
+          ],
+          "properties": {
+            "requirements_realized": {
+              "enum": [
+                "met",
+                "not_met",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "test_set_sealed": {
+              "enum": [
+                "met",
+                "not_met",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "evaluator_checked": {
+              "enum": [
+                "met",
+                "not_met",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "baseline_measured": {
+              "enum": [
+                "met",
+                "not_met",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "requirements_supported": {
+              "enum": [
+                "met",
+                "not_met",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            }
+          }
+        },
+        "pillars": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent",
+            "evaluator",
+            "evaluation_set"
+          ],
+          "properties": {
+            "agent": {
+              "enum": [
+                "ready",
+                "incomplete",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "evaluator": {
+              "enum": [
+                "ready",
+                "incomplete",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            },
+            "evaluation_set": {
+              "enum": [
+                "ready",
+                "incomplete",
+                "unknown"
+              ],
+              "x-content-class": "closed_enum"
+            }
+          }
+        },
+        "explanations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "requirement_ref"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "realization_stale",
+                  "evidence_out_of_date"
+                ],
+                "x-content-class": "closed_enum"
+              },
+              "requirement_ref": {
+                "oneOf": [
+                  {
+                    "$ref": "./specification_common_schema.json#/definitions/RequirementRef"
+                  },
+                  {
+                    "type": "null",
+                    "x-content-class": "closed_enum"
+                  }
+                ],
+                "description": "Local reference of the Requirement the explanation is about, or null. The reference is treated as customer content: it is returned only to the owning tenant through specification.get and must not be used as input to hosted advisory services or emitted in telemetry or observability events."
+              }
+            }
+          }
+        },
+        "explanations_truncated": {
+          "type": "boolean",
+          "x-content-class": "closed_enum"
+        },
+        "baseline_counts": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "passed",
+                "failed"
+              ],
+              "properties": {
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000,
+                  "x-content-class": "number"
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000,
+                  "x-content-class": "number"
+                }
+              }
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ]
+        },
+        "computed_by": {
+          "const": "local_tool",
+          "x-content-class": "closed_enum"
+        }
+      },
+      "if": {
+        "properties": {
+          "percent": {
+            "const": 100
+          }
+        },
+        "required": [
+          "percent"
+        ]
+      },
+      "then": {
+        "properties": {
+          "gate_met": {
+            "const": true
+          }
+        }
+      }
     }
   }
 }

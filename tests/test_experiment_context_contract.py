@@ -1,6 +1,6 @@
 """Contract tests for the experiment deep-link context-resolution read route.
 
-Route: POST /api/v1/experiment-context/resolve, body {experiment_ref} (moved from GET /api/v1beta/experiments/{experiment_id}/context; operationId experiment_context.get_experiment_context)
+Route: POST /api/v1/experiment-context/resolve, body {experiment_id} (moved from GET /api/v1beta/experiments/{experiment_id}/context; operationId experiment_context.get_experiment_context)
 New schema: evaluation/experiment_context_schema.json
 Operation added to the existing execution/execution_endpoints.json module (already
 registered in mep_endpoints.json's x-endpoint-modules; no new endpoints module needed).
@@ -8,7 +8,7 @@ registered in mep_endpoints.json's x-endpoint-modules; no new endpoints module n
 Recovers SDK/Claude Code deep links (.../experiments/view/{id}) that open under the
 wrong tenant: the caller's own ACTIVE tenant memberships are probed, the experiment
 detail route's real visibility policy is reused per tenant, and the response is the
-resolved {experiment_ref, project_id, tenant_id} the frontend pins before retrying the
+resolved {project_id, tenant_id} the frontend pins before retrying the
 experiment fetch. Absent and inaccessible experiments return the exact same closed 404;
 API-key principals are rejected uniformly before any lookup; an exhausted membership
 probe is a retryable 503, never a false 404.
@@ -29,7 +29,6 @@ SCHEMAS = get_schemas_dir()
 SCHEMA_PATH = SCHEMAS / "evaluation" / "experiment_context_schema.json"
 ENDPOINTS_PATH = SCHEMAS / "execution" / "execution_endpoints.json"
 ROUTE = "/api/v1/experiment-context/resolve"
-REF = "experiment_" + "0123456789abcdef" * 2
 
 _load = load_json
 _REGISTRY = build_registry(SCHEMAS)
@@ -47,14 +46,12 @@ def _errors(ref: str, instance: Any) -> list[str]:
 
 def _response(
     *,
-    experiment_ref: str = REF,
     project_id: str = "proj_1",
     tenant_id: str = "tenant_1",
     tenant_name: str | None = None,
     project_name: str | None = None,
 ) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "experiment_ref": experiment_ref,
         "project_id": project_id,
         "tenant_id": tenant_id,
     }
@@ -95,7 +92,7 @@ def test_valid_response_with_optional_names() -> None:
     assert _errors(_ref("ExperimentContextResponse"), instance) == []
 
 
-@pytest.mark.parametrize("missing", ["experiment_ref", "project_id", "tenant_id"])
+@pytest.mark.parametrize("missing", ["project_id", "tenant_id"])
 def test_rejects_response_missing_a_required_field(missing: str) -> None:
     instance = _response()
     del instance[missing]
@@ -108,7 +105,7 @@ def test_rejects_extra_top_level_field() -> None:
     assert _errors(_ref("ExperimentContextResponse"), instance)
 
 
-@pytest.mark.parametrize("field", ["experiment_ref", "project_id", "tenant_id"])
+@pytest.mark.parametrize("field", ["project_id", "tenant_id"])
 def test_rejects_empty_string_identifiers(field: str) -> None:
     instance = _response()
     instance[field] = ""
@@ -271,19 +268,35 @@ def responses_400(op: dict[str, Any]) -> dict[str, Any]:
     return op["responses"]["400"]["content"]["application/json"]["schema"]
 
 
-def test_resolve_request_is_closed_and_requires_a_provenance_shaped_reference() -> None:
+def test_response_has_no_experiment_ref_or_id() -> None:
+    definition = _SCHEMA_DOC["definitions"]["ExperimentContextResponse"]
+    assert set(definition["required"]) == {"project_id", "tenant_id"}
+    assert set(definition["properties"]) == {"project_id", "tenant_id", "tenant_name", "project_name"}
+    assert _errors(_ref("ExperimentContextResponse"), {**_response(), "experiment_ref": "experiment_" + "a" * 32})
+
+
+def test_resolve_request_is_closed_and_takes_the_link_experiment_id() -> None:
     ref = _ref("ExperimentContextResolveRequest")
-    assert _errors(ref, {"experiment_ref": REF}) == []
+    definition = _SCHEMA_DOC["definitions"]["ExperimentContextResolveRequest"]
+    assert definition["required"] == ["experiment_id"]
+    assert definition["x-max-request-bytes"] == 512
+    assert _errors(ref, {"experiment_id": "exp_1"}) == []
+    assert _errors(ref, {"experiment_id": "experiment_" + "a" * 32}) == []
+    assert _errors(ref, {"experiment_id": "my experiment 1"}) == []  # spaces are allowed
+    assert _errors(ref, {"experiment_id": "x" * 100}) == []
+    assert _errors(ref, {"experiment_id": "abc DEFg"}) == []  # last char a normal letter
     assert _errors(ref, {})  # required
-    assert _errors(ref, {"experiment_ref": REF, "experiment_id": "exp_1"})  # closed
-    assert _errors(ref, {"experiment_id": "exp_1"})  # a legacy id is not a reference
-    for bad in ("experiment_" + "A" * 32, "experiment_" + "a" * 31, "experiment_" + "a" * 33, "exp_" + "a" * 32, "", 7):
-        assert _errors(ref, {"experiment_ref": bad}), bad
+    assert _errors(ref, {"experiment_id": "exp_1", "extra": 1})  # closed
+    assert _errors(ref, {"experiment_ref": "experiment_" + "a" * 32})  # former member is gone
+    assert _errors(ref, {"experiment_id": "exp_1", "experiment_ref": "experiment_" + "a" * 32})
+    bad = ["", "x" * 101, 7, None, ["exp_1"], "a/b", "/", "a\x00b", "a\nb", "a\tb", "a\x1fb", "a\x7fb", "a\n", "a\r", "a\t", "a\x00", "a/", "\na"]
+    for value in bad:
+        assert _errors(ref, {"experiment_id": value}), repr(value)
 
 
 def test_bad_request_is_one_fixed_body_that_never_echoes_inputs() -> None:
     ref = _ref("ExperimentContextBadRequestError")
     body = {"success": False, "message": "Request is invalid.", "error": "Bad request", "error_code": "INVALID_REQUEST"}
     assert _errors(ref, body) == []
-    assert _errors(ref, {**body, "details": {"experiment_ref": REF}})  # no echo channel
-    assert _errors(ref, {**body, "message": f"Unknown experiment {REF}"})
+    assert _errors(ref, {**body, "details": {"experiment_id": "exp_1"}})  # no echo channel
+    assert _errors(ref, {**body, "message": "Unknown experiment exp_1"})

@@ -177,14 +177,14 @@ def test_example_set_list_is_summary_only_and_rows_stay_on_the_paged_surface():
 
 
 # --------------------------------------------------------------------------- #
-# Standalone POST /api/v1/model-parameters (unblocks TraigentBackend#3352)
+# Project-scoped POST /api/v1/projects/{project_id}/model-parameters
 # --------------------------------------------------------------------------- #
 
 def test_standalone_model_parameters_route_binds_its_own_request_schema():
     """It is not a synonym for the agent-scoped route: camelCase array body,
     agent named in the body, and a DIFFERENT request contract."""
     v = SchemaValidator(contract="backend")
-    assert v._endpoint_schemas["POST:/api/v1/model-parameters"] == (
+    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/model-parameters"] == (
         "standalone_model_parameters_create_request_schema"
     )
     assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"] == (
@@ -194,16 +194,16 @@ def test_standalone_model_parameters_route_binds_its_own_request_schema():
         "agentId": "a1",
         "modelParameters": [{"temperature": 0.7, "maxTokens": 1000, "topP": 0.9}],
     }
-    assert v.validate_request("/api/v1/model-parameters", "POST", body) == []
+    assert v.validate_request("/api/v1/projects/p1/model-parameters", "POST", body) == []
     # agentId is what the handler refuses to mint an ownerless row without
     assert v.validate_request(
-        "/api/v1/model-parameters",
+        "/api/v1/projects/p1/model-parameters",
         "POST",
         {"modelParameters": [{"temperature": 0.7, "maxTokens": 1000, "topP": 0.9}]},
     )
     # an empty array is the bare-400 branch, and the contract rejects it too
     assert v.validate_request(
-        "/api/v1/model-parameters", "POST", {"agentId": "a1", "modelParameters": []}
+        "/api/v1/projects/p1/model-parameters", "POST", {"agentId": "a1", "modelParameters": []}
     )
 
 
@@ -234,6 +234,7 @@ _SCOPED_OPS = [
         "dataset_version.get_dataset_version_content_identity",
     ),
     ("put", "/{dataset_id}/public-benchmark", "dataset_version.set_dataset_public_benchmark"),
+    ("get", "/versions/by-root/{root}", "getDatasetVersionsByRoot"),
     ("post", "/{dataset_id}/archive", "dataset.archive_dataset"),
     ("post", "/{dataset_id}/unarchive", "dataset.unarchive_dataset"),
     (
@@ -250,9 +251,16 @@ _SCOPED_OPS = [
         "dataset_version.get_dataset_version_snapshot",
     ),
 ]
+_CONTENT_IDENTITY_SUFFIXES = {
+    "/{dataset_id}/versions/{version_id}/content-identity",
+    "/{dataset_id}/public-benchmark",
+    "/versions/by-root/{root}",
+}
 # Declared at the project-scoped address only: the backend serves them at the unscoped address
 # today and the unscoped address was never declared here.
-_PROJECT_ONLY_OPS = [row for row in _SCOPED_OPS[-7:]]
+_PROJECT_ONLY_OPS = [
+    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-7:]
+]
 _PARAM_NAMES = {
     "/{dataset_id}/archive": ["project_id", "dataset_id"],
     "/{dataset_id}/unarchive": ["project_id", "dataset_id"],
@@ -260,13 +268,11 @@ _PARAM_NAMES = {
     "/{dataset_id}/versions": ["project_id", "dataset_id"],
     "/{dataset_id}/versions/{version_id}": ["project_id", "dataset_id", "version_id"],
     "/{dataset_id}/versions/{version_id}/snapshot": ["project_id", "dataset_id", "version_id"],
-}
-_CONTENT_IDENTITY_SUFFIXES = {
-    "/{dataset_id}/versions/{version_id}/content-identity",
-    "/{dataset_id}/public-benchmark",
+    "/{dataset_id}/versions/{version_id}/content-identity": ["project_id", "dataset_id", "version_id"],
+    "/{dataset_id}/public-benchmark": ["project_id", "dataset_id"],
+    "/versions/by-root/{root}": ["project_id", "root"],
 }
 _UNSCOPED_STAYS = [
-    "/api/v1/datasets/versions/by-root/{dataset_root}",
     "/api/v1/content-identity/purpose-keys",
     "/api/v1/example-sets",
     "/api/v1/example-sets/{set_id}/examples",
@@ -279,35 +285,10 @@ def _scoped_paths(suffix):
 
 
 # Every deprecated root dataset operation was removed from the catalogue; its project-scoped twin
-# is the only declaration. The two content-identity operations keep their deprecated root entry.
-_MIRRORED_OPS = [r for r in _SCOPED_OPS if r[1] in _CONTENT_IDENTITY_SUFFIXES]
+# is the only declaration. The content-identity, public-benchmark and by-root operations are declared only at the project address.
 _ROOT_REMOVED_OPS = [
     r for r in _SCOPED_OPS if r[1] not in _CONTENT_IDENTITY_SUFFIXES and r not in _PROJECT_ONLY_OPS
 ]
-
-
-@pytest.mark.parametrize("method,suffix,op_id", _MIRRORED_OPS)
-def test_scoped_dataset_operation_mirrors_the_unscoped_one(method, suffix, op_id):
-    import re
-
-    paths = _scoped_paths(suffix)
-    old = paths["/api/v1/datasets" + suffix][method]
-    new = paths[_SCOPED + suffix][method]
-    assert new["operationId"] == op_id
-    assert new["x-asserted-against-backend"] is False
-    assert "deprecated" not in new
-    assert old["deprecated"] is True
-    assert old["x-deprecated"] == f"Use {method.upper()} {_SCOPED}{suffix}. Removal is unscheduled."
-    assert old["x-deprecated"].endswith("Removal is unscheduled.")
-    assert new.get("requestBody") == old.get("requestBody")
-    assert [p["name"] for p in new["parameters"]] == re.findall(r"\{(\w+)\}", _SCOPED + suffix)
-    assert all(p["in"] == "path" and p["required"] for p in new["parameters"])
-    project = new["parameters"][0]
-    assert project["schema"] == {"type": "string", "minLength": 1, "maxLength": 128}
-    assert set(new["responses"]) >= set(old["responses"])
-    for status, resp in old["responses"].items():
-        if status != "429":
-            assert new["responses"][status] == resp
 
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
@@ -327,7 +308,7 @@ def test_root_dataset_operations_are_removed_and_project_twins_asserted():
 def test_project_only_dataset_operations_are_declared_with_backend_param_names(
     method, suffix, op_id
 ):
-    paths = _load("datasets_endpoints.json")["paths"]
+    paths = _scoped_paths(suffix)
     op = paths[_SCOPED + suffix][method]
     assert op["operationId"] == op_id
     assert op["x-asserted-against-backend"] is False
@@ -356,7 +337,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 23
+    assert len(actual) == 24
 
 
 def test_deferred_dataset_operations_are_all_absent():

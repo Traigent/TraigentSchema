@@ -21,40 +21,89 @@
             "headers": {
               "Cache-Control": {
                 "description": "Always no-store (the Backend sends 'no-store, max-age=0').",
-                "schema": {"type": "string", "pattern": "(^|,\\s*)no-store(\\s*,|(?![\\s\\S]))"}
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,\\s*)no-store(\\s*,|(?![\\s\\S]))"
+                }
               },
               "Pragma": {
                 "description": "Always no-cache.",
-                "schema": {"type": "string", "const": "no-cache"}
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
               }
             },
             "content": {
               "application/json": {
-                "schema": {"$ref": "./purpose_key_grant_v1_schema.json"}
+                "schema": {
+                  "$ref": "./purpose_key_grant_v1_schema.json"
+                }
               }
             }
           },
           "401": {
             "description": "Unauthenticated.",
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "403": {
             "description": "Missing experiment.write (the auth stack's envelope), or no tenant context: the standard error envelope with error = error_code = tenant_context_required, sent with Cache-Control: no-store.",
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "404": {
             "description": "An API key stated a foreign tenant frame (X-Tenant-Id differs from the key's tenant): the route is hidden, not refused.",
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Route rate limit exceeded (error_code RATE_LIMIT_EXCEEDED, details.scope content_identity_purpose_keys).",
             "headers": {
-              "Retry-After": {"description": "Seconds until a retry may succeed.", "schema": {"type": "string"}},
-              "X-RateLimit-Limit": {"schema": {"type": "string"}},
-              "X-RateLimit-Remaining": {"schema": {"type": "string"}},
-              "X-RateLimit-Reset": {"schema": {"type": "string"}}
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
             },
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "503": {
             "description": "Keys unavailable: custody not configured, a stored master that fails a custody check, or the grant's audit record could not be written. The standard error envelope with error = error_code = content_identity_keys_unavailable, sent with Cache-Control: no-store; SDKs degrade to key_status unavailable. The internal custody reason is logged and never sent: no other code and no details object is allowed. A rate limiter that cannot evaluate answers the masked 5xx envelope (error Internal server error, error_code RATE_LIMIT_UNAVAILABLE).",
@@ -62,25 +111,47 @@
               "application/json": {
                 "schema": {
                   "allOf": [
-                    {"$ref": "../error_envelope_schema.json"},
-                    {"not": {"required": ["details"]}},
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "details"
+                        ]
+                      }
+                    },
                     {
                       "oneOf": [
                         {
                           "title": "Content identity keys unavailable",
                           "properties": {
-                            "error": {"const": "content_identity_keys_unavailable"},
-                            "error_code": {"const": "content_identity_keys_unavailable"}
+                            "error": {
+                              "const": "content_identity_keys_unavailable"
+                            },
+                            "error_code": {
+                              "const": "content_identity_keys_unavailable"
+                            }
                           },
-                          "required": ["error", "error_code"]
+                          "required": [
+                            "error",
+                            "error_code"
+                          ]
                         },
                         {
                           "title": "Rate limiter unavailable (masked 5xx)",
                           "properties": {
-                            "error": {"const": "Internal server error"},
-                            "error_code": {"const": "RATE_LIMIT_UNAVAILABLE"}
+                            "error": {
+                              "const": "Internal server error"
+                            },
+                            "error_code": {
+                              "const": "RATE_LIMIT_UNAVAILABLE"
+                            }
                           },
-                          "required": ["error", "error_code"]
+                          "required": [
+                            "error",
+                            "error_code"
+                          ]
                         }
                       ]
                     }
@@ -92,84 +163,100 @@
         }
       }
     },
-    "/api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity": {
+    "/api/v1/projects/{project_id}/datasets/versions/by-root/{root}": {
       "get": {
-        "summary": "Get a hosted dataset version's server-computed content identity",
-        "deprecated": true,
-        "x-deprecated": "Use GET /api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity. Removal is unscheduled.",
-        "description": "Read access to the dataset (project viewer) through the owner-scoped parent load. Returns the identity under the tenant's ACTIVE key (root, counts, members_ref and the per-example map), re-verified on every read; or status unavailable with a reason. The version object (DatasetVersionV1) is unchanged.",
-        "operationId": "getDatasetVersionContentIdentity",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {"name": "dataset_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}},
-          {"name": "version_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}
-        ],
-        "responses": {
-          "200": {
-            "description": "The version's content identity (status available) or why there is none (status unavailable). An integrity failure is status unavailable, reason stored_identity_mismatch, never a 5xx with a partial identity.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_version_content_identity_response_schema.json"}}}
-          },
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset read access or project viewer role denied.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "Dataset not found in the caller's owner scope, or the version is not a version of that dataset.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
-        }
-      }
-    },
-    "/api/v1/datasets/versions/by-root/{dataset_root}": {
-      "get": {
-        "summary": "Resolve a dataset_root to the caller's dataset versions",
-        "description": "Tenant from the canonical context; each match filtered through the owner-scoped parent dataset load.",
+        "summary": "Resolve a dataset_root to the project's dataset versions",
+        "description": "Project-scoped. The server binds project_id from the URL; each match is filtered through the owner-scoped parent dataset load and must belong to that project.",
         "operationId": "getDatasetVersionsByRoot",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
           {
-            "name": "dataset_root",
+            "name": "project_id",
             "in": "path",
             "required": true,
-            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>). The Backend's route variable is named root.",
-            "schema": {"$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"}
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "root",
+            "in": "path",
+            "required": true,
+            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>).",
+            "schema": {
+              "$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "The readable versions with that root, newest first.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_versions_by_root_response_schema.json"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_versions_by_root_response_schema.json"
+                }
+              }
+            }
           },
-          "400": {"description": "Malformed dataset_root.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset read access or project viewer role denied, or no tenant context.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "No version the caller may read has that root (indistinguishable from an unknown root).", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/public-benchmark": {
-      "put": {
-        "summary": "Set or clear the dataset's public-benchmark opt-in",
-        "deprecated": true,
-        "x-deprecated": "Use PUT /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark. Removal is unscheduled.",
-        "description": "Requires dataset write access and project editor role, THEN tenant owner/admin (or platform admin) membership; API-key principals are refused even when the key's owner is a tenant admin. Refusals and changes are audited; a change is not applied if its audit write fails. The flag is also returned as public_benchmark on the dataset read; dataset_schema.json is closed and does not declare it yet, so adding it is a separate, acknowledged contract change.",
-        "operationId": "setDatasetPublicBenchmark",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {"name": "dataset_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {"application/json": {"schema": {"$ref": "./dataset_public_benchmark_request_schema.json"}}}
-        },
-        "responses": {
-          "200": {
-            "description": "The flag after the change.",
-            "content": {"application/json": {"schema": {"$ref": "./dataset_public_benchmark_response_schema.json"}}}
+          "400": {
+            "description": "Malformed root.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
-          "400": {"description": "public_benchmark missing or not a boolean.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "401": {"description": "Unauthenticated.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "403": {"description": "Dataset write access or project editor role denied, or the caller is not a tenant owner/admin (error_code FORBIDDEN), or the principal is an API key.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "404": {"description": "Dataset not found in the caller's owner scope.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
-          "500": {"description": "The change or its audit record could not be written; nothing was applied.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}}
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks read access to datasets (for example an API key without a dataset read grant), or the request has no tenant context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: no version the caller may read in the path project has that root (indistinguishable from an unknown root) (error envelope, application/json).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -177,7 +264,7 @@
       "get": {
         "operationId": "dataset_version.get_dataset_version_content_identity",
         "summary": "Get a hosted dataset version's server-computed content identity",
-        "description": "Project-scoped form of GET /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity. Same request, response and error bodies. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
+        "description": "Server-computed content identity of a hosted dataset version. The server binds project_id from the URL. The dataset must belong to that project for every caller, tenant owners, tenant admins and platform admins included; a dataset of another project of the tenant is the same not-found as a missing one.",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
@@ -232,7 +319,7 @@
             }
           },
           "403": {
-            "description": "Dataset read access or project viewer role denied.",
+            "description": "The credential lacks read access to datasets (for example an API key without a dataset read grant).",
             "content": {
               "application/json": {
                 "schema": {
@@ -242,8 +329,13 @@
             }
           },
           "404": {
-            "description": "Dataset not found in the caller's owner scope, or the version is not a version of that dataset.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset is not found in the path project, or the version is not a version of that dataset (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -268,7 +360,7 @@
       "put": {
         "operationId": "dataset_version.set_dataset_public_benchmark",
         "summary": "Set or clear the dataset's public-benchmark opt-in",
-        "description": "Project-scoped form of PUT /api/v1/datasets/{dataset_id}/public-benchmark. Same request, response and error bodies. Requires dataset write access and the project editor role, then tenant owner or admin membership; API-key principals are refused.",
+        "description": "Sets or clears the dataset's public-benchmark opt-in. Requires dataset write access and the project editor role, then tenant owner or admin membership; API-key principals are refused.",
         "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
@@ -334,7 +426,7 @@
             }
           },
           "403": {
-            "description": "Dataset write access or project editor role denied, or the caller is not a tenant owner/admin (error_code FORBIDDEN), or the principal is an API key.",
+            "description": "Refused after the project decision: a service token is refused (error code PROJECT_FORBIDDEN), the credential lacks write access to datasets, the caller is not a tenant owner or admin (error_code FORBIDDEN), the principal is an API key, or dataset authoring is not available to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -344,8 +436,13 @@
             }
           },
           "404": {
-            "description": "Dataset not found in the caller's owner scope.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset is not found in the path project (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"

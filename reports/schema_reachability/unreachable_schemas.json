@@ -9,8 +9,8 @@
   "totals": {
     "reachableByRule": {
       "allowlist": 0,
-      "consumerReference": 33,
-      "refOrEndpointGraph": 625
+      "consumerReference": 31,
+      "refOrEndpointGraph": 627
     },
     "reachableCount": 658,
     "schemaFileCount": 720,

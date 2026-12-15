@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The 21 analytics operations are declared once, with backend ids.
+"""The 16 analytics operations are declared once, with backend ids.
 
 The API serves one set of handlers under three mounts
 (`analytics`, `legacy_analytics`, `project_analytics`). Eleven operations exist; the six
@@ -71,8 +71,11 @@ MOVED_PROJECT_ANALYTICS_V1 = {
 
 
 def _declared(family: str, suffix: str) -> bool:
-    """The six project-scoped reads exist only on the `analytics` family."""
-    return family == "analytics" or suffix not in MOVED_TO_PROJECT_PATH
+    """The six project-scoped reads exist only on the `analytics` family; the five root
+    addresses of the other operations are retired (they live at the project address)."""
+    if family == "analytics":
+        return suffix in MOVED_TO_PROJECT_PATH
+    return suffix not in MOVED_TO_PROJECT_PATH
 
 
 def _path(family: str, suffix: str) -> str:
@@ -147,6 +150,8 @@ CATALOG = _load("analytics/analytics_endpoints.json")
 
 
 def _operation(family: str, suffix: str) -> dict:
+    if family == "analytics" and suffix not in MOVED_TO_PROJECT_PATH:
+        family = "project_analytics"  # the root address of these five is retired
     return CATALOG["paths"][_path(family, suffix)]["get"]
 
 
@@ -162,7 +167,7 @@ def _validator(stem: str) -> Draft7Validator:
 # ---- the exact 21 triples -------------------------------------------------------------
 
 
-def test_exactly_the_21_method_path_operation_id_triples_are_declared():
+def test_exactly_the_16_method_path_operation_id_triples_are_declared():
     found = sorted(
         (method, path, op["operationId"])
         for path, item in CATALOG["paths"].items()
@@ -176,9 +181,9 @@ def test_exactly_the_21_method_path_operation_id_triples_are_declared():
         for suffix in SUFFIXES
         if not _declared(family, suffix)
     }
-    assert len(retired) == 12
+    assert len(retired) == 17
     assert not [t for t in found if tuple(t[2].split(".", 1)) in retired]
-    assert len(EXPECTED) == 21
+    assert len(EXPECTED) == 16
     assert found == EXPECTED
 
 
@@ -198,7 +203,7 @@ def test_operation_ids_are_unique_across_the_whole_backend_catalog():
     assert "getOptimizationOverviewDashboard" not in ids
 
 
-def test_all_21_are_reachable_through_the_backend_master_catalog():
+def test_all_16_are_reachable_through_the_backend_master_catalog():
     validator = SchemaValidator(contract="backend")
     for method, path, _ in EXPECTED:
         assert f"{method.upper()}:{path}" in validator._known_endpoints, path
@@ -235,13 +240,16 @@ def test_path_and_query_parameters_match_the_backend_query_models(family, suffix
 
 def test_run_volume_bucket_and_export_query_declarations():
     trend = {
-        p["name"]: p for p in _operation("analytics", "get_project_run_volume_trend")["parameters"]
+        p["name"]: p
+        for p in _operation("analytics", "get_project_run_volume_trend")["parameters"]
+        if p["in"] == "query"
     }
     assert trend["bucket"]["schema"]["enum"] == ["hour", "day", "week", "month"]
     assert trend["experiment_id"]["schema"]["minLength"] == 1
     export = {
         p["name"]: p
         for p in _operation("analytics", "export_project_fine_tuning_manifest")["parameters"]
+        if p["in"] == "query"
     }
     assert set(export) == {"experiment_id", "experiment_run_id", "limit", "include_content"}
     assert export["include_content"]["schema"] == {"type": "boolean", "default": False}
@@ -681,15 +689,20 @@ def test_planned_project_catalog_references_the_canonical_path_items():
 def test_run_scoring_and_other_declarations_are_preserved():
     paths = CATALOG["paths"]
     for path in (
-        "/api/v1/analytics/runs/{run_id}/decision-payload",
-        "/api/v1/analytics/runs/{run_id}/report",
         "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/director-evidence",
         "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/compute",
         "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
     ):
         assert path in paths
-    # the two run operations are not part of the 21 on the other mounts
+    for retired in (
+        "/api/v1/analytics/runs/{run_id}/decision-payload",
+        "/api/v1/analytics/runs/{run_id}/report",
+        "/api/v1/analytics/trends/run-volume",
+        "/api/v1/analytics/export-jobs/{job_id}",
+    ):
+        assert retired not in paths
+    # the two run operations are not part of the 16 on the other mounts
     for family in ("legacy_analytics", "project_analytics"):
         for url in ("/runs/{run_id}/decision-payload", "/runs/{run_id}/report"):
             assert FAMILIES[family] + url not in paths

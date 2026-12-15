@@ -10,11 +10,11 @@
     "reachableByRule": {
       "allowlist": 0,
       "consumerReference": 31,
-      "refOrEndpointGraph": 627
+      "refOrEndpointGraph": 625
     },
-    "reachableCount": 658,
+    "reachableCount": 656,
     "schemaFileCount": 720,
-    "unreachableCount": 62
+    "unreachableCount": 64
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -26,7 +26,9 @@
     "agent_lifecycle_record/agent_lifecycle_record_response_schema.json",
     "agent_lifecycle_record/agent_lifecycle_run_plan_issue_request_schema.json",
     "agent_lifecycle_record/agent_lifecycle_run_plan_issue_response_schema.json",
+    "analytics/decision_payload_response_schema.json",
     "analytics/next_steps_stored_response_schema.json",
+    "analytics/run_report_response_schema.json",
     "auth/rbac_privilege_vocabulary_schema.json",
     "billing/usage_period_unavailable_error_schema.json",
     "certification/agent_quality_v1_schema.json",

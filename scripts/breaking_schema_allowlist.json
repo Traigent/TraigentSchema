@@ -15060,6 +15060,23 @@
       "reason": "Seven duplicate root analytics operations are retired with no alias (pre-release, no customers): run volume trend, measure distribution, fine-tuning manifest export, export jobs list and get, and the run decision payload and run report reads. Each is declared at its project address (the analytics operations under /api/v1/projects/{project_id}/analytics/..., the run decision payload and report under /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/...). The remaining root summary, pricing catalog and dashboard addresses were already absent from the contract.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/experiment-context/resolve/post/requestBody/content/application/json/schema/properties/experiment_ref",
+          "role": "request",
+          "subject": "experiment_ref",
+          "old": true,
+          "new": false,
+          "fingerprint": "e75cdccb42e18b07331b3c8a8f84ecc284508b1fe84d8d26199393945aa33fd4"
+        }
+      ],
+      "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -1536,7 +1536,19 @@
             }
           },
           "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
+            "description": "Unauthenticated: the security middleware answers before the project decision with the error envelope (application/json, error_code AUTHENTICATION_REQUIRED); a guard-shaped denial is application/problem+json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "403": {
             "description": "Refused after the project decision: a service token is refused (error code PROJECT_FORBIDDEN), the credential lacks the experiment.write permission, or agent authoring is not available to the account.",

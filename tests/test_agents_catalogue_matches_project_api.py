@@ -86,6 +86,10 @@ def test_guard_denials_are_problem_documents(op_id: str) -> None:
                 # the ordinary error envelope, not a problem document.
                 assert LEGACY in _media(op_id, status) and PROBLEM not in _media(op_id, status)
                 continue
+            if (op_id, status) == ("createModelParametersStandalone", "401"):
+                # The security middleware answers before the project guard: the error envelope.
+                assert LEGACY in _media(op_id, status) and PROBLEM in _media(op_id, status)
+                continue
             assert PROBLEM in _media(op_id, status), (op_id, status)
     if op_id.startswith("agent."):
         assert PROBLEM in _media(op_id, "404"), op_id

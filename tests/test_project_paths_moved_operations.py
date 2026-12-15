@@ -143,3 +143,12 @@ def test_hook_event_optional_fields_accept_null():
     props = op["requestBody"]["content"]["application/json"]["schema"]["properties"]
     for name in ("session_id", "harness_name", "reason", "tool_name", "error_category", "repo_id_hash", "branch_category"):
         assert "null" in props[name]["type"], name
+
+
+@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+def test_middleware_401_and_404_declare_the_application_json_envelope(name, method, path):
+    """The security middleware answers before the project guard, with the error envelope."""
+    responses = _paths(name)[path][method]["responses"]
+    for status in ("401", "404"):
+        schema = responses[status]["content"]["application/json"]["schema"]
+        assert schema["$ref"].endswith("error_envelope_schema.json"), (path, status)

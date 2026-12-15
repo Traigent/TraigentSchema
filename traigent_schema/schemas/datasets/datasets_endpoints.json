@@ -1166,6 +1166,16 @@
           }
         },
         "responses": {
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Dataset version created.",
             "content": {
@@ -1292,6 +1302,16 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "200": {
             "description": "A page of dataset versions.",
             "content": {
@@ -1386,6 +1406,16 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "200": {
             "description": "The dataset version.",
             "content": {
@@ -1461,6 +1491,16 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "200": {
             "description": "The version's content snapshot and digest.",
             "content": {

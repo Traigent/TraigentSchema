@@ -1799,11 +1799,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2148,11 +2153,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2454,11 +2464,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2619,11 +2634,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2784,11 +2804,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3134,11 +3159,16 @@
             }
           },
           "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

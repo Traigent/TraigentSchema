@@ -9,12 +9,12 @@
     "/api/v1/example-sets": {
       "get": {
         "summary": "List example sets (paginated)",
-        "description": "TraigentBackend src/routes/example_set_routes.py:96 `get_example_sets`, blueprint url_prefix `/example-sets` registered under /api/v1 at src/routes/api_v1.py:119. Previously undeclared in this repo — which is why TraigentBackend#3353 could change its pagination shape with no schema lane objecting. Query parameters: `page` (default 1), `per_page` (default 20; a value above 100 is rejected with a 400 `invalid_page_size`, never clamped), and the `name` / `created_after` / `created_before` filters (:111-136).",
+        "description": "Paginated example sets. Query parameters: `page` (default 1), `per_page` (default 20; a value above 100 is rejected with a 400 `invalid_page_size`, never clamped), and the `name` / `created_after` / `created_before` filters.",
         "operationId": "listExampleSets",
         "x-wrap-status": "wrapped",
         "responses": {
           "200": {
-            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}} since TraigentBackend#3353.",
+            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44,13 +44,16 @@
             }
           },
           "500": {
-            "description": "BARE failure body, not the canonical error envelope: `{\"success\": false, \"error\": \"Failed to fetch example sets\"}` with no `message` (src/routes/example_set_routes.py:154-156). Declared as it is rather than as error_envelope_schema.json, which requires `message`.",
+            "description": "BARE failure body, not the canonical error envelope: `{\"success\": false, \"error\": \"Failed to fetch example sets\"}` with no `message`. Declared as it is rather than as error_envelope_schema.json, which requires `message`.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "title": "Bare example-set list failure",
-                  "required": ["success", "error"],
+                  "required": [
+                    "success",
+                    "error"
+                  ],
                   "additionalProperties": false,
                   "properties": {
                     "success": {
@@ -71,12 +74,12 @@
     "/api/v1/example-sets/{set_id}/examples": {
       "get": {
         "summary": "List examples in an example set (paginated)",
-        "description": "TraigentBackend src/routes/example_set_routes.py:326 `get_example_set_examples`. Previously undeclared in this repo. Query parameters: `page` (default 1), `per_page` (default 20, clamped to [1, 100], :340). The parent set is resolved through `_get_scoped_example_set`, so ownership is transitive through the parent agent (:51-62).",
+        "description": "Paginated examples of one example set. Query parameters: `page` (default 1), `per_page` (default 20, clamped to [1, 100]). The parent set is resolved with owner scoping, so ownership is transitive through the parent agent.",
         "operationId": "listExampleSetExamples",
         "x-wrap-status": "wrapped",
         "responses": {
           "200": {
-            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}} since TraigentBackend#3353. The pre-#3353 bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
+            "description": "Canonical nested paginated envelope {success, message, data: {items, pagination}}. The earlier bare {examples, current_page, per_page, total_examples, total_pages} body no longer exists.",
             "content": {
               "application/json": {
                 "schema": {
@@ -86,7 +89,7 @@
             }
           },
           "404": {
-            "description": "Example set not found, or owned by another caller (the two are deliberately indistinguishable). BARE `{\"error\": \"Example set not found\"}` — src/routes/example_set_routes.py:335-336.",
+            "description": "Example set not found, or owned by another caller (the two are deliberately indistinguishable). BARE `{\"error\": \"Example set not found\"}`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -106,7 +109,7 @@
             }
           },
           "500": {
-            "description": "BARE `{\"error\": \"Failed to fetch examples\"}` — src/routes/example_set_routes.py:359-361. Note this route's failure body differs from GET /api/v1/example-sets's, which also carries `success: false`.",
+            "description": "BARE `{\"error\": \"Failed to fetch examples\"}`. Note this route's failure body differs from GET /api/v1/example-sets's, which also carries `success: false`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1183,9 +1186,24 @@
               }
             }
           },
-          "404": {
-            "description": "Dataset not found.",
+          "403": {
+            "description": "Refused after the project decision: a service token is refused (error code PROJECT_FORBIDDEN), the credential lacks write access to datasets, or dataset authoring is not available to the account.",
             "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset is not found (missing, owned by someone else, or in another project) (error envelope, application/json).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1295,8 +1313,13 @@
             }
           },
           "404": {
-            "description": "Dataset not found.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset is not found (missing, owned by someone else, or in another project) (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1374,8 +1397,13 @@
             }
           },
           "404": {
-            "description": "Dataset or dataset version not found.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset or the version is not found (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1444,8 +1472,13 @@
             }
           },
           "404": {
-            "description": "Dataset or dataset version not found.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the dataset or the version is not found (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1473,7 +1506,9 @@
         "type": "object",
         "title": "Bare example-set error",
         "description": "Pre-envelope error body emitted by the example-set read routes: a single `error` string, no `success`/`message`/`error_code`. Declared here rather than reusing error_envelope_schema.json, which requires `message`.",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "additionalProperties": false,
         "properties": {
           "error": {

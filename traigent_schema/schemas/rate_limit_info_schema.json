@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/rate_limit_info_schema.json",
   "title": "Rate Limit Info DTO",
-  "description": "Canonical 429 (Too Many Requests) response body, standardized in BE#670. Composes error_envelope_schema.json (Shape A) and constrains `error_code` to RATE_LIMIT_EXCEEDED with a rate-limit `details` block. Accompanying response headers are documented in `x-response-headers`: `Retry-After` is always set; `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` are set only when the limiter is configured to include headers.",
+  "description": "Canonical 429 (Too Many Requests) response body. Composes error_envelope_schema.json (Shape A) and constrains `error_code` to RATE_LIMIT_EXCEEDED with a rate-limit `details` block. Accompanying response headers are documented in `x-response-headers`: `Retry-After` is always set; `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` are set only when the limiter is configured to include headers.",
   "allOf": [
     {
       "$ref": "./error_envelope_schema.json"

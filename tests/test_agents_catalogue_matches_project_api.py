@@ -81,6 +81,11 @@ def test_the_agent_operation_ids_are_unchanged() -> None:
 def test_guard_denials_are_problem_documents(op_id: str) -> None:
     for status in ("401", "403"):
         if status in OPS[op_id]["responses"]:
+            if (op_id, status) == ("createModelParametersStandalone", "403"):
+                # Refused after the project decision (service token, permission, capability):
+                # the ordinary error envelope, not a problem document.
+                assert LEGACY in _media(op_id, status) and PROBLEM not in _media(op_id, status)
+                continue
             assert PROBLEM in _media(op_id, status), (op_id, status)
     if op_id.startswith("agent."):
         assert PROBLEM in _media(op_id, "404"), op_id

@@ -83,3 +83,63 @@ def test_harness_writes_declare_request_bodies():
         body = paths[P + "/harness" + suffix]["post"]["requestBody"]
         assert body["required"] is True
         assert body["content"]["application/json"]["schema"] != {"type": "object"}
+
+
+DATASETS = "datasets/datasets_endpoints.json"
+ALL_SEVENTEEN = ADDED + [
+    (DATASETS, "get", P + "/datasets/{dataset_id}/versions"),
+    (DATASETS, "post", P + "/datasets/{dataset_id}/versions"),
+    (DATASETS, "get", P + "/datasets/{dataset_id}/versions/{version_id}"),
+    (DATASETS, "get", P + "/datasets/{dataset_id}/versions/{version_id}/snapshot"),
+    (IDENT, "get", P + "/datasets/{dataset_id}/versions/{version_id}/content-identity"),
+    (IDENT, "put", P + "/datasets/{dataset_id}/public-benchmark"),
+]
+
+
+def test_the_seventeen_operations_are_all_listed():
+    assert len(ALL_SEVENTEEN) == 17 and len({(m, p) for _n, m, p in ALL_SEVENTEEN}) == 17
+
+
+@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+def test_project_guard_denial_is_the_closed_not_found_problem(name, method, path):
+    response = _paths(name)[path][method]["responses"]["404"]
+    schema = response["content"]["application/problem+json"]["schema"]
+    assert schema["$ref"].endswith("configuration_run_problem_schema.json#/definitions/NotFoundProblem")
+
+
+@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+def test_no_403_describes_a_project_role_denial(name, method, path):
+    description = _paths(name)[path][method]["responses"].get("403", {}).get("description", "")
+    assert "viewer role denied" not in description
+    assert "editor role denied" not in description
+
+
+def test_search_blank_text_and_unknown_type_are_422_validation_errors():
+    responses = _paths(EXEC)[P + "/search"]["get"]["responses"]
+    assert responses["422"]["content"]["application/json"]["schema"]["$ref"].endswith("validation_error_schema.json")
+    assert "text" not in responses["400"]["description"].lower()
+
+
+def test_search_resources_pattern_allows_whitespace_after_commas():
+    import re
+
+    op = _paths(EXEC)[P + "/search"]["get"]
+    pattern = next(p for p in op["parameters"] if p["name"] == "resources")["schema"]["pattern"]
+    assert re.search(pattern, "agents, experiments")
+    assert re.search(pattern, "agents")
+    assert not re.search(pattern, "agents,bogus")
+
+
+def test_model_parameters_create_201_is_the_success_envelope_and_unknown_model_is_404():
+    op = _paths(AGENTS)[P + "/model-parameters"]["post"]
+    created = json.loads((SCHEMAS / "agents/standalone_model_parameters_create_response_schema.json").read_text(encoding="utf-8"))
+    assert created["required"] == ["success", "message", "data"]
+    assert set(created["properties"]["data"]["required"]) == {"modelParametersId", "modelParameters"}
+    assert "modelId" in op["responses"]["404"]["description"]
+
+
+def test_hook_event_optional_fields_accept_null():
+    op = _paths(EXEC)[P + "/harness/sessions/{session_id}/events"]["post"]
+    props = op["requestBody"]["content"]["application/json"]["schema"]["properties"]
+    for name in ("session_id", "harness_name", "reason", "tool_name", "error_category", "repo_id_hash", "branch_category"):
+        assert "null" in props[name]["type"], name

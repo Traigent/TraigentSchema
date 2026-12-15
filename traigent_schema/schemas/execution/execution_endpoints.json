@@ -582,7 +582,12 @@
                       "measures": {
                         "type": "array",
                         "minItems": 1,
-                        "items": {"type": ["string", "object"]},
+                        "items": {
+                          "type": [
+                            "string",
+                            "object"
+                          ]
+                        },
                         "description": "Non-empty list of measures; may be lifted from metadata (see above)."
                       },
                       "configurations": {
@@ -1600,7 +1605,7 @@
       "get": {
         "operationId": "harness.list_harness_sessions",
         "summary": "List the project's harness sessions",
-        "description": "Paginated, newest first; optional status filter (any other status value is ignored). Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "Paginated, newest first; optional status filter (any other status value is ignored). Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -1784,11 +1789,21 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
                 }
               }
             }
@@ -1810,7 +1825,7 @@
       "get": {
         "operationId": "harness.get_harness_session",
         "summary": "Get a harness session",
-        "description": "One session of the caller's project. Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "One session of the caller's project. Requires the harness.read permission and project viewer role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -1943,7 +1958,7 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1953,8 +1968,13 @@
             }
           },
           "404": {
-            "description": "No such session.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: no such session (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1979,7 +1999,7 @@
       "post": {
         "operationId": "harness.post_harness_session_backfill",
         "summary": "Backfill a harness session",
-        "description": "Replaces the session with a metadata-only backfill record (harness_session_record.json). Created now answers 201, replacing an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "Replaces the session with a metadata-only backfill record (harness_session_record.json). Created now answers 201, replacing an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -2118,11 +2138,21 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
                 }
               }
             }
@@ -2154,7 +2184,7 @@
       "post": {
         "operationId": "harness.post_harness_session_event",
         "summary": "Post a harness session event",
-        "description": "Applies one adapter hook event. Created now answers 201, an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "Applies one adapter hook event. Created now answers 201, an existing session answers 200. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -2206,54 +2236,83 @@
                     ]
                   },
                   "session_id": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "pattern": "^[A-Za-z0-9._-]{1,128}$",
-                    "description": "When present it must equal the session id in the URL."
+                    "description": "When present it must equal the session id in the URL. May be null."
                   },
                   "harness_name": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "claude_code",
                       "codex_cli",
                       "cursor",
-                      "vscode_copilot"
-                    ]
+                      "vscode_copilot",
+                      null
+                    ],
+                    "description": "May be null."
                   },
                   "occurred_at_utc": {
                     "type": "string",
                     "format": "date-time"
                   },
                   "reason": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "clear",
                       "logout",
                       "exit",
                       "prompt_input_exit",
                       "other",
-                      "unknown"
-                    ]
+                      "unknown",
+                      null
+                    ],
+                    "description": "May be null."
                   },
                   "tool_name": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9._ -]{1,64}$"
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Za-z0-9._ -]{1,64}$",
+                    "description": "May be null."
                   },
                   "error_category": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "timeout",
                       "permission",
                       "not_found",
                       "execution",
-                      "other"
-                    ]
+                      "other",
+                      null
+                    ],
+                    "description": "May be null."
                   },
                   "repo_id_hash": {
-                    "type": "string",
-                    "pattern": "^[a-f0-9]{64}$"
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "May be null."
                   },
                   "branch_category": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "main",
                       "develop",
@@ -2261,8 +2320,10 @@
                       "fix",
                       "release",
                       "chore",
-                      "other"
-                    ]
+                      "other",
+                      null
+                    ],
+                    "description": "May be null."
                   },
                   "data_sharing_mode": {
                     "type": "string",
@@ -2383,11 +2444,21 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
                 }
               }
             }
@@ -2419,7 +2490,7 @@
       "post": {
         "operationId": "harness.ingest_harness_logs",
         "summary": "Ingest harness telemetry logs",
-        "description": "OTLP/HTTP JSON logs export; records are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "OTLP/HTTP JSON logs export; records are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -2538,11 +2609,21 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
                 }
               }
             }
@@ -2574,7 +2655,7 @@
       "post": {
         "operationId": "harness.ingest_harness_metrics",
         "summary": "Ingest harness telemetry metrics",
-        "description": "OTLP/HTTP JSON metrics export; datapoints are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project.",
+        "description": "OTLP/HTTP JSON metrics export; datapoints are attributed to sessions by the resource attribute session.id or conversation.id. A replayed identical batch is answered 200 with deduplicated true. Requires the harness.write permission and project editor role. The surface accepts only a project-bound API key; any other caller, or a key with no bound project, is refused (error code PROJECT_ACCESS_DENIED). The API key's owner must hold the stated role on the key's bound project. A key whose bound project is not the path project is refused with the closed 404 of the project guard. A caller below the stated role on the path project is refused with the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -2693,11 +2774,21 @@
             }
           },
           "403": {
-            "description": "Not a project-bound API key, key owner lacks the project role, or the session belongs to another project or owner.",
+            "description": "Refused after the project decision: the caller is not a project-bound API key (a signed-in user, a service token or a key with no bound project; error code PROJECT_ACCESS_DENIED or PROJECT_FORBIDDEN), the key owner fails the strict current-role re-check on the bound project, or the session belongs to another project or owner.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
                 }
               }
             }
@@ -2745,7 +2836,7 @@
             "name": "q",
             "in": "query",
             "required": true,
-            "description": "Search text. Blank or absent is a closed 400.",
+            "description": "Search text. Blank or absent is a closed 422 VALIDATION_ERROR.",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -2755,10 +2846,10 @@
             "name": "resources",
             "in": "query",
             "required": false,
-            "description": "Comma-separated resource types to search; default all four. An unknown type is a closed 400.",
+            "description": "Comma-separated resource types to search, whitespace around items ignored; default all four. An unknown type is a closed 422 VALIDATION_ERROR.",
             "schema": {
               "type": "string",
-              "pattern": "^(agents|experiments|benchmarks|measures)(,(agents|experiments|benchmarks|measures))*$"
+              "pattern": "^\\s*(agents|experiments|benchmarks|measures)\\s*(,\\s*(agents|experiments|benchmarks|measures)\\s*)*$"
             }
           },
           {
@@ -3013,7 +3104,7 @@
             }
           },
           "400": {
-            "description": "Search text missing, unknown resource type, or invalid page or limit.",
+            "description": "Invalid page or limit (closed 400; never clamped).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3033,11 +3124,31 @@
             }
           },
           "403": {
-            "description": "Project viewer role denied.",
+            "description": "Refused after the project decision: an API key whose owner fails the handler's own current-role re-check.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Search text missing or blank, or an unknown resource type: the closed VALIDATION_ERROR envelope, naming no submitted value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_schema.json"
                 }
               }
             }
@@ -3198,7 +3309,7 @@
             }
           },
           "403": {
-            "description": "Project viewer role denied, or an API key without experiment grants.",
+            "description": "The credential lacks read access to experiments (for example an API key without experiment grants), or an API key whose owner fails the handler's own current-role re-check.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3208,8 +3319,13 @@
             }
           },
           "404": {
-            "description": "Graph not found.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the graph is not found, or is a graph of an experiment the API key holds no grant for (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -3428,7 +3544,7 @@
             }
           },
           "403": {
-            "description": "Project viewer role or experiment read access denied.",
+            "description": "The credential lacks read access to experiments (for example an API key without experiment grants), or an API key whose owner fails the handler's own current-role re-check.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3438,8 +3554,13 @@
             }
           },
           "404": {
-            "description": "No such experiment visible to the caller.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: no such experiment is visible to the caller (error envelope, application/json).",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"

@@ -78,7 +78,7 @@ score_schema.json/definitions/IScore/properties/score_type/x-reference
 score_schema.json/definitions/IScoreCalculator/properties/score_type/x-reference
 score_schema.json/definitions/WeightedComponent/properties/score_reference/oneOf/0/x-reference
 standalone_model_parameters_create_request_schema.json/properties/agentId/x-reference
-standalone_model_parameters_create_response_schema.json/properties/modelParameters/items/properties/model_id/x-reference
+standalone_model_parameters_create_response_schema.json/properties/data/properties/modelParameters/items/properties/model_id/x-reference
 visualization_request_schema.json/properties/data_source/oneOf/0/properties/experiment_id/x-reference
 visualization_request_schema.json/properties/data_source/oneOf/0/properties/run_id/x-reference
 visualization_request_schema.json/properties/data_source/oneOf/1/properties/comparison_id/x-reference

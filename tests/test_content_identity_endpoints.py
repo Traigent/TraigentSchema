@@ -3,7 +3,7 @@
 Four Backend routes (M3; declared ahead of the Backend merge):
 
 * POST /api/v1/content-identity/purpose-keys -> bare PurposeKeyGrantV1, no-store;
-* GET  /api/v1/datasets/{dataset_id}/versions/{version_id}/content-identity;
+* GET  /api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity;
 * GET  /api/v1/projects/{project_id}/datasets/versions/by-root/{root};
 * PUT  /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark (public-benchmark opt-in).
 

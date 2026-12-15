@@ -14937,6 +14937,64 @@
       "reason": "The workflow graph read moves under /api/v1/projects/{project_id}/traces/graphs/{graph_id}, and the experiment graphs list moves from the experiments path to /api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs; the old declarations are removed with no alias (pre-release, no customers).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/standalone_model_parameters_create_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data",
+          "role": "response",
+          "subject": "data",
+          "old": false,
+          "new": true,
+          "fingerprint": "9715d9016f5e69d7d7d7744a123bc0fe4129587a3c4c2d451a33c7f7190d320a"
+        },
+        {
+          "pointer": "#/properties/message",
+          "role": "response",
+          "subject": "message",
+          "old": false,
+          "new": true,
+          "fingerprint": "ec2478f1a83e9bd90c354ef599edf91a2fbff544249e3fb115646e825ab40a1b"
+        },
+        {
+          "pointer": "#/properties/success",
+          "role": "response",
+          "subject": "success",
+          "old": false,
+          "new": true,
+          "fingerprint": "44797566ba891a389382b4986f4e83366c3939530ee8bb551ffe2a26d4373e96"
+        }
+      ],
+      "reason": "POST /api/v1/projects/{project_id}/model-parameters answers its 201 in the success envelope {success, message, data}; the previous bare body was a mis-declaration of what the server returns. Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/standalone_model_parameters_create_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "modelParameters",
+          "old": true,
+          "new": false,
+          "fingerprint": "d98608e31ff3dfc4b980476b799c94c5952e65020fe57b3fc3d3135af4760886"
+        },
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "modelParametersId",
+          "old": true,
+          "new": false,
+          "fingerprint": "3021babc4c0d9c2736868f1fd5afe8f916c846c9bee100c500cd99494341ade7"
+        }
+      ],
+      "reason": "POST /api/v1/projects/{project_id}/model-parameters answers its 201 in the success envelope {success, message, data}; the previous bare body was a mis-declaration of what the server returns. Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

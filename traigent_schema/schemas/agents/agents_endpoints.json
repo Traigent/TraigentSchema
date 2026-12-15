@@ -1354,7 +1354,7 @@
             "$ref": "#/components/responses/AgentsConflict"
           },
           "422": {
-            "description": "Validation failed. Emitted as a field-attributed VALIDATION_ERROR by response_handler.validation_error_response, which pins the status to 422 (TraigentBackend src/utils/response_handler.py:361-388), from the BoundaryValidationError raised by validate_model_parameter_bounds (src/routes/agent_routes.py:1164-1181). Since TraigentBackend#3347 this includes an unresolvable `model_id`: `model_parameters.model_id` is a NOT NULL FK onto `models.id`, so the id is resolved against the catalog before the row is constructed (src/validators/persistence_boundary.py `_model_id_references_existing_model`) and `details` carries `{\"model_id\": [\"Field does not reference an existing model\"]}` instead of the request reaching the insert and surfacing as a 500.",
+            "description": "Validation failed. Emitted as a field-attributed VALIDATION_ERROR at status 422. This includes an unresolvable `model_id`: the id is resolved against the model catalog before any row is written, and `details` carries `{\"model_id\": [\"Field does not reference an existing model\"]}` instead of the request reaching the insert and surfacing as a 500.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1470,9 +1470,9 @@
     "/api/v1/projects/{project_id}/model-parameters": {
       "post": {
         "summary": "Create model parameters (project-scoped, agent named in the body)",
-        "description": "Creates model parameter rows for an agent of the project. Takes a camelCase `modelParameters` array and names the owning agent in the body; it is not a synonym for POST /api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters, and it does not reject an unresolvable `modelId`. Requires project editor role. The server binds project_id from the URL and checks that the agent belongs to that project.",
+        "description": "Creates model parameter rows for an agent of the project. Takes a camelCase `modelParameters` array and names the owning agent in the body; it is not a synonym for POST /api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters. An unknown `modelId` is refused with 404 NOT_FOUND; a request never creates a catalog model. Requires project editor role. The server binds project_id from the URL and checks that the agent belongs to that project.",
         "operationId": "createModelParametersStandalone",
-        "x-wrap-status": "mixed — the 201 is bare, four of the error branches emit the canonical error envelope and two emit a bare {error} body. Per-branch shapes are declared on each response below; do not assume one shape for the operation.",
+        "x-wrap-status": "mixed — the 201 is the success envelope {success, message, data}; the validation and failure branches emit the canonical error envelope, two payload-level 400 branches emit a bare {error} body, and the project guard's denial is a problem document. Per-branch shapes are declared on each response below.",
         "parameters": [
           {
             "name": "project_id",
@@ -1497,7 +1497,7 @@
         },
         "responses": {
           "201": {
-            "description": "Model parameters created. BARE body (not the success envelope).",
+            "description": "Model parameters created. Success envelope {success, message, data}; data carries `modelParametersId` and `modelParameters`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1539,11 +1539,23 @@
             "$ref": "#/components/responses/AgentsUnauthenticated"
           },
           "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
+            "description": "Refused after the project decision: a service token is refused (error code PROJECT_FORBIDDEN), the credential lacks the experiment.write permission, or agent authoring is not available to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "404": {
-            "description": "The `agentId` names no agent the caller owns in the project. Non-disclosing by design: an unknown id and another customer's id return the same body. Canonical error envelope with error_code NOT_FOUND; `details` happens to be field-attributed.",
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the `agentId` names no agent the caller owns in the project, or the `modelId` names no model in the catalog; the two are told apart by `details` (agentId or modelId), the error_code is NOT_FOUND (error envelope, application/json). An unknown agent and another customer's agent return the same body.",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1784,7 +1796,7 @@
       },
       "AgentDetailEnvelope": {
         "type": "object",
-        "description": "Success envelope {success, message, data} from response_handler.success_response; data is the agent plus the optional server-issued agent_ref (agent_routes.py get_agent).",
+        "description": "Success envelope {success, message, data}; data is the agent plus the optional server-issued agent_ref.",
         "properties": {
           "success": {
             "type": "boolean"
@@ -1997,7 +2009,7 @@
       },
       "AgentsLegacyError": {
         "type": "object",
-        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by response_handler.error_response / not_found_response / validation_error_response, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family is not in PROBLEM_FORMAT_FAMILIES (src/api_kit/problems.py), so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
+        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by the canonical error helpers, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family does not answer its own errors as problem documents, so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
         "properties": {
           "success": {
             "type": "boolean"

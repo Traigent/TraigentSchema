@@ -14995,6 +14995,71 @@
       "reason": "POST /api/v1/projects/{project_id}/model-parameters answers its 201 in the success envelope {success, message, data}; the previous bare body was a mis-declaration of what the server returns. Pre-release, no customers, no alias.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/analytics/distributions/measures/{measure_key}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f174c12baeb726629f40cb6ee63f1e33c144dabbb279a47f46b6b55c03cd7a93"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/export-jobs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5d225f80e48bde5f1a4d5196be4c202a0faf08d033e637d4b9f9e24a1f3abb86"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/export-jobs/{job_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1a73de000b49e9be2278d9b7aa73182b56b154e897a1f18e275ea628999829c7"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/exports/fine-tuning.manifest/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "93854ee8eb65e9cabdc959d1e05cba41cd1a3fa0ac19c51e84c305d3a609452e"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/decision-payload/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d5572bc2e7e21df2bf545a2513ece279f0b7f010540b4279dc509310d28c0545"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/report/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8fa4c2a30d884c6a0be00d000571743a95da7b490a7889307569c12a4af65d98"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/trends/run-volume/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bc1084dd249c04669043134e42b6beeee76ed49c177d3b7c5c3a5302eb3dfaf0"
+        }
+      ],
+      "reason": "Seven duplicate root analytics operations are retired with no alias (pre-release, no customers): run volume trend, measure distribution, fine-tuning manifest export, export jobs list and get, and the run decision payload and run report reads. Each is declared at its project address (the analytics operations under /api/v1/projects/{project_id}/analytics/..., the run decision payload and report under /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/...). The remaining root summary, pricing catalog and dashboard addresses were already absent from the contract.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

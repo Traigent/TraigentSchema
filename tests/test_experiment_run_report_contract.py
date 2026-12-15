@@ -416,13 +416,8 @@ def test_size_limit_is_enforced_on_the_serialized_envelope_not_statically():
     assert "trial_id is omitted (internal configuration-run id)" in resp["description"]
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics.get_run_report"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/report" in old["description"]
-    assert "beta" in old["description"]  # the two beta mounts of the same handler retire with it
+def test_retired_root_path_is_not_declared():
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
 
 

@@ -217,12 +217,8 @@ def test_response_data_field_set_is_unchanged_and_enveloped():
     assert list(v.iter_errors({**ok, "data": {**body, "evidence": [{"type": "t", "summary": "s"}] * 51}}))
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics.get_run_decision_payload"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/decision-payload" in old["description"]
+def test_retired_root_path_is_not_declared():
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
 
 

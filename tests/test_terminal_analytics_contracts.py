@@ -189,16 +189,23 @@ class TestAnalyticsEndpoints:
     def test_decision_endpoint_uses_decision_payload_path(self) -> None:
         paths = _load_analytics_endpoints()["paths"]
         assert "/api/v1/analytics/runs/{run_id}/decision" not in paths
-        assert "/api/v1/analytics/runs/{run_id}/decision-payload" in paths
+        assert "/api/v1/analytics/runs/{run_id}/decision-payload" not in paths
+        assert (
+            "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/decision-payload"
+            in paths
+        )
 
     @pytest.mark.parametrize(
         ("path", "stem"),
         [
             (
-                "/api/v1/analytics/runs/{run_id}/decision-payload",
+                "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/decision-payload",
                 "decision_payload_response_schema.json",
             ),
-            ("/api/v1/analytics/runs/{run_id}/report", "run_report_response_schema.json"),
+            (
+                "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/report",
+                "run_report_response_schema.json",
+            ),
             ("/api/v1/analytics/runs/{run_id}/pareto", "run_pareto_response_schema.json"),
             (
                 "/api/v1/analytics/runs/{run_id}/correlations",

@@ -1823,6 +1823,7 @@
     },
     "/api/v1beta/projects/{project_id}/scores": {
       "post": {
+        "operationId": "project_evaluation.create_score",
         "summary": "Create trace review scores",
         "requestBody": {
           "required": true,
@@ -1889,6 +1890,7 @@
         }
       },
       "get": {
+        "operationId": "project_evaluation.list_scores",
         "summary": "List trace review scores",
         "responses": {
           "200": {
@@ -1916,6 +1918,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluators": {
       "post": {
+        "operationId": "project_evaluation.create_evaluator",
         "summary": "Create evaluator definition",
         "requestBody": {
           "required": true,
@@ -1951,6 +1954,7 @@
         }
       },
       "get": {
+        "operationId": "project_evaluation.list_evaluators",
         "summary": "List evaluator definitions",
         "responses": {
           "200": {
@@ -1978,6 +1982,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
+        "operationId": "project_evaluation.get_evaluator",
         "summary": "Get evaluator definition",
         "responses": {
           "200": {
@@ -2003,6 +2008,7 @@
         }
       },
       "patch": {
+        "operationId": "project_evaluation.update_evaluator",
         "summary": "Update evaluator definition",
         "requestBody": {
           "required": true,
@@ -2040,6 +2046,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute": {
       "post": {
+        "operationId": "project_evaluation.execute_evaluator",
         "summary": "Execute evaluator synchronously",
         "requestBody": {
           "required": true,
@@ -2067,6 +2074,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/backfill": {
       "post": {
+        "operationId": "project_evaluation.backfill_evaluator",
         "summary": "Backfill evaluator over existing traces",
         "requestBody": {
           "required": true,
@@ -2542,6 +2550,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluator-runs": {
       "get": {
+        "operationId": "project_evaluation.list_evaluator_runs",
         "summary": "List evaluator runs",
         "responses": {
           "200": {
@@ -2569,6 +2578,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}": {
       "get": {
+        "operationId": "project_evaluation.get_evaluator_run",
         "summary": "Get evaluator run",
         "responses": {
           "200": {
@@ -2596,6 +2606,7 @@
     },
     "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry": {
       "post": {
+        "operationId": "project_evaluation.retry_evaluator_run",
         "summary": "Retry evaluator run",
         "requestBody": {
           "required": false,
@@ -2633,6 +2644,7 @@
     },
     "/api/v1beta/projects/{project_id}/scores/{score_id}": {
       "get": {
+        "operationId": "project_evaluation.get_score",
         "summary": "Get trace review score",
         "responses": {
           "200": {

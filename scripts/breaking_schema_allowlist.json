@@ -15175,6 +15175,63 @@
       "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ceea775446d718969e30ebc36957adfc98e2d76c8cb0f62f2238a0aef65f6ed9"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7edc712dc8e8770277fd26fc7077f2b88442bc7c364c75ad323d009e9007f1c3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/{run_id}/retry/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8130981dd0d6ecbccf902c17facc3219d31ac07656b2cd6c6db4efa81b9d83c5"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d4d4c08f458c203e5bd39727d9ff94acdb622f7f695488f8c8279559e7612226"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/scores/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b24fe884d1c997864a6604c3cdc45d895f8020e636b8b544d560f7b06ffe468"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/scores/{score_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b4bd5168522510b2a248767542961e7befad386129457d942624517f18a5a0a"
+        }
+      ],
+      "reason": "dedup D2: duplicate root read retired; project address is the only declared form",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

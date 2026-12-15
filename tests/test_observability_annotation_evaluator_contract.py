@@ -135,7 +135,7 @@ def test_evaluator_run_list_response_paginated():
 def test_evaluator_run_retry_request_optional_judge_config_override(v):
     schema = _load("evaluator_run_retry_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/evaluator-runs/{run_id}/retry"
+    route = "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry"
     assert v.validate_request(route, "POST", {}) == []
     assert v.validate_request(route, "POST", {"override_judge_config": None}) == []
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}

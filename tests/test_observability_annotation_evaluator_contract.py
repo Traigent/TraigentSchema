@@ -52,7 +52,7 @@ def test_annotation_queue_item_create_request_shape(v):
     assert item["required"] == ["target_id"]
     assert set(item["properties"]["target_type"]["enum"]) == TARGET_TYPES
 
-    route = "/api/v1beta/annotation-queues/{queue_id}/items"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items"
     assert v.validate_request(route, "POST", {"items": [{"target_id": "t1"}]}) == []
     assert v.validate_request(route, "POST", {"items": []})  # minItems 1
     assert v.validate_request(
@@ -66,7 +66,7 @@ def test_annotation_queue_create_request_requires_name_target_type_measure_ids(v
     assert set(schema["properties"]["target_type"]["enum"]) == TARGET_TYPES
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/annotation-queues"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues"
     body = {"name": "Q1", "target_type": "observability_trace", "measure_ids": ["m1"]}
     assert v.validate_request(route, "POST", body) == []
     assert v.validate_request(
@@ -80,7 +80,7 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
     assert "required" not in schema
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/annotation-queues/{queue_id}"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}"
     assert v.validate_request(route, "PATCH", {"status": "paused"}) == []
     assert v.validate_request(route, "PATCH", {"status": "bogus-status"})
 

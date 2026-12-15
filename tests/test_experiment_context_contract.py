@@ -284,11 +284,12 @@ def test_resolve_request_is_closed_and_takes_the_link_experiment_id() -> None:
     assert _errors(ref, {"experiment_id": "experiment_" + "a" * 32}) == []
     assert _errors(ref, {"experiment_id": "my experiment 1"}) == []  # spaces are allowed
     assert _errors(ref, {"experiment_id": "x" * 100}) == []
+    assert _errors(ref, {"experiment_id": "abc DEFg"}) == []  # last char a normal letter
     assert _errors(ref, {})  # required
     assert _errors(ref, {"experiment_id": "exp_1", "extra": 1})  # closed
     assert _errors(ref, {"experiment_ref": "experiment_" + "a" * 32})  # former member is gone
     assert _errors(ref, {"experiment_id": "exp_1", "experiment_ref": "experiment_" + "a" * 32})
-    bad = ["", "x" * 101, 7, None, ["exp_1"], "a/b", "/", "a\x00b", "a\nb", "a\tb", "a\x1fb", "a\x7fb"]
+    bad = ["", "x" * 101, 7, None, ["exp_1"], "a/b", "/", "a\x00b", "a\nb", "a\tb", "a\x1fb", "a\x7fb", "a\n", "a\r", "a\t", "a\x00", "a/", "\na"]
     for value in bad:
         assert _errors(ref, {"experiment_id": value}), repr(value)
 

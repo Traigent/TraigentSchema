@@ -47,7 +47,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "pattern": "^[^\\u0000-\\u001F\\u007F/]{1,100}$",
+          "not": {"pattern": "[\\u0000-\\u001F\\u007F/]"},
           "description": "The experiment id from a portal or SDK link. 1 to 100 characters, no control characters, no slash."
         }
       }

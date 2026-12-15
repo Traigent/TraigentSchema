@@ -1887,6 +1887,31 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "List trace review scores",
+        "responses": {
+          "200": {
+            "description": "Scores retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./review_score_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1beta/projects/{project_id}/evaluators": {
@@ -1909,6 +1934,31 @@
               "application/json": {
                 "schema": {
                   "$ref": "./evaluator_definition_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List evaluator definitions",
+        "responses": {
+          "200": {
+            "description": "Evaluators retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_list_response_schema.json"
                 }
               }
             }
@@ -2488,6 +2538,124 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1beta/projects/{project_id}/evaluator-runs": {
+      "get": {
+        "summary": "List evaluator runs",
+        "responses": {
+          "200": {
+            "description": "Evaluator runs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_run_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}": {
+      "get": {
+        "summary": "Get evaluator run",
+        "responses": {
+          "200": {
+            "description": "Evaluator run retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_run_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry": {
+      "post": {
+        "summary": "Retry evaluator run",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./evaluator_run_retry_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Evaluator run retried successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_run_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/scores/{score_id}": {
+      "get": {
+        "summary": "Get trace review score",
+        "responses": {
+          "200": {
+            "description": "Score retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./review_score_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

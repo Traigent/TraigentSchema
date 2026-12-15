@@ -399,13 +399,8 @@
     "sdk032Surface": "Manifest Python pin advanced from d56e4353 to 6e8e4a54 (origin/develop, the SDK 0.32.0 release candidate) to cover two root exports the js-public-parity gate flagged unclassified on Traigent/Traigent#2861. requirement (traigent.runtime.decorator) is the runtime latency requirement decorator; traigent-js origin/main and origin/develop both export requirement from src/runtime/index.ts and list it in tests/integration/fixtures/api-surface.snapshot.json, so it is classified matched and added to requiredRootExports next to require. SnapshotBindingError (traigent.utils.exceptions) is the typed error of the Python opt-in snapshot store (S0 before dispatch, S1 from the terminal result, online G1); traigent-js has no snapshot store and no export of it (zero occurrences in src or its api-surface snapshot), so it is classified deferred-backlog, Python-only for now with no open JS design and no ticket. Owner may re-bucket."
   },
   "schemaRefresh": {
-<<<<<<< HEAD
-    "lastSchemaFileSha": "7aa6b0944b9dfc4cce9022078bfe64b32f5465be6f99a4766fffd5ac245bbbeb",
+    "lastSchemaFileSha": "ee6b50691a5124917c857d762a5d68cf0ce5fc542a32cc0a56ae6fe49f95fab9",
     "schemaFileCount": 720,
-=======
-    "lastSchemaFileSha": "1e646307423548496964e3fc4c3c48cc5e8e0c20b10bcd7fd805da20cf2d2d91",
-    "schemaFileCount": 719,
->>>>>>> ee6678ad (feat(contract)!: finish dedup D2 - acknowledge root removals, drop orphan score list schema)
     "note": "Auto-stamped by scripts/refresh_parity.py. Do not hand-edit this block."
   }
 }

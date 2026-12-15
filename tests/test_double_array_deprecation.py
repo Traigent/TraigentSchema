@@ -9,6 +9,7 @@ S = get_schemas_dir()
 
 # (schema, deprecated alias, canonical key)
 CASES = [
+    ("observability/review_score_list_response_schema.json", "scores", "items"),
     ("audit/security_incidents_response_schema.json", "incidents", "data"),
     ("audit/alerts_response_schema.json", "data", "alerts"),
 ]

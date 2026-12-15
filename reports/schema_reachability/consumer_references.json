@@ -1055,6 +1055,11 @@
         "src/generated/schema-types/index.ts:85"
       ]
     },
+    "review_score_list_response_schema.json": {
+      "traigent-js": [
+        "src/generated/schema-types/index.ts:86"
+      ]
+    },
     "review_score_schema.json": {
       "traigent-js": [
         "scripts/generate-schema-types.mjs:30",
@@ -1582,6 +1587,7 @@
     "retriever_schema.json",
     "review_measure_summary_schema.json",
     "review_score_create_request_schema.json",
+    "review_score_list_response_schema.json",
     "review_score_schema.json",
     "run_example_insights_schema.json",
     "score_schema.json",

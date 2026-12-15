@@ -70,7 +70,7 @@ DELIBERATE_EXCEPTIONS = {
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/annotation-queues/{queue_id}/items",
+        "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items",
     ),
     (
         "observability/observability_endpoints.json",

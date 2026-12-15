@@ -192,7 +192,7 @@ def test_real_subdirectory_inline_catalog_schema_resolves_its_relative_ref():
     validator = SchemaValidator()
 
     errors = validator.validate_request(
-        "/api/v1beta/annotation-queues/items/{item_id}/complete",
+        "/api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/complete",
         "POST",
         {
             "scores": [

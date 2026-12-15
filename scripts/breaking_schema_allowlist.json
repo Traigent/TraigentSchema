@@ -15062,6 +15062,104 @@
       "pr": "pending"
     },
     {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "72d76c3bc8ac84607e19d07f759131130a492b7fe9b23c25e5c7dccd8132ce91"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bbae2e2a488157970145f7d6c0a309f696d0651ec09ca3f0f3ce8469291b6b85"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/items/{item_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "57031dd1d56fe5f51bbc24c289e25b2caf1078d4a83a322ad2abd9ca75e1f7d7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/items/{item_id}/complete/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "92e30c80fc237be1dc48736dd9e86a2b2419446571a4ecabf4837f2023e51362"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/{queue_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7eb1118cdc5c6f6b5d3f4bed85bdb1a5e287641f305c0b25437ff45d33627a05"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/{queue_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e25c57928ebfcc4b0939f9c00c9ab835e00ef4ba98e778024d91fe0af79dbaab"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/{queue_id}/items/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "69c884c78b085e5406eb935920e4a937919c93798481a68008618894e42a4682"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/{queue_id}/items/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7aab6d7f4af1da284315805e676395ffb556d8ca568916c8d149e6e5dbf36e8c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/annotation-queues/{queue_id}/next/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "47e45d3a35277d2c4a7fca66ed3123043c071c82786c3475235d23d925861b27"
+        }
+      ],
+      "reason": "The nine annotation-queue operations are served only at /api/v1beta/projects/{project_id}/annotation-queues...; the project-less addresses are retired (dedup D1b). Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planner/planner_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/planner/status/{draft_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "061f658e2f80fe5ebcfa174a4dccf3be1cfaa8b491145a7ea10c86356920c82c"
+        }
+      ],
+      "reason": "GET planner status is served only at /api/v1beta/projects/{project_id}/planner/status/{draft_id}; the project-less address is retired (dedup D1b). Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
       "file": "execution/execution_endpoints.json",
       "rule": "property_removed",
       "findings": [

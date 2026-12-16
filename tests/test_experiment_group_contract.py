@@ -388,10 +388,6 @@ GROUP_OPERATIONS = {
         "experiment_group.list_group_runs",
         "GroupConfigurationRunsPageEnvelope",
     ),
-    ("post", f"{PROJECT_GROUPS}/{{group_ref}}/configuration-runs/query"): (
-        "experiment_group.query_group_runs",
-        "GroupConfigurationRunsPageEnvelope",
-    ),
     ("get", f"{PROJECT_GROUPS}/{{group_ref}}/experiments"): (
         "experiment_group.list_group_experiments",
         "GroupExperimentsPageEnvelope",
@@ -903,51 +899,6 @@ def test_predicate_operator_and_operand_are_exclusive_variants() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": None}), op
 
 
-def test_predicate_operator_operand_coupling_is_enforced_on_the_validator_path() -> None:
-    """The same op/operand coupling holds through the authoritative request
-    validator, not only against the bare ColumnPredicate definition."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    def _predicate(**over: Any) -> dict[str, Any]:
-        pred = {"kind": "parameter", "key": "temperature", "op": "eq", "value": 0.2}
-        pred.update(over)
-        return pred
-
-    # Well-formed predicates pass the route validator.
-    assert validator.validate_request(path, "POST", {"predicates": [_predicate()]}) == []
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [_predicate(op="in", value=["a", "b"])]}
-        )
-        == []
-    )
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [{"kind": "measure", "key": "acc", "op": "is_null"}]}
-        )
-        == []
-    )
-    # Scalar operator with an array operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_predicate(value=[0.2, 0.3])]}
-    )
-    # Null-check operator carrying a value is rejected on the validator path.
-    assert validator.validate_request(
-        path,
-        "POST",
-        {"predicates": [{"kind": "measure", "key": "acc", "op": "is_null", "value": 1}]},
-    )
-    # Value-required operator with no operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [{"kind": "parameter", "key": "temperature", "op": "eq"}]}
-    )
-    # in with a scalar (non-array) operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_predicate(op="in", value="a")]}
-    )
-
-
 def test_query_payload_returns_complete_rows_manifest_and_cursor() -> None:
     data = {
         "items": [_browse_row()],
@@ -981,44 +932,6 @@ def test_query_payload_stays_complete_when_comparison_semantics_are_unknown() ->
         "cursor": _cursor_page(next_cursor=None, has_more=False),
     }
     assert _errors("GroupedConfigurationRunQueryPayload", data) == []
-
-
-def test_openapi_wires_the_read_only_query_route() -> None:
-    spec = _load_schema("execution/execution_endpoints.json")
-    path = f"{PROJECT_GROUPS}/{{group_ref}}/configuration-runs/query"
-    operation = spec["paths"][path]["post"]
-
-    assert operation["operationId"] == "experiment_group.query_group_runs"
-    ref = operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref == (
-        "./experiment_group_schema.json#/definitions/GroupConfigurationRunsPageEnvelope"
-    )
-    body_ref = operation["requestBody"]["content"]["application/json"]["schema"]["allOf"][0]["$ref"]
-    assert body_ref.endswith("experiment_group_schema.json#/definitions/GroupConfigurationRunQuery")
-    # POST is a read carrier: the route must say so.
-    description = operation["description"].lower()
-    assert "a read, served as post" in description
-    assert "query" in operation["summary"].lower()
-
-
-def test_query_route_binds_its_request_schema_through_the_validator() -> None:
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    # An empty body is a valid unfiltered first window...
-    assert validator.validate_request(path, "POST", {}) == []
-    assert validator.validate_request(path, "POST", {"cursor": "c1", "limit": 25}) == []
-    # ...and the route no longer fails open on malformed queries.
-    assert validator.validate_request(path, "POST", {"limit": 500})
-    assert validator.validate_request(path, "POST", {"statuses": ["succeeded"]})
-    assert validator.validate_request(path, "POST", {"page": 2})
-    # Date bounds are enforced as RFC-3339 date-times on the authoritative
-    # validator path (SchemaValidator installs the repo's format checker).
-    assert validator.validate_request(path, "POST", {"created_at_from": "yesterday"})
-    assert validator.validate_request(path, "POST", {"updated_at_to": "2026-06-01 00:00:00"})
-    assert validator.validate_request(
-        path, "POST", {"created_at_from": "2026-06-01T00:00:00Z"}
-    ) == []
 
 
 def _resolve_pointer(document: dict[str, Any], pointer: str) -> Any:
@@ -1337,11 +1250,6 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
         "experiment_group.list_groups": {"items": [_group()], "pagination": page},
         "experiment_group.get_group": {"group": _group(), "column_manifest": _manifest()},
         "experiment_group.list_group_runs": {
-            "items": [_browse_row()],
-            "column_manifest": _manifest(),
-            "pagination": page,
-        },
-        "experiment_group.query_group_runs": {
             "items": [_browse_row()],
             "column_manifest": _manifest(),
             "pagination": page,
@@ -1815,35 +1723,6 @@ def test_predicate_string_operands_are_consistently_bounded() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": [over_cap]}), op
 
 
-def test_predicate_string_operand_cap_is_enforced_on_the_validator_path() -> None:
-    """The authoritative request validator rejects over-cap scalar and set strings."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-    base = {"kind": "parameter", "key": "prompt"}
-    at_cap = "x" * PREDICATE_STRING_MAX_LENGTH
-    over_cap = "x" * (PREDICATE_STRING_MAX_LENGTH + 1)
-
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [{**base, "op": "eq", "value": at_cap}]}
-        )
-        == []
-    )
-    assert validator.validate_request(
-        path, "POST", {"predicates": [{**base, "op": "eq", "value": over_cap}]}
-    )
-    for op in ("in", "not_in"):
-        assert (
-            validator.validate_request(
-                path, "POST", {"predicates": [{**base, "op": op, "value": [at_cap]}]}
-            )
-            == []
-        )
-        assert validator.validate_request(
-            path, "POST", {"predicates": [{**base, "op": op, "value": [over_cap]}]}
-        )
-
-
 def test_predicate_operands_exclude_null_for_scalar_and_set_operators() -> None:
     """Null is not a scalar operand and not a set member. Absent-or-null matching
     is reserved for is_null/is_not_null, so eq/gt/in/not_in with null are rejected."""
@@ -1877,34 +1756,6 @@ def test_predicate_set_operands_must_be_unique_nonempty_and_bounded() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": list(range(101))}), op
         # A bounded, unique, non-empty set validates.
         assert _errors("ColumnPredicate", {**base, "op": op, "value": ["a", "b", "c"]}) == [], op
-
-
-def test_predicate_null_operand_is_rejected_on_the_validator_path() -> None:
-    """The null-operand exclusion holds through the authoritative request
-    validator, not only against the bare ColumnPredicate definition."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    def _pred(**over: Any) -> dict[str, Any]:
-        pred = {"kind": "parameter", "key": "temperature", "op": "eq", "value": 0.2}
-        pred.update(over)
-        return pred
-
-    # Scalar eq/gt with a null operand are rejected on the validator path.
-    assert validator.validate_request(path, "POST", {"predicates": [_pred(op="eq", value=None)]})
-    assert validator.validate_request(path, "POST", {"predicates": [_pred(op="gt", value=None)]})
-    # in/not_in carrying null in the set are rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_pred(op="in", value=["a", None])]}
-    )
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_pred(op="not_in", value=[None])]}
-    )
-    # A well-formed non-null predicate still passes.
-    assert (
-        validator.validate_request(path, "POST", {"predicates": [_pred(op="in", value=["a", "b"])]})
-        == []
-    )
 
 
 # ---- Fix 5: error-state has_error / error_code coupling ----

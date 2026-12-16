@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""Evaluator promotion and IRT fit operations are declared at their current paths.
+"""Evaluator promotion operations are declared at their current paths.
 
 Fixtures are built key-for-key from what the server emits: the decision projection (plus the
-`audit_status` the POST adds), the platform success envelope, and the bare body of the IRT
-fit acceptance.
+`audit_status` the POST adds) and the platform success envelope.
 """
 
 from __future__ import annotations
@@ -23,12 +22,10 @@ CATALOG = json.loads((S / "analytics" / "analytics_endpoints.json").read_text(en
 
 EVALUATE = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate"
 LIST = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"
-FIT = "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt"
 
 OPS = [
     ("post", EVALUATE, "evaluator_promotion.evaluate_evaluator_promotion"),
     ("get", LIST, "evaluator_promotion.list_evaluator_promotion_decisions"),
-    ("post", FIT, "next_steps.fit_irt_model"),
 ]
 
 
@@ -103,9 +100,6 @@ def test_statuses_match_the_handlers():
         "201", "400", "401", "403", "404", "409", "413", "422", "429", "500", "503"
     }
     assert r("get", LIST) == {"200", "400", "401", "403", "404", "413", "422", "429", "500", "503"}
-    assert r("post", FIT) == {
-        "202", "400", "401", "403", "404", "409", "413", "422", "429", "500", "501", "503"
-    }
 
 
 def test_list_limit_query_matches_backend_model():
@@ -120,7 +114,6 @@ def test_list_limit_query_matches_backend_model():
     }
     assert params["limit"]["required"] is False
     assert "requestBody" not in CATALOG["paths"][LIST]["get"]
-    assert "requestBody" not in CATALOG["paths"][FIT]["post"]
 
 
 # ---- request body -----------------------------------------------------------------
@@ -196,16 +189,6 @@ def test_list_response_validates_and_rejects_audit_status_entries():
     assert list(v.iter_errors(_env({"decisions": [], "extra": 1})))
 
 
-def test_irt_fit_response_is_the_bare_accepted_body():
-    v = _validator("irt_fit_accepted_response_schema")
-    body = {"job_id": "score_run-1_1763892900_ab12cd34", "status": "accepted", "submitted": True}
-    assert not list(v.iter_errors(body))
-    assert not list(v.iter_errors({**body, "submitted": False}))
-    assert list(v.iter_errors({**body, "status": "running"}))
-    assert list(v.iter_errors({**body, "extra": 1}))
-    assert list(v.iter_errors({"job_id": body["job_id"], "status": "accepted"}))
-
-
 # ---- error bodies -------------------------------------------------------------------
 
 
@@ -244,8 +227,6 @@ def test_feature_disabled_body():
     }
     assert not list(v.iter_errors(body))
     assert list(v.iter_errors({**body, "extra": 1}))
-    ref = CATALOG["paths"][FIT]["post"]["responses"]["501"]["content"]["application/json"]["schema"]
-    assert ref == {"$ref": "./feature_disabled_response_schema.json"}
 
 
 def test_middleware_bodies():
@@ -272,14 +253,13 @@ def test_middleware_bodies():
     assert list(ct.iter_errors({"error": "Bad Request"}))
 
 
-def test_500_accepts_envelope_or_catch_all_and_fit_403_has_no_optimization_only_text():
-    for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT)):
+def test_500_accepts_envelope_or_catch_all():
+    for method, path in (("post", EVALUATE), ("get", LIST)):
         assert set(_refs(_responses(method, path)["500"])) == {
             "../error_envelope_schema.json",
             "../global_error_schema.json",
             "./middleware_message_error_schema.json",
         }
-    assert "optimization" not in _responses("post", FIT)["403"]["description"]
 
 
 def test_audit_status_enum_includes_stale_and_unavailable():
@@ -289,7 +269,7 @@ def test_audit_status_enum_includes_stale_and_unavailable():
 
 
 def test_middleware_responses_are_shared_and_applicable_per_method():
-    for path in (EVALUATE, FIT):
+    for path in (EVALUATE,):
         responses = _responses("post", path)
         assert _refs(responses["413"]) == [
             "./body_too_large_schema.json",
@@ -311,11 +291,11 @@ def test_middleware_responses_are_shared_and_applicable_per_method():
     assert "../global_error_schema.json" in _refs(get["413"])
     refs = [
         resp["$ref"]
-        for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT))
+        for method, path in (("post", EVALUATE), ("get", LIST))
         for resp in CATALOG["paths"][path][method]["responses"].values()
         if "$ref" in resp
     ]
-    assert refs.count("#/components/responses/AnalyticsMwInternal") == 3
+    assert refs.count("#/components/responses/AnalyticsMwInternal") == 2
 
 
 def test_idempotency_error_body():
@@ -341,7 +321,7 @@ def test_dedicated_429_retry_after_is_not_capped_at_a_day():
 
 
 def test_503_descriptions_name_the_auth_backend_case():
-    for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT)):
+    for method, path in (("post", EVALUATE), ("get", LIST)):
         desc = _responses(method, path)["503"]["description"]
         assert "AUTH_BACKEND_UNAVAILABLE" in desc
         assert "RATE_LIMIT_UNAVAILABLE" in desc
@@ -400,15 +380,10 @@ def test_point_difference_is_unbounded_and_db_bodies_are_declared():
     assert "./db_integrity_error_schema.json" not in _refs(post["409"])
     assert "./db_integrity_error_schema.json" in _refs(post["400"])
     assert "./db_duplicate_entry_error_schema.json" not in _refs(post["400"])
-    for path in (EVALUATE, FIT):
-        assert "../global_error_schema.json" in _refs(_responses("post", path)["400"])
-    assert "./db_integrity_error_schema.json" not in _refs(_responses("post", FIT)["400"])
+    assert "../global_error_schema.json" in _refs(_responses("post", EVALUATE)["400"])
 
 
-def test_wording_of_reuse_and_not_found():
-    desc = CATALOG["paths"][FIT]["post"]["description"]
-    assert "fit-only" not in desc
-    assert "active scoring job already running" in desc
+def test_wording_of_not_found():
     nf = _responses("post", EVALUATE)["404"]["description"]
     assert "NOT_FOUND or RESOURCE_NOT_FOUND" in nf
     assert "same body" not in nf

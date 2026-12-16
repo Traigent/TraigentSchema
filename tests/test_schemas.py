@@ -473,7 +473,6 @@ class TestRequiredSchemas:
 
     def test_cost_response_schemas_exist(self, schemas_dir):
         assert (schemas_dir / "costs" / "cost_users_response_schema.json").exists()
-        assert (schemas_dir / "costs" / "cost_user_usage_response_schema.json").exists()
 
     def test_hybrid_session_create_request_schema_exists(self, schemas_dir):
         assert (

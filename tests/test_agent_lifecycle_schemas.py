@@ -1959,40 +1959,19 @@ class TestDatasetVersioning:
 
 
 class TestLifecycleEndpointRegistration:
-    def test_analytics_endpoints_reference_remaining_response_schemas(self):
+    def test_analytics_endpoints_do_not_declare_the_retired_next_steps_and_curation_reads(self):
         with open(
             get_schemas_dir() / "analytics" / "analytics_endpoints.json",
             encoding="utf-8",
         ) as handle:
-            endpoints = json.load(handle)
+            paths = json.load(handle)["paths"]
 
-        next_steps_response = endpoints["paths"][
-            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps"
-        ]["get"]["responses"]["200"]
-        assert (
-            next_steps_response["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_schema.json"
+        retired = (
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
+            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt",
+            "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice",
         )
-
-        receipt = endpoints["paths"][
-            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
-        ]["post"]
-        assert (
-            receipt["requestBody"]["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_receipt_request_schema.json"
-        )
-        assert (
-            receipt["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_receipt_response_schema.json"
-        )
-
-        curation_response = endpoints["paths"][
-            "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice"
-        ]["get"]["responses"]["200"]
-        assert (
-            curation_response["content"]["application/json"]["schema"]["$ref"]
-            == "./curation_advice_schema.json"
-        )
+        assert not [path for path in retired if path in paths]
 
     def test_public_artifact_lifecycle_schema_and_endpoint_are_not_exposed(self):
         schemas_dir = get_schemas_dir()

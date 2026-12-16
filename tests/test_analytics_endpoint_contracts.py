@@ -692,7 +692,6 @@ def test_run_scoring_and_other_declarations_are_preserved():
         "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/director-evidence",
         "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/compute",
-        "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
     ):
         assert path in paths
     for retired in (

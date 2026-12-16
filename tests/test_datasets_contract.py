@@ -226,7 +226,6 @@ _SCOPED_OPS = [
     ("post", "/{dataset_id}/generate-examples", "dataset.generate_dataset_examples"),
     ("get", "/{dataset_id}/files", "dataset.get_dataset_files"),
     ("post", "/{dataset_id}/files", "dataset.upload_dataset_files"),
-    ("post", "/{dataset_id}/upload", "dataset.upload_dataset_files_post"),
     ("delete", "/{dataset_id}/files/{file_id}", "dataset.delete_dataset_file"),
     (
         "get",
@@ -235,8 +234,6 @@ _SCOPED_OPS = [
     ),
     ("put", "/{dataset_id}/public-benchmark", "dataset_version.set_dataset_public_benchmark"),
     ("get", "/versions/by-root/{root}", "getDatasetVersionsByRoot"),
-    ("post", "/{dataset_id}/archive", "dataset.archive_dataset"),
-    ("post", "/{dataset_id}/unarchive", "dataset.unarchive_dataset"),
     (
         "get",
         "/generation-sessions/{session_id}/status",
@@ -259,11 +256,9 @@ _CONTENT_IDENTITY_SUFFIXES = {
 # Declared at the project-scoped address only: the backend serves them at the unscoped address
 # today and the unscoped address was never declared here.
 _PROJECT_ONLY_OPS = [
-    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-7:]
+    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-5:]
 ]
 _PARAM_NAMES = {
-    "/{dataset_id}/archive": ["project_id", "dataset_id"],
-    "/{dataset_id}/unarchive": ["project_id", "dataset_id"],
     "/generation-sessions/{session_id}/status": ["project_id", "session_id"],
     "/{dataset_id}/versions": ["project_id", "dataset_id"],
     "/{dataset_id}/versions/{version_id}": ["project_id", "dataset_id", "version_id"],
@@ -293,7 +288,7 @@ _ROOT_REMOVED_OPS = [
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
-    assert len(_ROOT_REMOVED_OPS) == 14
+    assert len(_ROOT_REMOVED_OPS) == 13
     for method, suffix, op_id in _ROOT_REMOVED_OPS:
         root = paths.get("/api/v1/datasets" + suffix, {})
         assert method not in root, (method, suffix)
@@ -337,7 +332,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 24
+    assert len(actual) == 21
 
 
 def test_deferred_dataset_operations_are_all_absent():

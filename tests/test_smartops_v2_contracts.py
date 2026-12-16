@@ -50,12 +50,6 @@ def test_v2_routes_are_reachable_without_changing_v1() -> None:
         ]
         == "consume_artifact_revision_request_schema"
     )
-    assert (
-        validator._endpoint_schemas[
-            "POST:/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
-        ]
-        == "next_steps_receipt_request_schema"
-    )
 
 
 def test_submitted_receipt_requires_result_ref() -> None:

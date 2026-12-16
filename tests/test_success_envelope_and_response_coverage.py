@@ -242,17 +242,6 @@ def test_experiment_group_read_surfaces_have_2xx_response_schemas():
             )
 
 
-def test_experiment_group_query_surface_has_a_2xx_response_schema():
-    """The read-only configuration-run query POST joins the response-schema coverage set."""
-    spec = _load("execution/execution_endpoints.json")
-    op = spec["paths"][
-        "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query"
-    ]["post"]
-    schema = op["responses"]["200"].get("content", {}).get("application/json", {}).get("schema", {})
-    assert schema.get("$ref"), "experiment-group query POST 200 has no response schema"
-    assert schema["$ref"].endswith("#/definitions/GroupConfigurationRunsPageEnvelope")
-
-
 def test_experiment_group_response_schemas_wrap_payloads_in_data():
     """The ACTIVE W9 operations' 200 bodies are success envelopes with the payload under data."""
     spec = _load("execution/execution_endpoints.json")
@@ -262,7 +251,6 @@ def test_experiment_group_response_schemas_wrap_payloads_in_data():
         ("post", f"{base}/search"),
         ("get", f"{base}/{{group_ref}}"),
         ("get", f"{base}/{{group_ref}}/configuration-runs"),
-        ("post", f"{base}/{{group_ref}}/configuration-runs/query"),
         ("get", f"{base}/{{group_ref}}/experiments"),
     ]
     for method, path in operations:

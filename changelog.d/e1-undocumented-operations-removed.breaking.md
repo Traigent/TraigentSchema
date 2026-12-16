@@ -1,0 +1,19 @@
+- **Seventeen operations that nothing calls are removed from the contract (pre-release, removed in place with no alias).** Each is dropped together with the request and response components only it used. Removed operation ids and paths:
+  - `project_production_requirements.revise_project_requirement`: `POST /api/v1/projects/{project_id}/production-requirements/{head_id}/revisions`
+  - `project_production_requirements.retire_project_requirement`: `POST /api/v1/projects/{project_id}/production-requirements/{head_id}/retire`
+  - `dataset.archive_dataset`: `POST /api/v1/projects/{project_id}/datasets/{dataset_id}/archive`
+  - `dataset.unarchive_dataset`: `POST /api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive`
+  - `dataset.upload_dataset_files_post`: `POST /api/v1/projects/{project_id}/datasets/{dataset_id}/upload`
+  - `project_fleet_observe.get_cluster`: `GET /api/v1beta/projects/{project_id}/fleet-observe/clusters/{cluster_ref}`
+  - `next_steps.get_next_steps`: `GET /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps`
+  - `next_steps.record_next_step_receipt`: `POST /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt`
+  - `next_steps.fit_irt_model`: `POST /api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt`
+  - `example_scoring.get_curation_advice`: `GET /api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice`
+  - `agent.check_agent_deletion`: `GET /api/v1/projects/{project_id}/agents/{agent_ref}/check-deletion`
+  - `agent.get_agent_experiments`: `GET /api/v1/projects/{project_id}/agents/{agent_ref}/experiments`
+  - `experiment_group.query_group_runs`: `POST /api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query`
+  - `configuration_run.cancel_configuration_run`: `POST /api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/cancel`
+  - `trace.get_graph`: `GET /api/v1/projects/{project_id}/traces/graphs/{graph_id}`
+  - `trace.get_experiment_graphs`: `GET /api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs`
+  - `costs.get_user_usage`: `GET /api/v1/costs/usage/user/{user_id}`
+  The schema files `analytics/irt_fit_accepted_response_schema.json`, `analytics/next_steps_receipt_response_schema.json` and `costs/cost_user_usage_response_schema.json` are removed with them. `GET /api/v1/costs/users` is unchanged.

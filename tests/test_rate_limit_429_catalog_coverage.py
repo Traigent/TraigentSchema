@@ -86,7 +86,6 @@ PROBLEM_JSON_429 = {
     ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/search"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs"),
-    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/experiments"),
 }
 
@@ -122,7 +121,7 @@ KNOWN_UNCOVERED = {
     "agent_readiness/agent_posture_endpoints.json": 0,
     "agent_readiness/agent_readiness_endpoints.json": 0,
     "agents/agents_endpoints.json": 0,
-    "analytics/analytics_endpoints.json": 9,
+    "analytics/analytics_endpoints.json": 6,
     "auth/auth_endpoints.json": 8,
     "auth/keys_endpoints.json": 7,
     "billing/marketplace_endpoints.json": 3,

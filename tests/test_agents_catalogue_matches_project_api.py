@@ -38,9 +38,7 @@ PER_AGENT_OPS = [
     "agent.delete_agent",
     "agent.archive_agent",
     "agent.unarchive_agent",
-    "agent.check_agent_deletion",
     "agent.export_agent",
-    "agent.get_agent_experiments",
     "agent.add_example_set",
     "agent.add_retrieval_config",
     "agent.get_model_parameters",
@@ -73,7 +71,7 @@ def test_agent_admin_stats_stays_out_of_the_public_catalogue() -> None:
 
 
 def test_the_agent_operation_ids_are_unchanged() -> None:
-    assert len([o for o in OPS if o.startswith("agent.")]) == 19
+    assert len([o for o in OPS if o.startswith("agent.")]) == 17
     assert "createModelParametersStandalone" in OPS
 
 

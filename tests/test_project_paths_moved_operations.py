@@ -24,8 +24,6 @@ ADDED = [
     (EXEC, "post", P + "/harness/telemetry/v1/metrics"),
     (AGENTS, "post", P + "/model-parameters"),
     (EXEC, "get", P + "/search"),
-    (EXEC, "get", P + "/traces/experiments/{experiment_id}/graphs"),
-    (EXEC, "get", P + "/traces/graphs/{graph_id}"),
 ]
 
 REMOVED = [
@@ -86,7 +84,7 @@ def test_harness_writes_declare_request_bodies():
 
 
 DATASETS = "datasets/datasets_endpoints.json"
-ALL_SEVENTEEN = ADDED + [
+ALL_MOVED = ADDED + [
     (DATASETS, "get", P + "/datasets/{dataset_id}/versions"),
     (DATASETS, "post", P + "/datasets/{dataset_id}/versions"),
     (DATASETS, "get", P + "/datasets/{dataset_id}/versions/{version_id}"),
@@ -96,18 +94,18 @@ ALL_SEVENTEEN = ADDED + [
 ]
 
 
-def test_the_seventeen_operations_are_all_listed():
-    assert len(ALL_SEVENTEEN) == 17 and len({(m, p) for _n, m, p in ALL_SEVENTEEN}) == 17
+def test_the_moved_operations_are_all_listed():
+    assert len(ALL_MOVED) == 15 and len({(m, p) for _n, m, p in ALL_MOVED}) == 15
 
 
-@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+@pytest.mark.parametrize("name,method,path", ALL_MOVED)
 def test_project_guard_denial_is_the_closed_not_found_problem(name, method, path):
     response = _paths(name)[path][method]["responses"]["404"]
     schema = response["content"]["application/problem+json"]["schema"]
     assert schema["$ref"].endswith("configuration_run_problem_schema.json#/definitions/NotFoundProblem")
 
 
-@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+@pytest.mark.parametrize("name,method,path", ALL_MOVED)
 def test_no_403_describes_a_project_role_denial(name, method, path):
     description = _paths(name)[path][method]["responses"].get("403", {}).get("description", "")
     assert "viewer role denied" not in description
@@ -145,7 +143,7 @@ def test_hook_event_optional_fields_accept_null():
         assert "null" in props[name]["type"], name
 
 
-@pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)
+@pytest.mark.parametrize("name,method,path", ALL_MOVED)
 def test_middleware_401_and_404_declare_the_application_json_envelope(name, method, path):
     """The security middleware answers before the project guard, with the error envelope."""
     responses = _paths(name)[path][method]["responses"]

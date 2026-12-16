@@ -40,7 +40,6 @@ CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
     (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
-    (EXEC, "get", P + "/traces/experiments/{experiment_id}/graphs", "trace.get_experiment_graphs"),
     (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
@@ -57,7 +56,6 @@ RETAINED = [
     (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
     (EXEC, "get", "/api/v1/projects/{project_id}/traces/{trace_id}", "trace.get_trace"),
-    (EXEC, "get", "/api/v1/projects/{project_id}/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
     (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
@@ -172,46 +170,6 @@ def test_experiment_resource_carries_a_read_only_reference() -> None:
     assert prop["readOnly"] is True
 
 
-def test_agent_experiments_page_is_closed_with_references() -> None:
-    item = {"experiment_ref": REF, "name": "n", "description": None, "status": "RUNNING",
-            "total_runs": 2, "active_runs": 1, "created_at": "2026-11-20T10:00:00Z"}
-    assert _errors("AgentExperimentItem", item) == []
-    assert _errors("AgentExperimentItem", {**item, "id": "exp_1"})
-    legacy = {k: v for k, v in item.items() if k != "experiment_ref"}
-    legacy["id"] = "exp_1"
-    assert _errors("AgentExperimentItem", legacy)
-    op = AGENTS["paths"][P + "/agents/{agent_ref}/experiments"]["get"]
-    assert op["operationId"] == "agent.get_agent_experiments"
-    resp = AGENTS["components"]["schemas"]["AgentExperimentsResponse"]
-    items = resp["properties"]["data"]["properties"]["items"]
-    assert items["maxItems"] == 100
-    assert items["items"]["$ref"].endswith("#/definitions/AgentExperimentItem")
-    assert resp["properties"]["data"]["properties"]["pagination"]["properties"]["next_cursor"]["type"] == ["string", "null"]
-
-
-def test_graphs_page_is_bounded_and_hides_the_historical_id() -> None:
-    g = {"graph_hash": "h", "sdk_version": None, "node_count": 500, "edge_count": 1000,
-         "loop_count": 100, "created_at": "2026-11-20T10:00:00Z", "updated_at": None}
-    assert _errors("ExperimentGraphSummary", g) == []
-    assert _errors("ExperimentGraphSummary", {**g, "sdk_version": "1.2"}) == []
-    assert _errors("ExperimentGraphSummary", {**g, "experiment_id": "exp_1"})
-    assert _errors("ExperimentGraphSummary", {**g, "id": "g1"})
-    # Keys the backend _graph_summary (TraigentBackend src/routes/trace_routes.py:540) emits today.
-    # experiment_id is removed from that route by the window-1b backend cutover, so it is excluded here.
-    # Raw graph id dropped from the canonical window, CTO ruling 2026-11-21.
-    backend_keys = {"graph_hash", "sdk_version", "node_count", "edge_count",
-                    "loop_count", "created_at", "updated_at"}
-    exp_reads = load_json(SCHEMAS / "evaluation" / "experiment_reads_schema.json")
-    assert set(exp_reads["definitions"]["ExperimentGraphSummary"]["required"]) == backend_keys
-    assert _errors("ExperimentGraphSummary", {**g, "nodes": []})
-    assert _errors("ExperimentGraphSummary", {**g, "node_count": 501})
-    assert _errors("ExperimentGraphSummary", {**g, "edge_count": 1001})
-    assert _errors("ExperimentGraphSummary", {**g, "loop_count": 101})
-    assert _errors("ExperimentGraphsResponse", _page([g])) == []
-    op = EXEC[P + "/traces/experiments/{experiment_id}/graphs"]["get"]
-    assert {p["name"] for p in op["parameters"]} == {"project_id", "experiment_id", "page", "per_page"}
-
-
 def test_canonical_experiment_reads_require_the_reference() -> None:
     base = load_json(SCHEMAS / "evaluation" / "experiment_schema.json")
     assert "experiment_ref" not in base["required"]  # retained legacy mutations reuse the resource
@@ -297,7 +255,7 @@ def _keys(node: Any) -> set[str]:
 
 def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
     defs = _canonical_read_definitions()
-    for name in ("ExperimentRead", "ExperimentGraphSummary", "AgentExperimentItem"):
+    for name in ("ExperimentRead",):
         props = defs[name].get("properties", {})
         assert not (_RAW_ID_KEYS & set(props)), name
         assert "agent" not in props, name
@@ -417,12 +375,10 @@ def test_experiment_read_tuned_variables_and_objectives_are_closed_bindings() ->
 
 def test_every_experiment_read_declares_the_closed_server_error() -> None:
     ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
-    agents = load_json(SCHEMAS / "agents" / "agents_endpoints.json")
     planned = load_json(SCHEMAS / "planned_projects_endpoints.json")
     ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"],
            EXEC[P + "/experiments/{experiment_id}/export"]["get"],
-           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"],
-           agents["paths"][P + "/agents/{agent_ref}/experiments"]["get"]]
+           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"]]
     for op in ops:
         ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith(ref_suffix), op["operationId"]

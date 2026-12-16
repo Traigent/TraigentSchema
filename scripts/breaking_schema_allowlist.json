@@ -15175,6 +15175,256 @@
       "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/check-deletion/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eead01c28c788e05c7db9b52bdffd0561cdbd3f7037683e299aba0e5264ffbcb"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/experiments/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c15a77fc96b23da8c137c835829a8264e1b1a0442100fdb15d8dc5de1edd896e"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5dfcc1b2d0b1d8502911c131f56ab9c0c15408d1e61cce646aca4a83ce0303ae"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1599c947b8330a3767c254ede4522679ef4f7ab60acceb952d8e428a1e931a41"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0472592d10bdbd4319199166be5bf2461e47d85e977a92261c481305e258d65b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f2a1381afeaa3ec9127835246ecdb2ec396ac4fa3c4826e35f9836284ad906ec"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/irt_fit_accepted_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a00807ea601eab0d8a1e807d8a0d805a4919db6d30b6ca99b8696d368187727b"
+        }
+      ],
+      "reason": "Response schema used only by a removed operation is removed with it (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "costs/cost_user_usage_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "926989fa6d3064f1e50774a60bb31e98c3cfce0114430c999f130046d3cd9a1c"
+        }
+      ],
+      "reason": "Response schema used only by a removed operation is removed with it (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "costs/costs_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/costs/usage/user/{user_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c0559064e5d7b69a02b06d400e38cb46fae1870aee4f37398f3fbd3ca6654cc8"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/archive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ffe8577538d937135149f279e57c8ecdf787c777f182303e0b7f5bdafd15db75"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d28639ed5b1e4ece8b829f0a57d6e922322c28e5432dba9f9b24fcdfc5c4f805"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/upload/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "212f24ebebe60b10a5c36a71dd6859312768d50c249efcbb6ec2dd38c51a3e7e"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/cancel/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "432e9da3ea306aacff0655d72dbc74b9ceb890ecd43551e4adc7287ede5814c9"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0bdfacc09413aba1d9dcd356332e2794eeaabc24b3859a9935f5a85b4aee7306"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "96333b29b1fa1c53ba099e558932ca8d86849ef8360d0eae72f88ae4f7171a6d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/traces/graphs/{graph_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e46e31914e33b8f879c196918d52ab7213cb4c6e7ad48ab40be11c2ee8fc1aa8"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "fleet_observe/fleet_observe_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/clusters/{cluster_ref}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d1c3d9c8298c3353c2bbfd4c233e2f01b308638d244287c8928f3ab4c3940a4d"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/retire/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23c68f9a724f21250eec4d2730fadc6075d1ae76d4bd667b643d33bc2beecd78"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0015cd51d3586002efa15067b4ffe0f7c12123cd19c7850b4cdf7d8c833a271f"
+        }
+      ],
+      "reason": "Operation with no caller removed from the contract in place (pre-release, no customers, no alias). The matching request and response schemas used only by it are removed with it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/next_steps_receipt_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c98d4d6af7cd84178a19618ce8579ecbe713166a1bd0dd47eba6c9cb8fb9caf6"
+        }
+      ],
+      "reason": "Response schema used only by a removed operation is removed with it (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

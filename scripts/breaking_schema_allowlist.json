@@ -15419,6 +15419,48 @@
       "reason": "E2 M4: the operation moves from /api/v1beta to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v2/observability/events/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d297524d567052295d0610c0ee9864ce2df8d01c7b4e71cb2ff74aa368e942d"
+        },
+        {
+          "pointer": "#/paths//api/v2/observability/ingests/{ingest_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "031427abc6063dc97f407b53f56065f2bde1a9b4ab7a3508bf68613acfa55f51"
+        }
+      ],
+      "reason": "E2 M6: the operation moves from /api/v2 to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/smartops_v2_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f7aa031666f4111621f9f97dbbce45b50b85b043c94cc2b6e504d990f6264f68"
+        }
+      ],
+      "reason": "E2 M6: the operation moves from /api/v2 to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

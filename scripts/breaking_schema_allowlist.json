@@ -15177,63 +15177,6 @@
       "pr": "pending"
     },
     {
-      "file": "certification/certification_endpoints_v0.json",
-      "rule": "endpoint_removed",
-      "findings": [
-        {
-          "pointer": "#/paths//api/v1beta/certificate-build-sessions/post",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "349819f69aae4d28327bb4c0c3f298adcbaf04af262b49ae4baac453b8957e50"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/certificate-build-sessions/bind-g1/post",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "f1880c7e8e0606d08aa2c62d7c938678c148afdc792e956ad6307ada247c0f1e"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/certificate-build-sessions/finalize/post",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "5736c885c9fe27a3fa6f1f60babaaec33bc973bf94827ab3c8bb30b68498c525"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/certificate-build-sessions/prepare/post",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "b998ba024c144ea8b370ce3f641634de2670531582f578f41941c88ab3dc97ba"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/certificate-client-keys/delete",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "89a46b715a26b36177c9bc3bcfa98bc7a580b728e77e5aa5e57904695bc10b28"
-        },
-        {
-          "pointer": "#/paths//api/v1beta/certificate-client-keys/post",
-          "role": "request",
-          "subject": null,
-          "old": null,
-          "new": null,
-          "fingerprint": "35d01fe13d410b46245e2f6a9e246f7ca9b409e359a0c4977cfa71fb3cea50c1"
-        }
-      ],
-      "reason": "E2 M5: the certification build-session routes (issue, bind-g1, prepare, finalize) and the client-key enroll and DELETE revoke operations move from /api/v1beta to /api/v1 in place (path prefix only). Each keeps its method, operation id, request and responses; the old paths are removed with no alias. The POST /certificate-client-keys/revoke variant and the certificate read routes are unchanged. Pre-release contract with no external clients, so no consumer is affected.",
-      "version": "Unreleased",
-      "pr": "pending"
-    },
-    {
       "file": "evaluation_system_validation/evaluation_system_validation_endpoints.json",
       "rule": "endpoint_removed",
       "findings": [

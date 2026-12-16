@@ -15487,7 +15487,58 @@
           "fingerprint": "9799e7f2af25a9b68c2e632893c605949a17308b8a828a815e586e21d86e1e4e"
         }
       ],
-      "reason": "Seven SmartOps v2 operations that nothing calls are removed from the contract (pre-release, no customers, no alias); their request and response schema files stay.",
+      "reason": "Seven SmartOps v2 operations that nothing calls are removed from the contract (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/next_decision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "89933888eeaaf4f6bed145e8142819bcd5eaa7424af2711389c481cf5ebe9d44"
+        }
+      ],
+      "reason": "Schema used only by a removed SmartOps v2 operation is removed with it (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/reopen_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b00673afa63e43794f1e441c037283f15e976fe3b17fd224fb0c6fdc6ae9566c"
+        }
+      ],
+      "reason": "Schema used only by a removed SmartOps v2 operation is removed with it (pre-release, no customers, no alias).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/shadow_evaluate_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8a3eb5359a570bd142db81b615adcbfd1685525228aa3220136d5499d8fa4d95"
+        }
+      ],
+      "reason": "Schema used only by a removed SmartOps v2 operation is removed with it (pre-release, no customers, no alias).",
       "version": "Unreleased",
       "pr": "pending"
     }

@@ -1,4 +1,4 @@
-- **Seven SmartOps v2 operations that nothing calls are removed from the contract (pre-release, removed in place with no alias).** The request and response schema files they used stay in the package. `POST /api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts` is unchanged. Removed operation ids and paths:
+- **Seven SmartOps v2 operations that nothing calls are removed from the contract (pre-release, removed in place with no alias).** Three request and response schema files used only by them are removed with them: `smartops_v2/next_decision_request_schema.json`, `smartops_v2/reopen_response_schema.json` and `smartops_v2/shadow_evaluate_request_schema.json`. `POST /api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts` is unchanged. Removed operation ids and paths:
   - `smartops_v2.next_decision`: `POST /api/v2/experiment-runs/{run_id}/next-decision`
   - `smartops_v2.resolve_decision`: `POST /api/v2/guidance/decisions/{decision_id}/resolve`
   - `smartops_v2.reopen_lifecycle`: `POST /api/v2/lifecycles/{lifecycle_id}/reopen`

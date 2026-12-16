@@ -759,7 +759,7 @@ class TestProjectContracts:
 
     def test_project_create_request_validates_against_schema(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects",
+            "/api/v1/projects",
             "POST",
             {
                 "name": "Core Platform",
@@ -771,7 +771,7 @@ class TestProjectContracts:
 
     def test_project_update_request_uses_templated_path_normalization(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123",
+            "/api/v1/projects/proj_123",
             "PATCH",
             {"name": "Updated Name"},
         )
@@ -779,7 +779,7 @@ class TestProjectContracts:
 
     def test_project_update_request_reports_validation_errors(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123",
+            "/api/v1/projects/proj_123",
             "PATCH",
             {"unexpected": True},
         )

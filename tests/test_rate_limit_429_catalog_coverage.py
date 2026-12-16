@@ -75,7 +75,7 @@ DELIBERATE_EXCEPTIONS = {
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute",
+        "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
     ),
 }
 

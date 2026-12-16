@@ -28,7 +28,7 @@
     }
   ],
   "paths": {
-    "/api/v1beta/projects": {
+    "/api/v1/projects": {
       "get": {
         "summary": "List projects",
         "description": "List the projects available within the active tenant.",
@@ -134,7 +134,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}": {
+    "/api/v1/projects/{project_id}": {
       "get": {
         "summary": "Get project",
         "description": "Retrieve a specific project within the active tenant.",
@@ -230,7 +230,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/policies/rate-limits": {
+    "/api/v1/projects/{project_id}/policies/rate-limits": {
       "get": {
         "summary": "Get project rate limit policy",
         "description": "Retrieve the project-scoped rate limit policy for governance and admin controls.",
@@ -326,7 +326,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/policies/retention": {
+    "/api/v1/projects/{project_id}/policies/retention": {
       "get": {
         "summary": "Get project retention policy",
         "description": "Retrieve the project-scoped beta retention policy for export and raw-content adjunct surfaces.",
@@ -422,7 +422,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/policies/export": {
+    "/api/v1/projects/{project_id}/policies/export": {
       "get": {
         "summary": "Get project export policy",
         "description": "Retrieve the project-scoped export policy controlling whether materialized exports are allowed.",
@@ -518,7 +518,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/memberships": {
+    "/api/v1/projects/{project_id}/memberships": {
       "get": {
         "summary": "List project memberships",
         "description": "List project-scoped memberships for project RBAC management.",
@@ -673,7 +673,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/memberships/{membership_id}": {
+    "/api/v1/projects/{project_id}/memberships/{membership_id}": {
       "patch": {
         "summary": "Update project membership",
         "description": "Update the role or status of an existing project-scoped membership.",
@@ -745,7 +745,7 @@
     "/api/v1beta/projects/{project_id}/membership-candidates": {
       "get": {
         "summary": "Lookup or search tenant users for the project membership picker",
-        "description": "Tenant-scoped lookup/search used by the FE add-member picker. The tenant is resolved server-side from the project in the URL path (canonical project context); the caller cannot influence tenant scope via headers or query. Requires the project:membership:manage permission on the path-scoped project; callers without it receive a 403 with error_code=INSUFFICIENT_PERMISSIONS, NOT an empty 200 (so the FE can show a permission state instead of an apparent 'no users' state). Empty items[] in a 200 response means 'no tenant user matched'; the FE uses it to drive inline 'not found' validation before POST /api/v1beta/projects/{project_id}/memberships.",
+        "description": "Tenant-scoped lookup/search used by the FE add-member picker. The tenant is resolved server-side from the project in the URL path (canonical project context); the caller cannot influence tenant scope via headers or query. Requires the project:membership:manage permission on the path-scoped project; callers without it receive a 403 with error_code=INSUFFICIENT_PERMISSIONS, NOT an empty 200 (so the FE can show a permission state instead of an apparent 'no users' state). Empty items[] in a 200 response means 'no tenant user matched'; the FE uses it to drive inline 'not found' validation before POST /api/v1/projects/{project_id}/memberships.",
         "operationId": "lookupProjectMembershipCandidates",
         "x-required-permission": "project:membership:manage",
         "x-required-permission-vocabulary": "./auth/api_key_authorization_vocabulary_schema.json#/definitions/ProjectPermissionToken",

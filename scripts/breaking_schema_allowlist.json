@@ -15175,6 +15175,120 @@
       "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "certification/certification_endpoints_v0.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "349819f69aae4d28327bb4c0c3f298adcbaf04af262b49ae4baac453b8957e50"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/bind-g1/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1880c7e8e0606d08aa2c62d7c938678c148afdc792e956ad6307ada247c0f1e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/finalize/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5736c885c9fe27a3fa6f1f60babaaec33bc973bf94827ab3c8bb30b68498c525"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/prepare/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b998ba024c144ea8b370ce3f641634de2670531582f578f41941c88ab3dc97ba"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-client-keys/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "89a46b715a26b36177c9bc3bcfa98bc7a580b728e77e5aa5e57904695bc10b28"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-client-keys/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "35d01fe13d410b46245e2f6a9e246f7ca9b409e359a0c4977cfa71fb3cea50c1"
+        }
+      ],
+      "reason": "E2 M5: the certification build-session routes (issue, bind-g1, prepare, finalize) and the client-key enroll and DELETE revoke operations move from /api/v1beta to /api/v1 in place (path prefix only). Each keeps its method, operation id, request and responses; the old paths are removed with no alias. The POST /certificate-client-keys/revoke variant and the certificate read routes are unchanged. Pre-release contract with no external clients, so no consumer is affected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation_system_validation/evaluation_system_validation_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1793d28059f8253cfe793ab7f76f0a422bc61a9087788bcd7b82f8a17bda6470"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "740d7cbe1c413984a35ffe637232914b5d66725c7b0056e1bfd87d02045e1bc3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants/me/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "30291d8441271337a0c874964a5287f9ebcd3a600d9e39bfdfcefad83feaa5aa"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-validations/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f7c966167115bc669c7323ffe412f2569bcda7f0592a11d1fd43602cd8cf4b7d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-validations/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "faf5111b51bc80e4dac3857dab62a7aea7850ebde985e242cf7a5cccb55239fa"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-system-validations/{validation_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a56e0232c467b91be651ab188d8540442872dfefa322c3cc5663c3f62618d61f"
+        }
+      ],
+      "reason": "E2 M5: the project evaluation-system validation create, list and get operations and the reviewer-grant create, list and me operations move from /api/v1beta to /api/v1 in place (path prefix only). Each keeps its method, operation id, request and responses; the old paths are removed with no alias. Pre-release contract with no external clients, so no consumer is affected.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -250,10 +250,27 @@ PRIVATE_ONLINE_SHA256: dict[str, str] = {
         "cf227c89c097e34830a3bb9969864b1af4655d6890e6dd95542a7ec42b93655a"
     ),
     _CERT_DIR + "certification_endpoints_v0.json": (
-        "7cc9f5ddc33a3e6375f2cb5e6152888fbbc87e15da4809649d18d0f85ae1d0c9"
+        "50431a5797b41bc1140ff58bec67a78202f704884546b1f1a35a06098a2b6732"
     ),
 }
 PRIVATE_ONLINE_RELS = tuple(PRIVATE_ONLINE_SHA256)
+#: The one further disclosed edit to certification_endpoints_v0.json: these six
+#: path keys moved from /api/v1beta to /api/v1 (prefix only, same operations).
+#: The anchor's keys are mapped through this exact table before the structural
+#: comparison, so any other path change still fails it.
+_ENDPOINT_PATH_RENAMES: dict[str, str] = {
+    "/api/v1beta/certificate-build-sessions": "/api/v1/certificate-build-sessions",
+    "/api/v1beta/certificate-build-sessions/bind-g1": (
+        "/api/v1/certificate-build-sessions/bind-g1"
+    ),
+    "/api/v1beta/certificate-build-sessions/prepare": (
+        "/api/v1/certificate-build-sessions/prepare"
+    ),
+    "/api/v1beta/certificate-build-sessions/finalize": (
+        "/api/v1/certificate-build-sessions/finalize"
+    ),
+    "/api/v1beta/certificate-client-keys": "/api/v1/certificate-client-keys",
+}
 #: rel path -> (description-only pointers, enum-gains-private_online pointers),
 #: resolved against the raw file.
 _PRIVATE_ONLINE_POINTERS: dict[
@@ -272,7 +289,7 @@ _PRIVATE_ONLINE_POINTERS: dict[
         (
             (
                 "paths",
-                "/api/v1beta/certificate-build-sessions/bind-g1",
+                "/api/v1/certificate-build-sessions/bind-g1",
                 "post",
                 "requestBody",
                 "content",
@@ -312,6 +329,11 @@ def assert_private_online_exception(anchor_ref: str, repo_root: Path) -> None:
 
         current = json.loads(current_bytes)
         anchor = json.loads(anchor_bytes)
+        if rel.endswith("certification_endpoints_v0.json"):
+            anchor["paths"] = {
+                _ENDPOINT_PATH_RENAMES.get(path, path): item
+                for path, item in anchor["paths"].items()
+            }
         description_pointers, enum_pointers = _PRIVATE_ONLINE_POINTERS[rel]
         for pointer in enum_pointers:
             assert _get_pointer(current, pointer) == [

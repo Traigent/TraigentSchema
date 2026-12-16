@@ -15,7 +15,7 @@
     "certificate_v0": "bare"
   },
   "paths": {
-    "/api/v1beta/certificate-build-sessions": {
+    "/api/v1/certificate-build-sessions": {
       "post": {
         "summary": "Issue a content-free certificate build-session reference",
         "operationId": "issueCertificateBuildSessionV0",
@@ -60,7 +60,7 @@
         }
       }
     },
-    "/api/v1beta/certificate-build-sessions/bind-g1": {
+    "/api/v1/certificate-build-sessions/bind-g1": {
       "post": {
         "summary": "Commit the client-manifest G1 binding projection",
         "operationId": "bindCertificateG1V0",
@@ -137,7 +137,7 @@
         }
       }
     },
-    "/api/v1beta/certificate-client-keys": {
+    "/api/v1/certificate-client-keys": {
       "post": {
         "summary": "Enroll one project-scoped public client verification key",
         "operationId": "enrollCertificateClientKeyV0",
@@ -296,7 +296,7 @@
         }
       }
     },
-    "/api/v1beta/certificate-build-sessions/prepare": {
+    "/api/v1/certificate-build-sessions/prepare": {
       "post": {
         "summary": "Prepare the issuer-signed certificate projection for client co-attestation",
         "operationId": "prepareCertificateV0",
@@ -339,7 +339,7 @@
         }
       }
     },
-    "/api/v1beta/certificate-build-sessions/finalize": {
+    "/api/v1/certificate-build-sessions/finalize": {
       "post": {
         "summary": "Finalize and issue the signed certificate projection",
         "operationId": "finalizeCertificateV0",

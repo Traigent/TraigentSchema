@@ -147,13 +147,13 @@ def test_certificate_catalog_is_wired_as_a_canonical_backend_module() -> None:
 def test_catalog_matches_the_nine_backend_certificate_operations() -> None:
     catalog = _load(CATALOG)
     expected = {
-        ("POST", "/api/v1beta/certificate-build-sessions"),
-        ("POST", "/api/v1beta/certificate-build-sessions/bind-g1"),
-        ("POST", "/api/v1beta/certificate-build-sessions/prepare"),
-        ("POST", "/api/v1beta/certificate-build-sessions/finalize"),
-        ("POST", "/api/v1beta/certificate-client-keys"),
+        ("POST", "/api/v1/certificate-build-sessions"),
+        ("POST", "/api/v1/certificate-build-sessions/bind-g1"),
+        ("POST", "/api/v1/certificate-build-sessions/prepare"),
+        ("POST", "/api/v1/certificate-build-sessions/finalize"),
+        ("POST", "/api/v1/certificate-client-keys"),
         ("POST", "/api/v1beta/certificate-client-keys/revoke"),
-        ("DELETE", "/api/v1beta/certificate-client-keys"),
+        ("DELETE", "/api/v1/certificate-client-keys"),
         ("GET", "/api/v1beta/certificates/{certificate_ref}"),
         ("GET", "/api/v1beta/certificates/{certificate_ref}/verification-materials"),
     }
@@ -170,13 +170,13 @@ def test_catalog_matches_the_nine_backend_certificate_operations() -> None:
     ("path", "method", "valid", "invalid"),
     [
         (
-            "/api/v1beta/certificate-build-sessions",
+            "/api/v1/certificate-build-sessions",
             "POST",
             {"nonce": "a" * 64},
             {"nonce": "a" * 64, "build_session_ref": BUILD_REF},
         ),
         (
-            "/api/v1beta/certificate-build-sessions/bind-g1",
+            "/api/v1/certificate-build-sessions/bind-g1",
             "POST",
             {
                 "build_session_ref": BUILD_REF,
@@ -202,19 +202,19 @@ def test_catalog_matches_the_nine_backend_certificate_operations() -> None:
             },
         ),
         (
-            "/api/v1beta/certificate-build-sessions/prepare",
+            "/api/v1/certificate-build-sessions/prepare",
             "POST",
             {"build_session_ref": BUILD_REF, "nonce": "a" * 64},
             {"build_session_ref": "bad", "nonce": "a" * 64},
         ),
         (
-            "/api/v1beta/certificate-build-sessions/finalize",
+            "/api/v1/certificate-build-sessions/finalize",
             "POST",
             {"build_session_ref": BUILD_REF, "nonce": "a" * 64},
             {"build_session_ref": BUILD_REF, "nonce": "a" * 64, "unexpected": 1},
         ),
         (
-            "/api/v1beta/certificate-build-sessions/finalize",
+            "/api/v1/certificate-build-sessions/finalize",
             "POST",
             {
                 "build_session_ref": BUILD_REF,
@@ -230,7 +230,7 @@ def test_catalog_matches_the_nine_backend_certificate_operations() -> None:
             {"build_session_ref": BUILD_REF, "nonce": "a" * 64, "unexpected": 1},
         ),
         (
-            "/api/v1beta/certificate-client-keys",
+            "/api/v1/certificate-client-keys",
             "POST",
             {
                 "algorithm": "ed25519",
@@ -249,7 +249,7 @@ def test_catalog_matches_the_nine_backend_certificate_operations() -> None:
             {"client_key_ref": OPAQUE_REF, "algorithm": "rsa4096"},
         ),
         (
-            "/api/v1beta/certificate-client-keys",
+            "/api/v1/certificate-client-keys",
             "DELETE",
             {"client_key_ref": OPAQUE_REF, "algorithm": "ed25519"},
             {"client_key_ref": OPAQUE_REF},
@@ -267,14 +267,14 @@ def test_request_shapes_are_registered_and_fail_closed(
 def test_g1_prepare_and_b1_or_g1_finalize_are_distinct_protocol_branches() -> None:
     catalog = _load(CATALOG)
     signatures_catalog = _load(SCHEMAS / "certification" / "certificate_signatures_v0_schema.json")
-    prepare_operation = catalog["paths"]["/api/v1beta/certificate-build-sessions/prepare"][
+    prepare_operation = catalog["paths"]["/api/v1/certificate-build-sessions/prepare"][
         "post"
     ]
-    finalize_operation = catalog["paths"]["/api/v1beta/certificate-build-sessions/finalize"][
+    finalize_operation = catalog["paths"]["/api/v1/certificate-build-sessions/finalize"][
         "post"
     ]
     finalize_schema = _request_schema(
-        catalog, "/api/v1beta/certificate-build-sessions/finalize", "POST"
+        catalog, "/api/v1/certificate-build-sessions/finalize", "POST"
     )
     assert finalize_schema["required"] == ["build_session_ref", "nonce"]
     assert finalize_schema["properties"]["co_attestation"]["$ref"] == (
@@ -342,7 +342,7 @@ def test_g1_prepare_and_b1_or_g1_finalize_are_distinct_protocol_branches() -> No
                 if schema.get("$ref") == "#/components/schemas/PrepareResponseV0":
                     prepare_response_uses.append((path, method, status))
     assert prepare_response_uses == [
-        ("/api/v1beta/certificate-build-sessions/prepare", "post", "200")
+        ("/api/v1/certificate-build-sessions/prepare", "post", "200")
     ]
     assert "private_key" not in json.dumps(catalog).lower()
 
@@ -360,7 +360,7 @@ def test_bind_g1_request_rejects_zero_manifest_root_digest() -> None:
         "sdk_version": "1.0.0",
     }
     assert SchemaValidator(contract="backend").validate_request(
-        "/api/v1beta/certificate-build-sessions/bind-g1", "POST", request
+        "/api/v1/certificate-build-sessions/bind-g1", "POST", request
     )
 
 
@@ -380,7 +380,7 @@ def _bind_g1_request(declared_mode: str) -> dict:
 
 def test_bind_g1_declared_mode_enum_is_the_three_data_flow_modes() -> None:
     catalog = _load(CATALOG)
-    schema = _request_schema(catalog, "/api/v1beta/certificate-build-sessions/bind-g1", "POST")
+    schema = _request_schema(catalog, "/api/v1/certificate-build-sessions/bind-g1", "POST")
     node = schema["properties"]["declared_mode"]
     assert sorted(node["enum"]) == ["current_online", "offline", "private_online"]
 
@@ -388,13 +388,13 @@ def test_bind_g1_declared_mode_enum_is_the_three_data_flow_modes() -> None:
 @pytest.mark.parametrize("mode", ["offline", "current_online", "private_online"])
 def test_bind_g1_request_accepts_each_declared_mode(mode: str) -> None:
     assert not SchemaValidator(contract="backend").validate_request(
-        "/api/v1beta/certificate-build-sessions/bind-g1", "POST", _bind_g1_request(mode)
+        "/api/v1/certificate-build-sessions/bind-g1", "POST", _bind_g1_request(mode)
     )
 
 
 def test_bind_g1_request_rejects_unknown_declared_mode() -> None:
     assert SchemaValidator(contract="backend").validate_request(
-        "/api/v1beta/certificate-build-sessions/bind-g1", "POST", _bind_g1_request("hybrid")
+        "/api/v1/certificate-build-sessions/bind-g1", "POST", _bind_g1_request("hybrid")
     )
 
 
@@ -408,7 +408,7 @@ def test_client_key_request_rejects_fresh_pkcs8_private_der_without_echoing_key_
         "public_key_der_b64": encoded,
     }
     errors = SchemaValidator(contract="backend").validate_request(
-        "/api/v1beta/certificate-client-keys", "POST", request
+        "/api/v1/certificate-client-keys", "POST", request
     )
     assert errors
     assert encoded not in str(errors)
@@ -421,7 +421,7 @@ def test_client_key_request_requires_declared_algorithm_to_match_public_spki() -
         "public_key_der_b64": PUBLIC_KEY_DER_B64,
     }
     assert SchemaValidator(contract="backend").validate_request(
-        "/api/v1beta/certificate-client-keys", "POST", request
+        "/api/v1/certificate-client-keys", "POST", request
     )
 
 
@@ -607,7 +607,7 @@ def test_certificate_error_response_components_pin_every_declared_http_status() 
 @pytest.mark.parametrize("status", ["422", "default"])
 def test_certificate_error_privacy_gate_rejects_unmapped_response_status(status: str) -> None:
     catalog = copy.deepcopy(_load(CATALOG))
-    catalog["paths"]["/api/v1beta/certificate-build-sessions"]["post"]["responses"][status] = {
+    catalog["paths"]["/api/v1/certificate-build-sessions"]["post"]["responses"][status] = {
         "description": "generic error",
         "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}},
     }
@@ -618,7 +618,7 @@ def test_certificate_error_privacy_gate_rejects_unmapped_response_status(status:
 
 def test_certificate_error_privacy_gate_rejects_inlined_mapped_response() -> None:
     catalog = copy.deepcopy(_load(CATALOG))
-    catalog["paths"]["/api/v1beta/certificate-build-sessions"]["post"]["responses"]["400"] = {
+    catalog["paths"]["/api/v1/certificate-build-sessions"]["post"]["responses"]["400"] = {
         "description": "generic error",
         "content": {"application/json": {"schema": {"type": "object"}}},
     }

@@ -15175,6 +15175,55 @@
       "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3e6385ee4a746d18407c4cd8a7527970d02925cf557d6357c4c4895be5230e2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/bulk-update-status/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d1ebb66e143a88b52f71b48366aa57cb4c89b133451de43e45dbe8e280dece2c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4ea4a63e4969da97946d58f8946a2f3f720899fd920becfb099ada0217d1ddb2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e39aedfa7cebd2ebbf800f77aca60983047859d2a5d3afe9926e681dc07007d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "65fe3adda6059c6d020398c66960de89a583ab4084087daf596aab2c21e31c34"
+        }
+      ],
+      "reason": "The five project experiment write operations (create, update, rename, delete, bulk status update) move from the /api/v1beta/projects/{project_id} prefix to /api/v1/projects/{project_id}; tail, method and operationId are unchanged. Pre-release contract with no external clients: the path key is replaced in place with no alias, and the schema, the backend and the dependents ship the change together.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

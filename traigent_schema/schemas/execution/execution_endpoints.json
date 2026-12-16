@@ -4127,7 +4127,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/experiments": {
+    "/api/v1/projects/{project_id}/experiments": {
       "post": {
         "operationId": "project_experiments.create_experiment",
         "summary": "Create experiment (project beta mount)",
@@ -4172,7 +4172,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/experiments/{experiment_id}": {
+    "/api/v1/projects/{project_id}/experiments/{experiment_id}": {
       "put": {
         "operationId": "project_experiments.update_experiment",
         "summary": "Update experiment (project beta mount)",
@@ -4335,7 +4335,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/experiments/bulk-update-status": {
+    "/api/v1/projects/{project_id}/experiments/bulk-update-status": {
       "post": {
         "operationId": "project_experiments.bulk_update_experiment_status",
         "summary": "Bulk update experiment status (project beta mount)",

@@ -51,11 +51,11 @@ RETAINED = [
     (EXEC, "patch", "/api/v1/experiments/{experiment_id}", "experiment.rename_experiment"),
     (EXEC, "delete", "/api/v1/experiments/{experiment_id}", "experiment.delete_experiment"),
     (EXEC, "post", "/api/v1/experiments/bulk-update-status", "experiment.bulk_update_experiment_status"),
-    (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments", "project_experiments.create_experiment"),
-    (EXEC, "put", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
-    (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
-    (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
-    (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
+    (EXEC, "post", "/api/v1/projects/{project_id}/experiments", "project_experiments.create_experiment"),
+    (EXEC, "put", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
+    (EXEC, "patch", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
+    (EXEC, "delete", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
+    (EXEC, "post", "/api/v1/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
     (EXEC, "get", "/api/v1/projects/{project_id}/traces/{trace_id}", "trace.get_trace"),
     (EXEC, "get", "/api/v1/projects/{project_id}/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
@@ -222,7 +222,7 @@ def test_canonical_experiment_reads_require_the_reference() -> None:
 
 
 def test_bulk_mutations_declare_no_id_count_limit() -> None:
-    for path in ("/api/v1/experiments/bulk-update-status", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status"):
+    for path in ("/api/v1/experiments/bulk-update-status", "/api/v1/projects/{project_id}/experiments/bulk-update-status"):
         ids = EXEC[path]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["ids"]
         assert "maxItems" not in ids
         assert "uniqueItems" not in ids

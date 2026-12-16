@@ -15232,6 +15232,193 @@
       "reason": "E2 M5: the project evaluation-system validation create, list and get operations and the reviewer-grant create, list and me operations move from /api/v1beta to /api/v1 in place (path prefix only). Each keeps its method, operation id, request and responses; the old paths are removed with no alias. Pre-release contract with no external clients, so no consumer is affected.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "84d73f72ffafe5293051dec45397a9692318e40f0e09e1cdb7bace8470b381e8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "349238212052d1b9d74c7a83c1b5e05b485c9835e3e82ec1d324f1f5fb982e44"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "85985f538ec81bb9d079c3dc4e302198be7f3a1476aa1a023af594f297ab09ef"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/backfill/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "38dafbd460a9024df157d66c55eb1f80e3aec54a7d4ce91fc82fe7d6db0c1d8b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "675fd3d4d8f30738e35187ddadd97f8c253f40e83436898f5b57fd3af296f29a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/scores/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "02f69cb1187f3a458e6d9750413de1b1194ef7399cfe0cc802dc0c443b3b89ad"
+        }
+      ],
+      "reason": "E2 M4: the operation moves from /api/v1beta to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8f98db50b6e179a5b194b3e090f1295e220a7900c6749ec7893c37f2796796e7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5aa6158ec626069924e895fc44764093c780cadf3c588e1cc36d1d6145791208"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c9920f4359269992a97d257c6f35f0f325187325e5f0bed58e5002f0574cb960"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "22ec957bd4b023a54ad130831171ab4c2451269472a17939269ba577997df160"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fbd0123ca05e59230ca0617197f4a83da0813cfc24f59bab4149868e9afea9ca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6086c696bea58c084681a1b861b19415cdd4ee68f80f74decc22ccd4943cc217"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/{membership_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ffae6370d26b0e83e380701404627024304b7504c4b1a4a2e7a1cf98f77e3b57"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8ef2e6c692ed2bce35cb10b2abc1440305aad574912e41973647de68d06979ac"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/export/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "00cf86934a25cd31ea8acf50d1c0e45370d6f11604bbb401e5e039fd683e6ca7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/rate-limits/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "152d159560d164128391a53e54ba90bf45b81ea4bc2741818e49aafa5034121a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/rate-limits/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e79f5697a9a54c5f8a9312d76f1bdf4a860ac598dbf780c79a073708c2daf8c2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/retention/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fab48324f1fa15727f6283d42aeb4fba5f8decd69a3f2fe399684fe5a7bd3157"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/policies/retention/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "58bfe1857e6698c2872f6e9f6c5100d5674d322403561730f6d060c593aa475b"
+        }
+      ],
+      "reason": "E2 M4: the operation moves from /api/v1beta to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planner/planner_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/planner/status/{draft_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "380eded85c79b2dbe7dbf88443fcf97e520f58cdebb34fc80e4eb52e01ffd15c"
+        }
+      ],
+      "reason": "E2 M4: the operation moves from /api/v1beta to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -6,7 +6,7 @@
     "description": "Planned project-scoped and tenant-scoped stored observability routes used by the beta SDK surface."
   },
   "paths": {
-    "/api/v2/observability/events": {
+    "/api/v1/observability/events": {
       "post": {
         "summary": "Ingest observability v2 versioned-delta events",
         "description": "Contract-first, pre-release admission edge for the v2 protocol (14-observability-ingest-v2 §2.1/§3.1), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, it accepts at most 100 events and 5 MiB of JSON; tenant/project scope is derived from the authenticated credential and is never client-selected. A 202 will mean the request committed to the durable admission outbox, not that any row is queryable.",
@@ -97,7 +97,7 @@
         }
       }
     },
-    "/api/v2/observability/ingests/{ingest_id}": {
+    "/api/v1/observability/ingests/{ingest_id}": {
       "get": {
         "summary": "Get observability v2 ingest status",
         "description": "Contract-first, pre-release v2 ingest-status route (14-observability-ingest-v2 §3.2), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, polling is authoritative; a webhook is optional.",
@@ -170,7 +170,7 @@
             "description": "Current backend behavior: the v1beta snapshot payload is accepted for asynchronous observability ingestion."
           },
           "410": {
-            "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v2/observability/events.",
+            "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
             "content": {
               "application/json": {
                 "schema": {

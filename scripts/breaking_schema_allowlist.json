@@ -15425,6 +15425,71 @@
       "reason": "Response schema used only by a removed operation is removed with it (pre-release, no customers, no alias).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/smartops_v2_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v2/experiment-runs/{run_id}/next-decision/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5f1e495159ade10d857f7df522b80c60e9082ff851de0107cd0b3ebad64f7127"
+        },
+        {
+          "pointer": "#/paths//api/v2/guidance/decisions/{decision_id}/resolve/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f83c6ca5ae140c8c2ea7812ef02949ba14c865103312091d32e348895748bffb"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fa951dfcbb8ae1e0c076d1cd8de9be0e67192da33186d33eab28458ba8ab8baf"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "454c8d2db9e5a3cd8f2838352695da72097d0937bbd507fef8bc071dd4cc0084"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/revisions/{revision_ref}/consume/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "140de7ed1b1e717057cb2fc932bcfc61d756577f8691bc1ce7610244a11796cc"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/shadow-evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a2fdb570eb4fded2613cdf77a51712af71b156055be780de1993f33bea349bc"
+        },
+        {
+          "pointer": "#/paths//api/v2/lifecycles/{lifecycle_id}/reopen/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9799e7f2af25a9b68c2e632893c605949a17308b8a828a815e586e21d86e1e4e"
+        }
+      ],
+      "reason": "Seven SmartOps v2 operations that nothing calls are removed from the contract (pre-release, no customers, no alias); their request and response schema files stay.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

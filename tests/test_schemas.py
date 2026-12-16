@@ -32,6 +32,11 @@ from traigent_schema.utils import get_all_schema_files, get_schemas_dir
 KNOWN_ORPHAN_ALLOWLIST: frozenset[str] = frozenset(
     [
         # Stand-alone resource schemas not yet wired into an endpoint catalog.
+        # SmartOps v2 request/response schemas whose operations were removed from the
+        # catalog; kept because generated SDK types still import them.
+        "smartops_v2/next_decision_request_schema.json",
+        "smartops_v2/reopen_response_schema.json",
+        "smartops_v2/shadow_evaluate_request_schema.json",
         "agents/agent_deployment_schema.json",
         "agents/agent_types_schema.json",
         "agents/model_schema.json",

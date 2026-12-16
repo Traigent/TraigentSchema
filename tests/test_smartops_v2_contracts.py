@@ -12,43 +12,13 @@ def _schema(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_v2_routes_are_reachable_without_changing_v1() -> None:
+def test_receipt_route_is_reachable() -> None:
     validator = SchemaValidator(contract="backend")
-    assert (
-        validator._endpoint_schemas["POST:/api/v2/experiment-runs/{run_id}/next-decision"]
-        == "next_decision_request_schema"
-    )
     assert (
         validator._endpoint_schemas[
             "POST:/api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts"
         ]
         == "receipt_request_schema"
-    )
-    assert (
-        validator._endpoint_schemas["POST:/api/v2/lifecycles/{lifecycle_id}/reopen"]
-        == "reopen_request_schema"
-    )
-    assert (
-        validator._endpoint_schemas["POST:/api/v2/internal/smartops/shadow-evaluate"]
-        == "shadow_evaluate_request_schema"
-    )
-    assert (
-        validator._endpoint_schemas[
-            "POST:/api/v2/internal/smartops/lifecycles/{lifecycle_id}/results"
-        ]
-        == "register_authoritative_result_request_schema"
-    )
-    assert (
-        validator._endpoint_schemas[
-            "POST:/api/v2/internal/smartops/lifecycles/{lifecycle_id}/revisions"
-        ]
-        == "register_artifact_revision_request_schema"
-    )
-    assert (
-        validator._endpoint_schemas[
-            "POST:/api/v2/internal/smartops/revisions/{revision_ref}/consume"
-        ]
-        == "consume_artifact_revision_request_schema"
     )
 
 
@@ -252,12 +222,9 @@ def test_mode_and_meta_treatment_semantics_are_closed() -> None:
 
 def test_reopen_is_reason_only_without_hidden_run_backdoor() -> None:
     validator = SchemaValidator(contract="backend")
-    endpoint = "/api/v2/lifecycles/lifecycle_0123456789abcdef/reopen"
-    assert not validator.validate_request(endpoint, "POST", {"reason": "budget"})
-    assert validator.validate_request(
-        endpoint,
-        "POST",
-        {"reason": "budget", "root_run_id": "run_foreign"},
+    assert not validator.validate_json({"reason": "budget"}, "reopen_request_schema")
+    assert validator.validate_json(
+        {"reason": "budget", "root_run_id": "run_foreign"}, "reopen_request_schema"
     )
 
 

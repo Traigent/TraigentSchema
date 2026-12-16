@@ -29,26 +29,12 @@ def _result_request(**payload_overrides: object) -> dict[str, object]:
     return payload
 
 
-def test_producer_routes_are_in_the_backend_contract_catalog() -> None:
-    validator = SchemaValidator(contract="backend")
-    assert validator._endpoint_schemas[
-        "POST:/api/v2/internal/smartops/lifecycles/{lifecycle_id}/results"
-    ] == "register_authoritative_result_request_schema"
-    assert validator._endpoint_schemas[
-        "POST:/api/v2/internal/smartops/lifecycles/{lifecycle_id}/revisions"
-    ] == "register_artifact_revision_request_schema"
-    assert validator._endpoint_schemas[
-        "POST:/api/v2/internal/smartops/revisions/{revision_ref}/consume"
-    ] == "consume_artifact_revision_request_schema"
-
-
 def test_authoritative_result_requires_exact_execution_binding() -> None:
     validator = SchemaValidator(contract="backend")
-    path = f"/api/v2/internal/smartops/lifecycles/{LIFECYCLE_ID}/results"
-    assert not validator.validate_request(path, "POST", _result_request())
+    assert not validator.validate_json(_result_request(), "register_authoritative_result_request_schema")
     ordinary_result = _result_request()
     ordinary_result.pop("source_run_id")
-    assert not validator.validate_request(path, "POST", ordinary_result)
+    assert not validator.validate_json(ordinary_result, "register_authoritative_result_request_schema")
     for missing in (
         "decision_id",
         "attempt_id",
@@ -58,15 +44,12 @@ def test_authoritative_result_requires_exact_execution_binding() -> None:
     ):
         nested = dict(_result_request()["result_payload"])
         nested.pop(missing)
-        assert validator.validate_request(
-            path, "POST", _result_request(result_payload=nested)
-        )
-    assert validator.validate_request(path, "POST", {**_result_request(), "extra": True})
+        assert validator.validate_json(_result_request(result_payload=nested), "register_authoritative_result_request_schema")
+    assert validator.validate_json({**_result_request(), "extra": True}, "register_authoritative_result_request_schema")
 
 
 def test_revision_results_require_bound_artifact_provenance() -> None:
     validator = SchemaValidator(contract="backend")
-    path = f"/api/v2/internal/smartops/lifecycles/{LIFECYCLE_ID}/results"
     for result_type, artifact_kind in (
         ("dataset_revision", "dataset"),
         ("evaluator_revision", "evaluator"),
@@ -79,19 +62,15 @@ def test_revision_results_require_bound_artifact_provenance() -> None:
             "artifact_fingerprint_sha256": "a" * 64,
         }
         request = _result_request(result_type=result_type, result_payload=payload)
-        assert not validator.validate_request(path, "POST", request)
+        assert not validator.validate_json(request, "register_authoritative_result_request_schema")
 
         request.pop("source_run_id")
-        assert validator.validate_request(path, "POST", request)
+        assert validator.validate_json(request, "register_authoritative_result_request_schema")
 
         for missing in ("artifact_kind", "artifact_fingerprint_sha256"):
             invalid_payload = dict(payload)
             invalid_payload.pop(missing)
-            assert validator.validate_request(
-                path,
-                "POST",
-                _result_request(result_type=result_type, result_payload=invalid_payload),
-            )
+            assert validator.validate_json(_result_request(result_type=result_type, result_payload=invalid_payload), "register_authoritative_result_request_schema")
 
         for field, value in (
             ("artifact_kind", "wrong_kind"),
@@ -99,16 +78,11 @@ def test_revision_results_require_bound_artifact_provenance() -> None:
             ("artifact_fingerprint_sha256", "a" * 63),
         ):
             invalid_payload = {**payload, field: value}
-            assert validator.validate_request(
-                path,
-                "POST",
-                _result_request(result_type=result_type, result_payload=invalid_payload),
-            )
+            assert validator.validate_json(_result_request(result_type=result_type, result_payload=invalid_payload), "register_authoritative_result_request_schema")
 
 
 def test_agent_revision_requires_a_candidate_agent_payload() -> None:
     validator = SchemaValidator(contract="backend")
-    path = f"/api/v2/internal/smartops/lifecycles/{LIFECYCLE_ID}/results"
     payload = {
         **dict(_result_request()["result_payload"]),
         "artifact_kind": "agent",
@@ -116,20 +90,16 @@ def test_agent_revision_requires_a_candidate_agent_payload() -> None:
         "has_candidate": True,
     }
     request = _result_request(result_type="agent_revision", result_payload=payload)
-    assert not validator.validate_request(path, "POST", request)
+    assert not validator.validate_json(request, "register_authoritative_result_request_schema")
 
     without_source = dict(request)
     without_source.pop("source_run_id")
-    assert validator.validate_request(path, "POST", without_source)
+    assert validator.validate_json(without_source, "register_authoritative_result_request_schema")
 
     for missing in ("artifact_kind", "artifact_fingerprint_sha256", "has_candidate"):
         invalid_payload = dict(payload)
         invalid_payload.pop(missing)
-        assert validator.validate_request(
-            path,
-            "POST",
-            _result_request(result_type="agent_revision", result_payload=invalid_payload),
-        )
+        assert validator.validate_json(_result_request(result_type="agent_revision", result_payload=invalid_payload), "register_authoritative_result_request_schema")
 
     for field, value in (
         ("artifact_kind", "dataset"),
@@ -137,28 +107,22 @@ def test_agent_revision_requires_a_candidate_agent_payload() -> None:
         ("has_candidate", False),
     ):
         invalid_payload = {**payload, field: value}
-        assert validator.validate_request(
-            path,
-            "POST",
-            _result_request(result_type="agent_revision", result_payload=invalid_payload),
-        )
+        assert validator.validate_json(_result_request(result_type="agent_revision", result_payload=invalid_payload), "register_authoritative_result_request_schema")
 
 
 def test_revision_registration_and_consumption_are_closed_objects() -> None:
     validator = SchemaValidator(contract="backend")
-    revision_path = f"/api/v2/internal/smartops/lifecycles/{LIFECYCLE_ID}/revisions"
     revision = {
         "artifact_kind": "dataset",
         "fingerprint": "dataset-fingerprint-v2",
         "source_result_ref": RESULT_REF,
     }
-    assert not validator.validate_request(revision_path, "POST", revision)
-    assert validator.validate_request(revision_path, "POST", {**revision, "extra": True})
+    assert not validator.validate_json(revision, "register_artifact_revision_request_schema")
+    assert validator.validate_json({**revision, "extra": True}, "register_artifact_revision_request_schema")
 
-    consume_path = f"/api/v2/internal/smartops/revisions/{REVISION_REF}/consume"
     consume = {"successor_run_id": "run_123", "fingerprint": "dataset-fingerprint-v2"}
-    assert not validator.validate_request(consume_path, "POST", consume)
-    assert validator.validate_request(consume_path, "POST", {**consume, "extra": True})
+    assert not validator.validate_json(consume, "consume_artifact_revision_request_schema")
+    assert validator.validate_json({**consume, "extra": True}, "consume_artifact_revision_request_schema")
 
 
 def test_producer_responses_are_exact_and_hash_pinned() -> None:

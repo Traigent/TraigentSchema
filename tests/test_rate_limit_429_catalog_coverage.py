@@ -128,7 +128,7 @@ KNOWN_UNCOVERED = {
     "datasets/content_identity_endpoints.json": 0,
     "economics/economics_endpoints.json": 2,
     "evaluation_system_validation/evaluation_system_validation_endpoints.json": 6,
-    "smartops_v2/smartops_v2_endpoints.json": 8,
+    "smartops_v2/smartops_v2_endpoints.json": 1,
 }
 
 

@@ -20,7 +20,7 @@ def test_v2_routes_are_reachable_without_changing_v1() -> None:
     )
     assert (
         validator._endpoint_schemas[
-            "POST:/api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts"
+            "POST:/api/v1/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts"
         ]
         == "receipt_request_schema"
     )
@@ -65,18 +65,18 @@ def test_submitted_receipt_requires_result_ref() -> None:
         "status": "submitted",
     }
     assert validator.validate_request(
-        "/api/v2/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
+        "/api/v1/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
         "POST",
         base,
     )
     assert not validator.validate_request(
-        "/api/v2/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
+        "/api/v1/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
         "POST",
         {**base, "result_ref": "result_0123456789abcdef"},
     )
     for status in ("started", "failed", "skipped"):
         assert validator.validate_request(
-            "/api/v2/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
+            "/api/v1/lifecycles/lifecycle_0123456789abcdef/decisions/decision_0123456789abcdef/receipts",
             "POST",
             {
                 "attempt_id": "attempt_0123456789abcdef",
@@ -319,7 +319,7 @@ def test_resolved_execution_is_exactly_bound_to_action_economics() -> None:
             "economics_hash": "df7d6d7c95e61716a55eec42f829c7ca2bb66c285ce4013e66f5dc1cac956d02",
             "attempt_id": "attempt_0123456789abcdef",
             "receipt_url": (
-                f"/api/v2/lifecycles/lifecycle_0123456789abcdef/decisions/{decision_id}/receipts"
+                f"/api/v1/lifecycles/lifecycle_0123456789abcdef/decisions/{decision_id}/receipts"
             ),
             "lease_expires_at": "2099-07-10T10:30:00Z",
         },

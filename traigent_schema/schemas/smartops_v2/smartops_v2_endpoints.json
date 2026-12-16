@@ -23,7 +23,7 @@
         }
       }
     },
-    "/api/v2/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts": {
+    "/api/v1/lifecycles/{lifecycle_id}/decisions/{decision_id}/receipts": {
       "post": {
         "summary": "Record an idempotent Planner V2 execution attempt receipt",
         "parameters": [{"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{8,128}$"}}],

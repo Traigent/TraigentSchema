@@ -167,11 +167,11 @@ def test_design_2_1_example_validates_verbatim():
 
 def test_v2_events_endpoint_binds_request_schema():
     v = _v()
-    assert v._endpoint_schemas.get("POST:/api/v2/observability/events") == REQUEST_SCHEMA
+    assert v._endpoint_schemas.get("POST:/api/v1/observability/events") == REQUEST_SCHEMA
     # a concrete request validates through the endpoint path too
     assert (
         v.validate_request(
-            "/api/v2/observability/events", "POST", _load_fixture("request_multi_event_valid.json")
+            "/api/v1/observability/events", "POST", _load_fixture("request_multi_event_valid.json")
         )
         == []
     )
@@ -435,7 +435,7 @@ def test_empty_events_is_valid_only_when_detail_is_reported_unavailable():
 def test_get_status_declares_required_ingest_id_path_parameter():
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
-    op = catalog["paths"]["/api/v2/observability/ingests/{ingest_id}"]["get"]
+    op = catalog["paths"]["/api/v1/observability/ingests/{ingest_id}"]["get"]
     params = {p["name"]: p for p in op.get("parameters", [])}
     assert "ingest_id" in params, "GET status must declare the ingest_id path parameter"
     assert params["ingest_id"]["in"] == "path"
@@ -516,8 +516,8 @@ def test_unimplemented_v2_operations_are_marked_pre_release_not_backend_asserted
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path, method in (
-        ("/api/v2/observability/events", "post"),
-        ("/api/v2/observability/ingests/{ingest_id}", "get"),
+        ("/api/v1/observability/events", "post"),
+        ("/api/v1/observability/ingests/{ingest_id}", "get"),
     ):
         operation = catalog["paths"][path][method]
         assert operation["x-stability"] == "pre-release", (path, method)

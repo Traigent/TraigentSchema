@@ -110,7 +110,7 @@ ANYOF_429 = {
 }
 
 # The v1 envelope, plus the v2 observability API's own error envelope (pre-existing on
-# POST /api/v2/observability/events; that API family uses one error schema for every 4xx).
+# POST /api/v1/observability/events; that API family uses one error schema for every 4xx).
 CANONICAL_429_ENVELOPES = {
     "rate_limit_info_schema.json",
     "observability/observability_v2_error_schema.json",

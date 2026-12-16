@@ -19,7 +19,7 @@ All under `traigent_schema/schemas/observability/`:
 
 ## Files modified
 
-- `observability_endpoints.json` — wired `POST /api/v2/observability/events` (→ request schema; 202/400/409/413/422/429/503 error responses) and `GET /api/v2/observability/ingests/{ingest_id}` (→ status response, with a **required `ingest_id` path parameter** typed as MonotonicId); published the **typed 410 SNAPSHOT_PROTOCOL_RETIRED** response on both existing v1beta ingest paths (documentation only — does not flip live v1beta behavior; cutover is §7/backend scope).
+- `observability_endpoints.json` — wired `POST /api/v1/observability/events` (→ request schema; 202/400/409/413/422/429/503 error responses) and `GET /api/v1/observability/ingests/{ingest_id}` (→ status response, with a **required `ingest_id` path parameter** typed as MonotonicId); published the **typed 410 SNAPSHOT_PROTOCOL_RETIRED** response on both existing v1beta ingest paths (documentation only — does not flip live v1beta behavior; cutover is §7/backend scope).
 - `x_extensions_meta_schema.json` — registered new governed extensions `x-error-catalog`, `x-max-event-bytes`, `x-max-request-bytes`.
 
 ## Review-round blocker fixes (Codex terra)

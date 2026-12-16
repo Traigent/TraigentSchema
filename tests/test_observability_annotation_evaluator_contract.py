@@ -146,7 +146,7 @@ def test_evaluator_run_retry_request_optional_judge_config_override(v):
 def test_evaluator_execute_request_requires_target_and_accepts_judge_override(v):
     schema = _load("evaluator_execute_request_schema.json")
     assert set(schema["required"]) == {"target_type", "target_id"}
-    route = "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute"
     assert v.validate_request(
         route, "POST", {"target_type": "observability_trace", "target_id": "t1"}
     ) == []
@@ -160,7 +160,7 @@ def test_evaluator_definition_create_request_extra_forbid_and_required(v):
     schema = _load("evaluator_definition_create_request_schema.json")
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == {"name", "measure_id", "target_type", "judge_config"}
-    route = "/api/v1beta/projects/{project_id}/evaluators"
+    route = "/api/v1/projects/{project_id}/evaluators"
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}
     body = {
         "name": "e", "measure_id": "m", "target_type": "observability_trace",
@@ -174,7 +174,7 @@ def test_evaluator_definition_create_request_extra_forbid_and_required(v):
 def test_evaluator_update_request_all_optional_shares_judge_config_contract(v):
     schema = _load("evaluator_update_request_schema.json")
     assert "required" not in schema
-    route = "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"is_active": False}) == []
     incomplete_judge = {"instructions": "x"}  # missing model_id/context_type
     assert v.validate_request(route, "PATCH", {"judge_config": incomplete_judge})
@@ -266,7 +266,7 @@ def test_review_score_create_request_requires_measure_and_target(v):
     score_input = schema["definitions"]["ScoreInput"]
     assert set(score_input["properties"]["source"]["enum"]) == SCORE_SOURCES
 
-    route = "/api/v1beta/projects/{project_id}/scores"
+    route = "/api/v1/projects/{project_id}/scores"
     assert v.validate_request(
         route, "POST", {"measure_id": "m1", "trace_id": "t1", "numeric_value": 0.8}
     ) == []
@@ -307,7 +307,7 @@ _CREATE_BODY = {
 
 
 def _filters_errors(v, filters):
-    return v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", {**_CREATE_BODY, "target_filters": filters})
+    return v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**_CREATE_BODY, "target_filters": filters})
 
 
 @pytest.mark.parametrize("filters", [
@@ -347,7 +347,7 @@ def test_target_filters_invalid(v, filters):
 
 
 def test_target_filters_update_and_response_share_contract(v):
-    route = "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     for m in ("PATCH", "PUT"):
         if f"{m}:{route}" in v._endpoint_schemas:
             assert v.validate_request(route, m, {"target_filters": {"tags": ["a"]}}) == []
@@ -363,7 +363,7 @@ def test_target_filters_update_and_response_share_contract(v):
 
 
 def test_target_filters_update_nullability_regressions(v):
-    route = "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"name": "renamed"}) == []  # omitted
     assert v.validate_request(route, "PATCH", {"target_filters": {}}) == []
     assert v.validate_request(route, "PATCH", {"target_filters": None})  # not nullable

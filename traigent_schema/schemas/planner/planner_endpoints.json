@@ -6,7 +6,7 @@
     "description": "Documented planner routes registered by the service."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/planner/status/{draft_id}": {
+    "/api/v1/projects/{project_id}/planner/status/{draft_id}": {
       "get": {
         "summary": "Get the status of a planner draft (auth + experiment.read)",
         "parameters": [

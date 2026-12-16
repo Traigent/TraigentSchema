@@ -35,8 +35,8 @@ def test_annotation_patch_forbids_note_and_requires_a_field():
 
 def test_evaluator_execute_backfill_are_202():
     cat = _cat("observability/observability_endpoints.json")
-    for path in ("/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute",
-                 "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/backfill"):
+    for path in ("/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
+                 "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill"):
         codes = set(cat["paths"][path]["post"]["responses"])
         assert "202" in codes, f"{path} should be 202, not 201"
         assert "201" not in codes, f"{path} should be 202, not 201"
@@ -44,21 +44,21 @@ def test_evaluator_execute_backfill_are_202():
 
 def test_evaluator_create_omits_server_managed_fields():
     v = SchemaValidator(contract="backend")
-    assert v._endpoint_schemas["POST:/api/v1beta/projects/{project_id}/evaluators"] == "evaluator_definition_create_request_schema"
+    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/evaluators"] == "evaluator_definition_create_request_schema"
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}
     body = {"name": "e", "measure_id": "m", "target_type": "observability_trace", "judge_config": judge}
-    assert v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", body) == []
+    assert v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", body) == []
     # server-managed id is forbidden (extra=forbid)
-    assert v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", {**body, "id": "x"})
+    assert v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**body, "id": "x"})
     # missing a required domain field is rejected
-    assert v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", {"name": "e"})
+    assert v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {"name": "e"})
     # target_type is the canonical EvaluationTargetType enum (not any string)
-    assert v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", {**body, "target_type": "not-a-target"})
+    assert v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**body, "target_type": "not-a-target"})
     # #335: judge_config now uses the same strict JudgeConfig contract as update —
     # an incomplete config (missing model_id/context_type) is rejected on create too
-    assert v.validate_request("/api/v1beta/projects/{project_id}/evaluators", "POST", {**body, "judge_config": {}})
+    assert v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**body, "judge_config": {}})
     assert v.validate_request(
-        "/api/v1beta/projects/{project_id}/evaluators", "POST", {**body, "judge_config": {"instructions": "x"}}
+        "/api/v1/projects/{project_id}/evaluators", "POST", {**body, "judge_config": {"instructions": "x"}}
     )
 
 
@@ -71,7 +71,7 @@ def test_annotation_patch_status_accepts_null_with_another_field():
 
 def test_evaluator_create_stays_201():
     cat = _cat("observability/observability_endpoints.json")
-    assert "201" in cat["paths"]["/api/v1beta/projects/{project_id}/evaluators"]["post"]["responses"]
+    assert "201" in cat["paths"]["/api/v1/projects/{project_id}/evaluators"]["post"]["responses"]
 
 
 def test_execution_mode_selector_removed_canonical_selectors_still_validate():

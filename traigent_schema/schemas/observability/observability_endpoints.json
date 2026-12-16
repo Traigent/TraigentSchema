@@ -1848,7 +1848,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/scores": {
+    "/api/v1/projects/{project_id}/scores": {
       "post": {
         "summary": "Create trace review scores",
         "requestBody": {
@@ -1970,7 +1970,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluators": {
+    "/api/v1/projects/{project_id}/evaluators": {
       "post": {
         "summary": "Create evaluator definition",
         "requestBody": {
@@ -2007,7 +2007,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}": {
+    "/api/v1/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
         "summary": "Get evaluator definition",
         "responses": {
@@ -2069,7 +2069,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute": {
+    "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute": {
       "post": {
         "summary": "Execute evaluator synchronously",
         "requestBody": {
@@ -2096,7 +2096,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/backfill": {
+    "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill": {
       "post": {
         "summary": "Backfill evaluator over existing traces",
         "requestBody": {

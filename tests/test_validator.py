@@ -386,7 +386,7 @@ class TestValidateRequest:
         unregistered endpoint rather than silently passing.
         """
         errors = validator.validate_request(
-            "/api/v1beta/projects/project_abc/memberships",
+            "/api/v1/projects/project_abc/memberships",
             "GET",
             {},
         )
@@ -412,7 +412,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_score_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/scores",
+            "/api/v1/projects/proj_abc/scores",
             "POST",
             {
                 "measure_id": "helpfulness",
@@ -426,7 +426,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_evaluator_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/evaluators",
+            "/api/v1/projects/proj_abc/evaluators",
             "POST",
             {
                 "name": "Trace Accuracy Judge",
@@ -443,7 +443,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_evaluator_partial_update_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/evaluators/eval_abc",
+            "/api/v1/projects/proj_abc/evaluators/eval_abc",
             "PATCH",
             {
                 "is_active": False,
@@ -605,7 +605,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_rate_limit_policy_route(self, planned_validator):
         """Concrete project policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/policies/rate-limits",
+            "/api/v1/projects/project_abc/policies/rate-limits",
             "GET",
             {},
         )
@@ -614,7 +614,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_retention_policy_route(self, planned_validator):
         """Concrete retention policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/policies/retention",
+            "/api/v1/projects/project_abc/policies/retention",
             "GET",
             {},
         )
@@ -622,7 +622,7 @@ class TestValidateRequest:
 
     def test_project_path_normalization_for_membership_list_route(self, planned_validator):
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/memberships",
+            "/api/v1/projects/project_abc/memberships",
             "GET",
             {},
         )
@@ -630,7 +630,7 @@ class TestValidateRequest:
 
     def test_project_path_normalization_for_membership_create_route(self, planned_validator):
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/memberships",
+            "/api/v1/projects/project_abc/memberships",
             "POST",
             {"user_id": "user_123", "role": "editor", "status": "active"},
         )
@@ -638,7 +638,7 @@ class TestValidateRequest:
 
     def test_project_path_normalization_for_membership_update_route(self, planned_validator):
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/memberships/project_membership_123",
+            "/api/v1/projects/project_abc/memberships/project_membership_123",
             "PATCH",
             {"role": "viewer"},
         )

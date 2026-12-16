@@ -454,7 +454,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_annotation_queue_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/annotation-queues",
+            "/api/v1/projects/proj_abc/annotation-queues",
             "POST",
             {
                 "name": "Runtime Trace Review",
@@ -468,7 +468,7 @@ class TestValidateRequest:
         self, validator
     ):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
+            "/api/v1/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "status": "paused",
@@ -480,7 +480,7 @@ class TestValidateRequest:
         """An update with measure_ids: [] must be rejected (minItems parity with
         create) so a PATCH can never silently empty a queue's measures."""
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
+            "/api/v1/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "measure_ids": [],
@@ -492,7 +492,7 @@ class TestValidateRequest:
     def test_annotation_queue_update_accepts_non_empty_measure_ids(self, validator):
         """A non-empty measure_ids list is a valid update payload."""
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
+            "/api/v1/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "measure_ids": ["m1"],
@@ -503,7 +503,7 @@ class TestValidateRequest:
     def test_annotation_queue_update_allows_omitted_measure_ids(self, validator):
         """measure_ids stays optional on update: omitting it validates."""
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
+            "/api/v1/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "name": "Renamed Review Queue",

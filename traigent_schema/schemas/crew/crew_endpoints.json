@@ -7,7 +7,7 @@
     "description": "Crew catalog routes. Declared ahead of the backend implementation (crew domain contract); x-asserted-against-backend is false until the BE routes land. Tenant comes from the canonical auth context; project_id is the project path scope checked against it, never a header. Feature gate: crews; feature off answers the same closed 404 as a missing crew (outermost check). This version serves human principals only; API-key callers get the same closed 404. No PUT/DELETE on bindings: membership changes append a revision. The crew_run, crew_member_execution and crew_handoff schemas are contracts with no routes yet. Also: the membership proposal routes (list, accept, dismiss); viewers list; editors accept or dismiss; API keys get the closed 404 there (an API key may only declare membership through session create)."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/crews": {
+    "/api/v1/projects/{project_id}/crews": {
       "get": {
         "summary": "List crews",
         "operationId": "listCrews",
@@ -200,7 +200,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/memberships": {
+    "/api/v1/projects/{project_id}/crews/memberships": {
       "get": {
         "summary": "List crew memberships (bound roles of each crew's latest revision); no agent filter, see POST /memberships/query",
         "operationId": "listCrewMemberships",
@@ -296,7 +296,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/memberships/query": {
+    "/api/v1/projects/{project_id}/crews/memberships/query": {
       "post": {
         "summary": "Query crew memberships with an agent filter in the body (agent ids are content, never in the URL)",
         "operationId": "listCrewMembershipsQuery",
@@ -394,7 +394,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}": {
       "get": {
         "summary": "Get crew with roles",
         "operationId": "getCrew",
@@ -556,7 +556,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/unarchive": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/unarchive": {
       "post": {
         "summary": "Unarchive crew (409 crew_key_conflict if an active crew holds the key)",
         "operationId": "unarchiveCrew",
@@ -633,7 +633,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/archive": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/archive": {
       "post": {
         "summary": "Archive crew (archive-not-cascade)",
         "operationId": "archiveCrew",
@@ -700,7 +700,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/roles": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/roles": {
       "get": {
         "summary": "List roles",
         "operationId": "listCrewRoles",
@@ -872,7 +872,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/revisions": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/revisions": {
       "get": {
         "summary": "List crew revisions",
         "operationId": "listCrewRevisions",
@@ -1063,7 +1063,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/proposals": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/proposals": {
       "get": {
         "summary": "List membership proposals of a crew (open by default)",
         "operationId": "listCrewProposals",
@@ -1167,7 +1167,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/accept": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/accept": {
       "post": {
         "summary": "Accept a proposal (editor): appends a full-snapshot revision and marks it accepted, one transaction",
         "operationId": "acceptCrewProposal",
@@ -1252,7 +1252,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/dismiss": {
+    "/api/v1/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/dismiss": {
       "post": {
         "summary": "Dismiss a proposal (editor): durable",
         "operationId": "dismissCrewProposal",

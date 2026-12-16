@@ -84,7 +84,7 @@
     },
     {
       "name": "Fleet Observe",
-      "description": "Fleet Observe v1 routes (/api/v1beta/projects/{project_id}/fleet-observe: imports, clusters, coverage, diff, findings; flag-gated, human principals only; TRAIG-179).",
+      "description": "Fleet Observe v1 routes (/api/v1/projects/{project_id}/fleet-observe: imports, clusters, coverage, diff, findings; flag-gated, human principals only; TRAIG-179).",
       "paths_file": "./fleet_observe/fleet_observe_endpoints.json"
     },
     {

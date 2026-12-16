@@ -2236,7 +2236,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues": {
+    "/api/v1/projects/{project_id}/annotation-queues": {
       "get": {
         "summary": "List annotation queues",
         "responses": {
@@ -2318,7 +2318,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}": {
       "get": {
         "summary": "Get annotation queue",
         "responses": {
@@ -2400,7 +2400,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items": {
       "get": {
         "summary": "List annotation queue items",
         "responses": {
@@ -2472,7 +2472,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/next": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/next": {
       "get": {
         "summary": "Get next annotation queue item",
         "responses": {
@@ -2516,7 +2516,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}": {
+    "/api/v1/projects/{project_id}/annotation-queues/items/{item_id}": {
       "patch": {
         "summary": "Update annotation queue item",
         "requestBody": {
@@ -2599,7 +2599,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/complete": {
+    "/api/v1/projects/{project_id}/annotation-queues/items/{item_id}/complete": {
       "post": {
         "summary": "Complete annotation queue item",
         "requestBody": {

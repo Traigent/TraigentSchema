@@ -12,7 +12,13 @@ from traigent_schema.utils import get_schemas_dir
 
 S = get_schemas_dir()
 CATALOG = S / "fleet_observe" / "fleet_observe_endpoints.json"
-PREFIX = "/api/v1beta/projects/{project_id}/fleet-observe"
+PREFIX = "/api/v1/projects/{project_id}/fleet-observe"
+# The cluster-detail read keeps its previous address until it is removed from the catalog.
+_PREVIOUS_PREFIX = "/api/v1beta/projects/{project_id}/fleet-observe"
+
+
+def _path(suffix):
+    return (_PREVIOUS_PREFIX if suffix == "/clusters/{cluster_ref}" else PREFIX) + suffix
 
 # (path suffix, method, operationId): the API server's operation table rows, verbatim.
 BACKEND_OPERATIONS = [
@@ -31,7 +37,11 @@ def _catalog():
 
 def test_catalog_declares_exactly_the_six_backend_operations():
     paths = _catalog()["paths"]
-    got = sorted((p.removeprefix(PREFIX), m, op["operationId"]) for p, v in paths.items() for m, op in v.items())
+    got = sorted(
+        (p.removeprefix(_PREVIOUS_PREFIX if "{cluster_ref}" in p else PREFIX), m, op["operationId"])
+        for p, v in paths.items()
+        for m, op in v.items()
+    )
     assert got == sorted(BACKEND_OPERATIONS)
 
 
@@ -69,7 +79,7 @@ def test_every_read_carries_the_project_path_parameter_and_only_known_queries():
         "/imports": set(),
     }
     for suffix, method, _ in BACKEND_OPERATIONS:
-        op = paths[PREFIX + suffix][method]
+        op = paths[_path(suffix)][method]
         names = {(p["in"], p["name"]) for p in op["parameters"]}
         assert ("path", "project_id") in names
         assert {n for i, n in names if i == "query"} == allowed[suffix]
@@ -78,7 +88,7 @@ def test_every_read_carries_the_project_path_parameter_and_only_known_queries():
 def test_401_is_declared_with_the_auth_error_body_and_403_is_not():
     """The route wrapper rewrites only 403 and 404; a 401 keeps its status."""
     for suffix, method, _ in BACKEND_OPERATIONS:
-        responses = _catalog()["paths"][PREFIX + suffix][method]["responses"]
+        responses = _catalog()["paths"][_path(suffix)][method]["responses"]
         ref = responses["401"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith("#/definitions/AuthErrorBody")
         assert "403" not in responses
@@ -122,11 +132,11 @@ def test_every_ref_in_the_catalog_resolves():
 def test_get_responses_validate_against_their_declared_schema():
     """Each 200 body schema is a real Draft-7 schema reachable through the catalog."""
     for suffix, method, _ in BACKEND_OPERATIONS:
-        ok = _catalog()["paths"][PREFIX + suffix][method]["responses"]
+        ok = _catalog()["paths"][_path(suffix)][method]["responses"]
         schema = (ok.get("200") or ok["201"])["content"]["application/json"]["schema"]
         assert schema["$ref"].startswith("./fleet_observe_responses_schema.json#/definitions/")
 
 
 @pytest.mark.parametrize("suffix,method,op_id", BACKEND_OPERATIONS)
 def test_operation_ids_are_backend_operation_ids(suffix, method, op_id):
-    assert _catalog()["paths"][PREFIX + suffix][method]["operationId"] == op_id
+    assert _catalog()["paths"][_path(suffix)][method]["operationId"] == op_id

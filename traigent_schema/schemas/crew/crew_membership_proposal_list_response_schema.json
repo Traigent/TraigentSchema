@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/crew/crew_membership_proposal_list_response_schema.json",
   "title": "Crew Membership Proposal List Response",
-  "description": "200 body of GET /api/v1beta/projects/{project_id}/crews/{crew_id}/proposals. Nested pagination.",
+  "description": "200 body of GET /api/v1/projects/{project_id}/crews/{crew_id}/proposals. Nested pagination.",
   "type": "object",
   "x-wrap-status": "wrapped",
   "additionalProperties": false,

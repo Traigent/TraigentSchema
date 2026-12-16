@@ -580,7 +580,7 @@ def test_membership_contract() -> None:
         {**env, "data": {"items": [{**MEMBERSHIP_DOC, "name": "x"}], "pagination": page}},
     )
     doc = json.loads((CREW_DIR / "crew_endpoints.json").read_text(encoding="utf-8"))
-    base = "/api/v1beta/projects/{project_id}/crews/memberships"
+    base = "/api/v1/projects/{project_id}/crews/memberships"
     op = doc["paths"][base]["get"]
     # agent ids are CONTENT: never a query parameter (traced as http.target/http.url)
     assert not any(p["name"] == "agent_id" for p in op["parameters"])
@@ -602,7 +602,7 @@ def test_membership_contract() -> None:
 def test_endpoints_catalog_shape() -> None:
     schemas_dir = Path(get_schemas_dir())
     doc = json.loads((schemas_dir / "crew" / "crew_endpoints.json").read_text(encoding="utf-8"))
-    base = "/api/v1beta/projects/{project_id}/crews"
+    base = "/api/v1/projects/{project_id}/crews"
     ops = {(m, p[len(base) :]) for p, item in doc["paths"].items() for m in item}
     assert ops == {
         ("post", ""),
@@ -785,7 +785,7 @@ def test_proposal_rejects(patch: dict) -> None:
 
 def test_proposal_ops_are_closed_and_declared() -> None:
     doc = json.loads((CREW_DIR / "crew_endpoints.json").read_text(encoding="utf-8"))
-    base = "/api/v1beta/projects/{project_id}/crews/{crew_id}/proposals"
+    base = "/api/v1/projects/{project_id}/crews/{crew_id}/proposals"
     lst = doc["paths"][base]["get"]
     status = next(p for p in lst["parameters"] if p["name"] == "status")
     assert status["schema"]["default"] == "open"

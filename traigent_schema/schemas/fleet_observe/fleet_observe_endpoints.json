@@ -6,7 +6,7 @@
     "description": "Fleet Observe v1 routes (TRAIG-179), grounded in the API server. Tenant and project come from the canonical context, never a header or the body. Errors are closed. The route wrapper rewrites only 403 and 404 to the closed 404; a 401 from the shared authentication layer keeps its status and is declared. The platform masks unhandled 5xx and the limiter's fail-closed 503 to a generic body. Customer-chosen names are content and are not accepted: digests only."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/fleet-observe/imports": {
+    "/api/v1/projects/{project_id}/fleet-observe/imports": {
       "post": {
         "summary": "Import a batch of principals, credentials and workloads (digests only)",
         "operationId": "project_fleet_observe.create_import",
@@ -129,7 +129,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/fleet-observe/clusters": {
+    "/api/v1/projects/{project_id}/fleet-observe/clusters": {
       "get": {
         "summary": "List identity clusters",
         "operationId": "project_fleet_observe.list_clusters",
@@ -400,7 +400,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/fleet-observe/coverage": {
+    "/api/v1/projects/{project_id}/fleet-observe/coverage": {
       "get": {
         "summary": "Per-boundary coverage counts",
         "operationId": "project_fleet_observe.get_coverage",
@@ -500,7 +500,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/fleet-observe/diff": {
+    "/api/v1/projects/{project_id}/fleet-observe/diff": {
       "get": {
         "summary": "What changed since an import",
         "operationId": "project_fleet_observe.get_diff",
@@ -608,7 +608,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/fleet-observe/findings": {
+    "/api/v1/projects/{project_id}/fleet-observe/findings": {
       "get": {
         "summary": "Identity-conflict findings with a server-side rollup",
         "operationId": "project_fleet_observe.list_findings",

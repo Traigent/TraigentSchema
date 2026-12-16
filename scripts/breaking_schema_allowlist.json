@@ -15175,6 +15175,265 @@
       "reason": "The experiment-context resolve request takes experiment_id, the id that portal and SDK links carry, in place of experiment_ref; the response drops experiment_ref (project_id and tenant_id remain required). Pre-release contract with no external clients: the request member is replaced in place with no alias, and the portal, the backend and the schema ship the change together.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "crew/crew_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c4d971486dfe5e1db7e64c963232b0d1be3c961bf492c3e40e004103ae4c9805"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "53adc175860358d88d81b3bb1495fee6d9f9f26003ce80ec36bf0fa59c7e31d8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d55661f794b21ff2bde112cbd73db2a99a7d6928b1f4837ce4829cccca224228"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/query/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "034c5a0578508be2de38ad39fccba3eb1de73984c016c01748216f44fd6cc9f8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1567b03db8c1708cfb87f3590f893bb847c1aee2f7f350893b9a2aca03a155bb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bd16afa2873a852c191ed56b5e485eb4332e124848511a0767759f894d873105"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/archive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "faa6bf38c36ba1bdb784e1cfea5b8c5f599bb61ac34f9eb643e261374c81df53"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bf3fdeaf631c37f249e0826b2fb06fecf883e52aa12458ec9968c0b42ed87452"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/accept/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d93c86e79fa8b4f64086bc85301e06a566e32cd0d452a577517123ae2be010f3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/dismiss/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e8ee28dacaa52e68bb159c829dd7b4b53ae18e0dcb96538de4ad48c2623552cb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/revisions/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "31d5af6d6d7198d7521529368c846791823ac7d6179dbd1254c32d5e2173a07d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5cf51a0ea16289a263496302e670fea50a9e3b978fd5a5ceb5d2f946d9865e31"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/roles/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f5111b50281dd371df966c6e6e1d5d53540af33e7c84dbce65744b83e1351ca1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/roles/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d497799100aedb4298a8400a6bcb5e342222f994ffc72a3903c1d6c93f2c15c4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/unarchive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "649fd3bea0fd5ab81df1e79d426369a17f1b5e6ae31e58f15fbc742a355a2026"
+        }
+      ],
+      "reason": "The crew operations move in place from /api/v1beta/projects/{project_id}/... to /api/v1/projects/{project_id}/... with the same tail, method and operationId; the previous addresses are no longer declared. Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "fleet_observe/fleet_observe_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/clusters/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d0573d2fc269c7e141922fae731ae378b056446a43d631d4399ee459e50c2ca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/coverage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "642b4815408c63ec279dd9f176de36d1d554ca57d569d43a55ea41113088c229"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/diff/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "695d8bbf75c2bdb7c49729266d7669f594daf646da9eb801fd6401f161267c73"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/findings/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f116d468ef548978ad16cf2fe342448c97a534641aabeac802a4b75e280e4332"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/imports/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c0da0dd9f06ac36a8a8e158f0795989eea04f977ebab247a0fc19315e8c814e4"
+        }
+      ],
+      "reason": "The five fleet-observe operations move in place from /api/v1beta/projects/{project_id}/... to /api/v1/projects/{project_id}/... with the same tail, method and operationId; the previous addresses are no longer declared. Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3c4f568c7ef96272737d4a7622ec9a43ec01bb4baf26506ec066b5e479606f2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7623a68fda9f846cff8216bd3280987ab32846fc48b07154d9911b1ff9fd215e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "29c01a38424460bd2ba6936cd59d04ff7f98436e685d5543d04fcab9ea262488"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/complete/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b9ed723871a8a768ceb2dd72e1ed7911ee0ae555b41e687b15fd39be6f2311ca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f58c0631091b5d6d79cf39f129f30a0c73b11bcf807b30a391de07fc18aa2221"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d6a2eb2c706919451869de9e5a508afbf55e94eccf217489699c85e2b93d7434"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "125ce65813ebd133e5968901ef83fccc031c3033d9c15f134e43bdb9ceaf637d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cb28ffc97a6cae1479c9c73f988778f82f29d34c641b28b260bdcea91acd1357"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/next/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b1d691ff4afcdd912474d06523c631ea95a819339953b8496361f53fd1f16f78"
+        }
+      ],
+      "reason": "The nine annotation-queue operations move in place from /api/v1beta/projects/{project_id}/... to /api/v1/projects/{project_id}/... with the same tail, method and operationId; the previous addresses are no longer declared. Pre-release, no customers, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

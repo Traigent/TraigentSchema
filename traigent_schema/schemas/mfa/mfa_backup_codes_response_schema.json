@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/mfa/mfa_backup_codes_response_schema.json",
   "title": "MFA Backup Codes Response",
-  "description": "200 body for GET /api/v1/mfa/backup-codes. NOTE: despite the GET verb this operation REGENERATES the recovery codes (the previous set is invalidated) and requires a step-up code (X-MFA-Code header or {code} body). Moving it to POST is a deferred, breaking change.",
+  "description": "200 body for POST /api/v1/mfa/backup-codes. This operation REGENERATES the recovery codes (the previous set is invalidated) and requires a step-up code (X-MFA-Code header or {code} body).",
   "type": "object",
   "additionalProperties": false,
   "required": ["success", "data"],

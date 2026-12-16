@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent MFA Contract (registered routes)",
     "version": "1.1.0",
-    "description": "Documented Flask MFA routes registered in TraigentBackend/src/routes/mfa_routes.py, plus the platform-admin MFA reset in admin_routes.py. Response schemas are typed per operation; step-up (`X-MFA-Code` header or `{code}` body) is documented on DELETE /mfa/disable and GET /mfa/backup-codes."
+    "description": "Documented Flask MFA routes registered in TraigentBackend/src/routes/mfa_routes.py, plus the platform-admin MFA reset in admin_routes.py. Response schemas are typed per operation; step-up (`X-MFA-Code` header or `{code}` body) is documented on DELETE /mfa/disable and POST /mfa/backup-codes."
   },
   "paths": {
     "/api/v1/mfa/disable": {
@@ -130,8 +130,8 @@
       }
     },
     "/api/v1/mfa/backup-codes": {
-      "get": {
-        "summary": "Regenerate MFA recovery codes (state-mutating despite GET; requires step-up)",
+      "post": {
+        "summary": "Regenerate MFA recovery codes (requires step-up)",
         "responses": {
           "200": {
             "description": "New recovery codes (shown once).",
@@ -225,13 +225,13 @@
             }
           }
         },
-        "description": "Replaces the user's recovery codes with a new set; previously issued codes stop working. Requires step-up: `X-MFA-Code` header (GET has no body). Moving this to POST is a deferred breaking change.",
+        "description": "Replaces the user's recovery codes with a new set; previously issued codes stop working. Requires step-up: `X-MFA-Code` header or the JSON `{code}` body. Never a GET: a GET on this path is answered 405.",
         "parameters": [
           {
             "name": "X-MFA-Code",
             "in": "header",
             "required": false,
-            "description": "Step-up second factor: current TOTP or unused recovery code. Alternative to the JSON `{code}` body (use the header for GET, which has no body). If both are given they must be identical. Never send it as a query parameter.",
+            "description": "Step-up second factor: current TOTP or unused recovery code. Alternative to the JSON `{code}` body. If both are given they must be identical. Never send it as a query parameter.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -239,7 +239,17 @@
               "x-privacy-classification": "secret"
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./mfa_step_up_request_schema.json"
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/mfa/setup/qr": {

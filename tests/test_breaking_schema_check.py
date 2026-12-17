@@ -2411,8 +2411,24 @@ def _gate_checkout(widget_repo: Path, tmp_path: Path, gate_script: Path) -> Path
     return widget_repo
 
 
-def _run_local_gate(repo: Path, venv: Path, **extra_env: str) -> subprocess.CompletedProcess:
+# Gate-control names scripts/local_gate.sh reads from its environment (grep `${...}` in the
+# script). Every LOCAL_GATE_* name is dropped by prefix; these are the non-prefixed ones.
+_GATE_CONTROL_ENV_NAMES = ("SONAR_HOST_URL", "SONAR_TOKEN")
+
+
+def _hermetic_gate_env() -> dict[str, str]:
+    """The caller's environment minus every gate-control variable, so a LOCAL_GATE_* setting
+    exported in the caller's shell cannot change what the nested gate decides."""
     env = _sanitized_git_env()
+    return {
+        key: value
+        for key, value in env.items()
+        if not key.startswith("LOCAL_GATE_") and key not in _GATE_CONTROL_ENV_NAMES
+    }
+
+
+def _run_local_gate(repo: Path, venv: Path, **extra_env: str) -> subprocess.CompletedProcess:
+    env = _hermetic_gate_env()
     env.update(
         {
             "VIRTUAL_ENV": str(venv),

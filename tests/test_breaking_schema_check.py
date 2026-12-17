@@ -2386,28 +2386,57 @@ def test_unresolvable_response_ref_is_breaking_not_silent(tmp_path: Path) -> Non
     assert "HEAD side" in result.stdout, result.stdout
 
 
-def _gate_breaking_base(repo: Path) -> str:
-    """The base the local gate hands to the checker: the merge-base of HEAD and
-    origin/develop (scripts/local_gate.sh, section 4c)."""
-    return _run_git(repo, "merge-base", "HEAD", "origin/develop").strip()
+
+def _gate_checkout(widget_repo: Path, tmp_path: Path, gate_script: Path) -> Path:
+    """Make widget_repo drive a copy of local_gate.sh: the script and the checker sit
+    under scripts/, and a fake venv python stubs the slow steps (ruff, mypy, pytest) and
+    runs everything else with the real interpreter. Only the breaking-check section
+    decides the verdict; parity, auth parity and spine are skipped by name."""
+    scripts = widget_repo / "scripts"
+    scripts.mkdir()
+    for name in ("breaking_schema_check.py", "_path_safety.py", "breaking_schema_allowlist.json"):
+        shutil.copy(SCRIPT.parent / name, scripts / name)
+    shutil.copy(gate_script, scripts / "local_gate.sh")
+    venv_bin = tmp_path / "fakevenv" / "bin"
+    venv_bin.mkdir(parents=True)
+    py = venv_bin / "python"
+    py.write_text(
+        "#!/bin/bash\n"
+        'if [[ "$1" == "-c" ]]; then exit 0; fi\n'
+        'if [[ "$1" == "-m" ]]; then exit 0; fi\n'
+        f'exec "{sys.executable}" "$@"\n',
+        encoding="utf-8",
+    )
+    py.chmod(0o755)
+    return widget_repo
 
 
-def test_local_gate_passes_the_merge_base_to_the_breaking_check() -> None:
-    gate = (REPO_ROOT / "scripts" / "local_gate.sh").read_text(encoding="utf-8")
-    assert 'git merge-base HEAD "$base_ref"' in gate
-    assert '--check --base-ref "$breaking_base"' in gate
-    assert '--check --base-ref "$base_ref"' not in gate
+def _run_local_gate(repo: Path, venv: Path, **extra_env: str) -> subprocess.CompletedProcess:
+    env = _sanitized_git_env()
+    env.update(
+        {
+            "VIRTUAL_ENV": str(venv),
+            "LOCAL_GATE_SKIP": "parity,authparity,spine",
+            "BASH_ENV": "",
+        }
+    )
+    env.update(extra_env)
+    return subprocess.run(
+        ["bash", str(repo / "scripts" / "local_gate.sh")],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
 
 
-def test_branch_behind_develop_is_judged_against_the_merge_base(widget_repo: Path) -> None:
-    """develop gained an optional property after the branch forked. Against the
-    develop tip the branch looks as if it removed that property (a false
-    BREAKING); against the merge-base it adds nothing breaking. A real removal
-    on the branch still fails against the merge-base."""
-    widgets = widget_repo / "traigent_schema" / "schemas" / "widgets"
-    schema_path = widgets / "widget_request_schema.json"
+def _behind_branch(widget_repo: Path) -> str:
+    """develop gains an optional property `weight` after the fork; the branch stays on the
+    fork. Returns the fork commit."""
+    schema_path = (
+        widget_repo / "traigent_schema" / "schemas" / "widgets" / "widget_request_schema.json"
+    )
     fork = _run_git(widget_repo, "rev-parse", "HEAD").strip()
-
     newer = json.loads(json.dumps(BASELINE_SCHEMA))
     newer["properties"]["weight"] = {"type": "integer"}
     _run_git(widget_repo, "checkout", "-q", "-b", "develop_side")
@@ -2415,21 +2444,50 @@ def test_branch_behind_develop_is_judged_against_the_merge_base(widget_repo: Pat
     _run_git(widget_repo, "add", "-A")
     _run_git(widget_repo, "commit", "-q", "-m", "develop adds weight")
     _run_git(
-        widget_repo, "update-ref", "refs/remotes/origin/develop",
+        widget_repo,
+        "update-ref",
+        "refs/remotes/origin/develop",
         _run_git(widget_repo, "rev-parse", "HEAD").strip(),
     )
     _run_git(widget_repo, "checkout", "-q", "-b", "behind_branch", fork)
+    return fork
 
-    base = _gate_breaking_base(widget_repo)
-    assert base == fork
 
-    assert _run_gate(widget_repo, "origin/develop", "HEAD").returncode != 0
-    merge_base_run = _run_gate(widget_repo, base, "HEAD")
-    assert merge_base_run.returncode == 0, merge_base_run.stdout + merge_base_run.stderr
+def test_local_gate_breaking_check_tip_by_default_merge_base_on_opt_in(
+    widget_repo: Path, tmp_path: Path
+) -> None:
+    """Drives scripts/local_gate.sh itself. Hosted CI compares the tip of origin/develop, so
+    the default must too; LOCAL_GATE_BREAKING_BASE=merge-base is an explicit opt-in."""
+    gate_script = Path(
+        os.environ.get("LOCAL_GATE_UNDER_TEST", REPO_ROOT / "scripts" / "local_gate.sh")
+    )
+    fork = _behind_branch(widget_repo)
+    # copied after the branches exist, and never committed: they are not schema files
+    _gate_checkout(widget_repo, tmp_path, gate_script)
+    venv = tmp_path / "fakevenv"
+    unset = _run_local_gate(widget_repo, venv, LOCAL_GATE_BREAKING_BASE="")
+    assert unset.returncode != 0, unset.stdout
+    assert "base=origin/develop" in unset.stdout, unset.stdout
+    assert "weight" in unset.stdout, unset.stdout
 
+    opted = _run_local_gate(widget_repo, venv, LOCAL_GATE_BREAKING_BASE="merge-base")
+    assert opted.returncode == 0, opted.stdout + opted.stderr
+    assert fork in opted.stdout, opted.stdout
+    assert "Hosted CI still compares against the TIP" in opted.stdout, opted.stdout
+
+    invalid = _run_local_gate(widget_repo, venv, LOCAL_GATE_BREAKING_BASE="tip")
+    assert invalid.returncode != 0, invalid.stdout
+    assert "not valid" in invalid.stdout, invalid.stdout
+
+    # a real removal of a property that existed at the fork still fails under the opt-in
+    schema_path = (
+        widget_repo / "traigent_schema" / "schemas" / "widgets" / "widget_request_schema.json"
+    )
     removed = json.loads(json.dumps(BASELINE_SCHEMA))
     del removed["properties"]["color"]
     schema_path.write_text(json.dumps(removed, indent=2) + "\n", encoding="utf-8")
-    _run_git(widget_repo, "add", "-A")
+    _run_git(widget_repo, "add", "traigent_schema")
     _run_git(widget_repo, "commit", "-q", "-m", "branch removes color")
-    assert _run_gate(widget_repo, _gate_breaking_base(widget_repo), "HEAD").returncode != 0
+    removal = _run_local_gate(widget_repo, venv, LOCAL_GATE_BREAKING_BASE="merge-base")
+    assert removal.returncode != 0, removal.stdout
+    assert "color" in removal.stdout, removal.stdout

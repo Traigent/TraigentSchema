@@ -288,13 +288,37 @@ if ! skip breakingschema; then
   # findings with no cue that the comparison itself was backwards. Stating
   # "base=$base_ref" here means a bad direction is visible on sight instead
   # of only inferable from the findings.
-  # Compare against the merge-base of HEAD and the remote base branch, as the
-  # checker's own default does (and as CI's PR diff does). Against the tip, a
-  # branch behind the base reads the base's newer additions as removals.
-  breaking_base="$(git merge-base HEAD "$base_ref" 2>/dev/null || true)"
-  [[ -n "$breaking_base" ]] || breaking_base="$base_ref"
-  echo "  • base=${breaking_base} (merge-base of HEAD and ${base_ref}; branch=${BRANCH}, base_branch=${base_branch})"
-  if command -v "$GATE_PY" >/dev/null 2>&1 && [[ -f scripts/breaking_schema_check.py ]]; then
+  # Hosted CI compares the TIP of origin/<PR base> with the head, so the default
+  # here is the tip too: the gate must say what CI will say. CI is unchanged.
+  # LOCAL_GATE_BREAKING_BASE=merge-base is an explicit opt-in for branches that
+  # will never open a PR (a dependency pin branch behind develop, where the tip
+  # reads develop's newer additions as removals). It is never a substitute for
+  # CI: any PR is still judged against the tip by CI, which stays authoritative.
+  breaking_base="$base_ref"
+  case "${LOCAL_GATE_BREAKING_BASE:-}" in
+    "")
+      echo "  • base=${base_ref} (branch=${BRANCH}, base_branch=${base_branch})"
+      ;;
+    merge-base)
+      if ! breaking_base="$(git merge-base HEAD "$base_ref" 2>/dev/null)" || [[ -z "$breaking_base" ]]; then
+        echo "  ❌ LOCAL_GATE_BREAKING_BASE=merge-base: cannot compute git merge-base HEAD ${base_ref}; no fallback to the tip"
+        FAIL=1
+        breaking_base=""
+      else
+        echo "  • base=${breaking_base} (branch=${BRANCH}, base_branch=${base_branch})"
+        echo "  ⚠️  LOCAL_GATE_BREAKING_BASE=merge-base: comparing against fork commit ${breaking_base}, computed from ${base_ref}@$(git rev-parse --short=12 "$base_ref")."
+        echo "      Hosted CI still compares against the TIP of ${base_ref}; this result does not replace CI."
+      fi
+      ;;
+    *)
+      echo "  ❌ LOCAL_GATE_BREAKING_BASE='${LOCAL_GATE_BREAKING_BASE}' is not valid; the only accepted value is 'merge-base' (or leave it unset)"
+      FAIL=1
+      breaking_base=""
+      ;;
+  esac
+  if [[ -z "$breaking_base" ]]; then
+    echo "  ❌ breaking-change check not run: no valid comparison base (see above)"
+  elif command -v "$GATE_PY" >/dev/null 2>&1 && [[ -f scripts/breaking_schema_check.py ]]; then
     if "$GATE_PY" scripts/breaking_schema_check.py --check --base-ref "$breaking_base"; then
       echo "  ✅ no un-acknowledged BREAKING contract changes"
     else

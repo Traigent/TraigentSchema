@@ -227,6 +227,85 @@
         }
       }
     },
+    "/api/v1/billing/wallet/top-ups/{intent_id}/reconciliation": {
+      "post": {
+        "summary": "Reconcile a wallet top-up intent against Paddle and return the intent (bodyless; may credit the wallet once)",
+        "description": "Tenant billing admins only; API keys are refused. Looks up the tenant's top-up intent, reconciles it with the payment provider (crediting the wallet at most once per transaction) and returns the public intent envelope including `credit_usd`. Provider identifiers are not returned. A GET on this path is answered 405.",
+        "parameters": [
+          {
+            "name": "intent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Top-up intent id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reconciled top-up intent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./wallet_top_up_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: API key credential, or no billing privileges (WALLET_FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Top-up intent not found for this tenant (TOP_UP_INTENT_NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/billing/wallet/top-up-packs": {
       "get": {
         "summary": "List server-configured wallet top-up packs without exposing Paddle price IDs",

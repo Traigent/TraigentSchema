@@ -15461,6 +15461,23 @@
       "reason": "E2 M6: the operation moves from /api/v2 to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "mfa/mfa_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/mfa/backup-codes/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a89eac8e29d046088e8cebaa2870d677f2015ad01542be0da62619e3c9df2075"
+        }
+      ],
+      "reason": "TRAIG-391 landing 1: the operation regenerates recovery codes, so it moves from GET to POST at the same path under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

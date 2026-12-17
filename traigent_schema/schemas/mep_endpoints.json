@@ -149,7 +149,7 @@
     },
     {
       "name": "SmartOps Planner V2",
-      "description": "Additive Planner V2 decision, receipt, lifecycle, private resolution, and service-only shadow routes.",
+      "description": "Planner V2 execution attempt receipt route.",
       "paths_file": "./smartops_v2/smartops_v2_endpoints.json"
     },
     {

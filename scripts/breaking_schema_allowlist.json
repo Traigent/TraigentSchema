@@ -15461,6 +15461,309 @@
       "reason": "E2 M6: the operation moves from /api/v2 to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/smartops_v2_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v2/experiment-runs/{run_id}/next-decision/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5f1e495159ade10d857f7df522b80c60e9082ff851de0107cd0b3ebad64f7127"
+        },
+        {
+          "pointer": "#/paths//api/v2/guidance/decisions/{decision_id}/resolve/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f83c6ca5ae140c8c2ea7812ef02949ba14c865103312091d32e348895748bffb"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fa951dfcbb8ae1e0c076d1cd8de9be0e67192da33186d33eab28458ba8ab8baf"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "454c8d2db9e5a3cd8f2838352695da72097d0937bbd507fef8bc071dd4cc0084"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/revisions/{revision_ref}/consume/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "140de7ed1b1e717057cb2fc932bcfc61d756577f8691bc1ce7610244a11796cc"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/shadow-evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a2fdb570eb4fded2613cdf77a51712af71b156055be780de1993f33bea349bc"
+        },
+        {
+          "pointer": "#/paths//api/v2/lifecycles/{lifecycle_id}/reopen/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9799e7f2af25a9b68c2e632893c605949a17308b8a828a815e586e21d86e1e4e"
+        }
+      ],
+      "reason": "The backend deleted these seven SmartOps Planner V2 operations (next decision, resolve decision, reopen lifecycle, shadow evaluate, register authoritative result, register artifact revision, consume artifact revision) with no caller and no successor; they are removed from the contract together with their request and response definitions. The receipt operation is unchanged. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/consume_artifact_revision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "aea46bd5bc53c6918ea48a09c8ef2f3a2bfcfdf72365f77b0d864ca83cefe613"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/consume_artifact_revision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "489ca2cd0f9fc2467142bc2813343ed963d13d874885882327d5e51c87da1b9c"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/next_decision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "89933888eeaaf4f6bed145e8142819bcd5eaa7424af2711389c481cf5ebe9d44"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/next_decision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e304bbe2fccc4b427d5d990a33fbc960aa948ab2b5bc677deb30dff36ebb5911"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_artifact_revision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4328c665d3fd97a6aebf3aa8400859c8411c33002365df72cca5014e048c4d4a"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_artifact_revision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "37a6cffbcd8c8043a1b455428ed41642b242ebea36c6884d6b6e3707699cec30"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_authoritative_result_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2415db186d1dfd7daaf47e21fdf0d83225c8d7fd08513302a0ce029f70881210"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_authoritative_result_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebb6895a912c0ec70e135ec0afedfd60dec4ffde9b310abccf59b7a55616b500"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/reopen_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "448ce82f8fc3345cf71ff6454b3faedfd36a057c59af05e8cafb5a3d0c8d7414"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/reopen_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b00673afa63e43794f1e441c037283f15e976fe3b17fd224fb0c6fdc6ae9566c"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/resolve_decision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "67171969225c668f67391409aff452298eb8f169977b8b41f80f4a88cbcba256"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/shadow_evaluate_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8a3eb5359a570bd142db81b615adcbfd1685525228aa3220136d5499d8fa4d95"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/shadow_evaluate_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8e9634efe6a8465adf479689df391c8a474f3efbdfe133010d8988422a3b7327"
+        }
+      ],
+      "reason": "The backend deleted the SmartOps Planner V2 operation this definition served, with no caller and no successor; the definition is deleted with it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "x_extensions_meta_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/x-internal-sensitive",
+          "role": "conservative",
+          "subject": "x-internal-sensitive",
+          "old": true,
+          "new": false,
+          "fingerprint": "42cc2b9c31a3b9e45ba9b4f592fcc28a6885eb076d920b9576a9f790d385ac2a"
+        }
+      ],
+      "reason": "The x-internal-sensitive annotation was used only by the deleted SmartOps Planner V2 resolve-decision response; the governance check requires an unused annotation to be removed from the vocabulary. No schema uses it. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

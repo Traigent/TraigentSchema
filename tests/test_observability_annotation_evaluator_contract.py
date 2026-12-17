@@ -378,3 +378,16 @@ def test_evaluator_definition_response_carries_target_filters(v):
     assert v.validate_json(resp, "evaluator_definition_schema") == []
     assert v.validate_json({**resp, "target_filters": {"status": ["x"]}}, "evaluator_definition_schema")
     assert v.validate_json({**resp, "target_filters": {"tags": []}}, "evaluator_definition_schema")
+
+
+def test_evaluator_get_declares_version_selectors_not_a_versions_route():
+    paths = _load("observability_endpoints.json")["paths"]
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+    get = paths[route]["get"]
+    params = {p["name"]: p["schema"] for p in get["parameters"]}
+    assert set(params) == {"view", "version", "include"}
+    assert params["view"]["enum"] == ["versions"]
+    assert params["include"]["enum"] == ["snapshot"]
+    assert params["version"]["format"] == "uuid"
+    assert "422" in get["responses"]
+    assert f"{route}/versions" not in paths or "get" not in paths[f"{route}/versions"]

@@ -2384,3 +2384,52 @@ def test_unresolvable_response_ref_is_breaking_not_silent(tmp_path: Path) -> Non
     assert result.returncode == 1, result.stdout
     assert "unresolved_ref" in result.stdout, result.stdout
     assert "HEAD side" in result.stdout, result.stdout
+
+
+def _gate_breaking_base(repo: Path) -> str:
+    """The base the local gate hands to the checker: the merge-base of HEAD and
+    origin/develop (scripts/local_gate.sh, section 4c)."""
+    return _run_git(repo, "merge-base", "HEAD", "origin/develop").strip()
+
+
+def test_local_gate_passes_the_merge_base_to_the_breaking_check() -> None:
+    gate = (REPO_ROOT / "scripts" / "local_gate.sh").read_text(encoding="utf-8")
+    assert 'git merge-base HEAD "$base_ref"' in gate
+    assert '--check --base-ref "$breaking_base"' in gate
+    assert '--check --base-ref "$base_ref"' not in gate
+
+
+def test_branch_behind_develop_is_judged_against_the_merge_base(widget_repo: Path) -> None:
+    """develop gained an optional property after the branch forked. Against the
+    develop tip the branch looks as if it removed that property (a false
+    BREAKING); against the merge-base it adds nothing breaking. A real removal
+    on the branch still fails against the merge-base."""
+    widgets = widget_repo / "traigent_schema" / "schemas" / "widgets"
+    schema_path = widgets / "widget_request_schema.json"
+    fork = _run_git(widget_repo, "rev-parse", "HEAD").strip()
+
+    newer = json.loads(json.dumps(BASELINE_SCHEMA))
+    newer["properties"]["weight"] = {"type": "integer"}
+    _run_git(widget_repo, "checkout", "-q", "-b", "develop_side")
+    schema_path.write_text(json.dumps(newer, indent=2) + "\n", encoding="utf-8")
+    _run_git(widget_repo, "add", "-A")
+    _run_git(widget_repo, "commit", "-q", "-m", "develop adds weight")
+    _run_git(
+        widget_repo, "update-ref", "refs/remotes/origin/develop",
+        _run_git(widget_repo, "rev-parse", "HEAD").strip(),
+    )
+    _run_git(widget_repo, "checkout", "-q", "-b", "behind_branch", fork)
+
+    base = _gate_breaking_base(widget_repo)
+    assert base == fork
+
+    assert _run_gate(widget_repo, "origin/develop", "HEAD").returncode != 0
+    merge_base_run = _run_gate(widget_repo, base, "HEAD")
+    assert merge_base_run.returncode == 0, merge_base_run.stdout + merge_base_run.stderr
+
+    removed = json.loads(json.dumps(BASELINE_SCHEMA))
+    del removed["properties"]["color"]
+    schema_path.write_text(json.dumps(removed, indent=2) + "\n", encoding="utf-8")
+    _run_git(widget_repo, "add", "-A")
+    _run_git(widget_repo, "commit", "-q", "-m", "branch removes color")
+    assert _run_gate(widget_repo, _gate_breaking_base(widget_repo), "HEAD").returncode != 0

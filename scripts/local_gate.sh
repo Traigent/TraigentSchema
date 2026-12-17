@@ -288,9 +288,14 @@ if ! skip breakingschema; then
   # findings with no cue that the comparison itself was backwards. Stating
   # "base=$base_ref" here means a bad direction is visible on sight instead
   # of only inferable from the findings.
-  echo "  • base=${base_ref} (branch=${BRANCH}, base_branch=${base_branch})"
+  # Compare against the merge-base of HEAD and the remote base branch, as the
+  # checker's own default does (and as CI's PR diff does). Against the tip, a
+  # branch behind the base reads the base's newer additions as removals.
+  breaking_base="$(git merge-base HEAD "$base_ref" 2>/dev/null || true)"
+  [[ -n "$breaking_base" ]] || breaking_base="$base_ref"
+  echo "  • base=${breaking_base} (merge-base of HEAD and ${base_ref}; branch=${BRANCH}, base_branch=${base_branch})"
   if command -v "$GATE_PY" >/dev/null 2>&1 && [[ -f scripts/breaking_schema_check.py ]]; then
-    if "$GATE_PY" scripts/breaking_schema_check.py --check --base-ref "$base_ref"; then
+    if "$GATE_PY" scripts/breaking_schema_check.py --check --base-ref "$breaking_base"; then
       echo "  ✅ no un-acknowledged BREAKING contract changes"
     else
       echo "  ❌ BREAKING contract change(s) found (see above) — add a reviewed"

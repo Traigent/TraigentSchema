@@ -189,27 +189,6 @@ def test_agent_experiments_page_is_closed_with_references() -> None:
     assert resp["properties"]["data"]["properties"]["pagination"]["properties"]["next_cursor"]["type"] == ["string", "null"]
 
 
-def test_graphs_page_is_bounded_and_hides_the_historical_id() -> None:
-    g = {"graph_hash": "h", "sdk_version": None, "node_count": 500, "edge_count": 1000,
-         "loop_count": 100, "created_at": "2026-11-20T10:00:00Z", "updated_at": None}
-    assert _errors("ExperimentGraphSummary", g) == []
-    assert _errors("ExperimentGraphSummary", {**g, "sdk_version": "1.2"}) == []
-    assert _errors("ExperimentGraphSummary", {**g, "experiment_id": "exp_1"})
-    assert _errors("ExperimentGraphSummary", {**g, "id": "g1"})
-    # Keys the backend _graph_summary (TraigentBackend src/routes/trace_routes.py:540) emits today.
-    # experiment_id is removed from that route by the window-1b backend cutover, so it is excluded here.
-    # Raw graph id dropped from the canonical window, CTO ruling 2026-11-21.
-    backend_keys = {"graph_hash", "sdk_version", "node_count", "edge_count",
-                    "loop_count", "created_at", "updated_at"}
-    exp_reads = load_json(SCHEMAS / "evaluation" / "experiment_reads_schema.json")
-    assert set(exp_reads["definitions"]["ExperimentGraphSummary"]["required"]) == backend_keys
-    assert _errors("ExperimentGraphSummary", {**g, "nodes": []})
-    assert _errors("ExperimentGraphSummary", {**g, "node_count": 501})
-    assert _errors("ExperimentGraphSummary", {**g, "edge_count": 1001})
-    assert _errors("ExperimentGraphSummary", {**g, "loop_count": 101})
-    assert _errors("ExperimentGraphsResponse", _page([g])) == []
-
-
 def test_canonical_experiment_reads_require_the_reference() -> None:
     base = load_json(SCHEMAS / "evaluation" / "experiment_schema.json")
     assert "experiment_ref" not in base["required"]  # retained legacy mutations reuse the resource
@@ -295,7 +274,7 @@ def _keys(node: Any) -> set[str]:
 
 def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
     defs = _canonical_read_definitions()
-    for name in ("ExperimentRead", "ExperimentGraphSummary", "AgentExperimentItem"):
+    for name in ("ExperimentRead", "AgentExperimentItem"):
         props = defs[name].get("properties", {})
         assert not (_RAW_ID_KEYS & set(props)), name
         assert "agent" not in props, name

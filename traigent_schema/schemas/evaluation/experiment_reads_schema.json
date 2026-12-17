@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/experiment_reads_schema.json",
   "title": "Experiment Read Contracts",
-  "description": "Shared definitions for the project-scoped experiment read operations: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment, trace.get_experiment_graphs, project_core_metrics.get_experiment_trend and the cursor page of agent.get_agent_experiments. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. These operations declare numeric byte and cardinality budgets (maxItems, x-max-request-bytes, x-max-response-bytes); retained legacy operations declare none.",
+  "description": "Shared definitions for the project-scoped experiment read operations: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment, project_core_metrics.get_experiment_trend and the cursor page of agent.get_agent_experiments. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. These operations declare numeric byte and cardinality budgets (maxItems, x-max-request-bytes, x-max-response-bytes); retained legacy operations declare none.",
   "definitions": {
     "ExperimentRef": {
       "type": "string",
@@ -489,126 +489,6 @@
           "description": "CORE-v1. Closed objective bindings over metric references; may be empty. Objective names resolve via /metrics/{metric_ref}."
         }
       }
-    },
-    "ExperimentGraphSummary": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "One workflow graph summary of an experiment as listed by experiment reference: hash, SDK version, element counts and timestamps only. The raw graph id and the historical experiment id are not returned. Nodes, edges and loops are never listed. Counts are at most 500 nodes, 1000 edges and 100 loops.",
-      "required": [
-        "graph_hash",
-        "sdk_version",
-        "node_count",
-        "edge_count",
-        "loop_count",
-        "created_at",
-        "updated_at"
-      ],
-      "properties": {
-        "graph_hash": {
-          "oneOf": [
-            {
-              "type": "string",
-              "maxLength": 128
-            },
-            {
-              "const": null
-            }
-          ]
-        },
-        "sdk_version": {
-          "description": "SDK version that produced the graph; null when it was not recorded.",
-          "oneOf": [
-            {
-              "type": "string",
-              "maxLength": 64
-            },
-            {
-              "const": null
-            }
-          ]
-        },
-        "node_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 500
-        },
-        "edge_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000
-        },
-        "loop_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "created_at": {
-          "oneOf": [
-            {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
-              "maxLength": 64
-            },
-            {
-              "const": null
-            }
-          ]
-        },
-        "updated_at": {
-          "oneOf": [
-            {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
-              "maxLength": 64
-            },
-            {
-              "const": null
-            }
-          ]
-        }
-      }
-    },
-    "ExperimentGraphsResponse": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Success envelope around one cursor page of the experiment's workflow graph summaries (newest first). At most 100 graphs per page; the serialized response is bounded by x-max-response-bytes.",
-      "required": [
-        "success",
-        "message",
-        "data"
-      ],
-      "properties": {
-        "success": {
-          "type": "boolean",
-          "const": true
-        },
-        "message": {
-          "type": "string"
-        },
-        "data": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "items",
-            "pagination"
-          ],
-          "properties": {
-            "items": {
-              "type": "array",
-              "maxItems": 100,
-              "items": {
-                "$ref": "#/definitions/ExperimentGraphSummary"
-              }
-            },
-            "pagination": {
-              "$ref": "#/definitions/CursorPagination"
-            }
-          }
-        }
-      },
-      "x-max-response-bytes": 8388608
     },
     "AgentExperimentItem": {
       "type": "object",

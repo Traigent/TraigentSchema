@@ -443,6 +443,147 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Edit a project trace, or update its collaboration state",
+        "operationId": "patchProjectObservabilityTrace",
+        "description": "Two kinds of body, chosen by the fields sent. An edit body (tags, add_tags, remove_tags, metadata) changes the trace's tags and user metadata and answers the edit result; tags replaces the list and cannot be combined with add_tags or remove_tags, and metadata is an RFC 7386 merge patch. A collaboration body (is_bookmarked, is_published) answers the collaboration state. A body that mixes the two kinds is refused with a closed 400, and nothing is changed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "add_tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "remove_tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "anyOf": [
+                      {
+                        "required": [
+                          "tags"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "add_tags"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "remove_tags"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "metadata"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "./trace_collaboration_update_request_schema.json"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trace edited, or its collaboration state updated, successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "Edit result: the trace id, its tags and metadata after the edit, the update time and the names of the fields that changed.",
+                      "additionalProperties": true,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "updated_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "changed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "tags",
+                        "metadata",
+                        "updated_at",
+                        "changed"
+                      ]
+                    },
+                    {
+                      "$ref": "./trace_collaboration_state_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body mixes collaboration fields with edit fields (closed, no key or value echoed)."
+          },
+          "422": {
+            "description": "Invalid body (closed, no key or value echoed)."
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/observations": {
@@ -1359,43 +1500,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_feedback_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
-      "patch": {
-        "summary": "Update project trace collaboration state",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./trace_collaboration_update_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Trace collaboration state updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_collaboration_state_schema.json"
                 }
               }
             }

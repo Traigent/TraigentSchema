@@ -15494,6 +15494,23 @@
       "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b29c2a9e5b720f97fe8744994fd40b80244399807cb4d339c0198c95ca373f90"
+        }
+      ],
+      "reason": "The read is folded into GET /api/v1/projects/{project_id}/agents/{agent_ref}, whose data.model_parameters already lists the agent's model parameters; pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -1227,68 +1227,6 @@
       }
     },
     "/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters": {
-      "get": {
-        "operationId": "agent.get_model_parameters",
-        "summary": "The agent's model parameters",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The model parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "operationId": "agent.add_model_parameters",
         "summary": "Add model parameters; the response carries the server-minted parameter_ref",

@@ -243,27 +243,6 @@
         }
       }
     },
-    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
-      "get": {
-        "summary": "Get example scores",
-        "operationId": "example_scoring.get_example_scores",
-        "responses": {
-          "200": {
-            "description": "Example scores retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "./example_score_schema.json"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality": {
       "get": {
         "summary": "Get dataset quality summary",
@@ -731,31 +710,6 @@
           "in": "path",
           "required": true,
           "description": "Job identifier.",
-          "schema": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      ]
-    },
-    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
-      "get": [
-        {
-          "name": "project_id",
-          "in": "path",
-          "required": true,
-          "description": "Project identifier.",
-          "schema": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          }
-        },
-        {
-          "name": "experiment_run_id",
-          "in": "path",
-          "required": true,
-          "description": "Experiment run identifier.",
           "schema": {
             "type": "string",
             "minLength": 1

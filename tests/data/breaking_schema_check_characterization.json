@@ -6967,7 +6967,7 @@
    "message": "recursive $ref chain detected at or below this point; not compared further",
    "new": null,
    "old": null,
-   "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/{user_id}/get/responses/200/content/application/json/schema/properties/recent_traces/items/properties/observations/items/properties/children/items",
+   "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/lookup/post/responses/200/content/application/json/schema/properties/recent_traces/items/properties/observations/items/properties/children/items",
    "role": "response",
    "rule": "cyclic_ref",
    "severity": "INFO",

@@ -2616,67 +2616,11 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/search": {
-      "get": {
+    "/api/v1/search": {
+      "post": {
         "operationId": "search.power_search",
         "summary": "Search the project's resources",
-        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The server binds project_id from the URL.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "q",
-            "in": "query",
-            "required": true,
-            "description": "Search text. Blank or absent is a closed 422 VALIDATION_ERROR.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "resources",
-            "in": "query",
-            "required": false,
-            "description": "Comma-separated resource types to search, whitespace around items ignored; default all four. An unknown type is a closed 422 VALIDATION_ERROR.",
-            "schema": {
-              "type": "string",
-              "pattern": "^\\s*(agents|experiments|benchmarks|measures)\\s*(,\\s*(agents|experiments|benchmarks|measures)\\s*)*$"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Maximum results per resource type, default 20, maximum 100.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number, default 1, maximum 1000000; an invalid value is a closed 400, never clamped.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 1000000,
-              "default": 1
-            }
-          }
-        ],
+        "description": "Unified search across agents, experiments, benchmarks and measures. The search text is required and travels in the JSON body, never the URL. Results are grouped by resource type and each group is one page (limit items, page number) of that resource.",
         "responses": {
           "200": {
             "description": "Search completed.",
@@ -2924,23 +2868,8 @@
             }
           },
           "403": {
-            "description": "Refused after the project decision: an API key whose owner fails the handler's own current-role re-check.",
+            "description": "Refused: an API key whose owner fails the handler's own current-role re-check.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Before the project decision, the security middleware answers a tenant header that conflicts with the credential's tenant with the closed not-found error envelope (application/json, error_code RESOURCE_NOT_FOUND).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -2949,7 +2878,7 @@
             }
           },
           "422": {
-            "description": "Search text missing or blank, or an unknown resource type: the closed VALIDATION_ERROR envelope, naming no submitted value.",
+            "description": "Search text missing or blank, a body that is not a JSON object, or an unknown resource type: the closed VALIDATION_ERROR envelope, naming no submitted value.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2964,6 +2893,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Search text. Blank or absent is a closed 422 VALIDATION_ERROR."
+                  },
+                  "resources": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "agents",
+                        "experiments",
+                        "benchmarks",
+                        "measures"
+                      ]
+                    },
+                    "description": "Resource types to search; default (absent or empty) all four. An unknown type is a closed 422 VALIDATION_ERROR."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 20,
+                    "description": "Maximum results per resource type."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "default": 1,
+                    "description": "Page number; an invalid value is a closed 400, never clamped."
+                  }
                 }
               }
             }

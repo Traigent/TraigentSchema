@@ -58,12 +58,7 @@ MOVES = [
         P + "/example-scoring/jobs/{job_id}",
         {"get": "example_scoring.get_job_status"},
     ),
-    (
-        "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/example-scoring/{experiment_run_id}/scores",
-        P + "/example-scoring/{experiment_run_id}/scores",
-        {"get": "example_scoring.get_example_scores"},
-    ),
+    # example scores moved on to POST .../scores/query: see test_customer_text_out_of_urls.py
     (
         "analytics/analytics_endpoints.json",
         "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality",

@@ -15494,6 +15494,57 @@
       "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/scores/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "354d8537e83b79897ddc33d0d5e302eda2c6d9bb7b967622647368bfd1560813"
+        }
+      ],
+      "reason": "Example ids are customer-chosen and are now sent in the JSON body instead of the URL: the operation becomes POST /api/v1/analytics/example-scoring/{experiment_run_id}/scores/query with the ids in the JSON body, under the same operationId. The old declaration named a project-prefixed path that is not served; the new one declares the served path and the served response envelope. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/search/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "93a6f3e605b853a015294d6559a78e69fad8a9f54870a95e4617d2cacf8e9d0f"
+        }
+      ],
+      "reason": "Search text is customer-chosen and is now sent in the JSON body instead of the URL: the operation becomes POST /api/v1/search with the text, resource list and paging in the JSON body, under the same operationId. The old declaration named a project-prefixed path that is not served; the new one declares the served path and method. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/{user_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ab03e5bc5e8c3230cf5de8400efbfad679303022b6d26f419a4e4d4c7881a5a1"
+        }
+      ],
+      "reason": "End-user ids are customer-chosen and are now sent in the JSON body instead of the URL: the operation becomes POST /api/v1beta/projects/{project_id}/observability/users/lookup with the id in the JSON body, under the same operationId; the response is unchanged. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -15461,6 +15461,39 @@
       "reason": "E2 M6: the operation moves from /api/v2 to /api/v1 under the same operationId; no backward compatibility before customers (owner ruling 2026-12-04)",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/harness/sessions/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b9e396a854a219d7aedd503151676bfb72140f848c8ffd6b1dba4e5fc95eed70"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/traces/experiments/{experiment_id}/graphs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "96333b29b1fa1c53ba099e558932ca8d86849ef8360d0eae72f88ae4f7171a6d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/traces/graphs/{graph_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e46e31914e33b8f879c196918d52ab7213cb4c6e7ad48ab40be11c2ee8fc1aa8"
+        }
+      ],
+      "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

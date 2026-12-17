@@ -40,7 +40,6 @@ CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
     (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
-    (EXEC, "get", P + "/traces/experiments/{experiment_id}/graphs", "trace.get_experiment_graphs"),
     (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
@@ -57,7 +56,6 @@ RETAINED = [
     (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
     (EXEC, "get", "/api/v1/projects/{project_id}/traces/{trace_id}", "trace.get_trace"),
-    (EXEC, "get", "/api/v1/projects/{project_id}/traces/graphs/{graph_id}", "trace.get_graph"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
     (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
@@ -73,6 +71,8 @@ def test_moved_and_retired_paths_are_gone() -> None:
     assert "get" not in EXEC["/api/v1/experiments/{experiment_id}"]
     assert "/api/v1beta/experiments/{experiment_id}/context" not in EXEC
     assert "/api/v1/traces/experiments/{experiment_id}/graphs" not in EXEC
+    assert P + "/traces/experiments/{experiment_id}/graphs" not in EXEC
+    assert P + "/traces/graphs/{graph_id}" not in EXEC
     assert "/api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend" not in PLANNED
     # retired duplicates are not re-declared
     ids = {o.get("operationId") for item in {**EXEC, **PLANNED}.values() for o in item.values() if isinstance(o, dict)}
@@ -208,8 +208,6 @@ def test_graphs_page_is_bounded_and_hides_the_historical_id() -> None:
     assert _errors("ExperimentGraphSummary", {**g, "edge_count": 1001})
     assert _errors("ExperimentGraphSummary", {**g, "loop_count": 101})
     assert _errors("ExperimentGraphsResponse", _page([g])) == []
-    op = EXEC[P + "/traces/experiments/{experiment_id}/graphs"]["get"]
-    assert {p["name"] for p in op["parameters"]} == {"project_id", "experiment_id", "page", "per_page"}
 
 
 def test_canonical_experiment_reads_require_the_reference() -> None:

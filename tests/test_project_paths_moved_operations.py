@@ -16,7 +16,6 @@ AGENTS = "agents/agents_endpoints.json"
 
 ADDED = [
     (IDENT, "get", P + "/datasets/versions/by-root/{root}"),
-    (EXEC, "get", P + "/harness/sessions"),
     (EXEC, "get", P + "/harness/sessions/{session_id}"),
     (EXEC, "post", P + "/harness/sessions/{session_id}/backfill"),
     (EXEC, "post", P + "/harness/sessions/{session_id}/events"),
@@ -24,8 +23,6 @@ ADDED = [
     (EXEC, "post", P + "/harness/telemetry/v1/metrics"),
     (AGENTS, "post", P + "/model-parameters"),
     (EXEC, "get", P + "/search"),
-    (EXEC, "get", P + "/traces/experiments/{experiment_id}/graphs"),
-    (EXEC, "get", P + "/traces/graphs/{graph_id}"),
 ]
 
 REMOVED = [
@@ -42,6 +39,10 @@ REMOVED = [
     "/api/v1/harness/telemetry/v1/logs",
     "/api/v1/harness/telemetry/v1/metrics",
     "/api/v1/search",
+    # deleted by the backend with no successor; also absent at the project address
+    P + "/traces/graphs/{graph_id}",
+    P + "/traces/experiments/{experiment_id}/graphs",
+    P + "/harness/sessions",
 ]
 
 
@@ -96,8 +97,8 @@ ALL_SEVENTEEN = ADDED + [
 ]
 
 
-def test_the_seventeen_operations_are_all_listed():
-    assert len(ALL_SEVENTEEN) == 17 and len({(m, p) for _n, m, p in ALL_SEVENTEEN}) == 17
+def test_the_fourteen_operations_are_all_listed():
+    assert len(ALL_SEVENTEEN) == 14 and len({(m, p) for _n, m, p in ALL_SEVENTEEN}) == 14
 
 
 @pytest.mark.parametrize("name,method,path", ALL_SEVENTEEN)

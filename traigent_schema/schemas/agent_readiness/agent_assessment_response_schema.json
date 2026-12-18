@@ -1,0 +1,1270 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/agent_readiness/agent_assessment_response_schema.json",
+  "title": "Agent assessment",
+  "description": "GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness?view=assessment. One headline (a total mapping of the fleet verdict pair), three dimensions, the target evaluation's decision interval, the resolver's next step embedded UNCHANGED, a closed action catalog (exactly one recommended row iff the resolver served a step) and a per-portal-target viewer_can, and per action an execution_channel (a closed four-value set; PORTAL_ONLY iff it has a portal_target, each code bound to its channel) with a closed unavailable_reason exactly when the viewer cannot use that target. Content-free: enums, counts, finite numbers in [0,1], timestamps and server ids only; no names, labels or free text. NOT fed to the Director in this version.",
+  "$ref": "#/definitions/AgentAssessment",
+  "definitions": {
+    "AgentAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "agent_id",
+        "headline",
+        "dimensions",
+        "evidence",
+        "next_step",
+        "actions",
+        "viewer_can"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "agent-assessment-v1"
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "headline": {
+          "$ref": "#/definitions/Headline"
+        },
+        "dimensions": {
+          "$ref": "#/definitions/Dimensions"
+        },
+        "evidence": {
+          "$ref": "#/definitions/Evidence"
+        },
+        "next_step": {
+          "description": "The resolver's next step, embedded unchanged. The shared next-step contract types the nested validity fields as free strings (the frontend vendors it); this assessment-specific overlay closes them to the enums the producers emit (the level, status and reason sets of the validity facts, and the two derived pillars), so a producer regression can never serve free text.",
+          "allOf": [
+            {
+              "$ref": "https://schemas.traigent.ai/agent_readiness/agent_next_step_response_schema.json#/definitions/AgentNextStep"
+            },
+            {
+              "properties": {
+                "basis": {
+                  "properties": {
+                    "validity": {
+                      "properties": {
+                        "level": {
+                          "enum": [
+                            "V0",
+                            "V1",
+                            null
+                          ]
+                        },
+                        "decayed_reason": {
+                          "enum": [
+                            "REVOKED",
+                            "SUBJECT_CHANGED_AFTER_SIGNING",
+                            "SUBJECT_UPDATED_AFTER_SIGNING",
+                            "BACKSTOP_ELAPSED",
+                            null
+                          ]
+                        },
+                        "pillars": {
+                          "propertyNames": {
+                            "enum": [
+                              "evaluator",
+                              "evaluation_dataset"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "properties": {
+                              "status": {
+                                "enum": [
+                                  "VALIDATED",
+                                  "NOT_VALIDATED",
+                                  "DECAYED",
+                                  "REVIEWER_REJECTED",
+                                  "NO_SUBJECT",
+                                  "SUBJECT_NOT_FINGERPRINTED",
+                                  null
+                                ]
+                              },
+                              "status_reason": {
+                                "enum": [
+                                  "REVOKED",
+                                  "SUBJECT_CHANGED_AFTER_SIGNING",
+                                  "SUBJECT_UPDATED_AFTER_SIGNING",
+                                  "BACKSTOP_ELAPSED",
+                                  null
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/definitions/Action"
+          }
+        },
+        "viewer_can": {
+          "$ref": "#/definitions/ViewerCan"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "TEAM_OWNERSHIP": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "TEAM_OWNERSHIP"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "TEAM_OWNERSHIP"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "TEAM_OWNERSHIP": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "TEAM_OWNERSHIP"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "TEAM_OWNERSHIP"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "ACCURACY_REQUIREMENT": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "ACCURACY_REQUIREMENT"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "ACCURACY_REQUIREMENT"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "ACCURACY_REQUIREMENT": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "ACCURACY_REQUIREMENT"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "ACCURACY_REQUIREMENT"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "AGENT_POSTURE": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "AGENT_POSTURE"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "AGENT_POSTURE"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "AGENT_POSTURE": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "AGENT_POSTURE"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "AGENT_POSTURE"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "EVALUATION_SYSTEM_REVIEW": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "EVALUATION_SYSTEM_REVIEW"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "EVALUATION_SYSTEM_REVIEW"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "viewer_can": {
+                "properties": {
+                  "EVALUATION_SYSTEM_REVIEW": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "EVALUATION_SYSTEM_REVIEW"
+                ]
+              }
+            },
+            "required": [
+              "viewer_can"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "portal_target": {
+                        "const": "EVALUATION_SYSTEM_REVIEW"
+                      }
+                    },
+                    "required": [
+                      "portal_target"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unavailable_reason": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Headline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "verdict",
+        "reason",
+        "target_outcome"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "NOT_EVALUATED",
+            "CANNOT_ASSESS",
+            "INCONCLUSIVE",
+            "CONFIRMED_BELOW_TARGET",
+            "TARGET_MET",
+            "NOT_JUDGED",
+            "UNAVAILABLE"
+          ]
+        },
+        "verdict": {
+          "oneOf": [
+            {
+              "enum": [
+                "NOT_YET_SCORED",
+                "CANT_TELL",
+                "STAY",
+                "INTERVENE_QUALITY"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "enum": [
+                "NO_ANCHOR_RUN",
+                "VALIDITY_BELOW_BAR",
+                "TARGET_NOT_DECLARED",
+                "TARGET_CANNOT_DETERMINE",
+                "INTERVAL_STRADDLES_TARGET",
+                "BELOW_TARGET",
+                "CRITICALITY_UNDECLARED",
+                "VALIDITY_BELOW_STAY_BAR",
+                "OPEN_EVALUATION_SYSTEM_DEBT",
+                "MEETS_TARGET",
+                "DECLARED_POLICY_OFF"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_outcome": {
+          "oneOf": [
+            {
+              "enum": [
+                "NO_ANCHOR_RUN",
+                "VALIDITY_BELOW_BAR",
+                "TARGET_NOT_DECLARED",
+                "TARGET_CANNOT_DETERMINE",
+                "INTERVAL_STRADDLES_TARGET",
+                "BELOW_TARGET",
+                "CRITICALITY_UNDECLARED",
+                "VALIDITY_BELOW_STAY_BAR",
+                "OPEN_EVALUATION_SYSTEM_DEBT",
+                "MEETS_TARGET",
+                "DECLARED_POLICY_OFF"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completeness",
+        "validity",
+        "freshness"
+      ],
+      "properties": {
+        "completeness": {
+          "$ref": "#/definitions/Completeness"
+        },
+        "validity": {
+          "$ref": "#/definitions/Validity"
+        },
+        "freshness": {
+          "$ref": "#/definitions/Freshness"
+        }
+      }
+    },
+    "Completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "recorded_gap",
+        "not_assessed_remediable",
+        "not_assessed_structural"
+      ],
+      "properties": {
+        "supported": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "recorded_gap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "not_assessed_remediable": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "not_assessed_structural": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "Validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "pillars"
+      ],
+      "properties": {
+        "level": {
+          "oneOf": [
+            {
+              "enum": [
+                "V0",
+                "V1"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pillars": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluator",
+            "evaluation_dataset"
+          ],
+          "properties": {
+            "evaluator": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "VALIDATED",
+                    "NOT_VALIDATED",
+                    "DECAYED",
+                    "REVIEWER_REJECTED",
+                    "NO_SUBJECT",
+                    "SUBJECT_NOT_FINGERPRINTED"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evaluation_dataset": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "VALIDATED",
+                    "NOT_VALIDATED",
+                    "DECAYED",
+                    "REVIEWER_REJECTED",
+                    "NO_SUBJECT",
+                    "SUBJECT_NOT_FINGERPRINTED"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchor_completed_at",
+        "agent_record_updated_after_anchor"
+      ],
+      "properties": {
+        "anchor_completed_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agent_record_updated_after_anchor": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "lower_bound",
+        "upper_bound",
+        "point_estimate",
+        "threshold",
+        "confidence_level",
+        "method",
+        "source_run_id",
+        "sample_size",
+        "unit"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "AVAILABLE",
+            "NOT_DETERMINED",
+            "NOT_DECLARED"
+          ]
+        },
+        "lower_bound": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper_bound": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "point_estimate": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "threshold": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence_level": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "oneOf": [
+            {
+              "enum": [
+                "clt_mean_standard_error",
+                "wilson_score_binary"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_run_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_size": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "const": "PROPORTION"
+        }
+      }
+    },
+    "Action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "code",
+        "actor",
+        "priority",
+        "unlocks",
+        "kind",
+        "recommended",
+        "execution_channel",
+        "unavailable_reason",
+        "portal_target",
+        "pointer"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "code": {
+          "enum": [
+            "ACCURACY_REQUIREMENT_NOT_DECLARED",
+            "ASSIGN_AGENT_OWNER",
+            "COMPLETE_EVALUATION_RUN",
+            "CONFIRMED_ISSUE_PENDING",
+            "CRITICALITY_NOT_DECLARED",
+            "DECISION_DECLARATIONS_MISSING",
+            "DEPLOYMENT_STAGE_NOT_DECLARED",
+            "ESTABLISH_BASELINE_EVALUATION",
+            "EVALUATE_DATASET_EXAMPLES",
+            "EVALUATION_PROGRESSION_PENDING",
+            "EVALUATION_SYSTEM_VALIDITY_DECAYED",
+            "EVIDENCE_NOT_ASSESSABLE",
+            "INVESTIGATE_CONFIRMED_ISSUE",
+            "LATEST_RUN_PAUSED_OR_FAILED",
+            "NARROW_TARGET_INTERVAL",
+            "OWNER_NOT_ASSIGNED",
+            "PRODUCTION_BREACH_OPEN",
+            "RECONFIRM_ACCURACY_TARGET",
+            "RECORD_ACCURACY_MEASURE",
+            "RECORD_TARGET_METRIC",
+            "REQUEST_ACCESS",
+            "RESTORE_PRODUCTION_REQUIREMENT",
+            "RETRY_LATER",
+            "TARGET_EVIDENCE_INCONCLUSIVE",
+            "WAIT_FOR_EVALUATION_RUN"
+          ]
+        },
+        "actor": {
+          "enum": [
+            "TRAIGENT",
+            "CODING_AGENT",
+            "PERSON"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "unlocks": {
+          "enum": [
+            "RETRY",
+            "ACCESS",
+            "EVALUATION_EVIDENCE",
+            "OWNERSHIP",
+            "ACCURACY_VERDICT",
+            "STAY_VERDICT",
+            "VALIDITY",
+            "PRODUCTION_RECOVERY"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "NEXT_STEP",
+            "DECLARATION",
+            "BLOCKER"
+          ]
+        },
+        "recommended": {
+          "type": "boolean"
+        },
+        "execution_channel": {
+          "enum": [
+            "AGENT_CAPABLE",
+            "PORTAL_ONLY",
+            "PERSON_ACTION",
+            "NO_ACTION"
+          ]
+        },
+        "unavailable_reason": {
+          "oneOf": [
+            {
+              "enum": [
+                "FEATURE_OFF",
+                "CAPABILITY_OFF",
+                "HUMAN_SESSION_REQUIRED",
+                "NOT_TENANT_OWNER_OR_ADMIN",
+                "PROJECT_OWNER_OR_ADMIN_REQUIRED",
+                "PROJECT_PERMISSION_REQUIRED",
+                "RESOURCE_WRITE_REQUIRED",
+                "REVIEW_PERMISSION_REQUIRED",
+                "REVIEW_SUBJECT_UNAVAILABLE",
+                "CHECK_UNAVAILABLE"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "portal_target": {
+          "oneOf": [
+            {
+              "enum": [
+                "TEAM_OWNERSHIP",
+                "ACCURACY_REQUIREMENT",
+                "AGENT_POSTURE",
+                "EVALUATION_SYSTEM_REVIEW"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pointer": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/Pointer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "CONFIRMED_ISSUE_PENDING",
+                  "EVALUATION_PROGRESSION_PENDING",
+                  "EVIDENCE_NOT_ASSESSABLE",
+                  "LATEST_RUN_PAUSED_OR_FAILED",
+                  "PRODUCTION_BREACH_OPEN",
+                  "RETRY_LATER",
+                  "TARGET_EVIDENCE_INCONCLUSIVE",
+                  "WAIT_FOR_EVALUATION_RUN"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "NO_ACTION"
+              },
+              "portal_target": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "DECISION_DECLARATIONS_MISSING",
+                  "REQUEST_ACCESS"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "PERSON_ACTION"
+              },
+              "portal_target": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "COMPLETE_EVALUATION_RUN",
+                  "ESTABLISH_BASELINE_EVALUATION",
+                  "EVALUATE_DATASET_EXAMPLES",
+                  "INVESTIGATE_CONFIRMED_ISSUE",
+                  "NARROW_TARGET_INTERVAL",
+                  "RECORD_ACCURACY_MEASURE",
+                  "RECORD_TARGET_METRIC",
+                  "RESTORE_PRODUCTION_REQUIREMENT"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "AGENT_CAPABLE"
+              },
+              "portal_target": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "ASSIGN_AGENT_OWNER",
+                  "OWNER_NOT_ASSIGNED"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "PORTAL_ONLY"
+              },
+              "portal_target": {
+                "const": "TEAM_OWNERSHIP"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "CRITICALITY_NOT_DECLARED",
+                  "DEPLOYMENT_STAGE_NOT_DECLARED"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "PORTAL_ONLY"
+              },
+              "portal_target": {
+                "const": "AGENT_POSTURE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "ACCURACY_REQUIREMENT_NOT_DECLARED",
+                  "RECONFIRM_ACCURACY_TARGET"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "PORTAL_ONLY"
+              },
+              "portal_target": {
+                "const": "ACCURACY_REQUIREMENT"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "EVALUATION_SYSTEM_VALIDITY_DECAYED"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_channel": {
+                "const": "PORTAL_ONLY"
+              },
+              "portal_target": {
+                "const": "EVALUATION_SYSTEM_REVIEW"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "execution_channel": {
+                "const": "PORTAL_ONLY"
+              }
+            },
+            "required": [
+              "execution_channel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "portal_target": {
+                "enum": [
+                  "TEAM_OWNERSHIP",
+                  "ACCURACY_REQUIREMENT",
+                  "AGENT_POSTURE",
+                  "EVALUATION_SYSTEM_REVIEW"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "portal_target": {
+                "type": "null"
+              },
+              "unavailable_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "agent_id",
+        "breach_id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "RESTORE_REQUIREMENT_IDS",
+            "BASELINE_PROMPT"
+          ]
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "breach_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ViewerCan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "TEAM_OWNERSHIP",
+        "ACCURACY_REQUIREMENT",
+        "AGENT_POSTURE",
+        "EVALUATION_SYSTEM_REVIEW"
+      ],
+      "properties": {
+        "TEAM_OWNERSHIP": {
+          "type": "boolean"
+        },
+        "ACCURACY_REQUIREMENT": {
+          "type": "boolean"
+        },
+        "AGENT_POSTURE": {
+          "type": "boolean"
+        },
+        "EVALUATION_SYSTEM_REVIEW": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AssessmentInternalError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "message": {
+          "const": "Internal error"
+        },
+        "error": {
+          "const": "internal_error"
+        },
+        "error_code": {
+          "const": "internal_error"
+        }
+      }
+    }
+  }
+}

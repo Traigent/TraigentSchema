@@ -15651,7 +15651,7 @@
       ],
       "reason": "The evaluator read now answers one of four shapes chosen by the view, version and include selectors (the evaluator definition, the version list, one version, or one version with its snapshot), so the definition fields are no longer required on every 200 response. The default response without selectors is unchanged; pre-release, changed in place.",
       "version": "Unreleased",
-      "pr": "pending"
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/833"
     },
     {
       "file": "observability/observability_endpoints.json",
@@ -15675,7 +15675,7 @@
       ],
       "reason": "The 200 response is now a oneOf over the evaluator definition, the version list, one version and one version with its snapshot, so the response root no longer has a single object type. The default response without selectors is unchanged; pre-release, changed in place.",
       "version": "Unreleased",
-      "pr": "pending"
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/833"
     }
   ]
 }

@@ -391,3 +391,61 @@ def test_evaluator_get_declares_version_selectors_not_a_versions_route():
     assert params["version"]["format"] == "uuid"
     assert "422" in get["responses"]
     assert f"{route}/versions" not in paths or "get" not in paths[f"{route}/versions"]
+
+
+_EVALUATOR_GET = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+_VERSION = {
+    "id": "0b7e4c1e-6f0a-4d6e-9a53-0d2f8b0c9a11",
+    "evaluator_id": "ev1",
+    "version": 2,
+    "judge_config_digest": "sha256:" + "a" * 64,
+    "created_at": "2026-12-01T10:00:00Z",
+}
+_SNAPSHOT = {
+    **_VERSION,
+    "judge_config_snapshot": _CREATE_BODY["judge_config"],
+    "judge_config_digest_domain": "traigent.evaluator.judge_config.v1",
+}
+_DEFINITION = {
+    "id": "ev1", "name": "e", "measure_id": "m", "target_type": "observability_trace",
+    "judge_config": _CREATE_BODY["judge_config"],
+}
+
+
+def _evaluator_get_200(v, payload):
+    doc = _load("observability_endpoints.json")
+    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    return v._run_validator(
+        payload,
+        {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_200.json", **schema},
+    )
+
+
+def test_evaluator_get_200_has_four_closed_referenced_shapes():
+    doc = _load("observability_endpoints.json")
+    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema["oneOf"] == [
+        {"$ref": "./evaluator_definition_schema.json"},
+        {"type": "array", "items": {"$ref": "./evaluator_version_schema.json"}},
+        {"$ref": "./evaluator_version_schema.json"},
+        {"$ref": "./evaluator_version_snapshot_schema.json"},
+    ]
+
+
+@pytest.mark.parametrize("payload", [_DEFINITION, [_VERSION, {**_VERSION, "version": 1}], [], _VERSION, _SNAPSHOT])
+def test_evaluator_get_200_accepts_each_real_shape(v, payload):
+    assert _evaluator_get_200(v, payload) == []
+
+
+@pytest.mark.parametrize("payload", [
+    {},
+    {**_VERSION, "name": "e"},
+    {**_SNAPSHOT, "name": "e"},
+    {k: _SNAPSHOT[k] for k in ("id", "evaluator_id", "version", "judge_config_snapshot")},
+    {**_VERSION, "judge_config_digest_domain": "traigent.evaluator.judge_config.v1"},
+    {**_SNAPSHOT, "judge_config_digest_domain": "other"},
+    [_DEFINITION],
+    [{}],
+])
+def test_evaluator_get_200_rejects_empty_and_mixed_shapes(v, payload):
+    assert _evaluator_get_200(v, payload)

@@ -2030,8 +2030,7 @@
                       "$ref": "./evaluator_version_schema.json"
                     },
                     {
-                      "type": "object",
-                      "description": "Version with include=snapshot: the version fields plus judge_config_snapshot and judge_config_digest_domain."
+                      "$ref": "./evaluator_version_snapshot_schema.json"
                     }
                   ]
                 }

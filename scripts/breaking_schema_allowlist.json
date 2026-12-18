@@ -15494,6 +15494,72 @@
       "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_document_ref_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/compliance-document-refs/search/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cf99ae5ef2efa9486d180b32ee3d026f9863ecd7611497a097d27885f295f997"
+        }
+      ],
+      "reason": "Route declarations for internal-only endpoints that no public client uses are removed from the contract; the public clients never called them. The contract does not keep a compatibility alias before the first customers.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/archive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cd2031a1d244f297044ff4d01eb86fb0c0c867be41ba8d1664f6675c29228bd0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/check-deletion/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eead01c28c788e05c7db9b52bdffd0561cdbd3f7037683e299aba0e5264ffbcb"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/experiments/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c15a77fc96b23da8c137c835829a8264e1b1a0442100fdb15d8dc5de1edd896e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2a856b31925de4dc0bbc6844d1025ba7c377c1b0e1f353bc063d05359a4d71e0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/unarchive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9e5dc7e33fc1d7379723b7a3ccd124e3e0b50e1f280a279b5c039270f6564a15"
+        }
+      ],
+      "reason": "Route declarations for internal-only endpoints that no public client uses are removed from the contract; the public clients never called them. The contract does not keep a compatibility alias before the first customers.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

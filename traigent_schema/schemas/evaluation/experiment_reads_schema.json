@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/experiment_reads_schema.json",
   "title": "Experiment Read Contracts",
-  "description": "Shared definitions for the project-scoped experiment read operations: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment, project_core_metrics.get_experiment_trend and the cursor page of agent.get_agent_experiments. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. These operations declare numeric byte and cardinality budgets (maxItems, x-max-request-bytes, x-max-response-bytes); retained legacy operations declare none.",
+  "description": "Shared definitions for the project-scoped experiment read operations: experiment.get_experiments (POST /api/v1/projects/{project_id}/experiments/search), experiment.get_experiment, experiment.export_experiment and project_core_metrics.get_experiment_trend. Experiments are addressed in URLs and bodies by experiment_ref (experiment_ plus 32 lowercase hex), never by the historical primary key. Collections page by limit/cursor (default 20, maximum 100) and return pagination {limit, next_cursor, has_more}. Errors are closed and never echo inputs. These operations declare numeric byte and cardinality budgets (maxItems, x-max-request-bytes, x-max-response-bytes); retained legacy operations declare none.",
   "definitions": {
     "ExperimentRef": {
       "type": "string",
@@ -487,71 +487,6 @@
             "$ref": "#/definitions/ObjectiveBinding"
           },
           "description": "CORE-v1. Closed objective bindings over metric references; may be empty. Objective names resolve via /metrics/{metric_ref}."
-        }
-      }
-    },
-    "AgentExperimentItem": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "One experiment summary in the agent experiments page. Identified only by its server-minted experiment_ref; the historical id is not returned. total_runs and active_runs are aggregate counts for the page's own experiments.",
-      "required": [
-        "experiment_ref",
-        "name",
-        "description",
-        "status",
-        "total_runs",
-        "active_runs",
-        "created_at"
-      ],
-      "properties": {
-        "experiment_ref": {
-          "$ref": "#/definitions/ExperimentRef"
-        },
-        "name": {
-          "type": "string",
-          "maxLength": 512,
-          "description": "Name of the experiment for identification"
-        },
-        "description": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "const": null
-            }
-          ]
-        },
-        "status": {
-          "oneOf": [
-            {
-              "$ref": "../status_schema.json#/definitions/ExperimentStatus"
-            },
-            {
-              "const": null
-            }
-          ]
-        },
-        "total_runs": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "active_runs": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "created_at": {
-          "oneOf": [
-            {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
-              "maxLength": 64
-            },
-            {
-              "const": null
-            }
-          ]
         }
       }
     },

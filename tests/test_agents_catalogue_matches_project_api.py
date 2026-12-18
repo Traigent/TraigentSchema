@@ -6,7 +6,7 @@ backend's private copy of the catalogue. The facts below were read from the hand
 * only a guard's denial (unusable project, authentication) is ``application/problem+json``; the
   agents family is not a problem-format family, so in-handler 404/409/422 are the legacy JSON
   envelope, and request validation is ``validation_error_response`` (422 legacy);
-* create, update, archive and unarchive answer the bare agent body (``id`` always present);
+* create and update answer the bare agent body (``id`` always present);
 * import takes the export wrapper or the direct agent format; update is a partial update;
 * every operation keeps its 429.
 """
@@ -36,11 +36,6 @@ PER_AGENT_OPS = [
     "agent.get_agent",
     "agent.update_agent",
     "agent.delete_agent",
-    "agent.archive_agent",
-    "agent.unarchive_agent",
-    "agent.check_agent_deletion",
-    "agent.export_agent",
-    "agent.get_agent_experiments",
     "agent.add_example_set",
     "agent.add_retrieval_config",
     "agent.get_model_parameters",
@@ -73,7 +68,7 @@ def test_agent_admin_stats_stays_out_of_the_public_catalogue() -> None:
 
 
 def test_the_agent_operation_ids_are_unchanged() -> None:
-    assert len([o for o in OPS if o.startswith("agent.")]) == 19
+    assert len([o for o in OPS if o.startswith("agent.")]) == 14
     assert "createModelParametersStandalone" in OPS
 
 
@@ -112,8 +107,6 @@ def test_every_project_operation_declares_429(op_id: str) -> None:
     [
         ("agent.create_agent", "201"),
         ("agent.update_agent", "200"),
-        ("agent.archive_agent", "200"),
-        ("agent.unarchive_agent", "200"),
     ],
 )
 def test_bare_agent_body_requires_an_id(op_id: str, status: str) -> None:
@@ -150,12 +143,6 @@ def test_create_conflict_is_the_legacy_json_agent_already_exists() -> None:
     media = _media("agent.create_agent", "409")
     assert list(media) == [LEGACY]
     assert media[LEGACY]["schema"] == {"$ref": "./agent_conflict_error_schema.json"}
-
-
-def test_unarchive_conflict_exists_in_both_forms() -> None:
-    media = _media("agent.unarchive_agent", "409")
-    assert LEGACY in media
-    assert PROBLEM in media
 
 
 def test_delete_has_200_with_tracking_204_without_and_409_legacy() -> None:

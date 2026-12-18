@@ -1368,59 +1368,6 @@
             }
           }
         }
-      },
-      "put": {
-        "summary": "Update configuration run measurement",
-        "operationId": "configuration_run.update_configuration_run_measurement",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "description": "The project id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "configuration_run_ref",
-            "in": "path",
-            "required": true,
-            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./configuration_run_measures_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Configuration run measurement updated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats": {

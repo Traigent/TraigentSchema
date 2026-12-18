@@ -1,4 +1,4 @@
-"""#140: v1beta ops mis-bound — measures PUT wrong schema, annotation PATCH
+"""#140: v1beta ops mis-bound — annotation PATCH
 documents a forbidden `note`, evaluator execute/backfill wrong status code,
 evaluator create binds server-managed fields."""
 import json
@@ -12,16 +12,6 @@ S = get_schemas_dir()
 def _cat(rel):
     with open(S / rel, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def test_measures_put_accepts_measures_body():
-    v = SchemaValidator(contract="backend")
-    route = "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement"
-    assert v._endpoint_schemas[f"PUT:{route}"] == "configuration_run_measures_request_schema"
-    assert v.validate_request(route, "PUT", {"measures": {"f1": 0.9}}) == []
-    assert v.validate_request(route, "PUT", {"measures": [{"example_id": "e", "score": 1}]}) == []
-    # inherits the MeasuresDict cap
-    assert v.validate_request(route, "PUT", {"measures": {f"m{i}": 1 for i in range(51)}})
 
 
 def test_annotation_patch_forbids_note_and_requires_a_field():

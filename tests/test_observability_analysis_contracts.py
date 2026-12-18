@@ -247,7 +247,6 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
         f"{base}/traces/{{trace_id}}/comments": "trace_comments_response_schema.json",
         f"{base}/sessions": "session_list_response_schema.json",
         f"{base}/sessions/{{session_id}}": "session_schema.json",
-        f"{base}/users/{{user_id}}": "user_summary_schema.json",
         f"{base}/issues": "issue_list_response_schema.json",
         f"{base}/issues/{{issue_id}}": "issue_detail_response_schema.json",
         f"{base}/variants": "trace_variant_list_response_schema.json",
@@ -263,6 +262,10 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
             "schema"
         ]
         assert response_schema["$ref"].endswith(schema_name), path
+
+    # the end-user summary is a POST lookup: the user id is a body property, not a path segment
+    lookup = paths[f"{base}/users/lookup"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert lookup["$ref"].endswith("user_summary_schema.json")
 
     projection_parameters = {
         item["name"]: item["schema"]

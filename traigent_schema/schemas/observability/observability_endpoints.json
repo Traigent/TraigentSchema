@@ -676,9 +676,9 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/users/{user_id}": {
-      "get": {
-        "summary": "Get project user observability summary",
+    "/api/v1beta/projects/{project_id}/observability/users/lookup": {
+      "post": {
+        "summary": "Look up a project end user's observability summary",
         "operationId": "getProjectObservabilityUserSummary",
         "responses": {
           "200": {
@@ -697,6 +697,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A missing, empty or over-long user id, or a body that is not a JSON object: the closed VALIDATION_ERROR envelope, naming no submitted value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "description": "A read, served as POST so the end-user id (chosen by the customer) travels in the JSON body, never the URL. An id with no rows in the project answers 200 with zero counts.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "user_id"
+                ],
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  }
                 }
               }
             }

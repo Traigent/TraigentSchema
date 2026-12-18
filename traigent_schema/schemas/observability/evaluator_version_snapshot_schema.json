@@ -30,8 +30,38 @@
       "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/created_at"
     },
     "judge_config_snapshot": {
-      "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig",
-      "description": "The judge configuration this version was minted from."
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instructions"
+      ],
+      "description": "The persisted evaluator judge_config copied whole at mint time, with no filtering or defaulting: keys absent at mint stay absent, keys stored as null stay null. Same closed key set and value types as JudgeConfig, but only instructions is required because the stored object is not re-filled.",
+      "properties": {
+        "instructions": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/instructions"
+        },
+        "model_id": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/model_id"
+        },
+        "context_type": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/context_type"
+        },
+        "context_source": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/context_source"
+        },
+        "parameters": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/parameters"
+        },
+        "scoring_rubric": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/scoring_rubric"
+        },
+        "response_format_instructions": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/response_format_instructions"
+        },
+        "max_budget": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/max_budget"
+        }
+      }
     },
     "judge_config_digest_domain": {
       "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorJudgeConfigDigestDomainV1"

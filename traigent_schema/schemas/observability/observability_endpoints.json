@@ -2048,7 +2048,14 @@
             }
           },
           "422": {
-            "description": "Conflicting or invalid selectors (closed, no value echoed)."
+            "description": "Conflicting or invalid selectors (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
+                }
+              }
+            }
           }
         },
         "description": "Default: the evaluator definition. view=versions lists its versions, newest first. version=<uuid> returns one version; include=snapshot (only with version) adds judge_config_snapshot and judge_config_digest_domain, a deliberate superset of the closed version object. view and version together, include without version, an unknown view or include value, or a malformed version are a closed 422.",

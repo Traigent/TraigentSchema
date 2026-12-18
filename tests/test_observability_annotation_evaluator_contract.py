@@ -421,7 +421,7 @@ def _evaluator_get_200(v, payload):
     )
 
 
-def test_evaluator_get_200_has_four_closed_referenced_shapes():
+def test_evaluator_get_200_is_one_of_four_referenced_shapes():
     doc = _load("observability_endpoints.json")
     schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
     assert schema["oneOf"] == [
@@ -449,3 +449,35 @@ def test_evaluator_get_200_accepts_each_real_shape(v, payload):
 ])
 def test_evaluator_get_200_rejects_empty_and_mixed_shapes(v, payload):
     assert _evaluator_get_200(v, payload)
+
+
+_STORED_SNAPSHOT = {"instructions": "score it", "context_source": None}
+
+
+def test_evaluator_snapshot_accepts_the_stored_judge_config_shape(v):
+    body = {**_SNAPSHOT, "judge_config_snapshot": _STORED_SNAPSHOT}
+    assert _evaluator_get_200(v, body) == []
+    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": {"instructions": "x"}}) == []
+
+
+@pytest.mark.parametrize("snapshot", [
+    {},
+    {"context_source": None},
+    {"instructions": "x", "extra": "free text"},
+    {"instructions": 1},
+    {"instructions": "x", "context_source": 3},
+])
+def test_evaluator_snapshot_stays_closed_and_typed(v, snapshot):
+    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": snapshot})
+
+
+def test_evaluator_get_422_uses_the_closed_error_schema(v):
+    doc = _load("observability_endpoints.json")
+    r422 = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["422"]
+    ref = r422["content"]["application/json"]["schema"]["$ref"]
+    assert ref == "../closed_request_error_schema.json#/definitions/Unprocessable"
+    body = {"success": False, "error": "Unprocessable Entity", "code": "UNPROCESSABLE_ENTITY"}
+    schema = {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_422.json",
+              "$ref": ref}
+    assert v._run_validator(body, schema) == []
+    assert v._run_validator({**body, "echo": "view=nope"}, schema)

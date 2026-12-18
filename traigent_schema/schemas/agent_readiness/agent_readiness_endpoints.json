@@ -335,7 +335,7 @@
     },
     "/api/v1/projects/{project_id}/agents/{agent_ref}/readiness": {
       "get": {
-        "summary": "Get project Agent readiness evidence detail",
+        "summary": "Get project Agent readiness: evidence detail (view=detail) or the one-agent assessment (view=assessment)",
         "operationId": "project_agent_readiness.get_agent_readiness",
         "x-asserted-against-backend": false,
         "parameters": [
@@ -355,6 +355,20 @@
             "schema": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "Which view of the Agent this call returns: detail (default) is the readiness evidence detail; assessment is the one-agent assessment. At most once; any other value, or a repeat, is a 400 that does not repeat the value. journey_limit and journey_cursor belong to detail; on assessment they, and any retired journey_page, journey_per_page or offset parameter, are a 400. A request that sends no view gets the detail exactly as before.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "detail",
+                "assessment"
+              ],
+              "default": "detail"
             }
           },
           {
@@ -382,17 +396,24 @@
         ],
         "responses": {
           "200": {
-            "description": "Project Agent readiness detail retrieved successfully",
+            "description": "The requested view: detail (default) or assessment",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./agent_readiness_detail_response_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./agent_readiness_detail_response_schema.json"
+                    },
+                    {
+                      "$ref": "./agent_assessment_response_schema.json"
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid journey pagination parameters",
+            "description": "Invalid view, a parameter of another view, or invalid journey pagination parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -438,6 +459,39 @@
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
                 }
+              }
+            }
+          },
+          "500": {
+            "description": "The assessment failed its own contract: a closed internal-error body that carries nothing from the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./agent_assessment_response_schema.json#/definitions/AssessmentInternalError"
+                }
+              }
+            }
+          }
+        },
+        "x-views": {
+          "parameter": "view",
+          "default": "detail",
+          "views": {
+            "detail": {
+              "parameters": [
+                "journey_limit",
+                "journey_cursor"
+              ],
+              "required": [],
+              "response": {
+                "$ref": "./agent_readiness_detail_response_schema.json"
+              }
+            },
+            "assessment": {
+              "parameters": [],
+              "required": [],
+              "response": {
+                "$ref": "./agent_assessment_response_schema.json"
               }
             }
           }

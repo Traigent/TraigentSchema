@@ -1019,11 +1019,13 @@ def test_endpoint_inventory_registers_project_scoped_read_and_target_routes() ->
         parameter in list_bad_request["description"].lower()
         for parameter in ("pagination", "search", "stage", "attention")
     )
-    assert paths["/api/v1/projects/{project_id}/agents/{agent_ref}/readiness"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]["$ref"].endswith(
-        "agent_readiness_detail_response_schema.json"
-    )
+    readiness_ok = paths["/api/v1/projects/{project_id}/agents/{agent_ref}/readiness"][
+        "get"
+    ]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert [ref["$ref"].rsplit("/", 1)[-1] for ref in readiness_ok["oneOf"]] == [
+        "agent_readiness_detail_response_schema.json",
+        "agent_assessment_response_schema.json",
+    ]
     assert (
         paths["/api/v1/projects/{project_id}/agent-readiness/search"]["post"][
             "x-asserted-against-backend"
@@ -1077,6 +1079,9 @@ def test_endpoint_inventory_registers_project_scoped_read_and_target_routes() ->
                             )
                             or schema["$ref"] == "./agent_readiness_error_schema.json"
                             or schema["$ref"].endswith(
+                                "agent_assessment_response_schema.json#/definitions/AssessmentInternalError"
+                            )
+                            or schema["$ref"].endswith(
                                 "agent_readiness_portfolio_response_schema.json"
                             )
                             or schema["$ref"].endswith(
@@ -1091,6 +1096,16 @@ def test_endpoint_inventory_registers_project_scoped_read_and_target_routes() ->
                             or schema["$ref"].endswith(
                                 "agent_next_step_response_schema.json"
                             )
+                        )
+                    elif "oneOf" in schema:
+                        assert all(
+                            ref["$ref"].endswith(
+                                (
+                                    "agent_readiness_detail_response_schema.json",
+                                    "agent_assessment_response_schema.json",
+                                )
+                            )
+                            for ref in schema["oneOf"]
                         )
                     else:
                         assert schema.get("additionalProperties") is False

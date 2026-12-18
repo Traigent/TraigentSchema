@@ -15494,6 +15494,226 @@
       "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/agent_readiness_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "393042dc3f93ac3cc0f5381e6421cf06f0b51150a2773a9426b9c79af0b95520"
+        }
+      ],
+      "reason": "R2 readiness: the one-agent assessment becomes view=assessment of the agent readiness read, so the 200 response of GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness changes from the single detail schema to a oneOf of the detail schema and the new assessment schema. A request without view still returns the detail body unchanged; every flagged change is that detail schema moving behind the oneOf branch, and each branch stays closed. Pre-customer contract change in place, no compatibility copy kept.",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema R2 readiness-assessment-view branch (PR not yet opened; awaits owner go)"
+    },
+    {
+      "file": "agent_readiness/agent_readiness_endpoints.json",
+      "rule": "allOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema/allOf",
+          "role": "response",
+          "subject": "allOf",
+          "old": 7,
+          "new": 0,
+          "fingerprint": "0fe9367fda9013721d435bff77c1d7678d7bca4bb4ae71665935f258edc005cd"
+        }
+      ],
+      "reason": "R2 readiness: the one-agent assessment becomes view=assessment of the agent readiness read, so the 200 response of GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness changes from the single detail schema to a oneOf of the detail schema and the new assessment schema. A request without view still returns the detail body unchanged; every flagged change is that detail schema moving behind the oneOf branch, and each branch stays closed. Pre-customer contract change in place, no compatibility copy kept.",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema R2 readiness-assessment-view branch (PR not yet opened; awaits owner go)"
+    },
+    {
+      "file": "agent_readiness/agent_readiness_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "agent",
+          "old": true,
+          "new": false,
+          "fingerprint": "7181d8fba8fe367938e36bb598091a4d4804e2d1bf37c5df6041ef32553ace62"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "agent_updated_after_anchor",
+          "old": true,
+          "new": false,
+          "fingerprint": "cda2a6c78a9c6f9dbb5e615d11e31d840d35c668bed87e75c80b2f62d5564b1b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "anchor_completed_at",
+          "old": true,
+          "new": false,
+          "fingerprint": "ba423ed3857c77a34ce2a63a6dc2be2df506d6ce814c85fe03a4e63fc9b31f90"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "anchor_experiment_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "68cbb37348bf0dbee86964979bcccd7da4289b245c96a8bff7883500138e3eb7"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "anchor_run_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "132c3f97c28ce17bc2947a29196607ca535505054a16f69d89fcc9ae98926d29"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "anchor_summary",
+          "old": true,
+          "new": false,
+          "fingerprint": "a2cec838f5e36ab52ff07c82fe3b09fa68a164a8c355b2887e1bf4583b91fb6c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "as_of",
+          "old": true,
+          "new": false,
+          "fingerprint": "526ddb11188593ec62181ef408c2d44ec2fb5f56f32a50781c3084e761fde5f5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "current_context",
+          "old": true,
+          "new": false,
+          "fingerprint": "6ccede89a202f15c77a6f4ba196f58459e30cc8204052c34048b65fdc6e96ba3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "evaluation_system_validity",
+          "old": true,
+          "new": false,
+          "fingerprint": "3257a6b068dbdd1c08ddf175544825f8ce44bc6b2b96703625289eb35d30cbb5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "journey",
+          "old": true,
+          "new": false,
+          "fingerprint": "bd86399a012af358b0683bb09889bb93f527180734d03d7a9b23f63a5e2977a9"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "next_action_code",
+          "old": true,
+          "new": false,
+          "fingerprint": "8f17be3cf4068e7150674cd9bd78e3c65102c84b9cf5be4bb72d642e0d6410d0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "next_action_experiment_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "adf21b7b3f5f580e16ea5650eb047ae236ad064723ae829ed50784b8b3936db3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "next_action_run_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "b3b04a50ca4e53885d32779b2c8f8b717e421bad8890c52070910756e1acb055"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "pillars",
+          "old": true,
+          "new": false,
+          "fingerprint": "961ae81a057d3245c1655f48e6e5860f8cd970e207254ca74799c21d522fc05d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "process_assurance",
+          "old": true,
+          "new": false,
+          "fingerprint": "3ab4b03a9914d80fb83f8386068a23883766ee357fa6adbdba4e68e829d2b93a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "schema_version",
+          "old": true,
+          "new": false,
+          "fingerprint": "7d44b7d41fd1f650dd2415c32af5c91faf8484744221adc0a4441a15195d60d2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "team_requirement",
+          "old": true,
+          "new": false,
+          "fingerprint": "45159a47dc2138b8ace8e85eab5c7e8ba6ad5beaa2a0c056f090b2999ffdc6dc"
+        }
+      ],
+      "reason": "R2 readiness: the one-agent assessment becomes view=assessment of the agent readiness read, so the 200 response of GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness changes from the single detail schema to a oneOf of the detail schema and the new assessment schema. A request without view still returns the detail body unchanged; every flagged change is that detail schema moving behind the oneOf branch, and each branch stays closed. Pre-customer contract change in place, no compatibility copy kept.",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema R2 readiness-assessment-view branch (PR not yet opened; awaits owner go)"
+    },
+    {
+      "file": "agent_readiness/agent_readiness_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/readiness/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "fc69cd0951251b6c14d751f3b1b35603db8ac7c0768ab1232cf7fbdd7cb98242"
+        }
+      ],
+      "reason": "R2 readiness: the one-agent assessment becomes view=assessment of the agent readiness read, so the 200 response of GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness changes from the single detail schema to a oneOf of the detail schema and the new assessment schema. A request without view still returns the detail body unchanged; every flagged change is that detail schema moving behind the oneOf branch, and each branch stays closed. Pre-customer contract change in place, no compatibility copy kept.",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema R2 readiness-assessment-view branch (PR not yet opened; awaits owner go)"
+    },
+    {
+      "file": "x_extensions_meta_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/x-views",
+          "role": "conservative",
+          "subject": "x-views",
+          "old": false,
+          "new": true,
+          "fingerprint": "dfc2bdbeb83154c38579c0a8a18d24d8285ed652a1f14e9f58b0530cc51109bd"
+        }
+      ],
+      "reason": "R2 readiness: the one-agent assessment becomes view=assessment of the agent readiness read, so the 200 response of GET /api/v1/projects/{project_id}/agents/{agent_ref}/readiness changes from the single detail schema to a oneOf of the detail schema and the new assessment schema. A request without view still returns the detail body unchanged; every flagged change is that detail schema moving behind the oneOf branch, and each branch stays closed. Pre-customer contract change in place, no compatibility copy kept.",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema R2 readiness-assessment-view branch (PR not yet opened; awaits owner go)"
     }
   ]
 }

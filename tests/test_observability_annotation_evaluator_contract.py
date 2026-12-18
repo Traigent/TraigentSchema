@@ -229,10 +229,24 @@ def test_trace_collaboration_state_required_fields():
 def test_trace_collaboration_update_request_needs_at_least_one_field(v):
     schema = _load("trace_collaboration_update_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration"
+    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}"
     assert v.validate_request(route, "PATCH", {"is_bookmarked": True}) == []
     assert v.validate_request(route, "PATCH", {"is_published": False}) == []
-    assert v.validate_request(route, "PATCH", {})  # anyOf: at least one of the two
+    assert v.validate_request(route, "PATCH", {})  # at least one field of either kind
+
+
+def test_trace_patch_declares_edit_and_collaboration_bodies(v):
+    paths = _load("observability_endpoints.json")["paths"]
+    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}"
+    assert f"{route}/collaboration" not in paths
+    patch = paths[route]["patch"]
+    assert {"200", "400", "422"} <= set(patch["responses"])
+    assert v.validate_request(route, "PATCH", {"tags": ["a"]}) == []
+    assert v.validate_request(route, "PATCH", {"add_tags": ["a"], "remove_tags": ["b"]}) == []
+    assert v.validate_request(route, "PATCH", {"metadata": {"k": None}}) == []
+    # a body that mixes the two kinds, or carries an unknown field, matches neither
+    assert v.validate_request(route, "PATCH", {"tags": ["a"], "is_bookmarked": True})
+    assert v.validate_request(route, "PATCH", {"surprise": 1})
 
 
 def test_trace_comments_response_wraps_trace_comment_items():

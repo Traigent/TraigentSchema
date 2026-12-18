@@ -15494,6 +15494,23 @@
       "reason": "The backend deleted these three operations (the trace graph read, the experiment graphs list and the harness session list) with no caller and no successor; they are removed from the contract. No backward compatibility before customers (owner ruling 2026-12-04).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "383e60091eebadfc5ac0596776cd8ab8b42bc77ee316855a68aefcb0798ae06c"
+        }
+      ],
+      "reason": "The separate trace collaboration address is removed: the bookmark and publish flags are now sent to the trace PATCH, which declares both the edit body and the collaboration body. No alias is kept: there are no external clients (owner ruling), and consumers use the trace PATCH.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

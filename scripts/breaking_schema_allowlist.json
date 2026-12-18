@@ -8872,6 +8872,14 @@
           "fingerprint": "7f59b6b046e3a11a878068a7bb5a7e3dcfa331c637cb7be5c8433023ddad5c10"
         },
         {
+          "pointer": "#/paths//api/v1/agents/import/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7029a084f52014513907971e2f39e14a012802f0026911fe9ef3fae9f63bca19"
+        },
+        {
           "pointer": "#/paths//api/v1/agents/{agent_id}/delete",
           "role": "request",
           "subject": null,

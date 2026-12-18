@@ -49,6 +49,7 @@ def _agent(**extra: Any) -> dict[str, Any]:
         "name": "Support bot",
         "agent_type_id": "chat",
         "agent_ref": VALID_REF,
+        "model_parameters": [],
     }
     body.update(extra)
     return body

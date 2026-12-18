@@ -15594,6 +15594,23 @@
       "reason": "The read is folded into GET /api/v1/projects/{project_id}/agents/{agent_ref}, whose data.model_parameters already lists the agent's model parameters; pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "model_parameters",
+          "old": false,
+          "new": true,
+          "fingerprint": "5a056232a5dfe7e29ef5bd331ab6f5192ce509dce606f394b3cc6a4aed1e8895"
+        }
+      ],
+      "reason": "The agent detail replaces the removed model-parameters read, so every successful detail must carry data.model_parameters (an empty list when the agent has none); a client can then rely on the field from the published contract. Pre-release, changed in place with no customers.",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/832"
     }
   ]
 }

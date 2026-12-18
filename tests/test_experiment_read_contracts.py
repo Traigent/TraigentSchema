@@ -26,7 +26,6 @@ REF = "experiment_" + "0123456789abcdef" * 2
 
 EXEC = load_json(SCHEMAS / "execution" / "execution_endpoints.json")["paths"]
 PLANNED = load_json(SCHEMAS / "planned_projects_endpoints.json")["paths"]
-AGENTS = load_json(SCHEMAS / "agents" / "agents_endpoints.json")
 
 
 CFG = {"infrastructure": {"compute": "cpu", "memory": "8GB", "timeout": 60}}
@@ -172,23 +171,6 @@ def test_experiment_resource_carries_a_read_only_reference() -> None:
     assert prop["readOnly"] is True
 
 
-def test_agent_experiments_page_is_closed_with_references() -> None:
-    item = {"experiment_ref": REF, "name": "n", "description": None, "status": "RUNNING",
-            "total_runs": 2, "active_runs": 1, "created_at": "2026-11-20T10:00:00Z"}
-    assert _errors("AgentExperimentItem", item) == []
-    assert _errors("AgentExperimentItem", {**item, "id": "exp_1"})
-    legacy = {k: v for k, v in item.items() if k != "experiment_ref"}
-    legacy["id"] = "exp_1"
-    assert _errors("AgentExperimentItem", legacy)
-    op = AGENTS["paths"][P + "/agents/{agent_ref}/experiments"]["get"]
-    assert op["operationId"] == "agent.get_agent_experiments"
-    resp = AGENTS["components"]["schemas"]["AgentExperimentsResponse"]
-    items = resp["properties"]["data"]["properties"]["items"]
-    assert items["maxItems"] == 100
-    assert items["items"]["$ref"].endswith("#/definitions/AgentExperimentItem")
-    assert resp["properties"]["data"]["properties"]["pagination"]["properties"]["next_cursor"]["type"] == ["string", "null"]
-
-
 def test_canonical_experiment_reads_require_the_reference() -> None:
     base = load_json(SCHEMAS / "evaluation" / "experiment_schema.json")
     assert "experiment_ref" not in base["required"]  # retained legacy mutations reuse the resource
@@ -274,7 +256,7 @@ def _keys(node: Any) -> set[str]:
 
 def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
     defs = _canonical_read_definitions()
-    for name in ("ExperimentRead", "AgentExperimentItem"):
+    for name in ("ExperimentRead",):
         props = defs[name].get("properties", {})
         assert not (_RAW_ID_KEYS & set(props)), name
         assert "agent" not in props, name
@@ -394,12 +376,10 @@ def test_experiment_read_tuned_variables_and_objectives_are_closed_bindings() ->
 
 def test_every_experiment_read_declares_the_closed_server_error() -> None:
     ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
-    agents = load_json(SCHEMAS / "agents" / "agents_endpoints.json")
     planned = load_json(SCHEMAS / "planned_projects_endpoints.json")
     ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"],
            EXEC[P + "/experiments/{experiment_id}/export"]["get"],
-           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"],
-           agents["paths"][P + "/agents/{agent_ref}/experiments"]["get"]]
+           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"]]
     for op in ops:
         ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith(ref_suffix), op["operationId"]

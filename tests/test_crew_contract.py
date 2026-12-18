@@ -581,10 +581,11 @@ def test_membership_contract() -> None:
     )
     doc = json.loads((CREW_DIR / "crew_endpoints.json").read_text(encoding="utf-8"))
     base = "/api/v1beta/projects/{project_id}/crews/memberships"
-    op = doc["paths"][base]["get"]
-    # agent ids are CONTENT: never a query parameter (traced as http.target/http.url)
-    assert not any(p["name"] == "agent_id" for p in op["parameters"])
-    assert any(p["name"] == "include_archived" for p in op["parameters"])
+    # the list GET is retired: the catalog holds the POST read only
+    assert base not in doc["paths"]
+    operation_ids = {o["operationId"] for item in doc["paths"].values() for o in item.values()}
+    assert "listCrewMemberships" not in operation_ids
+    assert "get" not in doc["paths"][base + "/query"]
     q = doc["paths"][base + "/query"]["post"]
     assert q["operationId"] == "listCrewMembershipsQuery"
     assert not any(p["in"] == "query" and p["name"] == "agent_ids" for p in q["parameters"])
@@ -607,7 +608,6 @@ def test_endpoints_catalog_shape() -> None:
     assert ops == {
         ("post", ""),
         ("get", ""),
-        ("get", "/memberships"),
         ("post", "/memberships/query"),
         ("get", "/{crew_id}"),
         ("put", "/{crew_id}"),

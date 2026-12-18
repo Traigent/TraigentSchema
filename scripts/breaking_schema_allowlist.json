@@ -15560,6 +15560,23 @@
       "reason": "Route declarations for internal-only endpoints that no public client uses are removed from the contract; the public clients never called them. The contract does not keep a compatibility alias before the first customers.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "crew/crew_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d55661f794b21ff2bde112cbd73db2a99a7d6928b1f4837ce4829cccca224228"
+        }
+      ],
+      "reason": "Duplicate of the POST query, which serves the same read with the same response; no supported client uses the GET.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

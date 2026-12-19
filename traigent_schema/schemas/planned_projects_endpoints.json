@@ -266,17 +266,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./projects/project_export_policy_schema.json"
-                    },
-                    {
-                      "$ref": "./projects/project_rate_limit_policy_schema.json"
-                    },
-                    {
-                      "$ref": "./projects/project_retention_policy_schema.json"
-                    }
-                  ]
+                  "$ref": "./projects/project_policy_response_schema.json"
                 }
               }
             }
@@ -358,17 +348,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./projects/project_export_policy_schema.json"
-                    },
-                    {
-                      "$ref": "./projects/project_rate_limit_policy_schema.json"
-                    },
-                    {
-                      "$ref": "./projects/project_retention_policy_schema.json"
-                    }
-                  ]
+                  "$ref": "./projects/project_policy_response_schema.json"
                 }
               }
             }

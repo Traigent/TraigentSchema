@@ -17,9 +17,12 @@
       ]
     },
     "reason": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 255,
-      "description": "Optional client-supplied reason."
+      "description": "Optional client-supplied reason; null is accepted."
     }
   }
 }

@@ -128,7 +128,7 @@ KNOWN_UNCOVERED = {
     "agents/agents_endpoints.json": 0,
     "analytics/analytics_endpoints.json": 9,
     "auth/auth_endpoints.json": 8,
-    "auth/keys_endpoints.json": 7,
+    "auth/keys_endpoints.json": 5,
     "billing/marketplace_endpoints.json": 3,
     "datasets/content_identity_endpoints.json": 0,
     "economics/economics_endpoints.json": 2,

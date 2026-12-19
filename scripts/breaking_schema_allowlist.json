@@ -15560,6 +15560,122 @@
       "reason": "Route declarations for internal-only endpoints that no public client uses are removed from the contract; the public clients never called them. The contract does not keep a compatibility alias before the first customers.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "crew/crew_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d55661f794b21ff2bde112cbd73db2a99a7d6928b1f4837ce4829cccca224228"
+        }
+      ],
+      "reason": "Duplicate of the POST query, which serves the same read with the same response; no supported client uses the GET.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b29c2a9e5b720f97fe8744994fd40b80244399807cb4d339c0198c95ca373f90"
+        }
+      ],
+      "reason": "The read is folded into GET /api/v1/projects/{project_id}/agents/{agent_ref}, whose data.model_parameters already lists the agent's model parameters; pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agent_detail_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "model_parameters",
+          "old": false,
+          "new": true,
+          "fingerprint": "5a056232a5dfe7e29ef5bd331ab6f5192ce509dce606f394b3cc6a4aed1e8895"
+        }
+      ],
+      "reason": "The agent detail replaces the removed model-parameters read, so every successful detail must carry data.model_parameters (an empty list when the agent has none); a client can then rely on the field from the published contract. Pre-release, changed in place with no customers.",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/832"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "judge_config",
+          "old": true,
+          "new": false,
+          "fingerprint": "2a49f04352b2aac9afb667c489d7f4bcd5a5e458500e05c83418262a65cfb846"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "d4ca7d9ccdce490fba53df333ee453610e4cb93f801f53688a478233f4cd3a19"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "d85b6efc56477da488714f06908412f900d4a2b2e8ef378527c983bd834e6781"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "210e70c2aa32312f4cf6f45b77160e68bf9e1db6219eaef612d86152ab8012c3"
+        }
+      ],
+      "reason": "The evaluator read now answers one of four shapes chosen by the view, version and include selectors (the evaluator definition, the version list, one version, or one version with its snapshot), so the definition fields are no longer required on every 200 response. The default response without selectors is unchanged; pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/833"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "c2b1eef71ec60dcfe30534800606d40ed0c13cb5901a3296145149a1b799d16a"
+        }
+      ],
+      "reason": "The 200 response is now a oneOf over the evaluator definition, the version list, one version and one version with its snapshot, so the response root no longer has a single object type. The default response without selectors is unchanged; pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "https://github.com/Traigent/TraigentSchema/pull/833"
     }
   ]
 }

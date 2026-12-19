@@ -378,3 +378,106 @@ def test_evaluator_definition_response_carries_target_filters(v):
     assert v.validate_json(resp, "evaluator_definition_schema") == []
     assert v.validate_json({**resp, "target_filters": {"status": ["x"]}}, "evaluator_definition_schema")
     assert v.validate_json({**resp, "target_filters": {"tags": []}}, "evaluator_definition_schema")
+
+
+def test_evaluator_get_declares_version_selectors_not_a_versions_route():
+    paths = _load("observability_endpoints.json")["paths"]
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+    get = paths[route]["get"]
+    params = {p["name"]: p["schema"] for p in get["parameters"]}
+    assert set(params) == {"view", "version", "include"}
+    assert params["view"]["enum"] == ["versions"]
+    assert params["include"]["enum"] == ["snapshot"]
+    assert params["version"]["format"] == "uuid"
+    assert "422" in get["responses"]
+    assert f"{route}/versions" not in paths or "get" not in paths[f"{route}/versions"]
+
+
+_EVALUATOR_GET = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+_VERSION = {
+    "id": "0b7e4c1e-6f0a-4d6e-9a53-0d2f8b0c9a11",
+    "evaluator_id": "ev1",
+    "version": 2,
+    "judge_config_digest": "sha256:" + "a" * 64,
+    "created_at": "2026-12-01T10:00:00Z",
+}
+_SNAPSHOT = {
+    **_VERSION,
+    "judge_config_snapshot": _CREATE_BODY["judge_config"],
+    "judge_config_digest_domain": "traigent.evaluator.judge_config.v1",
+}
+_DEFINITION = {
+    "id": "ev1", "name": "e", "measure_id": "m", "target_type": "observability_trace",
+    "judge_config": _CREATE_BODY["judge_config"],
+}
+
+
+def _evaluator_get_200(v, payload):
+    doc = _load("observability_endpoints.json")
+    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    return v._run_validator(
+        payload,
+        {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_200.json", **schema},
+    )
+
+
+def test_evaluator_get_200_is_one_of_four_referenced_shapes():
+    doc = _load("observability_endpoints.json")
+    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema["oneOf"] == [
+        {"$ref": "./evaluator_definition_schema.json"},
+        {"type": "array", "items": {"$ref": "./evaluator_version_schema.json"}},
+        {"$ref": "./evaluator_version_schema.json"},
+        {"$ref": "./evaluator_version_snapshot_schema.json"},
+    ]
+
+
+@pytest.mark.parametrize("payload", [_DEFINITION, [_VERSION, {**_VERSION, "version": 1}], [], _VERSION, _SNAPSHOT])
+def test_evaluator_get_200_accepts_each_real_shape(v, payload):
+    assert _evaluator_get_200(v, payload) == []
+
+
+@pytest.mark.parametrize("payload", [
+    {},
+    {**_VERSION, "name": "e"},
+    {**_SNAPSHOT, "name": "e"},
+    {k: _SNAPSHOT[k] for k in ("id", "evaluator_id", "version", "judge_config_snapshot")},
+    {**_VERSION, "judge_config_digest_domain": "traigent.evaluator.judge_config.v1"},
+    {**_SNAPSHOT, "judge_config_digest_domain": "other"},
+    [_DEFINITION],
+    [{}],
+])
+def test_evaluator_get_200_rejects_empty_and_mixed_shapes(v, payload):
+    assert _evaluator_get_200(v, payload)
+
+
+_STORED_SNAPSHOT = {"instructions": "score it", "context_source": None}
+
+
+def test_evaluator_snapshot_accepts_the_stored_judge_config_shape(v):
+    body = {**_SNAPSHOT, "judge_config_snapshot": _STORED_SNAPSHOT}
+    assert _evaluator_get_200(v, body) == []
+    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": {"instructions": "x"}}) == []
+
+
+@pytest.mark.parametrize("snapshot", [
+    {},
+    {"context_source": None},
+    {"instructions": "x", "extra": "free text"},
+    {"instructions": 1},
+    {"instructions": "x", "context_source": 3},
+])
+def test_evaluator_snapshot_stays_closed_and_typed(v, snapshot):
+    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": snapshot})
+
+
+def test_evaluator_get_422_uses_the_closed_error_schema(v):
+    doc = _load("observability_endpoints.json")
+    r422 = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["422"]
+    ref = r422["content"]["application/json"]["schema"]["$ref"]
+    assert ref == "../closed_request_error_schema.json#/definitions/Unprocessable"
+    body = {"success": False, "error": "Unprocessable Entity", "code": "UNPROCESSABLE_ENTITY"}
+    schema = {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_422.json",
+              "$ref": ref}
+    assert v._run_validator(body, schema) == []
+    assert v._run_validator({**body, "echo": "view=nope"}, schema)

@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/observability/evaluator_version_snapshot_schema.json",
+  "title": "Evaluator Version With Snapshot V1",
+  "description": "Response of GET /api/v1/projects/{project_id}/evaluators/{evaluator_id}?version=<uuid>&include=snapshot: the closed evaluator version fields (observability/evaluator_version_schema.json) plus judge_config_snapshot and judge_config_digest_domain, both required. Closed, so it is disjoint from the plain version object, which rejects these two keys.",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "evaluator_id",
+    "version",
+    "judge_config_snapshot",
+    "judge_config_digest_domain"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/id"
+    },
+    "evaluator_id": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/evaluator_id"
+    },
+    "version": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/version"
+    },
+    "judge_config_digest": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/judge_config_digest"
+    },
+    "created_at": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/created_at"
+    },
+    "judge_config_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instructions"
+      ],
+      "description": "The persisted evaluator judge_config copied whole at mint time, with no filtering or defaulting: keys absent at mint stay absent, keys stored as null stay null. Same closed key set and value types as JudgeConfig, but only instructions is required because the stored object is not re-filled.",
+      "properties": {
+        "instructions": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/instructions"
+        },
+        "model_id": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/model_id"
+        },
+        "context_type": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/context_type"
+        },
+        "context_source": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/context_source"
+        },
+        "parameters": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/parameters"
+        },
+        "scoring_rubric": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/scoring_rubric"
+        },
+        "response_format_instructions": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/response_format_instructions"
+        },
+        "max_budget": {
+          "$ref": "./evaluator_definition_schema.json#/definitions/JudgeConfig/properties/max_budget"
+        }
+      }
+    },
+    "judge_config_digest_domain": {
+      "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorJudgeConfigDigestDomainV1"
+    }
+  }
+}

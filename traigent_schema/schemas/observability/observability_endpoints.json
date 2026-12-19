@@ -2009,14 +2009,30 @@
     },
     "/api/v1/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
-        "summary": "Get evaluator definition",
+        "summary": "Get evaluator definition, or its versions",
         "responses": {
           "200": {
-            "description": "Evaluator retrieved successfully",
+            "description": "Evaluator, or its versions, retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./evaluator_definition_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./evaluator_definition_schema.json"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./evaluator_version_schema.json"
+                      }
+                    },
+                    {
+                      "$ref": "./evaluator_version_schema.json"
+                    },
+                    {
+                      "$ref": "./evaluator_version_snapshot_schema.json"
+                    }
+                  ]
                 }
               }
             }
@@ -2030,8 +2046,52 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Conflicting or invalid selectors (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Default: the evaluator definition. view=versions lists its versions, newest first. version=<uuid> returns one version; include=snapshot (only with version) adds judge_config_snapshot and judge_config_digest_domain, a deliberate superset of the closed version object. view and version together, include without version, an unknown view or include value, or a malformed version are a closed 422.",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "versions"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "snapshot"
+              ]
+            }
+          }
+        ]
       },
       "patch": {
         "summary": "Update evaluator definition",

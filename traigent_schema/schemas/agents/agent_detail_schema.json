@@ -833,7 +833,7 @@
       "items": {
         "$ref": "#/definitions/DetailModelParameters"
       },
-      "description": "Model parameter sets linked to the agent."
+      "description": "Model parameter sets linked to the agent, always present; an empty list when the agent has none."
     },
     "agent_ref": {
       "allOf": [
@@ -849,7 +849,8 @@
     "id",
     "name",
     "agent_type_id",
-    "agent_ref"
+    "agent_ref",
+    "model_parameters"
   ],
   "additionalProperties": false
 }

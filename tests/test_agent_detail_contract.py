@@ -63,7 +63,13 @@ def _errors(body: dict[str, Any]) -> list[Any]:
 
 
 def minimal() -> dict[str, Any]:
-    return {"id": "agent_1", "name": "Support bot", "agent_type_id": "chat", "agent_ref": REF}
+    return {
+        "id": "agent_1",
+        "name": "Support bot",
+        "agent_type_id": "chat",
+        "agent_ref": REF,
+        "model_parameters": [],
+    }
 
 
 def full() -> dict[str, Any]:
@@ -231,6 +237,12 @@ def test_valid_payloads(build):
     assert not _errors(build())
 
 
+def test_empty_model_parameters_list_is_valid():
+    body = full()
+    body["model_parameters"] = []
+    assert not _errors(body)
+
+
 def _drop(key: str):
     def build() -> dict[str, Any]:
         body = full()
@@ -290,6 +302,7 @@ def _missing_type_id() -> dict[str, Any]:
 NEGATIVE = {
     "missing_agent_type_id": _missing_type_id,
     "missing_agent_ref": _drop("agent_ref"),
+    "missing_model_parameters": _drop("model_parameters"),
     "old_agent_type": _with(agent_type="chat"),
     "agent_id": _with(agent_id="agent_1"),
     "tenant_id": _with(tenant_id="t"),
@@ -332,6 +345,7 @@ def _messages(errors: list[Any]) -> str:
 EXPECT = {
     "missing_agent_type_id": "'agent_type_id' is a required property",
     "missing_agent_ref": "'agent_ref' is a required property",
+    "missing_model_parameters": "'model_parameters' is a required property",
     "old_agent_type": "'agent_type'",
     "agent_id": "'agent_id'",
     "tenant_id": "'tenant_id'",
@@ -383,7 +397,9 @@ def test_scope_ids_are_absent_from_every_definition():
         assert not forbidden & set(props)
     assert all(d["additionalProperties"] is False for d in SCHEMA["definitions"].values())
     assert SCHEMA["additionalProperties"] is False
-    assert set(SCHEMA["required"]) == {"id", "name", "agent_type_id", "agent_ref"}
+    assert set(SCHEMA["required"]) == {
+        "id", "name", "agent_type_id", "agent_ref", "model_parameters"
+    }
 
 
 def test_payload_builders_are_independent():

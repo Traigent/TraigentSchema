@@ -17108,6 +17108,141 @@
       "reason": "The export, rate-limit and retention project policy reads and updates are now GET and PATCH /api/v1/projects/{project_id}/policies with a required policy query parameter. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a5de6850f92f77f5a7dc81a6d7fff37428dcf0b504eae230435b4112a146bfb2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ab41b8a5ddeff9e9c2ed1a740abdf22891b3f6a9a8d91dd8231bc022501e7ee5"
+        }
+      ],
+      "reason": "Removed the project-scoped evaluator promotion operations (evaluate, and list the decisions for a run): no portal page, SDK or skill calls them. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_decision_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "59685ea65266962286d1b24da64aab91ccbf15b2756759500c01acebdb26845b"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_decisions_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9c4136a36cb785c43afdf9676d42eaa2eaed5df70a201ee2f4f2ff591586eb81"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_data_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9791712ab811a8fd702826b7152370a7e7b2615c4461c42ec6e66140b032abc8"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3ffc892e0b11895c4faa42232196b892769cbc16e61ca4d01a153fe3875d3b5"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "db2d0c8dceacbf3f836ee0c0697089bb7b1dc40a8d496acc3cf66d17281ae3fa"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/retire/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23c68f9a724f21250eec4d2730fadc6075d1ae76d4bd667b643d33bc2beecd78"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0015cd51d3586002efa15067b4ffe0f7c12123cd19c7850b4cdf7d8c833a271f"
+        }
+      ],
+      "reason": "Removed the project production requirement revise and retire operations: no portal page, SDK or skill calls them; requirements are created through the create operation. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

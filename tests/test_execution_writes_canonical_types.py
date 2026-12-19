@@ -134,12 +134,12 @@ def test_status_puts_bound_to_canonical_enum():
         {"status": "running"},
     )
     assert v.validate_request(
-        "/api/v1/experiment-runs/runs/{run_id}/status",
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status",
         "PUT",
         {"status": "COMPLETED"},
     ) == []
     assert v.validate_request(
-        "/api/v1/experiment-runs/runs/{run_id}/status",
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status",
         "PUT",
         {"status": "COMPLETED", "x": 1},
     )

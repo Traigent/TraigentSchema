@@ -182,7 +182,6 @@ def test_audit_endpoints_reference_log_and_compliance_schemas() -> None:
     assert "default" not in paths["/api/v1/audit/logs"]["get"]["responses"]
     assert "default" not in paths["/api/v1/audit/logs/export"]["post"]["responses"]
     assert "default" not in paths["/api/v1/audit/logs/{log_id}"]["get"]["responses"]
-    assert "default" not in paths["/api/v1/audit/soc2/compliance-report"]["get"]["responses"]
 
     assert (
         paths["/api/v1/audit/logs"]["get"]["responses"]["200"]["content"][
@@ -201,12 +200,6 @@ def test_audit_endpoints_reference_log_and_compliance_schemas() -> None:
             "application/json"
         ]["schema"]["$ref"]
         == "./audit_log_export_response_schema.json"
-    )
-    assert (
-        paths["/api/v1/audit/soc2/compliance-report"]["get"]["responses"]["200"][
-            "content"
-        ]["application/json"]["schema"]["$ref"]
-        == "./soc2_compliance_report_response_schema.json"
     )
     assert (
         paths["/api/v1/audit/logs/export"]["post"]["responses"]["200"]["content"][

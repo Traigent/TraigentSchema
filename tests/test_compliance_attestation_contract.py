@@ -350,7 +350,6 @@ def test_endpoints_are_registered_and_wired() -> None:
         base + "compliance-attester-grants",
         base + "compliance-attester-grants/{grant_id}/withdrawals",
         base + "compliance-attestations",
-        base + "compliance-attestations/capabilities",
         base + "compliance-attestations/{attestation_id}/revocations",
         "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-attestations",
     }

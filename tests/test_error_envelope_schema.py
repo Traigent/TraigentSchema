@@ -345,17 +345,6 @@ def test_validation_error_description_covers_both_statuses():
     assert branch["properties"]["details"]["minProperties"] == 1
 
 
-def test_agent_model_parameters_post_declares_the_422_validation_response():
-    """TraigentBackend#3347: an unresolvable model_id is a client error, not a
-    raw FK-violation 500. The route previously declared only a 201."""
-    op = _schema("agents/agents_endpoints.json")["paths"][
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"
-    ]["post"]
-    assert {"201", "422"} <= set(op["responses"])
-    ref = op["responses"]["422"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref == "../validation_error_schema.json"
-
-
 def test_standalone_model_parameters_400_declares_both_live_shapes():
     """The envelope branch and the un-migrated bare {error} branch coexist on
     one status. Declaring only the envelope would let a conformance lane pass

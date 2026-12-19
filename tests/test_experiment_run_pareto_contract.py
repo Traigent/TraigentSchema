@@ -344,16 +344,10 @@ def test_size_limit_is_enforced_on_the_serialized_envelope_not_statically():
     assert "never a partial" in _load(PROBLEM_FILE)["description"]
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics_runs.get_run_pareto"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/pareto" in old["description"]
-    assert "beta" in old["description"]
+def test_root_address_is_no_longer_declared():
+    # the root address is no longer declared; the project-scoped operation is the contract
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
-    # the historical schema files are left untouched
-    assert old["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] == "./run_pareto_response_schema.json"
 
 
 def test_trial_ref_is_the_shared_run_scoped_definition():
@@ -458,9 +452,8 @@ def test_warnings_are_the_three_builder_tag_forms():
         assert list(v.iter_errors(_env({**d, "warnings": [bad]}))), bad
 
 
-def test_deprecation_names_the_full_beta_route():
-    old = CATALOG["paths"][OLD_PATH]["get"]["description"]
-    assert "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/pareto" in old
+def test_project_beta_route_is_not_declared():
+    assert "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/pareto" not in CATALOG["paths"]
 
 
 def test_measure_names_reject_control_characters_and_warnings_use_the_same_class():

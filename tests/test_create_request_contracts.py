@@ -26,20 +26,7 @@ CREATE_REQUESTS = [
 # (path, valid backend body, invalid backend body) — required fields mirror the BE create DTOs.
 CASES = [
     ("/api/v1/projects/{project_id}/agents", {"name": "a", "agent_type_id": "qa"}, {"name": "a"}),
-    ("/api/v1/projects/{project_id}/agents/import", {"name": "a", "agent_type_id": "qa"}, None),
-    # export wrapper: the runtime accepts it (name lives inside `agent`)
-    ("/api/v1/projects/{project_id}/agents/import",
-     {"schema_version": "1.0", "agent": {"name": "a"}}, None),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-     {"name": "s", "selection_method": "all"}, {"name": "s"}),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs",
-     {"name": "r", "vector_store": {}, "k": 1, "retrieval_k": 1, "chunk_size": 100, "overlap": 0},
-     {"vector_store": {}}),
-    # only the name is required: the route defaults k, retrieval_k, chunk_size and overlap
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs",
-     {"name": "r"}, {"name": "r", "k": "five"}),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters", {}, None),
-    ("/api/v1/experiments",
+    ("/api/v1beta/projects/{project_id}/experiments",
      {"name": "e", "dataset_id": "d", "agent_id": "a"}, {"name": "e"}),
     ("/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/configuration-runs",
      {"experiment_parameters": {}}, {}),
@@ -83,37 +70,6 @@ def test_comparison_run_ids_bounded_2_to_10():
         "/api/v1/optimization-comparisons",
         "POST",
         {"run_ids": [str(i) for i in range(11)]},
-    )
-
-
-def test_example_set_similarity_threshold_matches_backend_bounds():
-    v = SchemaValidator(contract="backend")
-    base = {"name": "set", "selection_method": "all"}
-
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 0.7},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 0},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 1},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": -0.01},
-    )
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 1.01},
     )
 
 

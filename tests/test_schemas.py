@@ -36,6 +36,14 @@ KNOWN_ORPHAN_ALLOWLIST: frozenset[str] = frozenset(
         "agents/agent_types_schema.json",
         "agents/model_schema.json",
         "agents/retriever_schema.json",
+        # Schemas whose only operation was removed from the contract; kept as standalone
+        # documents until their own tests and lint roots are retired.
+        "agents/agent_import_validation_error_schema.json",
+        "audit_evaluate/audit_evaluate_error_schema.json",
+        "audit_evaluate/audit_evaluate_problem_schema.json",
+        "audit_evaluate/audit_evaluate_request_schema.json",
+        "audit_evaluate/audit_evaluate_response_schema.json",
+        "datasets/example_set_create_request_schema.json",
         # Billing sub-schema referenced only by product code, not catalog.
         "billing/wallet_top_up_pack_schema.json",
         # Dataset internal sub-schemas (used by backend DTOs directly).
@@ -569,7 +577,7 @@ class TestRequiredSchemas:
             execution_openapi = json.load(handle)
 
         data_schema = (
-            execution_openapi["paths"]["/api/v1/experiment-runs/runs/{run_id}/traces"][
+            execution_openapi["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/traces"][
                 "get"
             ]["responses"]["200"]["content"]["application/json"]["schema"]["properties"][
                 "data"
@@ -983,7 +991,7 @@ class TestDatasetContracts:
 
     def test_experiment_create_request_validates_dataset_alias_and_nested_dataset(self, validator):
         errors = validator.validate_request(
-            "/api/v1/experiments",
+            "/api/v1beta/projects/{project_id}/experiments",
             "POST",
             {
                 "id": "experiment_123",
@@ -1026,7 +1034,7 @@ class TestDatasetContracts:
             "status": "not-a-real-status",
             "measures": ["measure_123"],
         }
-        errors = validator.validate_request("/api/v1/experiments", "POST", payload)
+        errors = validator.validate_request("/api/v1beta/projects/{project_id}/experiments", "POST", payload)
         assert errors
         assert not any("Unresolvable" in error or "Validation error:" in error for error in errors)
         assert any("status" in error for error in errors)
@@ -1139,7 +1147,7 @@ class TestExperimentStatusEnumBinding:
         assert "ExperimentStatus" in definitions
         experiment_status = set(definitions["ExperimentStatus"]["enum"])
         run_status = set(definitions["ExperimentRunStatus"]["enum"])
-        # Backend's distinct experiment-level PG enum (status_enums.py:97-107).
+        # The experiment-level status enum is distinct from the run-level one.
         assert experiment_status == {
             "NOT_STARTED",
             "PENDING",

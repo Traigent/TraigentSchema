@@ -39,16 +39,10 @@ CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
     (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
-    (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
 
 RETAINED = [
-    (EXEC, "post", "/api/v1/experiments", "experiment.create_experiment"),
-    (EXEC, "put", "/api/v1/experiments/{experiment_id}", "experiment.update_experiment"),
-    (EXEC, "patch", "/api/v1/experiments/{experiment_id}", "experiment.rename_experiment"),
-    (EXEC, "delete", "/api/v1/experiments/{experiment_id}", "experiment.delete_experiment"),
-    (EXEC, "post", "/api/v1/experiments/bulk-update-status", "experiment.bulk_update_experiment_status"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments", "project_experiments.create_experiment"),
     (EXEC, "put", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
     (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
@@ -66,8 +60,10 @@ def test_operation_id_equals_the_backend_op_id(paths, method, path, op_id) -> No
 
 
 def test_moved_and_retired_paths_are_gone() -> None:
-    assert "get" not in EXEC["/api/v1/experiments"]
-    assert "get" not in EXEC["/api/v1/experiments/{experiment_id}"]
+    assert "/api/v1/experiments" not in EXEC
+    assert "/api/v1/experiments/{experiment_id}" not in EXEC
+    assert "/api/v1/experiments/bulk-update-status" not in EXEC
+    assert "/api/v1/experiment-context/resolve" not in EXEC
     assert "/api/v1beta/experiments/{experiment_id}/context" not in EXEC
     assert "/api/v1/traces/experiments/{experiment_id}/graphs" not in EXEC
     assert P + "/traces/experiments/{experiment_id}/graphs" not in EXEC
@@ -181,7 +177,7 @@ def test_canonical_experiment_reads_require_the_reference() -> None:
 
 
 def test_bulk_mutations_declare_no_id_count_limit() -> None:
-    for path in ("/api/v1/experiments/bulk-update-status", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status"):
+    for path in ("/api/v1beta/projects/{project_id}/experiments/bulk-update-status",):
         ids = EXEC[path]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["ids"]
         assert "maxItems" not in ids
         assert "uniqueItems" not in ids
@@ -227,7 +223,7 @@ def test_errors_are_closed_and_never_echo_inputs(definition: str) -> None:
 
 
 def test_replay_class_read_is_documented_for_pure_read_posts() -> None:
-    for path in (P + "/experiments/search", "/api/v1/experiment-context/resolve"):
+    for path in (P + "/experiments/search",):
         assert "replay class read" in EXEC[path]["post"]["description"]
 
 

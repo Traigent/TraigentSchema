@@ -168,7 +168,7 @@ def test_run_results_get_endpoint_still_references_run_results_response_schema()
     ) as handle:
         spec = json.load(handle)
 
-    ref = spec["paths"]["/api/v1/experiment-runs/runs/{run_id}/results"]["get"][
+    ref = spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results"]["get"][
         "responses"
     ]["200"]["content"]["application/json"]["schema"]["$ref"]
     assert ref.endswith("run_results_response_schema.json"), ref

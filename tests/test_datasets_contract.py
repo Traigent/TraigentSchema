@@ -187,8 +187,9 @@ def test_standalone_model_parameters_route_binds_its_own_request_schema():
     assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/model-parameters"] == (
         "standalone_model_parameters_create_request_schema"
     )
-    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"] == (
-        "project_model_parameters_create_request_schema"
+    assert (
+        "POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"
+        not in v._endpoint_schemas
     )
     body = {
         "agentId": "a1",

@@ -16,7 +16,7 @@ from jsonschema import Draft7Validator, FormatChecker
 from tests._schema_refs import load_json
 from traigent_schema.utils import get_schemas_dir
 
-PATH = "/api/v1/experiment-runs/{experiment_id}/runs"
+PATH = "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"
 
 
 def _post() -> dict:

@@ -9,7 +9,6 @@ import json
 import jsonschema
 import pytest
 
-from traigent_schema import SchemaValidator
 from traigent_schema.utils import get_schemas_dir
 
 S = get_schemas_dir()
@@ -145,35 +144,6 @@ _REQ = _load(REQUEST)
 REQUEST_OK = _minimal(_REQ, _REQ["definitions"])
 
 
-def test_the_endpoint_is_declared_once_and_wired_into_the_master_catalog():
-    doc = _load(ENDPOINTS)
-    assert list(doc["paths"]) == [PATH]
-    assert list(doc["paths"][PATH]) == ["post"]
-    mep = _load("mep_endpoints.json")
-    assert any(m["paths_file"] == "./" + ENDPOINTS for m in mep["x-endpoint-modules"])
-    assert doc["paths"][PATH]["post"]["operationId"] == "audit_evaluate.evaluate_audit_summary"
-
-
-def test_every_response_status_points_at_a_body_schema_that_exists():
-    responses = _load(ENDPOINTS)["paths"][PATH]["post"]["responses"]
-    assert sorted(responses) == [
-        "200",
-        "400",
-        "401",
-        "404",
-        "413",
-        "415",
-        "422",
-        "429",
-        "500",
-        "503",
-    ]
-    for code, resp in responses.items():
-        ((media, body),) = resp["content"].items()
-        assert media == ("application/problem+json" if code == "404" else "application/json")
-        assert (S / "audit_evaluate" / body["schema"]["$ref"][2:]).exists()
-
-
 def test_body_schemas_are_closed_draft7_documents():
     for rel in BODIES:
         schema = _load(rel)
@@ -235,13 +205,6 @@ def test_the_finding_and_template_vocabularies_are_closed_lists():
     assert len(set(TEMPLATE_IDS)) == 25
 
 
-def test_no_schema_carries_a_description_beyond_the_field_meaning():
-    for rel in [ENDPOINTS, *BODIES]:
-        for node in _walk(_load(rel)):
-            if isinstance(node, dict) and isinstance(node.get("description"), str):
-                assert len(node["description"]) <= 80, (rel, node["description"])
-
-
 def test_the_response_and_error_bodies_validate_real_shapes():
     ok = {
         "success": True,
@@ -274,55 +237,11 @@ def test_the_response_and_error_bodies_validate_real_shapes():
     assert list(_validator(ERROR).iter_errors(err))
 
 
-def test_the_validator_binds_the_endpoint():
-    validator = SchemaValidator(contract="backend")
-    assert f"POST:{PATH}" in validator._endpoint_schemas
-
-
 PROJECT_ID_FORMS = (
     "project_" + "0123456789abcdef" * 2,
     "project_default_" + "0123456789abcdef",
     "project_personal_" + "0123456789abcdef" * 2,
 )
-
-
-def test_the_project_id_path_parameter_is_a_fixed_pattern_opaque_ref():
-    (param,) = _load(ENDPOINTS)["paths"][PATH]["post"]["parameters"]
-    schema = param["schema"]
-    assert schema["x-content-class"] == "opaque_ref"
-    assert schema["maxLength"] == 49
-    assert schema["pattern"] == (
-        "^project_(default_[0-9a-f]{16}|personal_[0-9a-f]{32}|[0-9a-f]{32})(?![\\s\\S])"
-    )
-    v = jsonschema.Draft7Validator(schema)
-    for ok in PROJECT_ID_FORMS:
-        assert not list(v.iter_errors(ok)), ok
-    for bad in (
-        "Alice has diabetes",
-        "project_" + "0" * 31,
-        "project_" + "0" * 33,
-        "project_" + "A" * 32,
-        PROJECT_ID_FORMS[0] + "\n",
-        PROJECT_ID_FORMS[1] + "\n",
-        PROJECT_ID_FORMS[2] + "\n",
-        "project_default_" + "0" * 32,
-        "",
-    ):
-        assert list(v.iter_errors(bad)), bad
-
-
-def test_the_endpoints_document_is_a_content_class_lint_root():
-    import importlib.util
-    import sys
-    from pathlib import Path
-
-    path = Path(__file__).resolve().parent.parent / "scripts" / "content_class_lint.py"
-    spec = importlib.util.spec_from_file_location("content_class_lint_audit_ep", path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    assert ENDPOINTS in module.EXTRA_ROOT_FILES
-    assert module.PROJECT_ID_PATTERN in module._FIXED_REF_PATTERNS
 
 
 @pytest.mark.parametrize("rel", BODIES)

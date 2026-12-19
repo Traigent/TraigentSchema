@@ -22,9 +22,6 @@ S = get_schemas_dir()
 CATALOG = json.loads((S / "analytics" / "analytics_endpoints.json").read_text(encoding="utf-8"))
 
 REVIEW = "/api/v1/analytics/runs/{run_id}/reference-review"
-OPS = [
-    (REVIEW, "analytics_runs.get_run_reference_review"),
-]
 SHARED = {
     "400": "AnalyticsMwBadRequestGet",
     "401": "AnalyticsMwUnauthorized",
@@ -70,54 +67,6 @@ def _review(**over) -> dict:
     }
     row.update(over)
     return row
-
-
-@pytest.mark.parametrize(("path", "op_id"), OPS)
-def test_operation_declared_with_backend_id_at_current_template(path, op_id):
-    assert CATALOG["paths"][path]["get"]["operationId"] == op_id
-
-
-def test_operation_ids_are_unique_and_reachable_through_master_catalog():
-    master = json.loads((S / "mep_endpoints.json").read_text(encoding="utf-8"))
-    ids: list[str] = []
-    for module in master["x-endpoint-modules"]:
-        doc = json.loads((S / module["paths_file"].removeprefix("./")).read_text(encoding="utf-8"))
-        ids += [
-            op["operationId"]
-            for item in doc["paths"].values()
-            for op in item.values()
-            if isinstance(op, dict) and "operationId" in op
-        ]
-    known = SchemaValidator(contract="backend")._known_endpoints
-    for path, op_id in OPS:
-        assert ids.count(op_id) == 1
-        assert f"GET:{path}" in known
-
-
-@pytest.mark.parametrize(("path", "_op"), OPS)
-def test_responses_reuse_the_shared_app_wide_components(path, _op):
-    responses = CATALOG["paths"][path]["get"]["responses"]
-    assert set(responses) == {"200", *SHARED}
-    for status, component in SHARED.items():
-        assert responses[status] == {"$ref": f"#/components/responses/{component}"}
-        assert component in CATALOG["components"]["responses"]
-    # the same references the evaluator promotion list declares, except its inline 422
-    promotion = CATALOG["paths"]["/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"]["get"]
-    for status in SHARED.keys() - {"422"}:
-        assert promotion["responses"][status] == responses[status]
-
-
-def test_reference_review_query_matches_backend_model():
-    params = {p["name"]: p for p in CATALOG["paths"][REVIEW]["get"]["parameters"]}
-    assert set(params) == {"run_id", "page", "page_size"}
-    assert params["page"]["schema"] == {"type": "integer", "minimum": 1, "default": 1}
-    assert params["page_size"]["schema"] == {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 200,
-        "default": 50,
-    }
-    assert all(not params[name]["required"] for name in ("page", "page_size"))
 
 
 def test_reference_review_validates_a_realistic_page_and_is_closed():
@@ -229,16 +178,6 @@ def test_envelope_is_closed_to_what_the_server_emits():
     assert list(v.iter_errors({**good, "metadata": {}}))
     assert list(v.iter_errors({**good, "success": False}))
     assert list(v.iter_errors({**good, "message": "other"}))
-
-
-def test_evaluator_quality_declares_its_path_parameter_and_shared_responses():
-    op = CATALOG["paths"]["/api/v1/analytics/runs/{run_id}/evaluator-quality"]["get"]
-    assert [p["name"] for p in op["parameters"]] == ["run_id"]
-    assert op["parameters"][0]["in"] == "path"
-    assert op["parameters"][0]["required"] is True
-    assert set(op["responses"]) == {"200", *SHARED}
-    for status, component in SHARED.items():
-        assert op["responses"][status] == {"$ref": f"#/components/responses/{component}"}
 
 
 MIDDLEWARE_BODIES = {

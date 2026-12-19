@@ -15,11 +15,10 @@ from traigent_schema.validator import _FORMAT_CHECKER
 
 B = get_schemas_dir() / "billing"
 USAGE = SCHEMA_ID_BASE + "billing/usage_response_schema.json"
-CHECK = SCHEMA_ID_BASE + "billing/usage_check_response_schema.json"
 METRICS = ["optimization_trials", "optimization_samples", "llm_tokens", "benchmarks"]
 TIERS = ["hobby", "pro", "enterprise", "free", "individual", "team"]
 ENDPOINTS_URL = SCHEMA_ID_BASE + "billing/subscription_lifecycle_endpoints.json"
-PATHS = ("/api/v1/billing/usage", "/api/v1/billing/usage/check")
+PATHS = ("/api/v1/billing/usage",)
 ERR_CODE = "UNSUPPORTED_USAGE_METRIC"
 PERIOD_ERR_CODE = "BILLING_QUOTA_PERIOD_UNAVAILABLE"
 # Bodies verified against the server's real response. The 5xx bodies are masked;
@@ -148,18 +147,11 @@ def test_capacity_metric_has_exactly_null_periods():
 @pytest.mark.parametrize("path", PATHS)
 def test_success_envelopes_are_closed_and_success_true(path):
     schema = _declared(path, "responses", "200")
-    data = _usage() if path == PATHS[0] else {"can_use": True, "message": None, "usage": _usage()}
+    data = _usage()
     assert _errors(schema, _envelope(data)) == []
     assert _errors(schema, _envelope(data, success=False))
     assert _errors(schema, _envelope(data, extra=1))
     assert _errors(schema, {"message": "ok", "data": data})
-
-
-def test_check_body_keeps_its_envelope_with_the_closed_usage():
-    schema = _declared(PATHS[1], "responses", "200")
-    bad = _envelope({"can_use": True, "message": None, "usage": _usage(limit="unlimited")})
-    assert _errors(schema, bad)
-    assert _errors(schema, _envelope({"can_use": True, "message": None, "usage": _usage(), "x": 1}))
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -217,8 +209,8 @@ def test_quota_period_body_is_checked_against_its_standalone_schema():
 @pytest.mark.parametrize("path", PATHS)
 def test_period_start_must_carry_an_offset_when_format_is_checked(path):
     schema = _declared(path, "responses", "200")
-    data = _usage() if path == PATHS[0] else {"can_use": True, "message": None, "usage": _usage()}
-    row = data if path == PATHS[0] else data["usage"]
+    data = _usage()
+    row = data
     assert _errors(schema, _envelope(data), formats=True) == []
     row["period_start"] = "2026-12-01T00:00:00"
     assert _errors(schema, _envelope(data), formats=True)
@@ -245,9 +237,7 @@ def test_endpoint_file_still_declares_each_usage_response_ref(path):
     """Removing or repointing one of these refs in the endpoint file fails here, by name."""
     catalog = json.loads((B / "subscription_lifecycle_endpoints.json").read_text("utf-8"))
     responses = catalog["paths"][path]["get"]["responses"]
-    body_ref = (
-        "./usage_response_schema.json" if path == PATHS[0] else "./usage_check_response_schema.json"
-    )
+    body_ref = "./usage_response_schema.json"
     assert responses["200"]["content"]["application/json"]["schema"] == {"$ref": body_ref}
     assert responses["422"]["content"]["application/json"]["schema"] == {
         "$ref": "./usage_unsupported_metric_error_schema.json"

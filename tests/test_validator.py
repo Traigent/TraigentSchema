@@ -402,14 +402,6 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_default_backend_contract_validates_trace_score_summary_route(self, validator):
-        errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/observability/traces/trace_abc/score-summary",
-            "GET",
-            {},
-        )
-        assert errors == []
-
     def test_default_backend_contract_validates_score_create_request(self, validator):
         errors = validator.validate_request(
             "/api/v1/projects/proj_abc/scores",

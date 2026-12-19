@@ -408,10 +408,9 @@ def _real_audit_lint(mutate) -> list[str]:
     linter = lint.Linter()
     request_rel = "audit_evaluate/audit_evaluate_request_schema.json"
     response_rel = "audit_evaluate/audit_evaluate_response_schema.json"
-    endpoints_rel = "audit_evaluate/audit_evaluate_endpoints.json"
-    docs = {r: linter.load(r) for r in (request_rel, response_rel, endpoints_rel)}
+    docs = {r: linter.load(r) for r in (request_rel, response_rel)}
     if mutate.__code__.co_argcount == 3:
-        mutate(docs[request_rel], docs[response_rel], docs[endpoints_rel])
+        mutate(docs[request_rel], docs[response_rel], {})
     else:
         mutate(docs[request_rel], docs[response_rel])
     return linter.run().invalid
@@ -488,24 +487,6 @@ def test_a_wrapped_ref_to_an_enclosing_object_fails(wrap) -> None:
 
     invalid = _real_audit_lint(mutate)
     assert any("allow-listed" in m for m in invalid), (wrap, invalid)
-
-
-def test_a_path_parameter_ref_to_an_enclosing_node_fails() -> None:
-    def mutate(req, resp, ep):
-        param = ep["paths"][next(iter(ep["paths"]))]["post"]["parameters"][0]
-        param["schema"] = {"$ref": _RESP + "/properties/instructions/items"}
-
-    invalid = _real_audit_lint(mutate)
-    assert any("allow-listed" in m for m in invalid), invalid
-
-
-def test_a_request_body_of_another_endpoints_document_cannot_reach_it() -> None:
-    def mutate(req, resp, ep):
-        post = ep["paths"][next(iter(ep["paths"]))]["post"]
-        post["requestBody"]["content"]["application/json"]["schema"] = {"$ref": _RESP}
-
-    invalid = _real_audit_lint(mutate)
-    assert any("allow-listed" in m for m in invalid), invalid
 
 
 def test_server_text_is_rejected_in_a_parameter_and_as_a_map_key(

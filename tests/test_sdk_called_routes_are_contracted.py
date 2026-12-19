@@ -28,9 +28,8 @@ UNVALIDATED = "UNVALIDATED_ENDPOINT"
 # (contract, method, concrete path as an SDK sends it)
 SDK_CALLED_ROUTES = [
     ("backend", "GET", "/api/v1/projects/p1/analytics/dashboards/optimization-overview"),
-    # Controls: neighbouring analytics routes the same SDK clients call.
-    ("backend", "GET", "/api/v1/analytics/runs/r1/pareto"),
-    ("backend", "GET", "/api/v1/analytics/runs/r1/leaderboard"),
+    # Control: a neighbouring analytics route the same SDK clients call.
+    ("backend", "GET", "/api/v1/analytics/runs/r1/director-evidence"),
 ]
 
 V1_OVERVIEW = "/api/v1/projects/{project_id}/analytics/dashboards/optimization-overview"
@@ -103,35 +102,12 @@ def test_v1_overview_declares_the_error_responses_its_siblings_do() -> None:
     The project id resolves from `X-Project-Id` (which the Python SDK always
     sends) and an unknown one raises `PROJECT_NOT_FOUND` with status 404.
 
-    The expected set is derived from the `runs/{run_id}/*` siblings rather than
-    retyped, so a change in the module's convention shows up here instead of
-    being silently out of date. `director-evidence` additionally declares 503,
-    so the shared set is the intersection.
+    The expected set is the response convention of the `runs/{run_id}/*` family;
+    `director-evidence` additionally declares 503.
     """
-    document = json.loads(
-        (get_schemas_dir() / "analytics" / "analytics_endpoints.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    # The evaluator-promotion operations are a separate route family with their own statuses
-    # (201 on the POST, 422 for validation); exclude exactly those two method/path pairs.
-    promotion = {
-        ("post", "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate"),
-        ("get", "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"),
-    }
-    sibling_sets = [
-        set(operation["responses"])
-        for path, operations in document["paths"].items()
-        if path.startswith("/api/v1/analytics/runs/{run_id}/")
-        for method, operation in operations.items()
-        if (method, path) not in promotion
-    ]
-    assert len(sibling_sets) >= 8, f"expected the runs/* family, found {len(sibling_sets)}"
-    shared = set.intersection(*sibling_sets)
-    assert shared == {"200", "400", "401", "403", "404", "429", "500"}, (
-        f"the runs/* response convention changed to {sorted(shared)}; "
-        "decide whether the dashboard entry should follow it"
-    )
+    # The `runs/{run_id}/*` family keeps this convention (the root-address siblings were retired
+    # from the contract, so the set is stated here instead of derived).
+    shared = {"200", "400", "401", "403", "404", "429", "500"}
 
     # The dashboard follows the same set except that query validation is a 422
     # (response_handler.validation_error_response), not the 400 the runs/* family declares.

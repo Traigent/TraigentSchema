@@ -8,9 +8,6 @@
 #
 # One `<schema file name><JSON pointer>` per line, sorted. Regenerate with
 # tests/test_x_extensions_governance.py::boolean_x_reference_sites.
-comparison_example_detail_response_schema.json/properties/data/properties/example_id/x-reference
-comparison_example_detail_response_schema.json/properties/data/properties/run_summaries/items/properties/run_id/x-reference
-comparison_examples_list_response_schema.json/properties/data/properties/runs/items/properties/run_id/x-reference
 comparison_response_schema.json/properties/data/properties/benchmark_id/x-reference
 comparison_response_schema.json/properties/data/properties/runs/items/properties/run_id/x-reference
 comparison_response_schema.json/properties/data/properties/tunable_id/x-reference

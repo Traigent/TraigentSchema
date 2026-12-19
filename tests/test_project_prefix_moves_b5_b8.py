@@ -30,18 +30,6 @@ P = "/api/v1/projects/{project_id}"
 MOVES = [
     (
         "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/runs/{run_id}/evaluator-promotion/evaluate",
-        P + "/analytics/runs/{run_id}/evaluator-promotion/evaluate",
-        {"post": "evaluator_promotion.evaluate_evaluator_promotion"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/runs/{run_id}/evaluator-promotion",
-        P + "/analytics/runs/{run_id}/evaluator-promotion",
-        {"get": "evaluator_promotion.list_evaluator_promotion_decisions"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
         "/api/v1/analytics/example-scoring/{experiment_run_id}/compute",
         P + "/example-scoring/{experiment_run_id}/compute",
         {"post": "example_scoring.compute_example_scores"},

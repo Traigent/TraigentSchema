@@ -1,4 +1,4 @@
-"""Pins the production requirement create, revise and retire operations to path, id and shape."""
+"""Pins the production requirement create operation to path, id and shape."""
 
 from __future__ import annotations
 
@@ -35,23 +35,13 @@ def _catch_all_500_body() -> dict:
     return sample
 
 
-def test_the_three_writes_are_declared_at_the_project_address() -> None:
-    assert set(WRITES) == {REQ, REQ + "/{head_id}/revisions", REQ + "/{head_id}/retire"}
+def test_the_write_is_declared_at_the_project_address() -> None:
+    assert set(WRITES) == {REQ}
     assert not set(WRITES) & set(RETIRED_V1BETA)
 
 
 WRITE_OPS = [
     (REQ, "project_production_requirements.create_project_requirement", ["project_id"]),
-    (
-        REQ + "/{head_id}/revisions",
-        "project_production_requirements.revise_project_requirement",
-        ["project_id", "head_id"],
-    ),
-    (
-        REQ + "/{head_id}/retire",
-        "project_production_requirements.retire_project_requirement",
-        ["project_id", "head_id"],
-    ),
 ]
 
 
@@ -106,15 +96,8 @@ def test_requirement_request_bodies() -> None:
         "max_violation_rate",
     }
     assert create["properties"]["kind"]["enum"] == ["latency_violation_rate"]
-    revise = COMPONENTS["ReviseProductionRequirementRequest"]
-    assert revise["required"] == ["expected_current_revision_id"]
-    assert revise["additionalProperties"] is False
-    assert not {"kind", "latency_threshold_ms", "environment", "agent_id"} & set(
-        revise["properties"]
-    )
-    retire = COMPONENTS["RetireProductionRequirementRequest"]
-    assert retire["required"] == ["expected_current_revision_id"]
-    assert set(retire["properties"]) == {"expected_current_revision_id"}
+    assert "ReviseProductionRequirementRequest" not in COMPONENTS
+    assert "RetireProductionRequirementRequest" not in COMPONENTS
 
 
 def test_requirement_errors_are_closed_codes() -> None:

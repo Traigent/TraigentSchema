@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""Evaluator promotion and IRT fit operations are declared at their current paths.
+"""The IRT fit operation is declared at its current path; evaluator promotion is not declared.
 
-Fixtures are built key-for-key from what the server emits: the decision projection (plus the
-`audit_status` the POST adds), the platform success envelope, and the bare body of the IRT
-fit acceptance.
+Fixtures are built key-for-key from what the server emits: the bare body of the IRT fit
+acceptance and the shared error bodies.
 """
 
 from __future__ import annotations
 
-import copy
 import json
 
 import pytest
@@ -25,11 +23,7 @@ EVALUATE = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-prom
 LIST = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion"
 FIT = "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt"
 
-OPS = [
-    ("post", EVALUATE, "evaluator_promotion.evaluate_evaluator_promotion"),
-    ("get", LIST, "evaluator_promotion.list_evaluator_promotion_decisions"),
-    ("post", FIT, "next_steps.fit_irt_model"),
-]
+OPS = [("post", FIT, "next_steps.fit_irt_model")]
 
 
 def _responses(method: str, path: str) -> dict:
@@ -52,27 +46,13 @@ def _validator(stem: str) -> Draft7Validator:
     return Draft7Validator(v._schemas[stem], registry=v._registry, format_checker=FormatChecker())
 
 
-def _decision(**over) -> dict:
-    row = {
-        "decision_id": "6f1c2a52-3b6e-4c1e-9d0e-0a5f2f5b7c11",
-        "decision": "promote",
-        "lcb": 0.021,
-        "point_diff": 0.12,
-        "n_pairs": 48,
-        "delta": 0.05,
-        "anchor_type": "verifiable",
-        "incumbent_fingerprint": "a" * 64,
-        "challenger_fingerprint": "b" * 64,
-        "challenger_only_wins": 9,
-        "incumbent_only_wins": 2,
-        "created_at": "2026-11-23T10:15:00+00:00",
-    }
-    row.update(over)
-    return row
-
-
-def _env(data, message="ok") -> dict:
-    return {"success": True, "message": message, "data": data}
+def test_evaluator_promotion_operations_are_not_declared():
+    assert EVALUATE not in CATALOG["paths"]
+    assert LIST not in CATALOG["paths"]
+    validator = SchemaValidator(contract="backend")
+    assert f"POST:{EVALUATE}" not in validator._known_endpoints
+    assert f"GET:{LIST}" not in validator._known_endpoints
+    assert "evaluator_promotion_evaluate_request_schema" not in validator.available_schemas
 
 
 @pytest.mark.parametrize(("method", "path", "op_id"), OPS)
@@ -99,101 +79,10 @@ def test_operation_ids_are_unique_and_reachable_through_master_catalog():
 
 def test_statuses_match_the_handlers():
     r = lambda m, p: set(CATALOG["paths"][p][m]["responses"])  # noqa: E731
-    assert r("post", EVALUATE) == {
-        "201", "400", "401", "403", "404", "409", "413", "422", "429", "500", "503"
-    }
-    assert r("get", LIST) == {"200", "400", "401", "403", "404", "413", "422", "429", "500", "503"}
     assert r("post", FIT) == {
         "202", "400", "401", "403", "404", "409", "413", "422", "429", "500", "501", "503"
     }
-
-
-def test_list_limit_query_matches_backend_model():
-    params = {p["name"]: p for p in CATALOG["paths"][LIST]["get"]["parameters"]}
-    assert params["run_id"]["in"] == "path"
-    assert params["run_id"]["required"] is True
-    assert params["limit"]["schema"] == {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "default": 20,
-    }
-    assert params["limit"]["required"] is False
-    assert "requestBody" not in CATALOG["paths"][LIST]["get"]
     assert "requestBody" not in CATALOG["paths"][FIT]["post"]
-
-
-# ---- request body -----------------------------------------------------------------
-
-
-def test_request_accepts_valid_examples_and_rejects_unknown_field():
-    v = _validator("evaluator_promotion_evaluate_request_schema")
-    assert not list(v.iter_errors({"challenger_fingerprint": "c" * 64}))
-    full = {
-        "challenger_fingerprint": "c" * 64,
-        "incumbent_fingerprint": "d" * 64,
-        "delta": 0.01,
-        "min_pairs": 25,
-    }
-    assert not list(v.iter_errors(full))
-    assert not list(v.iter_errors({**full, "incumbent_fingerprint": None}))
-    assert list(v.iter_errors({**full, "extra": 1}))
-
-
-@pytest.mark.parametrize(
-    "bad",
-    [
-        {},
-        {"challenger_fingerprint": "C" * 64},
-        {"challenger_fingerprint": "c" * 63},
-        {"challenger_fingerprint": "c" * 64, "delta": 0},
-        {"challenger_fingerprint": "c" * 64, "delta": 1},
-        {"challenger_fingerprint": "c" * 64, "min_pairs": 1},
-        {"challenger_fingerprint": "c" * 64, "min_pairs": 100001},
-        {"challenger_fingerprint": "c" * 64, "incumbent_fingerprint": "xyz"},
-    ],
-)
-def test_request_rejects_values_the_server_rejects(bad):
-    assert list(_validator("evaluator_promotion_evaluate_request_schema").iter_errors(bad))
-
-
-# ---- responses --------------------------------------------------------------------
-
-
-def test_evaluate_response_validates_projection_and_is_closed():
-    v = _validator("evaluator_promotion_evaluate_response_schema")
-    ok = _env({**_decision(), "audit_status": "missing"}, "Evaluator promotion decision computed successfully")
-    assert not list(v.iter_errors(ok))
-    # insufficient / abstain branches emit null bounds and an empty incumbent
-    nothing = _decision(
-        decision="insufficient_evidence",
-        lcb=None,
-        point_diff=None,
-        n_pairs=0,
-        anchor_type="none",
-        incumbent_fingerprint="",
-        challenger_only_wins=0,
-        incumbent_only_wins=0,
-    )
-    for audit in ("passed", "directional", "abstain", "failed", "missing", None):
-        assert not list(v.iter_errors(_env({**nothing, "audit_status": audit})))
-    # audit_status is required on the POST data, and nothing else may appear
-    assert list(v.iter_errors(_env(_decision())))
-    assert list(v.iter_errors(_env({**_decision(), "audit_status": "missing", "method": "x"})))
-    assert list(v.iter_errors(_env({**_decision(), "audit_status": "bogus"})))
-    assert list(v.iter_errors(_env({**_decision(), "audit_status": "missing", "decision": "maybe"})))
-
-
-def test_list_response_validates_and_rejects_audit_status_entries():
-    v = _validator("evaluator_promotion_decisions_response_schema")
-    ok = _env({"decisions": [_decision(), _decision(decision="hold", lcb=-0.01)]})
-    assert not list(v.iter_errors(ok))
-    assert not list(v.iter_errors(_env({"decisions": []})))
-    assert list(v.iter_errors(_env({"decisions": [{**_decision(), "audit_status": "missing"}]})))
-    broken = copy.deepcopy(ok)
-    del broken["data"]["decisions"][0]["created_at"]
-    assert list(v.iter_errors(broken))
-    assert list(v.iter_errors(_env({"decisions": [], "extra": 1})))
 
 
 def test_irt_fit_response_is_the_bare_accepted_body():
@@ -206,17 +95,7 @@ def test_irt_fit_response_is_the_bare_accepted_body():
     assert list(v.iter_errors({"job_id": body["job_id"], "status": "accepted"}))
 
 
-# ---- error bodies -------------------------------------------------------------------
-
-
-def test_dedicated_limiter_429_body_and_anyof():
-    schema = CATALOG["paths"][EVALUATE]["post"]["responses"]["429"]["content"]["application/json"][
-        "schema"
-    ]
-    assert [b["$ref"] for b in schema["anyOf"]] == [
-        "../rate_limit_info_schema.json",
-        "./evaluator_promotion_rate_limit_schema.json",
-    ]
+def test_dedicated_limiter_429_body():
     v = _validator("evaluator_promotion_rate_limit_schema")
     body = {
         "success": False,
@@ -273,49 +152,34 @@ def test_middleware_bodies():
 
 
 def test_500_accepts_envelope_or_catch_all_and_fit_403_has_no_optimization_only_text():
-    for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT)):
-        assert set(_refs(_responses(method, path)["500"])) == {
-            "../error_envelope_schema.json",
-            "../global_error_schema.json",
-            "./middleware_message_error_schema.json",
-        }
+    assert set(_refs(_responses("post", FIT)["500"])) == {
+        "../error_envelope_schema.json",
+        "../global_error_schema.json",
+        "./middleware_message_error_schema.json",
+    }
     assert "optimization" not in _responses("post", FIT)["403"]["description"]
 
 
-def test_audit_status_enum_includes_stale_and_unavailable():
-    v = _validator("evaluator_promotion_evaluate_response_schema")
-    for status in ("audit_stale", "audit_unavailable"):
-        assert not list(v.iter_errors(_env({**_decision(), "audit_status": status})))
-
-
-def test_middleware_responses_are_shared_and_applicable_per_method():
-    for path in (EVALUATE, FIT):
-        responses = _responses("post", path)
-        assert _refs(responses["413"]) == [
-            "./body_too_large_schema.json",
-            "./payload_too_large_schema.json",
-            "../global_error_schema.json",
-        ]
-        assert set(responses["400"]["content"]) == {"application/json", "application/problem+json"}
-        assert "./idempotency_middleware_error_schema.json" in _refs(responses["400"])
-        assert _refs(responses["400"], "application/problem+json") == [
-            "../agents/agent_import_credential_error_schema.json"
-        ]
-        assert "./idempotency_middleware_error_schema.json" in _refs(responses["409"])
-        assert "./idempotency_middleware_error_schema.json" in _refs(responses["503"])
-    # the GET has no body, no content-type check and no Idempotency-Key
-    get = _responses("get", LIST)
-    assert set(get["400"]["content"]) == {"application/problem+json"}
-    assert "409" not in get
-    assert "./idempotency_middleware_error_schema.json" not in _refs(get["503"])
-    assert "../global_error_schema.json" in _refs(get["413"])
+def test_middleware_responses_are_shared():
+    responses = _responses("post", FIT)
+    assert _refs(responses["413"]) == [
+        "./body_too_large_schema.json",
+        "./payload_too_large_schema.json",
+        "../global_error_schema.json",
+    ]
+    assert set(responses["400"]["content"]) == {"application/json", "application/problem+json"}
+    assert "./idempotency_middleware_error_schema.json" in _refs(responses["400"])
+    assert _refs(responses["400"], "application/problem+json") == [
+        "../agents/agent_import_credential_error_schema.json"
+    ]
+    assert "./idempotency_middleware_error_schema.json" in _refs(responses["409"])
+    assert "./idempotency_middleware_error_schema.json" in _refs(responses["503"])
     refs = [
         resp["$ref"]
-        for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT))
-        for resp in CATALOG["paths"][path][method]["responses"].values()
+        for resp in CATALOG["paths"][FIT]["post"]["responses"].values()
         if "$ref" in resp
     ]
-    assert refs.count("#/components/responses/AnalyticsMwInternal") == 3
+    assert refs.count("#/components/responses/AnalyticsMwInternal") == 1
 
 
 def test_idempotency_error_body():
@@ -341,16 +205,12 @@ def test_dedicated_429_retry_after_is_not_capped_at_a_day():
 
 
 def test_503_descriptions_name_the_auth_backend_case():
-    for method, path in (("post", EVALUATE), ("get", LIST), ("post", FIT)):
-        desc = _responses(method, path)["503"]["description"]
-        assert "AUTH_BACKEND_UNAVAILABLE" in desc
-        assert "RATE_LIMIT_UNAVAILABLE" in desc
+    desc = _responses("post", FIT)["503"]["description"]
+    assert "AUTH_BACKEND_UNAVAILABLE" in desc
+    assert "RATE_LIMIT_UNAVAILABLE" in desc
 
-def test_point_difference_is_unbounded_and_db_bodies_are_declared():
-    v = _validator("evaluator_promotion_evaluate_response_schema")
-    assert not list(v.iter_errors(_env({**_decision(point_diff=2.0, n_pairs=3), "audit_status": "missing"})))
-    lv = _validator("evaluator_promotion_decisions_response_schema")
-    assert not list(lv.iter_errors(_env({"decisions": [_decision(point_diff=-2.5)]})))
+
+def test_db_bodies_are_declared():
     msg = _validator("middleware_message_error_schema")
     assert not list(
         msg.iter_errors(
@@ -395,20 +255,11 @@ def test_point_difference_is_unbounded_and_db_bodies_are_declared():
     assert list(
         integ.iter_errors({"error": "Duplicate entry", "message": "This record already exists."})
     )
-    post = _responses("post", EVALUATE)
-    assert "./db_duplicate_entry_error_schema.json" in _refs(post["409"])
-    assert "./db_integrity_error_schema.json" not in _refs(post["409"])
-    assert "./db_integrity_error_schema.json" in _refs(post["400"])
-    assert "./db_duplicate_entry_error_schema.json" not in _refs(post["400"])
-    for path in (EVALUATE, FIT):
-        assert "../global_error_schema.json" in _refs(_responses("post", path)["400"])
+    assert "../global_error_schema.json" in _refs(_responses("post", FIT)["400"])
     assert "./db_integrity_error_schema.json" not in _refs(_responses("post", FIT)["400"])
 
 
-def test_wording_of_reuse_and_not_found():
+def test_wording_of_reuse():
     desc = CATALOG["paths"][FIT]["post"]["description"]
     assert "fit-only" not in desc
     assert "active scoring job already running" in desc
-    nf = _responses("post", EVALUATE)["404"]["description"]
-    assert "NOT_FOUND or RESOURCE_NOT_FOUND" in nf
-    assert "same body" not in nf

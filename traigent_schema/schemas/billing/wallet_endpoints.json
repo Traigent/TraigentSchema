@@ -53,53 +53,6 @@
         }
       }
     },
-    "/api/v1/billing/wallet/ledger": {
-      "get": {
-        "summary": "Wallet transaction ledger (debits / credits / adjustments)",
-        "responses": {
-          "200": {
-            "description": "Wallet ledger entries.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./wallet_ledger_response_schema.json"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/billing/wallet/admin-adjustments": {
       "post": {
         "summary": "Admin: manually adjust a tenant's wallet balance",

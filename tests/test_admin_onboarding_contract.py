@@ -235,10 +235,9 @@ def test_api_key_lifecycle_routes_are_catalogued() -> None:
     paths = _load(KEYS_ENDPOINTS)["paths"]
     for path, method in (
         ("/api/v1/keys", "get"),
-        ("/api/v1/keys/{key_id}", "put"),
+        ("/api/v1/api-keys/{key_id}", "patch"),
         ("/api/v1/keys/{key_id}", "delete"),
         ("/api/v1/keys/{key_id}/rotate", "post"),
-        ("/api/v1/keys/{key_id}/suspend", "post"),
         ("/api/v1/keys/{key_id}/reactivate", "post"),
         ("/api/v1/keys/validate", "post"),
     ):
@@ -281,7 +280,7 @@ def test_rotate_response_models_one_time_secret() -> None:
 def test_lifecycle_action_and_validation_request_shapes() -> None:
     validator = SchemaValidator()
     assert validator.validate_request(
-        "/api/v1/keys/key_123/suspend", "POST", {"reason": "temporary hold"}
+        "/api/v1/api-keys/key_123", "PATCH", {"status": "suspended", "reason": "temporary hold"}
     ) == []
     assert validator.validate_request(
         "/api/v1/keys/validate", "POST", {"api_key": "sk_example"}
@@ -302,7 +301,7 @@ def test_create_and_update_rotation_fields_match_route_defaults() -> None:
     assert validator.validate_request("/api/v1/keys", "POST", create) == []
     assert validator.validate_request("/api/v1/keys", "POST", {"name": "stale"})
     assert validator.validate_request(
-        "/api/v1/keys/key_123", "PUT", {"rotation_interval_days": 91, "auto_rotate": True}
+        "/api/v1/api-keys/key_123", "PATCH", {"rotation_interval_days": 91, "auto_rotate": True}
     ) == []
 
 
@@ -410,8 +409,8 @@ def _api_key_detail() -> dict:
             },
         ),
         (
-            "/api/v1/keys/key_123",
-            "PUT",
+            "/api/v1/api-keys/key_123",
+            "PATCH",
             {"rotation_enabled": True, "rotation_interval_days": 90},
             "api_key_update_request_schema",
             "api_key_detail_response_schema",
@@ -443,10 +442,10 @@ def _api_key_detail() -> dict:
             },
         ),
         (
-            "/api/v1/keys/key_123/suspend",
-            "POST",
-            {"reason": "temporary hold", "ignored_by_live_route": True},
-            "api_key_action_request_schema",
+            "/api/v1/api-keys/key_123",
+            "PATCH",
+            {"status": "suspended", "reason": "temporary hold"},
+            "api_key_suspend_request_schema",
             "api_key_action_response_schema",
             {"success": True, "message": "API key suspended successfully"},
         ),
@@ -485,7 +484,14 @@ def test_lifecycle_concrete_request_and_response_matrix(
         assert "requestBody" not in catalog["paths"][catalog_endpoint][method.lower()]
     else:
         assert validator.validate_request(endpoint, method, request_data) == []
-        assert validator._endpoint_schemas[f"{method}:{normalized_endpoint}"] == request_schema
+        # PATCH /api/v1/api-keys/{key_id} is a oneOf of the update and the suspend body: both
+        # branches are checked by name, the operation holds the inline union.
+        key = f"{method}:{normalized_endpoint}"
+        if key in validator._inline_request_schemas:
+            branches = validator._inline_request_schemas[key]["oneOf"]
+            assert f"./{request_schema}.json" in [branch["$ref"] for branch in branches]
+        else:
+            assert validator._endpoint_schemas[key] == request_schema
 
     assert validator.validate_json(response, response_schema) == []
 

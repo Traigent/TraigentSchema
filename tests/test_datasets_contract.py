@@ -71,20 +71,22 @@ def test_missing_dataset_routes_added():
     cat = _load("datasets_endpoints.json")
     paths = cat["paths"]
     scoped = "/api/v1/projects/{project_id}/datasets"
-    assert "post" in paths[scoped + "/{dataset_id}/generate-examples"]
+    assert "post" in paths["/api/v1/projects/{project_id}/dataset-generations"]
+    assert scoped + "/{dataset_id}/generate-examples" not in paths
     assert "get" in paths[scoped + "/{dataset_id}/files"]
     assert "post" in paths[scoped + "/{dataset_id}/files"]
     assert "delete" in paths[scoped + "/{dataset_id}/files/{file_id}"]
     ex_path = paths[scoped + "/{dataset_id}/examples/{example_id}"]
-    assert "put" in ex_path
+    assert "patch" in ex_path and "put" not in ex_path
     assert "delete" in ex_path  # pre-existing DELETE must be preserved
 
 
 def test_generate_examples_request_bounds():
     v = SchemaValidator(contract="backend")
-    route = "/api/v1/projects/p-1/datasets/ds-1/generate-examples"
-    assert v.validate_request(route, "POST", {"count": 200})  # exceeds max 100
-    assert v.validate_request(route, "POST", {"count": 5, "k_examples": 3}) == []
+    route = "/api/v1/projects/p-1/dataset-generations"
+    assert v.validate_request(route, "POST", {"dataset_id": "ds-1", "count": 200})  # exceeds max 100
+    assert v.validate_request(route, "POST", {"count": 5})  # dataset_id is required
+    assert v.validate_request(route, "POST", {"dataset_id": "ds-1", "count": 5, "k_examples": 3}) == []
 
 
 # --------------------------------------------------------------------------- #
@@ -187,8 +189,9 @@ def test_standalone_model_parameters_route_binds_its_own_request_schema():
     assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/model-parameters"] == (
         "standalone_model_parameters_create_request_schema"
     )
-    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"] == (
-        "project_model_parameters_create_request_schema"
+    assert (
+        "POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"
+        not in v._endpoint_schemas
     )
     body = {
         "agentId": "a1",
@@ -217,16 +220,14 @@ _SCOPED_OPS = [
     ("get", "", "dataset.get_datasets"),
     ("post", "", "dataset.create_dataset"),
     ("get", "/{dataset_id}", "dataset.get_dataset"),
-    ("put", "/{dataset_id}", "dataset.update_dataset"),
+    ("patch", "/{dataset_id}", "dataset.patch_dataset"),
     ("delete", "/{dataset_id}", "dataset.delete_dataset"),
     ("get", "/{dataset_id}/examples", "dataset.get_dataset_examples"),
     ("post", "/{dataset_id}/examples", "dataset.add_dataset_examples"),
-    ("put", "/{dataset_id}/examples/{example_id}", "dataset.update_dataset_example"),
+    ("patch", "/{dataset_id}/examples/{example_id}", "dataset.patch_dataset_example"),
     ("delete", "/{dataset_id}/examples/{example_id}", "dataset.delete_dataset_example"),
-    ("post", "/{dataset_id}/generate-examples", "dataset.generate_dataset_examples"),
     ("get", "/{dataset_id}/files", "dataset.get_dataset_files"),
     ("post", "/{dataset_id}/files", "dataset.upload_dataset_files"),
-    ("post", "/{dataset_id}/upload", "dataset.upload_dataset_files_post"),
     ("delete", "/{dataset_id}/files/{file_id}", "dataset.delete_dataset_file"),
     (
         "get",
@@ -293,7 +294,7 @@ _ROOT_REMOVED_OPS = [
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
-    assert len(_ROOT_REMOVED_OPS) == 14
+    assert len(_ROOT_REMOVED_OPS) == 12
     for method, suffix, op_id in _ROOT_REMOVED_OPS:
         root = paths.get("/api/v1/datasets" + suffix, {})
         assert method not in root, (method, suffix)
@@ -302,6 +303,7 @@ def test_root_dataset_operations_are_removed_and_project_twins_asserted():
         assert op.get("x-asserted-against-backend") is not False
         assert "deprecated" not in op
     assert not [p for p in paths if p.startswith("/api/v1/datasets")]
+    assert _SCOPED + "/{dataset_id}/upload" not in paths
 
 
 @pytest.mark.parametrize("method,suffix,op_id", _PROJECT_ONLY_OPS)
@@ -337,7 +339,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 24
+    assert len(actual) == 22
 
 
 def test_deferred_dataset_operations_are_all_absent():
@@ -356,12 +358,12 @@ def test_deferred_dataset_operations_are_all_absent():
 
 
 _EXAMPLE_ROUTES = [
-    ("PUT", "/api/v1/projects/p-1/datasets/ds-1/examples/ex-1"),
+    ("PATCH", "/api/v1/projects/p-1/datasets/ds-1/examples/ex-1"),
 ]
 
 
 @pytest.mark.parametrize("method,route", _EXAMPLE_ROUTES)
-def test_example_put_route_validates_through_the_fragment_ref(method, route):
+def test_example_patch_route_validates_through_the_fragment_ref(method, route):
     v = SchemaValidator(contract="backend")
     template = "/api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}"
     assert v._endpoint_schemas[f"{method}:{template}"].endswith("#/definitions/EvaluationSetExample")
@@ -376,7 +378,7 @@ def test_unscoped_dataset_routes_stay_undeprecated():
     for path in _UNSCOPED_STAYS:
         for op in all_paths[path].values():
             assert not op.get("deprecated")
-    assert not any(path.startswith(_SCOPED + "/generate") and path != _SCOPED + "/generate-examples" for path in all_paths)
+    assert not any(path.startswith(_SCOPED + "/generate") for path in all_paths)
     assert not any(p.startswith("/api/v1/datasets/") and "/archive" in p for p in all_paths)
 
 

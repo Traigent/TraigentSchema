@@ -407,16 +407,10 @@ def test_size_limit_is_enforced_on_the_serialized_envelope_not_statically():
     assert "never a partial" in _load(PROBLEM_FILE)["description"]
 
 
-def test_deprecated_path_points_at_the_successor_and_the_full_beta_route():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics_runs.get_run_leaderboard"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/leaderboard" in old["description"]
-    assert "/api/v1beta/projects/{project_id}/analytics/runs/{run_id}/leaderboard" in old["description"]
-    assert not _PRIVATE.search(old["description"])
+def test_root_address_is_no_longer_declared():
+    # the root address is no longer declared; the project-scoped operation is the contract
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
-    assert old["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] == "./run_leaderboard_response_schema.json"
 
 
 def test_one_name_policy_everywhere_names_are_echoed():

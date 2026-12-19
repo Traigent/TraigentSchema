@@ -36,10 +36,6 @@ PER_AGENT_OPS = [
     "agent.get_agent",
     "agent.update_agent",
     "agent.delete_agent",
-    "agent.add_example_set",
-    "agent.add_retrieval_config",
-    "agent.add_model_parameters",
-    "agent.update_model_parameters",
 ]
 
 
@@ -67,7 +63,7 @@ def test_agent_admin_stats_stays_out_of_the_public_catalogue() -> None:
 
 
 def test_the_agent_operation_ids_are_unchanged() -> None:
-    assert len([o for o in OPS if o.startswith("agent.")]) == 13
+    assert len([o for o in OPS if o.startswith("agent.")]) == 7
     assert "createModelParametersStandalone" in OPS
 
 
@@ -119,9 +115,6 @@ def test_bare_agent_body_requires_an_id(op_id: str, status: str) -> None:
     [
         "agent.create_agent",
         "agent.update_agent",
-        "agent.add_example_set",
-        "agent.add_retrieval_config",
-        "agent.update_model_parameters",
         "agent.search_agents",
     ],
 )
@@ -155,27 +148,13 @@ def test_list_declares_the_sort_by_422() -> None:
     assert PROBLEM in media
 
 
-def test_import_400_distinguishes_validation_list_and_credential_problem() -> None:
-    media = _media("agent.import_agent", "400")
-    assert media[LEGACY]["schema"] == {"$ref": "./agent_import_validation_error_schema.json"}
-    assert media[PROBLEM]["schema"] == {"$ref": "./agent_import_credential_error_schema.json"}
 
 
-def test_create_429_is_the_quota_error_and_import_429_is_the_rate_limit() -> None:
+def test_create_429_is_the_quota_error() -> None:
     quota = _media("agent.create_agent", "429")[LEGACY]["schema"]
     assert quota == {"$ref": "../billing/quota_exceeded_error_schema.json"}
-    limited = _media("agent.import_agent", "429")[LEGACY]["schema"]
-    assert limited == {"$ref": "../rate_limit_info_schema.json"}
 
 
-def test_import_request_accepts_the_export_wrapper_and_the_direct_format() -> None:
-    schema = _request_schema("agent.import_agent")
-    assert {"schema_version", "agent", "name"} <= set(schema["properties"])
-    # additive-only: the wrapper keys are documented without a constraint (the open import
-    # request used to accept any value for them); see test_agents_request_schemas_accept_compatible
-    assert "type" not in schema["properties"]["agent"]
-    assert "enum" not in schema["properties"]["schema_version"]
-    assert not schema.get("required")  # the wrapper has no top-level name
 
 
 def test_update_request_is_a_partial_update_with_no_required_field() -> None:
@@ -190,21 +169,6 @@ def test_update_request_is_a_partial_update_with_no_required_field() -> None:
     )
 
 
-def test_retrieval_config_request_requires_only_name() -> None:
-    assert _request_schema("agent.add_retrieval_config")["required"] == ["name"]
 
 
-def test_model_parameter_requests_are_partial_and_carry_model_id() -> None:
-    update = _request_schema("agent.update_model_parameters")
-    assert not update.get("required")
-    assert {"model_id", "temperature", "max_tokens", "stop_sequences"} <= set(update["properties"])
-    create = _request_schema("agent.add_model_parameters")
-    assert {"model_id", "temperature", "top_p"} <= set(create["properties"])
 
-
-def test_add_example_set_keeps_the_strict_runtime_request() -> None:
-    schema = _request_schema("agent.add_example_set")
-    assert OPS["agent.add_example_set"]["requestBody"]["content"]["application/json"][
-        "schema"
-    ] == {"$ref": "../datasets/example_set_create_request_schema.json"}
-    assert schema["required"] == ["name", "selection_method"]

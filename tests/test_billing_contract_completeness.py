@@ -83,8 +83,6 @@ def test_placeholder_routes_now_reference_response_schemas():
         ("paddle_endpoints.json", "/api/v1/billing/portal", "get"),
         ("wallet_endpoints.json", "/api/v1/billing/wallet", "get"),
         ("subscription_lifecycle_endpoints.json", "/api/v1/billing/usage", "get"),
-        ("subscription_lifecycle_endpoints.json", "/api/v1/billing/usage/check", "get"),
-        ("spend_controls_endpoints.json", "/api/v1/billing/spend-policy", "get"),
     ]
     for cat, path, method in checks:
         op = _load(cat)["paths"][path][method]

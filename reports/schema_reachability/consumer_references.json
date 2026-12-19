@@ -1344,11 +1344,6 @@
         "docs/SCHEMA_ALIGNMENT_AUDIT.md:89"
       ]
     },
-    "usage_check_response_schema.json": {
-      "traigent-js": [
-        "src/generated/schema-types/index.ts:129"
-      ]
-    },
     "usage_history_response_schema.json": {
       "traigent-js": [
         "src/generated/schema-types/index.ts:130"
@@ -1380,11 +1375,6 @@
     "wallet_insufficient_balance_error_schema.json": {
       "traigent-js": [
         "src/generated/schema-types/index.ts:134"
-      ]
-    },
-    "wallet_ledger_response_schema.json": {
-      "traigent-js": [
-        "src/generated/schema-types/index.ts:135"
       ]
     },
     "wallet_response_schema.json": {
@@ -1632,14 +1622,12 @@
     "tvar_value_recommendation_schema.json",
     "tvl_governance_schema.json",
     "typed_constraints_schema.json",
-    "usage_check_response_schema.json",
     "usage_history_response_schema.json",
     "usage_response_schema.json",
     "usage_summary_response_schema.json",
     "user_summary_schema.json",
     "wallet_admin_adjustment_request_schema.json",
     "wallet_insufficient_balance_error_schema.json",
-    "wallet_ledger_response_schema.json",
     "wallet_response_schema.json",
     "wallet_top_up_pack_schema.json",
     "wallet_top_up_packs_response_schema.json",

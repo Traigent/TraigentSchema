@@ -218,54 +218,8 @@ def test_not_found_is_identical_regardless_of_absent_vs_inaccessible_reason() ->
 # ---------------------------------------------------------------------------
 
 
-def test_endpoint_registered_with_expected_shape() -> None:
-    inventory = _load(ENDPOINTS_PATH)
-    assert ROUTE in inventory["paths"]
-    assert "get" not in inventory["paths"][ROUTE]
-    op = inventory["paths"][ROUTE]["post"]
-    assert op["operationId"] == "experiment_context.get_experiment_context"
-    assert op["x-asserted-against-backend"] is False
-    assert op["x-wrap-status"] == "bare"
-
-    assert "parameters" not in op
-    assert op["requestBody"]["required"] is True
-    assert op["requestBody"]["content"]["application/json"]["schema"]["$ref"].endswith(
-        "experiment_context_schema.json#/definitions/ExperimentContextResolveRequest"
-    )
-    assert responses_400(op)["$ref"].endswith("#/definitions/ExperimentContextBadRequestError")
-
-    responses = op["responses"]
-    assert responses["200"]["content"]["application/json"]["schema"]["$ref"].endswith(
-        "experiment_context_schema.json#/definitions/ExperimentContextResponse"
-    )
-    assert responses["200"]["headers"]["Cache-Control"]["schema"]["const"] == "private, no-store"
-
-    for status, fragment in (
-        ("401", "ExperimentContextAuthenticationRequiredError"),
-        ("403", "ExperimentContextApiKeyRejectedError"),
-        ("404", "ExperimentContextNotFoundError"),
-        ("503", "ExperimentContextBudgetExceededError"),
-    ):
-        assert responses[status]["content"]["application/json"]["schema"]["$ref"].endswith(
-            f"experiment_context_schema.json#/definitions/{fragment}"
-        )
-
-    assert responses["429"]["content"]["application/json"]["schema"]["$ref"] == (
-        "../rate_limit_info_schema.json"
-    )
-
-
-def test_route_has_no_path_parameters_so_the_reference_never_appears_in_a_url() -> None:
-    """Context-independent: no path or query parameter at all (no project_id/tenant_id and
-    no experiment reference in the URL); the reference travels in the closed POST body."""
-    inventory = _load(ENDPOINTS_PATH)
-    op = inventory["paths"][ROUTE]["post"]
-    assert not op.get("parameters")
-    assert "{" not in ROUTE
-
-
-def responses_400(op: dict[str, Any]) -> dict[str, Any]:
-    return op["responses"]["400"]["content"]["application/json"]["schema"]
+def test_route_is_no_longer_declared() -> None:
+    assert ROUTE not in _load(ENDPOINTS_PATH)["paths"]
 
 
 def test_response_has_no_experiment_ref_or_id() -> None:

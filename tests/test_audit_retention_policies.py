@@ -1,4 +1,4 @@
-"""Pin GET /api/v1/audit/retention-policies response shape.
+"""Pin GET /api/v1/audit/summaries?view=retention-policies response shape.
 
 Advances TraigentSchema#35 by covering the retention-policies endpoint with the
 same canonical-vs-alias enforcement pattern used for security incidents. The
@@ -52,9 +52,9 @@ def test_audit_endpoints_references_retention_policies_schema() -> None:
     with open(path, encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    response = spec["paths"]["/api/v1/audit/retention-policies"]["get"]["responses"]["200"]
-    schema_ref = response["content"]["application/json"]["schema"]["$ref"]
-    assert schema_ref.endswith("retention_policies_response_schema.json")
+    response = spec["paths"]["/api/v1/audit/summaries"]["get"]["responses"]["200"]
+    schema_refs = [item["$ref"] for item in response["content"]["application/json"]["schema"]["oneOf"]]
+    assert any(ref.endswith("retention_policies_response_schema.json") for ref in schema_refs)
 
 
 def test_backend_payload_validates() -> None:

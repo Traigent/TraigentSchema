@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/health_response_schema.json",
   "title": "Audit Health Response",
-  "description": "Response shape for GET /api/v1/audit/health. Mirrors TraigentBackend audit_routes.get_audit_health, which wraps a deterministic health snapshot under `data` (status, rolling 24h counters, warnings, ISO-8601 timestamp). Error path returns `success=false` with `error` and `message` strings; this schema covers both paths so the dashboard never reads through an unrecognized shape.",
+  "description": "Response shape for GET /api/v1/audit/summaries?view=health. Mirrors the served handler, which wraps a deterministic health snapshot under `data` (status, rolling 24h counters, warnings, ISO-8601 timestamp). Error path returns `success=false` with `error` and `message` strings; this schema covers both paths so the dashboard never reads through an unrecognized shape.",
   "type": "object",
   "required": [
     "success"

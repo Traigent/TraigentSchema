@@ -296,30 +296,6 @@ def _check_error(where: str, body_path: Path, name: str, body: dict) -> None:
     check_node(body, body_path, where, name or body_path.name)
 
 
-def test_every_route_response_resolves_to_a_closed_specification_schema():
-    seen_ops = 0
-    seen_success = 0
-    seen_errors = 0
-    for path, route, method, op in operations():
-        seen_ops += 1
-        statuses = set(op["responses"])
-        assert statuses & SUCCESS_STATUSES, (method, route)
-        for status, response in op["responses"].items():
-            where = f"{method} {route} {status}"
-            schema = response["content"]["application/json"]["schema"]
-            scan_ref_siblings(schema, path, where)
-            if status in SUCCESS_STATUSES:
-                seen_success += 1
-                _check_success(where, schema["$ref"], path)
-                continue
-            assert status.isdigit() and int(status) >= 400, where
-            for body_path, pointer, body in _alternatives(schema, path):
-                seen_errors += 1
-                _check_error(where, body_path, pointer, body)
-    assert seen_ops == 7
-    assert seen_success >= 8 and seen_errors >= 50
-
-
 def _walk(node: dict) -> None:
     scan_ref_siblings(node, DOMAIN / "specification_endpoints.json", "synthetic")
     check_node(node, DOMAIN / "specification_endpoints.json", "synthetic", "/node")

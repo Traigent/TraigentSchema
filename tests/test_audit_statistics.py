@@ -1,4 +1,4 @@
-"""Pin GET /api/v1/audit/statistics response shape.
+"""Pin GET /api/v1/audit/summaries?view=statistics response shape.
 
 Advances TraigentSchema#35 by covering the audit statistics endpoint. The
 backend handler returns summary counts, event-type counts, and the requested
@@ -60,11 +60,11 @@ def test_audit_endpoints_references_statistics_schema() -> None:
     with open(path, encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    responses = spec["paths"]["/api/v1/audit/statistics"]["get"]["responses"]
-    ok_ref = responses["200"]["content"]["application/json"]["schema"]["$ref"]
-    err_ref = responses["500"]["content"]["application/json"]["schema"]["$ref"]
-    assert ok_ref.endswith("statistics_response_schema.json")
-    assert err_ref.endswith("statistics_response_schema.json")
+    responses = spec["paths"]["/api/v1/audit/summaries"]["get"]["responses"]
+    ok_refs = [
+        item["$ref"] for item in responses["200"]["content"]["application/json"]["schema"]["oneOf"]
+    ]
+    assert any(ref.endswith("statistics_response_schema.json") for ref in ok_refs)
 
 
 def test_success_payload_validates() -> None:

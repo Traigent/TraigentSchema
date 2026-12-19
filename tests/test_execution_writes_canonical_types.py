@@ -108,46 +108,45 @@ def test_best_config_response_rejects_invalid_inner_provenance_timestamps():
 
 # ---- #134 execution write contracts ----
 
-def test_status_puts_bound_to_canonical_enum():
+def test_status_patch_bound_to_canonical_enum():
     v = SchemaValidator(contract="backend")
     # Canonical UPPER vocabulary (matches backend status_enums.py). Valid enum
     # accepted, invalid rejected, extra props rejected (additionalProperties:false).
     assert v.validate_request(
-        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status",
-        "PUT",
+        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
+        "PATCH",
         {"status": "RUNNING"},
     ) == []
     assert v.validate_request(
-        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status",
-        "PUT",
+        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
+        "PATCH",
         {"status": "PRUNED"},
     ) == []
     assert v.validate_request(
-        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status",
-        "PUT",
+        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
+        "PATCH",
         {"status": "not_a_status"},
     )
     # lowercase is the legacy outlier vocabulary and is now rejected (#172/#173)
     assert v.validate_request(
-        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status",
-        "PUT",
+        "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
+        "PATCH",
         {"status": "running"},
     )
     assert v.validate_request(
-        "/api/v1/experiment-runs/runs/{run_id}/status",
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status",
         "PUT",
         {"status": "COMPLETED"},
     ) == []
     assert v.validate_request(
-        "/api/v1/experiment-runs/runs/{run_id}/status",
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status",
         "PUT",
         {"status": "COMPLETED", "x": 1},
     )
 
 
-def test_summary_stats_put_references_summarystats():
+def test_summary_stats_patch_references_summarystats():
     v = SchemaValidator(contract="backend")
-    assert v.validate_request("/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats", "PUT",
-                              {"summary_stats": {}}) == []
-    assert v.validate_request("/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats", "PUT",
-                              {"summary_stats": "not-an-object"})
+    path = "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}"
+    assert v.validate_request(path, "PATCH", {"summary_stats": {}}) == []
+    assert v.validate_request(path, "PATCH", {"summary_stats": "not-an-object"})

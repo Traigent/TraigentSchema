@@ -3,83 +3,9 @@
   "info": {
     "title": "Traigent Audit Contract (registered routes)",
     "version": "1.0.0",
-    "description": "Documented Flask audit routes registered in TraigentBackend/src/routes/audit_routes.py. V1: minimal path + method declarations to satisfy the cross-repo conformance gate. Full request/response schemas, query-parameter validation, and pagination definitions are follow-up authoring work (Batch 3c). Codex review of Batch 3: response codes replaced with `default` until each handler is traced; this prevents the OpenAPI from contradicting actual handler returns."
+    "description": "Documented audit routes. Minimal path and method declarations; full request and response schemas, query-parameter validation and pagination definitions are follow-up work. Response codes are declared as `default` until each handler is traced, so the contract does not contradict actual handler returns."
   },
   "paths": {
-    "/api/v1/audit/alerts": {
-      "get": {
-        "summary": "List audit-driven security alerts",
-        "responses": {
-          "200": {
-            "description": "Active audit alert rollup with canonical `data`, dashboard `alerts` alias, static threshold configuration, and observed 24-hour metrics.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./alerts_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Failure path from the standard error envelope used by the backend handler.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./alerts_response_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/audit/health": {
-      "get": {
-        "summary": "Get audit-pipeline health (logging backend reachable, retention healthy)",
-        "responses": {
-          "200": {
-            "description": "Health snapshot for the audit pipeline: rolling counters, warnings, and an ISO-8601 timestamp.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./health_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Failure path — backend returns `success=false` with `error` and `message`; same schema covers both paths.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./health_response_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/audit/logs": {
       "get": {
         "summary": "List audit log entries (paginated, filterable)",
@@ -276,33 +202,6 @@
         }
       }
     },
-    "/api/v1/audit/retention-policies": {
-      "get": {
-        "summary": "List configured audit retention policies",
-        "responses": {
-          "200": {
-            "description": "Retention policies with canonical `data` list and a `policies` alias for dashboard consumers.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./retention_policies_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/audit/security/incidents": {
       "get": {
         "summary": "List security incidents derived from audit signal",
@@ -330,22 +229,59 @@
         }
       }
     },
-    "/api/v1/audit/soc2/compliance-report": {
+    "/api/v1/audit/summaries": {
       "get": {
-        "summary": "Generate a SOC2 compliance report from audit history",
+        "summary": "Get a platform audit summary chosen by view (health, statistics or retention-policies)",
+        "operationId": "p2_targets.get_audit_summaries",
+        "description": "Platform-admin read. The required view query parameter selects the summary: health (audit-pipeline health snapshot), statistics (aggregate audit-log statistics) or retention-policies (configured audit retention policies). Any other or missing view is the closed 400.",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "health",
+                "statistics",
+                "retention-policies"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "SOC2 compliance report with metadata, trust-service criteria, scores, and recommendations.",
+            "description": "The summary chosen by view.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./soc2_compliance_report_response_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "./health_response_schema.json"
+                    },
+                    {
+                      "$ref": "./statistics_response_schema.json"
+                    },
+                    {
+                      "$ref": "./retention_policies_response_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "view is missing or not one of health, statistics, retention-policies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
           },
           "403": {
-            "description": "Missing audit read/admin permission.",
+            "description": "Platform admin access required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -369,44 +305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/audit/statistics": {
-      "get": {
-        "summary": "Aggregate audit-log statistics (counts by category, etc.)",
-        "responses": {
-          "200": {
-            "description": "Audit statistics for a requested time window: summary counts, event-type counts, and ISO-8601 date range.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./statistics_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Failure path from the standard error envelope used by the backend handler.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./statistics_response_schema.json"
+                  "$ref": "./health_response_schema.json"
                 }
               }
             }

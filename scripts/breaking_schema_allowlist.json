@@ -15676,6 +15676,1573 @@
       "reason": "The 200 response is now a oneOf over the evaluator definition, the version list, one version and one version with its snapshot, so the response root no longer has a single object type. The default response without selectors is unchanged; pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "https://github.com/Traigent/TraigentSchema/pull/833"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/optimization-summaries/search/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3998c57ab23aa5838355a2044a7ab51cbf009472d9b88ca275e2e4bed3a95d4a"
+        }
+      ],
+      "reason": "The agent optimization summaries search has no supported client and the backend no longer serves it; the declaration and its two component schemas are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/consume_artifact_revision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "aea46bd5bc53c6918ea48a09c8ef2f3a2bfcfdf72365f77b0d864ca83cefe613"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/consume_artifact_revision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "489ca2cd0f9fc2467142bc2813343ed963d13d874885882327d5e51c87da1b9c"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/evidence_case_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "35e3efb44244b62b0192d1a58724071db67aadf9d129468659cfe499056a48ed"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/next_decision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "89933888eeaaf4f6bed145e8142819bcd5eaa7424af2711389c481cf5ebe9d44"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/next_decision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e304bbe2fccc4b427d5d990a33fbc960aa948ab2b5bc677deb30dff36ebb5911"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_artifact_revision_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4328c665d3fd97a6aebf3aa8400859c8411c33002365df72cca5014e048c4d4a"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_artifact_revision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "37a6cffbcd8c8043a1b455428ed41642b242ebea36c6884d6b6e3707699cec30"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_authoritative_result_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2415db186d1dfd7daaf47e21fdf0d83225c8d7fd08513302a0ce029f70881210"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/register_authoritative_result_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebb6895a912c0ec70e135ec0afedfd60dec4ffde9b310abccf59b7a55616b500"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/reopen_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "448ce82f8fc3345cf71ff6454b3faedfd36a057c59af05e8cafb5a3d0c8d7414"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/reopen_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b00673afa63e43794f1e441c037283f15e976fe3b17fd224fb0c6fdc6ae9566c"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/resolve_decision_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "67171969225c668f67391409aff452298eb8f169977b8b41f80f4a88cbcba256"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/shadow_evaluate_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8a3eb5359a570bd142db81b615adcbfd1685525228aa3220136d5499d8fa4d95"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/shadow_evaluate_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8e9634efe6a8465adf479689df391c8a474f3efbdfe133010d8988422a3b7327"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "smartops_v2/smartops_v2_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v2/experiment-runs/{run_id}/next-decision/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5f1e495159ade10d857f7df522b80c60e9082ff851de0107cd0b3ebad64f7127"
+        },
+        {
+          "pointer": "#/paths//api/v2/guidance/decisions/{decision_id}/resolve/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f83c6ca5ae140c8c2ea7812ef02949ba14c865103312091d32e348895748bffb"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fa951dfcbb8ae1e0c076d1cd8de9be0e67192da33186d33eab28458ba8ab8baf"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/lifecycles/{lifecycle_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "454c8d2db9e5a3cd8f2838352695da72097d0937bbd507fef8bc071dd4cc0084"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/revisions/{revision_ref}/consume/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "140de7ed1b1e717057cb2fc932bcfc61d756577f8691bc1ce7610244a11796cc"
+        },
+        {
+          "pointer": "#/paths//api/v2/internal/smartops/shadow-evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a2fdb570eb4fded2613cdf77a51712af71b156055be780de1993f33bea349bc"
+        },
+        {
+          "pointer": "#/paths//api/v2/lifecycles/{lifecycle_id}/reopen/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9799e7f2af25a9b68c2e632893c605949a17308b8a828a815e586e21d86e1e4e"
+        }
+      ],
+      "reason": "The backend no longer serves this Planner V2 operation and no supported client calls it; the declaration and the request and response schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/realization_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "72ca77ed1f685cd5178e8ac88e69cd6a198d46b7197ef02c9b3850e690a9c8d6"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/requirement_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d3da523c6e996b196e6d0dfbec9dfc97391ad0c6de82fa300f0dc10f045f7425"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d72986a7c89c75f59a7d5843e0041be8310fd3b712cc9b2d4d1986c30bdb9803"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1c8f4797237ad624f9b3ef46e26d8ed92089a953874e28987a1f2286b984b9c"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_get_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ac76795e335dc28e826aa7f3e026ad3d89ffed96baf632328f4f8502db142037"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_read_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/realizations/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1a194c4443f0e896d9364c10a9f2abd7a925e509d199a8c1daaf68b6eea2ce0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/specification/requirements/{requirement_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "925fb703a3f332a1130f3f6b4e335a581343538c909c306e4f6ad7e9c66c59d9"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_realization_item_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9bbffd814c2e729accc9952cb17c1300a09821ece776001fad8a66018fdd76f1"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_realization_list_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "300c6d587b166e74eb15dd77d464ba21b5b6f28c449e9e1804c01b6d524e5d46"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_requirement_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "faa0cf5d95ed44d1c8c9bde8db1a564bd913ace1d0dfa410a0804e99854b137a"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_sync_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "645f88e06465ac0fdb7b01e47592e511eadd06eb998c93fdeec73d4577d17c1b"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "specification/specification_sync_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "533720e2fd69ada485c4a2323f095d5dbf9f26aee5e5e10d7698b53abef60d3b"
+        }
+      ],
+      "reason": "The backend no longer serves this specification read or sync operation and no supported client calls it; the declaration and the schemas only it used are removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/spend_controls_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/spend-policy/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "60abce68515c712eeaddbf39766b1e7d546f91cdcd2d0e2d8ac1f081156cad22"
+        }
+      ],
+      "reason": "The backend no longer serves this billing read and no supported client calls it; the declaration and the response schema only it used are removed. The PATCH on the spend policy and every other billing operation stay. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/subscription_lifecycle_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/usage/check/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3eab9fd295015f62ab035b4e073d47ca5f2004be588d23fa1ea1bc57fe2f6b72"
+        }
+      ],
+      "reason": "The backend no longer serves this billing read and no supported client calls it; the declaration and the response schema only it used are removed. The PATCH on the spend policy and every other billing operation stay. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/usage_check_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "790adf1ad5d60159a2fa8845d985c965ebab9f5b3960e609eaa5f3f5f5fd3a03"
+        }
+      ],
+      "reason": "The backend no longer serves this billing read and no supported client calls it; the declaration and the response schema only it used are removed. The PATCH on the spend policy and every other billing operation stay. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/wallet_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/wallet/ledger/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b7a60c62c109cc524e3c6d772dfafa38caf8ee5121dce107e4c3288e625193d"
+        }
+      ],
+      "reason": "The backend no longer serves this billing read and no supported client calls it; the declaration and the response schema only it used are removed. The PATCH on the spend policy and every other billing operation stay. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/wallet_ledger_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9e04bf7ce14946a263e9306d80aa9bd5d9b3c27a5647e785caeb90c747c97d69"
+        }
+      ],
+      "reason": "The backend no longer serves this billing read and no supported client calls it; the declaration and the response schema only it used are removed. The PATCH on the spend policy and every other billing operation stay. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_attestation_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/compliance-attestations/capabilities/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "146c62faca1b791bfa78a580a2bb301c9c962a5272234fb3ca77e87e4c127d34"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/correlations/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0efa467f981e44ab90881029bbe02d91ac77f96efc82919cb33f127ed04be4d5"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "528fdac3284442b1f990d993a0ab2b8e24f8b1a98ce24aa399ec7b8a6d3489b1"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/example-insights/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4b3e73b7feb9891b3dcec3df5d9e73ef4798357b234a75e31d859c7939848c83"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/leaderboard/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2f24733ffa1977c08797d590bbac26a9584d46f5876f5f66963184055926f184"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/parameter-insights/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4652db936a8097e992a2357b6cbe277519809d078d058f19c8ee6adf2f6b0f74"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/pareto/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4524bfa7fc3cb880a34778d19b0ba5ff23c35945059cef2a91096bf9818b636c"
+        },
+        {
+          "pointer": "#/paths//api/v1/analytics/runs/{run_id}/reference-review/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3a7dcccc1b55b013006dfbf46ea6e9da26685a1a34bacb6ad9c73412824d9fcb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/distributions/measures/{measure_key}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8f051ffff7d9505dd40d7c28a57c0ce953e7d46ce580d39d288df63efd4698b4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/export-jobs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "da230182da02f1b7e68208496e9c522fe5098e0d73c5c46d5553c0385c96ad2a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/export-jobs/{job_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cf45f14019d2ad516dc1f30975f3c172aeaf63886bf69c2eab0a8e389bb655b2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/exports/fine-tuning.manifest/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "17598234b56c3b65999f2ced2b7b5341579263efe693f5b053ac57e342fd7275"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/analytics/trends/run-volume/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d0c9ae0462b11e92ca643b12c2331c3335da1983dc18452d0b7abbce9ea3906d"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/soc2/compliance-report/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c312e537cc0db29579c4edcad07ccdf2492e475515fba6422771c08fbfc78967"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit_evaluate/audit_evaluate_endpoints.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6d16a8ff59830c6397cf2653e0334b0e56c51b395eee9e6f406f911e709d32b0"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "546ab4fa8dcc80a94c971e0efae33ac4b422d4335de4cb1acab76abe2d38408f"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/results/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "64f6a44e5c27498bd8bf0fa510d003a7b871512da84a59f3a01af351430f6f9d"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f0450e35cf5bee1da8932897a5b937eeb4d08ecac3f7ad2bad287f67536a65cf"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/status/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4c9b607b4a8d248c51d23994bccac1d92f59fc646c944c1405cb4d7c18bffe00"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/traces/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "79bd4742525f713b4b2d67884a2460339ee6423a708798b15408c84413f867cd"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/{experiment_id}/runs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0bd64fc53fee06f53cb598c012c8c3b6390d4251afdff89233f8a8cc09ba6f08"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/{experiment_id}/runs/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "af164aeb23888c795922795650ce2b14f42ba0e8d50b01810f5b48dc72bab9da"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cc9815cf317b0732e40b703530be205fa7d7d949e4f710664f5c6031c1d0c518"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiments/bulk-update-status/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0428c49b27f759983a8bb0782604378af025cde254cc13217f35f280ebb6d8ce"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiments/{experiment_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "de84db36ec873bfb5fd7c165ed69c5d6b007b04aefbc982979719b944bf173ac"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiments/{experiment_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ce2a0cc180351d48250baa3945b9ccc96eeebfeb2ac18fb3f7613b563e112efc"
+        },
+        {
+          "pointer": "#/paths//api/v1/experiments/{experiment_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "45cd87c905365fbbb22c7f44309fad4d68d1a687c90fde9b19d57c463b348269"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/cancel/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "432e9da3ea306aacff0655d72dbc74b9ceb890ecd43551e4adc7287ede5814c9"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0bdfacc09413aba1d9dcd356332e2794eeaabc24b3859a9935f5a85b4aee7306"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "fleet_observe/fleet_observe_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/clusters/{cluster_ref}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d1c3d9c8298c3353c2bbfd4c233e2f01b308638d244287c8928f3ab4c3940a4d"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ceea775446d718969e30ebc36957adfc98e2d76c8cb0f62f2238a0aef65f6ed9"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7edc712dc8e8770277fd26fc7077f2b88442bc7c364c75ad323d009e9007f1c3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluator-runs/{run_id}/retry/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8130981dd0d6ecbccf902c17facc3219d31ac07656b2cd6c6db4efa81b9d83c5"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/evaluators/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d4d4c08f458c203e5bd39727d9ff94acdb622f7f695488f8c8279559e7612226"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/observations/{observation_id}/score-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4c649a048f6c0dbddc584ed42fb8d42ec56d56cb48c9ab590390fafa7a8d98b3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/score-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3249accda649b9807f0941faaa2bfe2f2ac510a789841ea1e788cd76de34686d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/scores/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b24fe884d1c997864a6604c3cdc45d895f8020e636b8b544d560f7b06ffe468"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/scores/{score_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b4bd5168522510b2a248767542961e7befad386129457d942624517f18a5a0a"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/results_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/experiment-runs/runs/{run_id}/report-payload/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e24bfc0b5e6e664284271dd83905b8fac4ba1608cfe8990e7a3ef01a11ebd401"
+        },
+        {
+          "pointer": "#/paths//api/v1/optimization-comparisons/{comparison_id}/examples/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "788e552bb3dae2dbf9ca5c2a9f0b0a6d10547e08715fe3c5e8d8316a4795b8b9"
+        },
+        {
+          "pointer": "#/paths//api/v1/optimization-comparisons/{comparison_id}/examples/{example_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7d402f01b5db25b5fa9ceea60a68477d0f08df8c56a58a8cd57b16f31bd920d6"
+        }
+      ],
+      "reason": "The superseded address is no longer served for this operation or its project-scoped equivalent is the supported address; the declaration is removed and the project-scoped equivalent is declared where it was missing. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/import/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9edfdcd541f23fac6ede4f74c0403d0ac166cd2729958cc6fca6171ab1c4a2cf"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/example-sets/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2b5675125116c4069d5d31d3426f83525a2a3c100be4c1966f69fb7b290b025c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0faa7bbb8ffd7a84dac1da053b363a80ee59986e8b9b394edcbd79e8d0d579ea"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters/{parameter_ref}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "343cf429a56e1fe6601fd606b4ad0aec6e1acdb147abf0926ca45f5a93c1388c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "54462b2b4108cb170e841e32db60984df62c5bad841bef62f3fbc136d187d6c0"
+        }
+      ],
+      "reason": "No supported client calls this operation and the backend no longer serves it; the declaration is removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/alerts/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1a812f707f1a48e65ca4861283ea9d211e096c263a81d41aaa7b278511cdc51e"
+        }
+      ],
+      "reason": "No supported client calls this operation and the backend no longer serves it; the declaration is removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "costs/costs_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/costs/usage/user/{user_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c0559064e5d7b69a02b06d400e38cb46fae1870aee4f37398f3fbd3ca6654cc8"
+        }
+      ],
+      "reason": "No supported client calls this operation and the backend no longer serves it; the declaration is removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/experiment-context/resolve/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "84a51b7c96d49e867d42417e4cd9f4737a3febb25f5372c0c49176b4a5f4bf0c"
+        }
+      ],
+      "reason": "No supported client calls this operation and the backend no longer serves it; the declaration is removed. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "x_extensions_meta_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/x-internal-only",
+          "role": "conservative",
+          "subject": "x-internal-only",
+          "old": true,
+          "new": false,
+          "fingerprint": "54a57bde81afbb8546e0110676d3d3fcecb671d83a8be960954d9b358c97c446"
+        },
+        {
+          "pointer": "#/properties/x-internal-sensitive",
+          "role": "conservative",
+          "subject": "x-internal-sensitive",
+          "old": true,
+          "new": false,
+          "fingerprint": "42cc2b9c31a3b9e45ba9b4f592fcc28a6885eb076d920b9576a9f790d385ac2a"
+        }
+      ],
+      "reason": "The two extension keywords were used only by the removed smart-ops v2 schemas and no schema uses them any more. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/upload/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "212f24ebebe60b10a5c36a71dd6859312768d50c249efcbb6ec2dd38c51a3e7e"
+        }
+      ],
+      "reason": "Removed the project-scoped dataset upload operation POST /api/v1/projects/{project_id}/datasets/{dataset_id}/upload: no client calls it. The portal and the Python SDK upload examples through /api/v1/projects/{project_id}/example-sets/{id}/upload, and the JavaScript SDK has no upload call.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "offset_pagination_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee333932ec188811cc3fc723a2d72b72c55f8b3fd78d59c656793a660bbe211d"
+        }
+      ],
+      "reason": "Removed the shared offset pagination schema file: after the superseded operations were removed in this change set, no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/comparison_example_detail_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "79eb3ca41f27e10e1e50d5b93ba790e125711d8b0af206a9769b8a1798f0683c"
+        }
+      ],
+      "reason": "Removed the comparison example detail response schema file: the operation that returned it was removed in this change set and nothing else references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/comparison_examples_list_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2d1252bd14d8ab0f115f635bed72dfe7f6dc537b69ed28aa5d27e491c9475b54"
+        }
+      ],
+      "reason": "Removed the comparison examples list response schema file: the operation that returned it was removed in this change set and nothing else references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/health/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ca50d0441b03f6db5692887439d63459ab56efe1858e9e3a195f0a29d8cd9c69"
+        },
+        {
+          "pointer": "#/paths//api/v1/audit/retention-policies/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5d08f02e85ec125c55fa5ad6dc14a51bff12d0f2c74aa8fc25c10959e9b3f738"
+        },
+        {
+          "pointer": "#/paths//api/v1/audit/statistics/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "70373a2572d954ea510438541e64d4084f9ccd3add0947937ec7c2509cd98da8"
+        }
+      ],
+      "reason": "The three audit summary reads (health, statistics, retention policies) are now one declaration, GET /api/v1/audit/summaries with a required view query parameter, whose 200 is a oneOf over the same three response schemas. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_action_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a18a4a38c097f83edec6b064101e54a03d51a370ba2ad25f476f0b085b2dd29"
+        }
+      ],
+      "reason": "The optional suspend body schema had one use, the removed POST suspend declaration; suspension is now a PATCH body declared in api_key_suspend_request_schema.json. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "14aa7e5863aa532b3dcaaaaf96e0bc284ad0c717394f3217e3055dad2e7cb88b"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/suspend/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4ce793977052aac8349e644a68b98aa3167595d13784c95a4dda4bbc11812191"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/suspend/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "00e325c3c07f2783577d53beded5228b51eb73cc16012915d989c4db69f51000"
+        }
+      ],
+      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/api-keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_generate_examples_request_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/dataset_id",
+          "role": "request",
+          "subject": "dataset_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "d9087700deadd7d74fcc5ddd7e16ea0cd03ae876bb93dcaf18b015831a141e95"
+        }
+      ],
+      "reason": "The generate-examples request now names the dataset in the body as dataset_id because the dataset leaves the path (POST /api/v1/projects/{project_id}/dataset-generations). Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_generate_examples_request_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "request",
+          "subject": "dataset_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "cf5fe51bc0c03232ec633267e2576629f73c0d40acc31b9fed8ab17bcd957799"
+        }
+      ],
+      "reason": "dataset_id is required in the generate-examples request body because the dataset leaves the path; a missing value is the closed 422. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8fd78cfda3de7272a82fc6821330c94f81488eff39bade0ee6464b85ee3ae46a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebc4f585e42cf8cef4abd60d72b81b8154edacc128d75717ea215151522790d3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1eb8d3a2f699144cea7dc270ea4cd7c2696748c5bcc332d260fc3359f459ba47"
+        }
+      ],
+      "reason": "Dataset update and dataset example update (PUT) are now PATCH on the same paths, and dataset generate-examples moves from the dataset path to POST /api/v1/projects/{project_id}/dataset-generations with the dataset in the body. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a703b9af9ccd90dd1105dc4bc4997b68f77d07b9624c7eeb81f6a535b0b6bf2d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "67345de66be24df6223a136c8c8c57324d77795b856e13132f48e21554b013ca"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3ec8f860a3cb3f83ac9068ab48b78509f4c62c45fd7e4e18a77ec3c1f46b4e3f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/workflow-metadata/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7e4644accf5b5890861c9706076a632b799b9e3501565adceddb9229755b8dbf"
+        }
+      ],
+      "reason": "The four per-field configuration run writes (status, measurement, summary-stats, workflow-metadata, each a PUT) are now one PATCH on the configuration run, whose body is exactly one field set. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b6c7ffb859bde2094ce7a6fc1d9ae121343751ccd4647be24e639451e862c5aa"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/export/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a2d15a441175762528329e972b80dbf42dca443da8a35d354221497d3e0080c0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/rate-limits/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d78ba2e3433a492937510b8d173900b29bc6eca4f986f6bced3bcf752e634c6a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/rate-limits/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "364e57266b70ea519ce6209c7e659112b13c9966ace2dae5b99331b8f4f53641"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/retention/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "255ac2cf1ea0753574da3584370f1eda8c04b202efad0f1d9522981a8303602a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/retention/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f10df7546410238b3f1b63ddfd945c5531c9c77a2300be4f9fb5f55a189dd48a"
+        }
+      ],
+      "reason": "The export, rate-limit and retention project policy reads and updates are now GET and PATCH /api/v1/projects/{project_id}/policies with a required policy query parameter. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a5de6850f92f77f5a7dc81a6d7fff37428dcf0b504eae230435b4112a146bfb2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-promotion/evaluate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ab41b8a5ddeff9e9c2ed1a740abdf22891b3f6a9a8d91dd8231bc022501e7ee5"
+        }
+      ],
+      "reason": "Removed the project-scoped evaluator promotion operations (evaluate, and list the decisions for a run): no portal page, SDK or skill calls them. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_decision_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "59685ea65266962286d1b24da64aab91ccbf15b2756759500c01acebdb26845b"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_decisions_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9c4136a36cb785c43afdf9676d42eaa2eaed5df70a201ee2f4f2ff591586eb81"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_data_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9791712ab811a8fd702826b7152370a7e7b2615c4461c42ec6e66140b032abc8"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3ffc892e0b11895c4faa42232196b892769cbc16e61ca4d01a153fe3875d3b5"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/evaluator_promotion_evaluate_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "db2d0c8dceacbf3f836ee0c0697089bb7b1dc40a8d496acc3cf66d17281ae3fa"
+        }
+      ],
+      "reason": "Removed the evaluator promotion schema file: after the evaluator promotion operations were removed no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/retire/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23c68f9a724f21250eec4d2730fadc6075d1ae76d4bd667b643d33bc2beecd78"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/{head_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0015cd51d3586002efa15067b4ffe0f7c12123cd19c7850b4cdf7d8c833a271f"
+        }
+      ],
+      "reason": "Removed the project production requirement revise and retire operations: no portal page, SDK or skill calls them; requirements are created through the create operation. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

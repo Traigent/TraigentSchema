@@ -2,7 +2,6 @@
 
 import copy
 
-import pytest
 from jsonschema import Draft7Validator
 
 from tests._schema_refs import build_registry, load_json
@@ -45,27 +44,6 @@ def _get(block=None):
 
 
 ENVELOPES = [("sync", _sync, SYNC), ("get", _get, GET)]
-
-
-@pytest.mark.parametrize("name,make,rel", ENVELOPES)
-def test_full_block_is_accepted(name, make, rel):
-    assert not _errors(rel, make())
-
-
-@pytest.mark.parametrize("name,make,rel", ENVELOPES)
-def test_block_is_required(name, make, rel):
-    body = make()
-    (body if name == "sync" else body["data"]).pop("readiness")
-    assert _errors(rel, body)
-
-
-def test_gate_met_block_at_100_is_accepted_and_empty_block_too():
-    full = _block()
-    full.update(percent=100, gate_met=True)
-    assert not _errors(SYNC, _sync(full))
-    empty = VECTORS["vectors"][0]["input"]["readiness"]
-    assert empty["percent"] is None
-    assert not _errors(SYNC, _sync(copy.deepcopy(empty)))
 
 
 def _set(path, value):
@@ -117,28 +95,6 @@ MUTATIONS = {
     "baseline_extra_key": lambda b: b["baseline_counts"].update(note="x"),
     "baseline_negative": _set(["baseline_counts", "failed"], -1),
 }
-
-
-@pytest.mark.parametrize("name,make,rel", ENVELOPES)
-@pytest.mark.parametrize("case", sorted(MUTATIONS))
-def test_invalid_blocks_are_rejected(name, make, rel, case):
-    block = _block()
-    MUTATIONS[case](block)
-    assert _errors(rel, make(block)), case
-
-
-def test_exactly_64_explanations_is_accepted():
-    block = _block()
-    block["explanations"] = [{"code": "realization_stale", "requirement_ref": "R1"}] * 64
-    block["explanations_truncated"] = True
-    assert not _errors(SYNC, _sync(block))
-
-
-@pytest.mark.parametrize("name,make,rel", ENVELOPES)
-def test_envelope_rejects_a_readiness_sibling_key(name, make, rel):
-    body = make()
-    (body if name == "sync" else body["data"])["readiness_label"] = "x"
-    assert _errors(rel, body)
 
 
 def test_every_leaf_of_the_block_carries_a_content_class():

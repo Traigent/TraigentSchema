@@ -64,8 +64,7 @@ DELIBERATE_EXCEPTIONS = {
     # owner decision (widen rate_limit_info, a oneOf, or align the backend bodies).
     # A per-route limiter adds details.remaining and an integer details.limit, which the
     # closed rate_limit_info details block rejects:
-    ("execution/execution_endpoints.json", "post", "/api/v1/experiments"),
-    ("execution/execution_endpoints.json", "post", "/api/v1/experiment-runs/{experiment_id}/runs"),
+    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"),
     ("execution/execution_endpoints.json", "post", "/api/v1/traces/ingest"),
     (
         "observability/observability_endpoints.json",
@@ -76,6 +75,11 @@ DELIBERATE_EXCEPTIONS = {
         "observability/observability_endpoints.json",
         "post",
         "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
+    ),
+    (
+        "observability/observability_endpoints.json",
+        "post",
+        "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute",
     ),
 }
 
@@ -100,7 +104,7 @@ ANYOF_429 = {
     (
         "datasets/datasets_endpoints.json",
         "post",
-        "/api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples",
+        "/api/v1/projects/{project_id}/dataset-generations",
     ): [
         _RL,
         _QUOTA,
@@ -124,12 +128,12 @@ KNOWN_UNCOVERED = {
     "agents/agents_endpoints.json": 0,
     "analytics/analytics_endpoints.json": 9,
     "auth/auth_endpoints.json": 8,
-    "auth/keys_endpoints.json": 7,
+    "auth/keys_endpoints.json": 5,
     "billing/marketplace_endpoints.json": 3,
     "datasets/content_identity_endpoints.json": 0,
     "economics/economics_endpoints.json": 2,
     "evaluation_system_validation/evaluation_system_validation_endpoints.json": 6,
-    "smartops_v2/smartops_v2_endpoints.json": 8,
+    "smartops_v2/smartops_v2_endpoints.json": 1,
 }
 
 

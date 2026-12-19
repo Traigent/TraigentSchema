@@ -402,14 +402,6 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_default_backend_contract_validates_trace_score_summary_route(self, validator):
-        errors = validator.validate_request(
-            "/api/v1beta/projects/proj_abc/observability/traces/trace_abc/score-summary",
-            "GET",
-            {},
-        )
-        assert errors == []
-
     def test_default_backend_contract_validates_score_create_request(self, validator):
         errors = validator.validate_request(
             "/api/v1/projects/proj_abc/scores",
@@ -605,7 +597,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_rate_limit_policy_route(self, planned_validator):
         """Concrete project policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/policies/rate-limits",
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )
@@ -614,7 +606,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_retention_policy_route(self, planned_validator):
         """Concrete retention policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/policies/retention",
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )

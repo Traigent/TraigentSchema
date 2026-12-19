@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""Executable Sprint-0 contracts for v2 certificates and EvidenceCase."""
+"""Executable contracts for v2 certificates."""
 
 from __future__ import annotations
 
@@ -61,30 +61,6 @@ def _v2_certificate() -> dict[str, object]:
     return certificate
 
 
-def _evidence_case(*, basis: str = "OBSERVED_ONLY") -> dict[str, object]:
-    certified = basis == "SUPPORTED_RECOMMENDATION"
-    return {
-        "schema_version": "traigent.smartops.evidence_case.v1",
-        "publication_basis": basis,
-        "evidence": {
-            "evidence_snapshot_hash": "ev_0123456789abcdefghijklmnopqrstuvwxyzAB",
-            "certified": certified,
-            "policy_eligible": certified,
-            "certificate_ref": "certificate_0123456789abcdef" if certified else None,
-        },
-        "provenance": {
-            "lifecycle_id": "lifecycle_0123456789abcdef",
-            "lifecycle_revision": 7,
-            "source_hash": "c" * 64,
-            "lineage_hash": "d" * 64,
-            "data_layer_hash": "f" * 64,
-            "data_version_hash": "0" * 64,
-            "policy_version": "planner-v2-policy-2026.08",
-            "policy_hash": "e" * 64,
-        },
-    }
-
-
 def _errors(payload: dict[str, object], schema: str) -> list[str]:
     return _VALIDATOR.validate_json(payload, schema)
 
@@ -124,45 +100,6 @@ def test_v1_certificate_corpus_keeps_its_existing_valid_and_invalid_outcomes() -
     assert _errors(corpus_invalid, "guarantee_certificate_schema")
 
 
-@pytest.mark.parametrize("basis", ["OBSERVED_ONLY", "SUPPORTED_RECOMMENDATION"])
-def test_evidence_case_supports_both_publication_bases(basis: str) -> None:
-    assert _errors(_evidence_case(basis=basis), "evidence_case_schema") == []
-
-
-@pytest.mark.parametrize("field", ["certified", "policy_eligible"])
-def test_supported_recommendation_requires_certified_and_policy_eligible(field: str) -> None:
-    case = _evidence_case(basis="SUPPORTED_RECOMMENDATION")
-    case["evidence"][field] = False
-    assert _errors(case, "evidence_case_schema"), field
-
-
-def test_evidence_case_is_closed_and_excludes_live_keys_and_wall_clock_fields() -> None:
-    for container, field, value in (
-        (None, "signature", "sig_live"),
-        (None, "evaluated_at", "2026-08-07T10:00:00Z"),
-        ("evidence", "live_key_id", "key_0123456789abcdef"),
-        ("provenance", "observed_at", "2026-08-07T10:00:00Z"),
-    ):
-        case = _evidence_case()
-        target = case if container is None else case[container]
-        target[field] = value
-        assert _errors(case, "evidence_case_schema"), field
-
-
-@pytest.mark.parametrize("field", ["data_layer_hash", "data_version_hash"])
-def test_evidence_case_requires_each_data_provenance_pin(field: str) -> None:
-    case = _evidence_case()
-    del case["provenance"][field]
-    assert _errors(case, "evidence_case_schema"), field
-
-
-@pytest.mark.parametrize("field", ["data_layer_hash", "data_version_hash"])
-def test_evidence_case_rejects_each_malformed_data_provenance_pin(field: str) -> None:
-    case = _evidence_case()
-    case["provenance"][field] = "A" * 64
-    assert _errors(case, "evidence_case_schema"), field
-
-
 # --- x-traigent-invariants: guarantee_certificate_v2 selected_id vs subject.config_id ---
 
 
@@ -171,41 +108,6 @@ def test_selected_id_matches_subject_config_id_has_no_violation() -> None:
     assert certificate["selected_id"] == certificate["subject"]["config_id"]
     violations = validate_declared_invariants(certificate, "guarantee_certificate_v2_schema")
     assert "SELECTED_ID_MATCHES_SUBJECT_CONFIG_ID" not in {v.code for v in violations}
-
-
-def _evidence_case_with(*, certified: bool, policy_eligible: bool, basis: str) -> dict[str, object]:
-    case = _evidence_case(basis="OBSERVED_ONLY")
-    case["publication_basis"] = basis
-    case["evidence"]["certified"] = certified
-    case["evidence"]["policy_eligible"] = policy_eligible
-    case["evidence"]["certificate_ref"] = "certificate_0123456789abcdef" if certified else None
-    return case
-
-
-@pytest.mark.parametrize(
-    ("certified", "policy_eligible", "basis", "valid"),
-    [
-        # publication_basis is exactly SUPPORTED_RECOMMENDATION iff certified
-        # AND policy_eligible; every other combination must be OBSERVED_ONLY.
-        (True, True, "SUPPORTED_RECOMMENDATION", True),
-        (True, True, "OBSERVED_ONLY", False),  # the converse direction this section adds
-        (True, False, "OBSERVED_ONLY", True),
-        (True, False, "SUPPORTED_RECOMMENDATION", False),
-        (False, True, "OBSERVED_ONLY", True),
-        (False, True, "SUPPORTED_RECOMMENDATION", False),
-        (False, False, "OBSERVED_ONLY", True),
-        (False, False, "SUPPORTED_RECOMMENDATION", False),
-    ],
-)
-def test_publication_basis_truth_table(
-    certified: bool, policy_eligible: bool, basis: str, valid: bool
-) -> None:
-    case = _evidence_case_with(certified=certified, policy_eligible=policy_eligible, basis=basis)
-    errors = _errors(case, "evidence_case_schema")
-    if valid:
-        assert errors == [], (certified, policy_eligible, basis, errors)
-    else:
-        assert errors, (certified, policy_eligible, basis)
 
 
 def test_selected_id_mismatch_is_schema_valid_but_semantically_caught() -> None:

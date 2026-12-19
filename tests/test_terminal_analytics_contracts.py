@@ -206,23 +206,6 @@ class TestAnalyticsEndpoints:
                 "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/report",
                 "run_report_response_schema.json",
             ),
-            ("/api/v1/analytics/runs/{run_id}/pareto", "run_pareto_response_schema.json"),
-            (
-                "/api/v1/analytics/runs/{run_id}/correlations",
-                "run_correlations_response_schema.json",
-            ),
-            (
-                "/api/v1/analytics/runs/{run_id}/leaderboard",
-                "run_leaderboard_response_schema.json",
-            ),
-            (
-                "/api/v1/analytics/runs/{run_id}/parameter-insights",
-                "run_parameter_insights_response_schema.json",
-            ),
-            (
-                "/api/v1/analytics/runs/{run_id}/example-insights",
-                "run_example_insights_response_schema.json",
-            ),
             (
                 "/api/v1/analytics/runs/{run_id}/director-evidence",
                 "director_evidence_response_schema.json",

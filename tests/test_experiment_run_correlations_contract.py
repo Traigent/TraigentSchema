@@ -326,13 +326,9 @@ def test_size_limit_is_enforced_on_the_serialized_envelope_not_statically():
     assert "the schema gives no static byte bound" in OP["description"].lower()
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics_runs.get_run_correlations"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/correlations" in old["description"]
-    assert "beta" in old["description"] and ".py" not in old["description"]
+def test_root_address_is_no_longer_declared():
+    # the root address is no longer declared; the project-scoped operation is the contract
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
 
 

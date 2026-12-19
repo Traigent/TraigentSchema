@@ -49,7 +49,7 @@ DETAIL_GETS = {
     "datasets/datasets_endpoints.json": ["/api/v1/projects/{project_id}/datasets/{dataset_id}"],
     "execution/execution_endpoints.json": [
         "/api/v1/projects/{project_id}/experiments/{experiment_ref}",
-        "/api/v1/experiment-runs/runs/{run_id}",
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}",
         "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
     ],
     "measures/measures_endpoints.json": ["/api/v1/projects/{project_id}/measures/{measure_id}"],
@@ -110,14 +110,12 @@ def test_response_schema_coverage_metric_on_detail_gets():
 # report_routes returns bare jsonify (not enveloped).
 LIST_AND_RESULTS_GETS = {
     "execution/execution_endpoints.json": [
-        "/api/v1/experiment-runs/{experiment_id}/runs",   # LIST — bare {runs:[...]}
-        "/api/v1/experiment-runs/runs/{run_id}/results",  # results GET — bare paginated payload
+        "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs",   # LIST — bare {runs:[...]}
+        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results",  # results GET — bare paginated payload
     ],
     "results/results_endpoints.json": [
         "/api/v1/optimization-comparisons/{comparison_id}",                              # detail GET — wrapped
-        "/api/v1/optimization-comparisons/{comparison_id}/examples",                    # list GET — wrapped
-        "/api/v1/optimization-comparisons/{comparison_id}/examples/{example_id}",       # detail GET — wrapped
-        "/api/v1/experiment-runs/runs/{run_id}/report-payload",                         # bare jsonify
+        "/api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload",                         # bare jsonify
         "/api/v1/features/report-module-status",                                        # bare jsonify
     ],
 }
@@ -147,7 +145,7 @@ def test_run_results_list_references_experiment_run_list_response_schema():
     """The experiment-runs LIST endpoint must reference the list-response schema, not the item schema directly."""
     spec = _load("execution/execution_endpoints.json")
     ref = (
-        spec["paths"]["/api/v1/experiment-runs/{experiment_id}/runs"]["get"]
+        spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"]["get"]
         ["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
     )
     assert ref.endswith("experiment_run_list_response_schema.json"), ref
@@ -157,7 +155,7 @@ def test_run_results_get_references_run_results_response_schema():
     """The run-results GET endpoint must reference the run_results_response_schema."""
     spec = _load("execution/execution_endpoints.json")
     ref = (
-        spec["paths"]["/api/v1/experiment-runs/runs/{run_id}/results"]["get"]
+        spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results"]["get"]
         ["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
     )
     assert ref.endswith("run_results_response_schema.json"), ref
@@ -168,9 +166,7 @@ def test_comparison_read_surfaces_reference_correct_schemas():
     spec = _load("results/results_endpoints.json")
     expected = {
         "/api/v1/optimization-comparisons/{comparison_id}": "comparison_response_schema.json",
-        "/api/v1/optimization-comparisons/{comparison_id}/examples": "comparison_examples_list_response_schema.json",
-        "/api/v1/optimization-comparisons/{comparison_id}/examples/{example_id}": "comparison_example_detail_response_schema.json",
-        "/api/v1/experiment-runs/runs/{run_id}/report-payload": "report_payload_response_schema.json",
+        "/api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload": "report_payload_response_schema.json",
         "/api/v1/features/report-module-status": "report_module_status_response_schema.json",
     }
     for path, stem in expected.items():
@@ -242,17 +238,6 @@ def test_experiment_group_read_surfaces_have_2xx_response_schemas():
             )
 
 
-def test_experiment_group_query_surface_has_a_2xx_response_schema():
-    """The read-only configuration-run query POST joins the response-schema coverage set."""
-    spec = _load("execution/execution_endpoints.json")
-    op = spec["paths"][
-        "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query"
-    ]["post"]
-    schema = op["responses"]["200"].get("content", {}).get("application/json", {}).get("schema", {})
-    assert schema.get("$ref"), "experiment-group query POST 200 has no response schema"
-    assert schema["$ref"].endswith("#/definitions/GroupConfigurationRunsPageEnvelope")
-
-
 def test_experiment_group_response_schemas_wrap_payloads_in_data():
     """The ACTIVE W9 operations' 200 bodies are success envelopes with the payload under data."""
     spec = _load("execution/execution_endpoints.json")
@@ -262,7 +247,6 @@ def test_experiment_group_response_schemas_wrap_payloads_in_data():
         ("post", f"{base}/search"),
         ("get", f"{base}/{{group_ref}}"),
         ("get", f"{base}/{{group_ref}}/configuration-runs"),
-        ("post", f"{base}/{{group_ref}}/configuration-runs/query"),
         ("get", f"{base}/{{group_ref}}/experiments"),
     ]
     for method, path in operations:

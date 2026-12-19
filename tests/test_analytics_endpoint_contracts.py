@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The 16 analytics operations are declared once, with backend ids.
+"""The 11 analytics operations that remain declared are declared once, with backend ids.
 
 The API serves one set of handlers under three mounts
 (`analytics`, `legacy_analytics`, `project_analytics`). Eleven operations exist; the six
@@ -72,9 +72,12 @@ MOVED_PROJECT_ANALYTICS_V1 = {
 
 def _declared(family: str, suffix: str) -> bool:
     """The six project-scoped reads exist only on the `analytics` family; the five root
-    addresses of the other operations are retired (they live at the project address)."""
+    addresses of the other operations are retired (they live at the project address), and the
+    `legacy_analytics` mount declares nothing."""
     if family == "analytics":
         return suffix in MOVED_TO_PROJECT_PATH
+    if family == "legacy_analytics":
+        return False
     return suffix not in MOVED_TO_PROJECT_PATH
 
 
@@ -181,9 +184,9 @@ def test_exactly_the_16_method_path_operation_id_triples_are_declared():
         for suffix in SUFFIXES
         if not _declared(family, suffix)
     }
-    assert len(retired) == 17
+    assert len(retired) == 22
     assert not [t for t in found if tuple(t[2].split(".", 1)) in retired]
-    assert len(EXPECTED) == 16
+    assert len(EXPECTED) == 11
     assert found == EXPECTED
 
 
@@ -689,20 +692,20 @@ def test_planned_project_catalog_references_the_canonical_path_items():
 def test_run_scoring_and_other_declarations_are_preserved():
     paths = CATALOG["paths"]
     for path in (
-        "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/director-evidence",
         "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/compute",
         "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps",
     ):
         assert path in paths
     for retired in (
+        "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/decision-payload",
         "/api/v1/analytics/runs/{run_id}/report",
         "/api/v1/analytics/trends/run-volume",
         "/api/v1/analytics/export-jobs/{job_id}",
     ):
         assert retired not in paths
-    # the two run operations are not part of the 16 on the other mounts
+    # the two run operations are not part of the 11 on the other mounts
     for family in ("legacy_analytics", "project_analytics"):
         for url in ("/runs/{run_id}/decision-payload", "/runs/{run_id}/report"):
             assert FAMILIES[family] + url not in paths

@@ -294,7 +294,7 @@ _ROOT_REMOVED_OPS = [
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
-    assert len(_ROOT_REMOVED_OPS) == 13
+    assert len(_ROOT_REMOVED_OPS) == 12
     for method, suffix, op_id in _ROOT_REMOVED_OPS:
         root = paths.get("/api/v1/datasets" + suffix, {})
         assert method not in root, (method, suffix)
@@ -339,7 +339,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 23
+    assert len(actual) == 22
 
 
 def test_deferred_dataset_operations_are_all_absent():

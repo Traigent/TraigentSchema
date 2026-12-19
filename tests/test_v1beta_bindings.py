@@ -16,12 +16,13 @@ def _cat(rel):
 
 def test_measures_put_accepts_measures_body():
     v = SchemaValidator(contract="backend")
-    route = "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement"
-    assert v._endpoint_schemas[f"PUT:{route}"] == "configuration_run_measures_request_schema"
-    assert v.validate_request(route, "PUT", {"measures": {"f1": 0.9}}) == []
-    assert v.validate_request(route, "PUT", {"measures": [{"example_id": "e", "score": 1}]}) == []
+    route = "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}"
+    branches = v._inline_request_schemas[f"PATCH:{route}"]["oneOf"]
+    assert {"$ref": "./configuration_run_measures_request_schema.json"} in branches
+    assert v.validate_request(route, "PATCH", {"measures": {"f1": 0.9}}) == []
+    assert v.validate_request(route, "PATCH", {"measures": [{"example_id": "e", "score": 1}]}) == []
     # inherits the MeasuresDict cap
-    assert v.validate_request(route, "PUT", {"measures": {f"m{i}": 1 for i in range(51)}})
+    assert v.validate_request(route, "PATCH", {"measures": {f"m{i}": 1 for i in range(51)}})
 
 
 def test_annotation_patch_forbids_note_and_requires_a_field():

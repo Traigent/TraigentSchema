@@ -597,7 +597,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_rate_limit_policy_route(self, planned_validator):
         """Concrete project policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/policies/rate-limits",
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )
@@ -606,7 +606,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_retention_policy_route(self, planned_validator):
         """Concrete retention policy paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/policies/retention",
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )

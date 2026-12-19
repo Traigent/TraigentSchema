@@ -566,6 +566,114 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Update one field set of a configuration run",
+        "description": "Exactly one field set per request: status (with optional error_message or its alias error), measures, summary_stats or workflow_metadata. Any body that matches none or more than one field set is the closed 400 (exactly_one_field_set).",
+        "operationId": "configuration_run.patch_configuration_run",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "The project id."
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ConfigurationRunStatus"
+                      },
+                      "error_message": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "error": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Alias of error_message."
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "./configuration_run_measures_request_schema.json"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "summary_stats"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "summary_stats": {
+                        "$ref": "https://schemas.traigent.ai/evaluation/configuration_run_schema.json#/definitions/SummaryStats"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "./workflow_metadata_schema.json"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuration run updated successfully"
+          },
+          "400": {
+            "description": "Body is not exactly one field set, or a field is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status": {
@@ -627,74 +735,6 @@
                 }
               }
             }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update configuration run status",
-        "operationId": "configuration_run.update_configuration_run_status",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "description": "The project id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "configuration_run_ref",
-            "in": "path",
-            "required": true,
-            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "status"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "status": {
-                    "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ConfigurationRunStatus"
-                  },
-                  "error_message": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Configuration run status updated successfully"
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -798,178 +838,6 @@
                 }
               }
             }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update configuration run measurement",
-        "operationId": "configuration_run.update_configuration_run_measurement",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "description": "The project id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "configuration_run_ref",
-            "in": "path",
-            "required": true,
-            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./configuration_run_measures_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Configuration run measurement updated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats": {
-      "put": {
-        "summary": "Update configuration run summary stats",
-        "operationId": "configuration_run.update_configuration_run_summary_stats",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "description": "The project id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "configuration_run_ref",
-            "in": "path",
-            "required": true,
-            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "summary_stats"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "summary_stats": {
-                    "$ref": "https://schemas.traigent.ai/evaluation/configuration_run_schema.json#/definitions/SummaryStats"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Configuration run summary stats updated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/workflow-metadata": {
-      "put": {
-        "summary": "Update configuration run workflow metadata",
-        "operationId": "configuration_run.update_configuration_run_workflow_metadata",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "description": "The project id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "configuration_run_ref",
-            "in": "path",
-            "required": true,
-            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./workflow_metadata_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Workflow metadata updated successfully"
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -3522,6 +3390,129 @@
                     "data"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/configuration-runs": {
+      "get": {
+        "summary": "List the configuration runs of one experiment run",
+        "description": "The required experiment_run_id query parameter names the experiment run whose configuration runs are listed; a missing value is the closed 422 VALIDATION_ERROR. The body is the enriched configuration list.",
+        "operationId": "configuration_run.list_configuration_runs",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "The project id."
+          },
+          {
+            "name": "experiment_run_id",
+            "in": "query",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuration runs retrieved successfully"
+          },
+          "422": {
+            "description": "experiment_run_id is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/{run_id}": {
+      "get": {
+        "summary": "Get the status or the results of one experiment run",
+        "description": "The required view query parameter selects the read: status (experiment run status) or results (experiment run results). Any other or missing view is the closed 422.",
+        "operationId": "project_experiment_runs.get_project_experiment_run",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "status",
+                "results"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The experiment run status or results chosen by view"
+          },
+          "422": {
+            "description": "view is missing or not one of status, results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

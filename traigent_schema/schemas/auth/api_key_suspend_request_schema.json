@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/api_key_suspend_request_schema.json",
+  "title": "API Key Suspend Request",
+  "description": "Body of PATCH /api/v1/api-keys/{key_id} that suspends the key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "const": "suspended",
+      "enum": [
+        "suspended"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Optional client-supplied reason."
+    }
+  }
+}

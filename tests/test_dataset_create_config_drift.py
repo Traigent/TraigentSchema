@@ -154,19 +154,19 @@ def test_dataset_update_put_keeps_partial_patch_semantics():
     """Round-2 review fix: dataset_create_request_schema.json is $ref'd by BOTH
 
     POST /api/v1/projects/{project_id}/datasets (create) and PUT /api/v1/projects/{project_id}/datasets/{dataset_id}
-    (update) per datasets_endpoints.json. The update handler
+    (update, PATCH) per datasets_endpoints.json. The update handler
     (the server's dataset update handler) reads generator_config/evaluator_config as a
     partial patch against an existing config via .get() -- only its
     create-if-absent branch hard-subscripts model_id/instructions --
-    so PUT must NOT inherit the create-request required[] this PR added.
-    PUT now resolves to dataset_update_request_schema.json, whose nested
+    so PATCH must NOT inherit the create-request required[] this PR added.
+    PATCH now resolves to dataset_update_request_schema.json, whose nested
     generator_config/evaluator_config point at the *_update_request_schema.json
     variants (no required[]), while POST keeps the strict create-request ones.
     """
     validator = SchemaValidator(contract="backend")
     base_payload = _base_dataset_payload()
 
-    # A legitimate partial-patch PUT: tweak only `parameters` on an existing
+    # A legitimate partial-patch PATCH: tweak only `parameters` on an existing
     # generator_config, without resending model_id/instructions.
     partial_patch_payload = {
         **base_payload,
@@ -175,9 +175,9 @@ def test_dataset_update_put_keeps_partial_patch_semantics():
     }
 
     assert (
-        validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PUT", partial_patch_payload)
+        validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PATCH", partial_patch_payload)
         == []
-    ), "PUT must accept a generator_config/evaluator_config partial patch"
+    ), "PATCH must accept a generator_config/evaluator_config partial patch"
 
     # The same payload on POST (create) must still be rejected: create has no
     # existing config to patch against, so model_id/instructions are required.
@@ -185,7 +185,7 @@ def test_dataset_update_put_keeps_partial_patch_semantics():
     assert create_errors, "POST must still require model_id/instructions"
 
     endpoints = _load("datasets_endpoints.json")
-    put_ref = endpoints["paths"]["/api/v1/projects/{project_id}/datasets/{dataset_id}"]["put"]["requestBody"]["content"][
+    put_ref = endpoints["paths"]["/api/v1/projects/{project_id}/datasets/{dataset_id}"]["patch"]["requestBody"]["content"][
         "application/json"
     ]["schema"]["$ref"]
     assert put_ref == "./dataset_update_request_schema.json"
@@ -274,7 +274,7 @@ def test_dataset_update_put_still_type_checks_partial_patch_fields(config_key):
     validator = SchemaValidator(contract="backend")
     bad_payload = {**_base_dataset_payload(), config_key: {"model_id": 123}}
 
-    errors = validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PUT", bad_payload)
+    errors = validator.validate_request("/api/v1/projects/p-1/datasets/ds-1", "PATCH", bad_payload)
 
-    assert errors, f"PUT must reject a non-string {config_key}.model_id"
+    assert errors, f"PATCH must reject a non-string {config_key}.model_id"
     assert any("model_id" in str(error) or "123" in str(error) for error in errors)

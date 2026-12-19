@@ -2,10 +2,16 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/dataset_generate_examples_request_schema.json",
   "title": "Dataset Generate-Examples Request",
-  "description": "POST /api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples body. Mirrors the backend generate_examples validation.",
+  "description": "POST /api/v1/projects/{project_id}/dataset-generations body. The dataset to generate for is named by dataset_id. Mirrors the backend generate_examples validation.",
   "type": "object",
   "additionalProperties": true,
   "properties": {
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The dataset to generate examples for.",
+      "maxLength": 128
+    },
     "count": {
       "type": "integer",
       "minimum": 1,
@@ -39,5 +45,7 @@
       "maxLength": 2048
     }
   },
-  "required": []
+  "required": [
+    "dataset_id"
+  ]
 }

@@ -104,7 +104,7 @@ ANYOF_429 = {
     (
         "datasets/datasets_endpoints.json",
         "post",
-        "/api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples",
+        "/api/v1/projects/{project_id}/dataset-generations",
     ): [
         _RL,
         _QUOTA,

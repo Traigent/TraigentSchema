@@ -1,4 +1,4 @@
-"""Pin GET /api/v1/audit/health response shape.
+"""Pin GET /api/v1/audit/summaries?view=health response shape.
 
 Advances TraigentSchema#35 by covering the audit-pipeline health endpoint. The
 TraigentBackend audit_routes.get_audit_health handler returns one of two
@@ -76,11 +76,13 @@ def test_audit_endpoints_references_health_schema() -> None:
     with open(path, encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    responses = spec["paths"]["/api/v1/audit/health"]["get"]["responses"]
+    responses = spec["paths"]["/api/v1/audit/summaries"]["get"]["responses"]
     assert "200" in responses
-    ok_ref = responses["200"]["content"]["application/json"]["schema"]["$ref"]
+    ok_refs = [
+        item["$ref"] for item in responses["200"]["content"]["application/json"]["schema"]["oneOf"]
+    ]
     err_ref = responses["500"]["content"]["application/json"]["schema"]["$ref"]
-    assert ok_ref.endswith("health_response_schema.json")
+    assert any(ref.endswith("health_response_schema.json") for ref in ok_refs)
     assert err_ref.endswith("health_response_schema.json")
 
 

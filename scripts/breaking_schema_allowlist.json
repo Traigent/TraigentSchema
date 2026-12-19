@@ -16860,6 +16860,254 @@
       "reason": "Removed the comparison examples list response schema file: the operation that returned it was removed in this change set and nothing else references it. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/health/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ca50d0441b03f6db5692887439d63459ab56efe1858e9e3a195f0a29d8cd9c69"
+        },
+        {
+          "pointer": "#/paths//api/v1/audit/retention-policies/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5d08f02e85ec125c55fa5ad6dc14a51bff12d0f2c74aa8fc25c10959e9b3f738"
+        },
+        {
+          "pointer": "#/paths//api/v1/audit/statistics/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "70373a2572d954ea510438541e64d4084f9ccd3add0947937ec7c2509cd98da8"
+        }
+      ],
+      "reason": "The three audit summary reads (health, statistics, retention policies) are now one declaration, GET /api/v1/audit/summaries with a required view query parameter, whose 200 is a oneOf over the same three response schemas. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_action_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7a18a4a38c097f83edec6b064101e54a03d51a370ba2ad25f476f0b085b2dd29"
+        }
+      ],
+      "reason": "The optional suspend body schema had one use, the removed POST suspend declaration; suspension is now a PATCH body declared in api_key_suspend_request_schema.json. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "14aa7e5863aa532b3dcaaaaf96e0bc284ad0c717394f3217e3055dad2e7cb88b"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/suspend/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4ce793977052aac8349e644a68b98aa3167595d13784c95a4dda4bbc11812191"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/suspend/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "00e325c3c07f2783577d53beded5228b51eb73cc16012915d989c4db69f51000"
+        }
+      ],
+      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/api-keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_generate_examples_request_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/dataset_id",
+          "role": "request",
+          "subject": "dataset_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "d9087700deadd7d74fcc5ddd7e16ea0cd03ae876bb93dcaf18b015831a141e95"
+        }
+      ],
+      "reason": "The generate-examples request now names the dataset in the body as dataset_id because the dataset leaves the path (POST /api/v1/projects/{project_id}/dataset-generations). Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_generate_examples_request_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "request",
+          "subject": "dataset_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "cf5fe51bc0c03232ec633267e2576629f73c0d40acc31b9fed8ab17bcd957799"
+        }
+      ],
+      "reason": "dataset_id is required in the generate-examples request body because the dataset leaves the path; a missing value is the closed 422. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8fd78cfda3de7272a82fc6821330c94f81488eff39bade0ee6464b85ee3ae46a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebc4f585e42cf8cef4abd60d72b81b8154edacc128d75717ea215151522790d3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1eb8d3a2f699144cea7dc270ea4cd7c2696748c5bcc332d260fc3359f459ba47"
+        }
+      ],
+      "reason": "Dataset update and dataset example update (PUT) are now PATCH on the same paths, and dataset generate-examples moves from the dataset path to POST /api/v1/projects/{project_id}/dataset-generations with the dataset in the body. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a703b9af9ccd90dd1105dc4bc4997b68f77d07b9624c7eeb81f6a535b0b6bf2d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "67345de66be24df6223a136c8c8c57324d77795b856e13132f48e21554b013ca"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3ec8f860a3cb3f83ac9068ab48b78509f4c62c45fd7e4e18a77ec3c1f46b4e3f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/workflow-metadata/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7e4644accf5b5890861c9706076a632b799b9e3501565adceddb9229755b8dbf"
+        }
+      ],
+      "reason": "The four per-field configuration run writes (status, measurement, summary-stats, workflow-metadata, each a PUT) are now one PATCH on the configuration run, whose body is exactly one field set. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b6c7ffb859bde2094ce7a6fc1d9ae121343751ccd4647be24e639451e862c5aa"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/export/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a2d15a441175762528329e972b80dbf42dca443da8a35d354221497d3e0080c0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/rate-limits/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d78ba2e3433a492937510b8d173900b29bc6eca4f986f6bced3bcf752e634c6a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/rate-limits/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "364e57266b70ea519ce6209c7e659112b13c9966ace2dae5b99331b8f4f53641"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/retention/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "255ac2cf1ea0753574da3584370f1eda8c04b202efad0f1d9522981a8303602a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/retention/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f10df7546410238b3f1b63ddfd945c5531c9c77a2300be4f9fb5f55a189dd48a"
+        }
+      ],
+      "reason": "The export, rate-limit and retention project policy reads and updates are now GET and PATCH /api/v1/projects/{project_id}/policies with a required policy query parameter. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

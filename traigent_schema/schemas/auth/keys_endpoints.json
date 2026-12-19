@@ -52,15 +52,6 @@
           "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
         }
       },
-      "put": {
-        "summary": "Update API key",
-        "operationId": "updateApiKey",
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "./api_key_update_request_schema.json"}}}},
-        "responses": {
-          "200": {"description": "API key updated.", "content": {"application/json": {"schema": {"$ref": "./api_key_detail_response_schema.json"}}}},
-          "400": {"$ref": "#/components/responses/ApiKeyBadRequest"}, "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
-        }
-      },
       "delete": {
         "summary": "Revoke API key",
         "operationId": "revokeApiKey",
@@ -82,18 +73,6 @@
         }
       }
     },
-    "/api/v1/keys/{key_id}/suspend": {
-      "parameters": [{"name": "key_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}],
-      "post": {
-        "summary": "Suspend API key",
-        "operationId": "suspendApiKey",
-        "requestBody": {"content": {"application/json": {"schema": {"$ref": "./api_key_action_request_schema.json"}}}},
-        "responses": {
-          "200": {"description": "API key suspended.", "content": {"application/json": {"schema": {"$ref": "./api_key_action_response_schema.json"}}}},
-          "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "409": {"$ref": "#/components/responses/ApiKeyConflict"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
-        }
-      }
-    },
     "/api/v1/keys/{key_id}/reactivate": {
       "parameters": [{"name": "key_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}],
       "post": {
@@ -101,6 +80,58 @@
         "operationId": "reactivateApiKey",
         "responses": {
           "200": {"description": "API key reactivated.", "content": {"application/json": {"schema": {"$ref": "./api_key_action_response_schema.json"}}}},
+          "400": {"$ref": "#/components/responses/ApiKeyBadRequest"}, "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "summary": "Get the resources the caller owns or may grant to API keys",
+        "operationId": "p2_targets.get_me",
+        "responses": {
+          "200": {"description": "Accessible resources.", "content": {"application/json": {"schema": {"$ref": "./accessible_resources_response_schema.json"}}}},
+          "429": {"description": "Too many requests.", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
+          "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
+        }
+      }
+    },
+    "/api/v1/api-keys/{key_id}": {
+      "parameters": [{"name": "key_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}],
+      "get": {
+        "summary": "Get the resources one API key may reach",
+        "operationId": "p2_targets.get_api_key_resources",
+        "responses": {
+          "200": {"description": "Key resources grouped by type.", "content": {"application/json": {"schema": {"$ref": "./api_key_resources_response_schema.json"}}}},
+          "429": {"description": "Too many requests.", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
+          "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
+        }
+      },
+      "patch": {
+        "summary": "Update an API key, or suspend it with status suspended",
+        "description": "A body with a status field must be exactly {status: suspended} with an optional reason of at most 255 characters and suspends the key; every other body is an update.",
+        "operationId": "p2_targets.patch_api_key",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"oneOf": [{"$ref": "./api_key_update_request_schema.json"}, {"$ref": "./api_key_suspend_request_schema.json"}]}}}},
+        "responses": {
+          "200": {"description": "API key updated or suspended.", "content": {"application/json": {"schema": {"oneOf": [{"$ref": "./api_key_detail_response_schema.json"}, {"$ref": "./api_key_action_response_schema.json"}]}}}},
+          "429": {"description": "Too many requests.", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
+          "400": {"$ref": "#/components/responses/ApiKeyBadRequest"}, "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "409": {"$ref": "#/components/responses/ApiKeyConflict"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
+        }
+      }
+    },
+    "/api/v1/api-keys/{key_id}/usage": {
+      "parameters": [{"name": "key_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}],
+      "get": {
+        "summary": "Get the usage history of one API key",
+        "operationId": "p2_targets.get_api_key_usage",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "default": 1}},
+          {"name": "per_page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
+          {"name": "start_date", "in": "query", "schema": {"type": "string", "format": "date-time"}},
+          {"name": "end_date", "in": "query", "schema": {"type": "string", "format": "date-time"}}
+        ],
+        "responses": {
+          "200": {"description": "Usage history page.", "content": {"application/json": {"schema": {"$ref": "./api_key_usage_history_response_schema.json"}}}},
+          "429": {"description": "Too many requests.", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
           "400": {"$ref": "#/components/responses/ApiKeyBadRequest"}, "401": {"$ref": "#/components/responses/ApiKeyUnauthorized"}, "403": {"$ref": "#/components/responses/ApiKeyForbidden"}, "404": {"$ref": "#/components/responses/ApiKeyNotFound"}, "500": {"$ref": "#/components/responses/ApiKeyInternalError"}
         }
       }

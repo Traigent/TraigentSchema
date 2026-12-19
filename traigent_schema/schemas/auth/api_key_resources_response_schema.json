@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/api_key_resources_response_schema.json",
+  "title": "API Key Resources Response",
+  "description": "Response of GET /api/v1/api-keys/{key_id}: the resources the key has access to, grouped by resource type.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "success",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "resources",
+        "summary"
+      ],
+      "properties": {
+        "key_id": {
+          "type": "string"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "resource_id",
+                "permissions",
+                "is_active"
+              ],
+              "properties": {
+                "resource_id": {
+                  "type": "string"
+                },
+                "permissions": {},
+                "granted_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "granted_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "is_active": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_resources",
+            "resource_types"
+          ],
+          "properties": {
+            "total_resources": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resource_types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

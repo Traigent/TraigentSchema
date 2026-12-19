@@ -253,8 +253,49 @@
           }
         }
       },
-      "put": {
-        "operationId": "dataset.update_dataset",
+      "delete": {
+        "operationId": "dataset.delete_dataset",
+        "summary": "Delete dataset",
+        "description": "Project-scoped. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Dataset deleted successfully"
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "dataset.patch_dataset",
         "summary": "Update dataset",
         "description": "Project-scoped. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
         "parameters": [
@@ -291,47 +332,6 @@
         "responses": {
           "200": {
             "description": "Dataset updated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "operationId": "dataset.delete_dataset",
-        "summary": "Delete dataset",
-        "description": "Project-scoped. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Dataset deleted successfully"
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -442,8 +442,58 @@
       }
     },
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}": {
-      "put": {
-        "operationId": "dataset.update_dataset_example",
+      "delete": {
+        "operationId": "dataset.delete_dataset_example",
+        "summary": "Delete example from a dataset",
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "example_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Dataset example deleted successfully"
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "dataset.patch_dataset_example",
         "summary": "Update a dataset example",
         "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
@@ -523,159 +573,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "operationId": "dataset.delete_dataset_example",
-        "summary": "Delete example from a dataset",
-        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "example_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Dataset example deleted successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples": {
-      "post": {
-        "operationId": "dataset.generate_dataset_examples",
-        "summary": "Generate examples for a dataset (async)",
-        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./dataset_generate_examples_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Generation job accepted.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./generation_job_response_schema.json"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dataset not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "../rate_limit_info_schema.json"
-                    },
-                    {
-                      "$ref": "../billing/quota_exceeded_error_schema.json"
-                    },
-                    {
-                      "$ref": "../auth/auth_rate_limit_response_schema.json"
-                    },
-                    {
-                      "$ref": "../analytics/evaluator_promotion_rate_limit_schema.json"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1489,6 +1386,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/dataset-generations": {
+      "post": {
+        "operationId": "dataset.create_dataset_generation",
+        "summary": "Generate examples for a dataset (async)",
+        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset named by dataset_id in the body belongs to that project. A missing or empty dataset_id is the closed 422 VALIDATION_ERROR.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./dataset_generate_examples_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Generation job accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./generation_job_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dataset not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "dataset_id is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "../billing/quota_exceeded_error_schema.json"
+                    },
+                    {
+                      "$ref": "../auth/auth_rate_limit_response_schema.json"
+                    },
+                    {
+                      "$ref": "../analytics/evaluator_promotion_rate_limit_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

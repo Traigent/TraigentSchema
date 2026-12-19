@@ -7,3 +7,5 @@
   ledger reads, the configuration-run cancel, and the project dataset file
   upload. Each is restored exactly as previously declared; no other operation
   changes.
+  The restored smart-ops operations now declare the standard rate-limit
+  (429) response.

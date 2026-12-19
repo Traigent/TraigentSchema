@@ -19,6 +19,7 @@
           "403": {"description": "Insufficient experiment write permission"},
           "404": {"description": "Run not found in the canonical tenant/project scope"},
           "409": {"description": "Pinned profile, treatment, lineage, or active-decision conflict"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
           "503": {"description": "Mandatory evidence or the live shield is missing/tampered; no executable decision is returned"}
         }
       }
@@ -50,7 +51,8 @@
           "401": {"description": "Authentication required"},
           "403": {"description": "Insufficient experiment write permission"},
           "404": {"description": "Lifecycle not found in canonical tenant/project scope"},
-          "409": {"description": "Lifecycle is active, reason lacks authoritative evidence, or lineage/profile/treatment conflict"}
+          "409": {"description": "Lifecycle is active, reason lacks authoritative evidence, or lineage/profile/treatment conflict"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
         }
       }
     },
@@ -63,6 +65,7 @@
           "403": {"description": "Insufficient experiment write permission"},
           "404": {"description": "Decision not found in canonical tenant/project scope"},
           "409": {"description": "Decision is non-executable, terminal, already leased, or expired"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
           "503": {"description": "Signing or budget-reservation dependency unavailable"}
         }
       }
@@ -76,6 +79,7 @@
           "401": {"description": "Authentication required"},
           "403": {"description": "Service principal required"},
           "404": {"description": "Snapshot not found in canonical tenant/project scope"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
           "503": {"description": "Shield, rule, policy, or calibration evaluator unavailable"}
         }
       }
@@ -90,7 +94,8 @@
           "401": {"description": "Authentication required"},
           "403": {"description": "Service principal required"},
           "404": {"description": "Lifecycle or source run not found in canonical tenant/project scope"},
-          "409": {"description": "Result reference, attempt binding, or lifecycle lineage conflict"}
+          "409": {"description": "Result reference, attempt binding, or lifecycle lineage conflict"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
         }
       }
     },
@@ -104,7 +109,8 @@
           "401": {"description": "Authentication required"},
           "403": {"description": "Service principal required"},
           "404": {"description": "Lifecycle, parent, or source result not found"},
-          "409": {"description": "Artifact lineage, type, or source-result conflict"}
+          "409": {"description": "Artifact lineage, type, or source-result conflict"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
         }
       }
     },
@@ -118,7 +124,8 @@
           "401": {"description": "Authentication required"},
           "403": {"description": "Service principal required"},
           "404": {"description": "Revision or successor run not found"},
-          "409": {"description": "Fingerprint, single-use, or lifecycle-lineage conflict"}
+          "409": {"description": "Fingerprint, single-use, or lifecycle-lineage conflict"},
+          "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
         }
       }
     }

@@ -156,6 +156,81 @@
         ]
       }
     },
+    "/api/v1/billing/usage/check": {
+      "get": {
+        "summary": "Check whether the user can perform a budget-gated action",
+        "responses": {
+          "200": {
+            "description": "Whether an action is permitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./usage_check_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The metric is not one of the supported metrics. Closed error: the body never repeats the supplied value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./usage_unsupported_metric_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "Metric to read. Defaults to optimization_trials.",
+            "schema": {
+              "$ref": "./usage_metric_name_schema.json"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/billing/enforcement-controls": {
       "get": {
         "summary": "Get the current tenant's billing enforcement controls and effective limits",

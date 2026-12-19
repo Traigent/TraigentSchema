@@ -17243,6 +17243,31 @@
       "reason": "Removed the project production requirement revise and retire operations: no portal page, SDK or skill calls them; requirements are created through the create operation. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "x_extensions_meta_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/x-internal-only",
+          "role": "conservative",
+          "subject": "x-internal-only",
+          "old": false,
+          "new": true,
+          "fingerprint": "f7f13fc0f350bc83ea5fcd7fec84ae7083b1b47558f160c84cf85b1bafe64d5e"
+        },
+        {
+          "pointer": "#/properties/x-internal-sensitive",
+          "role": "conservative",
+          "subject": "x-internal-sensitive",
+          "old": false,
+          "new": true,
+          "fingerprint": "22698e77c5b510e1748cfaa98a4f3e291436452d256317aeeb22a29591820a70"
+        }
+      ],
+      "reason": "Restores two optional annotation keywords that the superseded-operations removal dropped from the extension vocabulary although the restored smart-ops declarations still use them. The keywords are schema annotations, not response members, so no consumer receives a newly emitted member; the restoration is byte-identical to the earlier declaration.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

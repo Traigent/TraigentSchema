@@ -229,6 +229,53 @@
         }
       }
     },
+    "/api/v1/audit/soc2/compliance-report": {
+      "get": {
+        "summary": "Generate a SOC2 compliance report from audit history",
+        "responses": {
+          "200": {
+            "description": "SOC2 compliance report with metadata, trust-service criteria, scores, and recommendations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./soc2_compliance_report_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing audit read/admin permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failure path from the standard error envelope used by the backend handler.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit/summaries": {
       "get": {
         "summary": "Get a platform audit summary chosen by view (health, statistics or retention-policies)",

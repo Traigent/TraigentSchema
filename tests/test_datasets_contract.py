@@ -227,7 +227,6 @@ _SCOPED_OPS = [
     ("post", "/{dataset_id}/generate-examples", "dataset.generate_dataset_examples"),
     ("get", "/{dataset_id}/files", "dataset.get_dataset_files"),
     ("post", "/{dataset_id}/files", "dataset.upload_dataset_files"),
-    ("post", "/{dataset_id}/upload", "dataset.upload_dataset_files_post"),
     ("delete", "/{dataset_id}/files/{file_id}", "dataset.delete_dataset_file"),
     (
         "get",
@@ -294,7 +293,7 @@ _ROOT_REMOVED_OPS = [
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
-    assert len(_ROOT_REMOVED_OPS) == 14
+    assert len(_ROOT_REMOVED_OPS) == 13
     for method, suffix, op_id in _ROOT_REMOVED_OPS:
         root = paths.get("/api/v1/datasets" + suffix, {})
         assert method not in root, (method, suffix)
@@ -303,6 +302,7 @@ def test_root_dataset_operations_are_removed_and_project_twins_asserted():
         assert op.get("x-asserted-against-backend") is not False
         assert "deprecated" not in op
     assert not [p for p in paths if p.startswith("/api/v1/datasets")]
+    assert _SCOPED + "/{dataset_id}/upload" not in paths
 
 
 @pytest.mark.parametrize("method,suffix,op_id", _PROJECT_ONLY_OPS)
@@ -338,7 +338,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 24
+    assert len(actual) == 23
 
 
 def test_deferred_dataset_operations_are_all_absent():

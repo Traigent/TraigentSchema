@@ -823,49 +823,6 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/datasets/{dataset_id}/upload": {
-      "post": {
-        "operationId": "dataset.upload_dataset_files_post",
-        "summary": "Upload examples into a dataset",
-        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Dataset examples uploaded successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/files/{file_id}": {
       "delete": {
         "operationId": "dataset.delete_dataset_file",

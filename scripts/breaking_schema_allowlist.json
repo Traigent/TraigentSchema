@@ -16792,6 +16792,74 @@
       "reason": "The two extension keywords were used only by the removed smart-ops v2 schemas and no schema uses them any more. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/upload/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "212f24ebebe60b10a5c36a71dd6859312768d50c249efcbb6ec2dd38c51a3e7e"
+        }
+      ],
+      "reason": "Removed the project-scoped dataset upload operation POST /api/v1/projects/{project_id}/datasets/{dataset_id}/upload: no client calls it. The portal and the Python SDK upload examples through /api/v1/projects/{project_id}/example-sets/{id}/upload, and the JavaScript SDK has no upload call.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "offset_pagination_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee333932ec188811cc3fc723a2d72b72c55f8b3fd78d59c656793a660bbe211d"
+        }
+      ],
+      "reason": "Removed the shared offset pagination schema file: after the superseded operations were removed in this change set, no schema references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/comparison_example_detail_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "79eb3ca41f27e10e1e50d5b93ba790e125711d8b0af206a9769b8a1798f0683c"
+        }
+      ],
+      "reason": "Removed the comparison example detail response schema file: the operation that returned it was removed in this change set and nothing else references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/comparison_examples_list_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2d1252bd14d8ab0f115f635bed72dfe7f6dc537b69ed28aa5d27e491c9475b54"
+        }
+      ],
+      "reason": "Removed the comparison examples list response schema file: the operation that returned it was removed in this change set and nothing else references it. Pre-release, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

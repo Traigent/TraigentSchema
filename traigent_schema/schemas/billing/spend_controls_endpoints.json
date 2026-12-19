@@ -112,6 +112,51 @@
       }
     },
     "/api/v1/billing/spend-policy": {
+      "get": {
+        "summary": "Get the active spend-policy thresholds",
+        "responses": {
+          "200": {
+            "description": "Current spend policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./spend_policy_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "summary": "Update spend-policy thresholds (admin only)",
         "requestBody": {

@@ -296,6 +296,7 @@
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1clusters/get/parameters/1/schema": "number",
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1clusters/get/parameters/3/schema": "closed_enum",
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1clusters/get/parameters/4/schema": "closed_enum",
+  "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1clusters~1{cluster_ref}/get/parameters/0/schema": "opaque_ref",
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1coverage/get/parameters/0/schema": "opaque_ref",
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1diff/get/parameters/0/schema": "opaque_ref",
   "fleet_observe/fleet_observe_endpoints.json#/paths/~1api~1v1beta~1projects~1{project_id}~1fleet-observe~1findings/get/parameters/0/schema": "opaque_ref",

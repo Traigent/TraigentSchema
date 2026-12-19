@@ -9,12 +9,12 @@
   "totals": {
     "reachableByRule": {
       "allowlist": 0,
-      "consumerReference": 33,
-      "refOrEndpointGraph": 568
+      "consumerReference": 32,
+      "refOrEndpointGraph": 586
     },
-    "reachableCount": 601,
-    "schemaFileCount": 692,
-    "unreachableCount": 91
+    "reachableCount": 618,
+    "schemaFileCount": 708,
+    "unreachableCount": 90
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -48,7 +48,6 @@
     "analytics/run_reference_review_schema.json",
     "analytics/run_report_response_schema.json",
     "audit/alerts_response_schema.json",
-    "audit/soc2_compliance_report_response_schema.json",
     "audit_evaluate/audit_evaluate_error_schema.json",
     "audit_evaluate/audit_evaluate_problem_schema.json",
     "audit_evaluate/audit_evaluate_request_schema.json",

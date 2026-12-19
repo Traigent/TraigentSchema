@@ -473,6 +473,34 @@
         }
       }
     },
+    "/api/v1beta/projects/{project_id}/observability/observations/{observation_id}/score-summary": {
+      "get": {
+        "summary": "Get project observation score summary",
+        "operationId": "getProjectObservationScoreSummary",
+        "responses": {
+          "200": {
+            "description": "Project observation score summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_score_summary_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1beta/projects/{project_id}/observability/sessions": {
       "get": {
         "summary": "List project observability sessions",
@@ -1368,6 +1396,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_collaboration_state_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/score-summary": {
+      "get": {
+        "summary": "Get project trace score summary",
+        "responses": {
+          "200": {
+            "description": "Project trace score summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./trace_score_summary_schema.json"
                 }
               }
             }

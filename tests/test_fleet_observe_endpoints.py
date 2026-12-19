@@ -1,6 +1,6 @@
 """Fleet Observe endpoint catalog (TRAIG-179).
 
-The five routes and their operationIds are the API server's own.
+The six routes and their operationIds are the API server's own.
 """
 
 import json
@@ -18,6 +18,7 @@ PREFIX = "/api/v1beta/projects/{project_id}/fleet-observe"
 BACKEND_OPERATIONS = [
     ("/imports", "post", "project_fleet_observe.create_import"),
     ("/clusters", "get", "project_fleet_observe.list_clusters"),
+    ("/clusters/{cluster_ref}", "get", "project_fleet_observe.get_cluster"),
     ("/coverage", "get", "project_fleet_observe.get_coverage"),
     ("/diff", "get", "project_fleet_observe.get_diff"),
     ("/findings", "get", "project_fleet_observe.list_findings"),
@@ -28,7 +29,7 @@ def _catalog():
     return json.loads(CATALOG.read_text(encoding="utf-8"))
 
 
-def test_catalog_declares_exactly_the_five_backend_operations():
+def test_catalog_declares_exactly_the_six_backend_operations():
     paths = _catalog()["paths"]
     got = sorted((p.removeprefix(PREFIX), m, op["operationId"]) for p, v in paths.items() for m, op in v.items())
     assert got == sorted(BACKEND_OPERATIONS)
@@ -61,6 +62,7 @@ def test_every_read_carries_the_project_path_parameter_and_only_known_queries():
     paths = _catalog()["paths"]
     allowed = {
         "/clusters": {"limit", "cursor", "order", "state", "confidence", "boundary_ref"},
+        "/clusters/{cluster_ref}": set(),
         "/coverage": set(),
         "/diff": {"since"},
         "/findings": {"limit", "cursor", "surface_limit"},

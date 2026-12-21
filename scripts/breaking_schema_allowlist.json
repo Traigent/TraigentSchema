@@ -18669,6 +18669,23 @@
       "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/experiment_run_ref",
+          "role": "conservative",
+          "subject": "experiment_run_ref",
+          "old": false,
+          "new": true,
+          "fingerprint": "4765590c7e6014236de8dfcc6a0cc5534003218f85aa32fd9288b6c548894def"
+        }
+      ],
+      "reason": "Pre-release additive response field: run reads now return the opaque server-issued run reference so clients can address runs without the raw id. The field is optional and nullable (runs that predate references carry null). The run model is a response shape here; no request body accepts it, and there are no external consumers before the first release.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

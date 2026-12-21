@@ -903,7 +903,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/reservations": {
+    "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/reserve": {
       "post": {
         "summary": "Reserve an attempt's next effect against a valid grant",
         "description": "P-ingest. Atomic compare-and-set against a valid grant and a free attempt; returns the server-issued generation. The tenant is resolved from the authenticated context (for a JWT session the backend's tenant resolution may consult X-Tenant-Id under its tenant rules); the path {project_id} is authorised against that tenant and the caller's project role, and bound into the request context by the project guard after authentication. Unknown body fields are refused. Dark behind PRODUCTION_REQUIREMENTS_ENABLED: while off the route answers the closed 404 {\"success\":false,\"error\":\"reference_not_found\",\"error_code\":\"reference_not_found\",\"message\":\"Reference not found.\"} once the request reaches the feature gate, before authentication and before the route parses the body, indistinguishable from a missing or inaccessible reference (the global request-size guard runs earlier, so an oversized body can still get 413). Every error body, 429 included, is the closed envelope tvl_reactive_common_schema.json#/definitions/Refusal; a 429 also carries a Retry-After header.",
@@ -1235,7 +1235,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/results": {
+    "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/report-result": {
       "post": {
         "summary": "Report an effect outcome fact",
         "description": "P-ingest, reservation-holder generation. Outcome facts: finished, deploy_result, authority. The tenant is resolved from the authenticated context (for a JWT session the backend's tenant resolution may consult X-Tenant-Id under its tenant rules); the path {project_id} is authorised against that tenant and the caller's project role, and bound into the request context by the project guard after authentication. Unknown body fields are refused. Dark behind PRODUCTION_REQUIREMENTS_ENABLED: while off the route answers the closed 404 {\"success\":false,\"error\":\"reference_not_found\",\"error_code\":\"reference_not_found\",\"message\":\"Reference not found.\"} once the request reaches the feature gate, before authentication and before the route parses the body, indistinguishable from a missing or inaccessible reference (the global request-size guard runs earlier, so an oversized body can still get 413). Every error body, 429 included, is the closed envelope tvl_reactive_common_schema.json#/definitions/Refusal; a 429 also carries a Retry-After header.",

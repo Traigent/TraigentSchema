@@ -585,8 +585,8 @@ def test_membership_contract() -> None:
     assert base not in doc["paths"]
     operation_ids = {o["operationId"] for item in doc["paths"].values() for o in item.values()}
     assert "listCrewMemberships" not in operation_ids
-    assert "get" not in doc["paths"][base + "/query"]
-    q = doc["paths"][base + "/query"]["post"]
+    assert "get" not in doc["paths"][base + "/search"]
+    q = doc["paths"][base + "/search"]["post"]
     assert q["operationId"] == "listCrewMembershipsQuery"
     assert not any(p["in"] == "query" and p["name"] == "agent_ids" for p in q["parameters"])
     _ok(
@@ -608,7 +608,7 @@ def test_endpoints_catalog_shape() -> None:
     assert ops == {
         ("post", ""),
         ("get", ""),
-        ("post", "/memberships/query"),
+        ("post", "/memberships/search"),
         ("get", "/{crew_id}"),
         ("put", "/{crew_id}"),
         ("post", "/{crew_id}/archive"),

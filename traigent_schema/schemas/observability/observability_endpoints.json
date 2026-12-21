@@ -6,10 +6,10 @@
     "description": "Planned project-scoped and tenant-scoped stored observability routes used by the beta SDK surface."
   },
   "paths": {
-    "/api/v1/observability/events": {
+    "/api/v1/observability/events/ingest": {
       "post": {
         "summary": "Ingest observability v2 versioned-delta events",
-        "description": "Contract-first, pre-release admission edge for the v2 protocol (14-observability-ingest-v2 §2.1/§3.1), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, it accepts at most 100 events and 5 MiB of JSON; tenant/project scope is derived from the authenticated credential and is never client-selected. A 202 will mean the request committed to the durable admission outbox, not that any row is queryable.",
+        "description": "Contract-first, pre-release admission edge for the v2 protocol (14-observability-ingest-v2 \u00a72.1/\u00a73.1), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, it accepts at most 100 events and 5 MiB of JSON; tenant/project scope is derived from the authenticated credential and is never client-selected. A 202 will mean the request committed to the durable admission outbox, not that any row is queryable.",
         "x-stability": "pre-release",
         "x-asserted-against-backend": false,
         "operationId": "ingestObservabilityV2Events",
@@ -45,7 +45,7 @@
             }
           },
           "409": {
-            "description": "INGEST_ID_REUSE (different request under a used ingest_id) or EVENT_ID_REUSE (same event_id, different hash) — client integrity error.",
+            "description": "INGEST_ID_REUSE (different request under a used ingest_id) or EVENT_ID_REUSE (same event_id, different hash) \u2014 client integrity error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -75,7 +75,7 @@
             }
           },
           "429": {
-            "description": "QUEUE_CAPACITY_EXHAUSTED — admission budget exceeded; retry the identical ids after Retry-After.",
+            "description": "QUEUE_CAPACITY_EXHAUSTED \u2014 admission budget exceeded; retry the identical ids after Retry-After.",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,7 +85,7 @@
             }
           },
           "503": {
-            "description": "POSTGRES_ADMISSION_DEADLINE_EXCEEDED / POSTGRES_ADMISSION_SLOW / ADMISSION_BULKHEAD_SATURATED — fail-fast admission back-pressure; retry the identical ids after Retry-After.",
+            "description": "POSTGRES_ADMISSION_DEADLINE_EXCEEDED / POSTGRES_ADMISSION_SLOW / ADMISSION_BULKHEAD_SATURATED \u2014 fail-fast admission back-pressure; retry the identical ids after Retry-After.",
             "content": {
               "application/json": {
                 "schema": {
@@ -100,7 +100,7 @@
     "/api/v1/observability/ingests/{ingest_id}": {
       "get": {
         "summary": "Get observability v2 ingest status",
-        "description": "Contract-first, pre-release v2 ingest-status route (14-observability-ingest-v2 §3.2), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, polling is authoritative; a webhook is optional.",
+        "description": "Contract-first, pre-release v2 ingest-status route (14-observability-ingest-v2 \u00a73.2), declared ahead of TraigentBackend implementation in #2127. No current backend serves this path. When implemented, polling is authoritative; a webhook is optional.",
         "x-stability": "pre-release",
         "x-asserted-against-backend": false,
         "operationId": "getObservabilityV2IngestStatus",
@@ -137,7 +137,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -152,7 +152,7 @@
     "/api/v1beta/projects/{project_id}/observability/ingest": {
       "post": {
         "summary": "Ingest project observability traces (v1beta snapshot protocol)",
-        "description": "Current backend behavior accepts the legacy snapshot-ingest and returns 202. The v2 direct-cutover retirement in 14-observability-ingest-v2 §7 is declared ahead of TraigentBackend #2127: once that backend change lands, this endpoint returns typed 410 SNAPSHOT_PROTOCOL_RETIRED and does not admit, translate, or materialize the payload. This pre-release operation is not asserted against current backend parity because its declared retirement is not live yet.",
+        "description": "Current backend behavior accepts the legacy snapshot-ingest and returns 202. The v2 direct-cutover retirement in 14-observability-ingest-v2 \u00a77 is declared ahead of TraigentBackend #2127: once that backend change lands, this endpoint returns typed 410 SNAPSHOT_PROTOCOL_RETIRED and does not admit, translate, or materialize the payload. This pre-release operation is not asserted against current backend parity because its declared retirement is not live yet.",
         "x-stability": "pre-release",
         "x-asserted-against-backend": false,
         "requestBody": {
@@ -170,7 +170,7 @@
             "description": "Current backend behavior: the v1beta snapshot payload is accepted for asynchronous observability ingestion."
           },
           "410": {
-            "description": "SNAPSHOT_PROTOCOL_RETIRED — the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
+            "description": "SNAPSHOT_PROTOCOL_RETIRED \u2014 the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
             "content": {
               "application/json": {
                 "schema": {
@@ -179,7 +179,20 @@
               }
             }
           }
-        }
+        },
+        "operationId": "ingestProjectObservability",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces": {
@@ -187,6 +200,16 @@
         "summary": "List project observability traces",
         "operationId": "listProjectObservabilityTraces",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           {
             "name": "page",
             "in": "query",
@@ -391,21 +414,80 @@
               "type": "string",
               "maxLength": 200
             }
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "description": "When true, the response is a live server-sent event stream (media type text/event-stream) instead of one JSON document. Select it with the Accept header or this argument; every other argument that selects or filters data is ignored for a stream.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "once",
+            "in": "query",
+            "required": false,
+            "description": "Only with stream=true: close the stream after the first snapshot event.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "description": "Only with stream=true: the last event id received, to resume a stream.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Project traces retrieved successfully",
+            "description": "A page of traces. With stream=true the same resource is delivered as a live event stream.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "./trace_list_response_schema.json"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
+                  "allOf": [
+                    {
+                      "$ref": "./observability_stream_event_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
+                }
               }
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests, or the live-stream capacity is full; retry after the Retry-After interval.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -413,27 +495,87 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Live streams are temporarily unavailable; retry after the Retry-After interval.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "With stream=true the call returns a live event stream of trace-list changes instead of a page of traces; the filter and paging arguments are ignored for a stream."
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}": {
       "get": {
-        "summary": "Get project observability trace",
+        "summary": "Get a project observability trace, or one of its views",
         "operationId": "getProjectObservabilityTrace",
         "responses": {
           "200": {
-            "description": "Project trace retrieved successfully",
+            "description": "The requested view of the trace; the view property of the JSON body repeats the selected view. With stream=true the same resource is delivered as a live event stream.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./trace_schema.json"
+                  "$ref": "./trace_view_response_schema.json"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
+                  "allOf": [
+                    {
+                      "$ref": "./observability_stream_event_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The stored trace is too large to return for this view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
                 }
               }
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests, or the live-stream capacity is full; retry after the Retry-After interval.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -441,8 +583,111 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Live streams are temporarily unavailable; retry after the Retry-After interval.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "view selects what is returned. trace (default) is the stored trace. analysis is the content-free structural analysis. lineage is the execution and intervention lineage. projection is a bounded content-free projection, paged with cursor and limit. score_summary is the trace's score summary. cursor and limit apply only to view=projection; any other combination is a closed 422. With stream=true the trace is delivered as a live event stream; view must then be trace.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "Which view of the trace to return.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "trace",
+                "analysis",
+                "lineage",
+                "projection",
+                "score_summary"
+              ],
+              "default": "trace"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Only with view=projection: opaque continuation cursor.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Only with view=projection: maximum items per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 200
+            }
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "description": "When true, the response is a live server-sent event stream (media type text/event-stream) instead of one JSON document. Select it with the Accept header or this argument; every other argument that selects or filters data is ignored for a stream.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "once",
+            "in": "query",
+            "required": false,
+            "description": "Only with stream=true: close the stream after the first snapshot event.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "description": "Only with stream=true: the last event id received, to resume a stream.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/observations": {
@@ -461,7 +706,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -489,7 +734,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -497,8 +742,40 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Observation not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "observation_id",
+            "in": "path",
+            "required": true,
+            "description": "Observation identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/sessions": {
@@ -506,6 +783,16 @@
         "summary": "List project observability sessions",
         "operationId": "listProjectObservabilitySessions",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           {
             "name": "page",
             "in": "query",
@@ -622,21 +909,91 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "raw_session_id",
+            "in": "query",
+            "required": false,
+            "description": "Return only sessions that this raw session id refers to (AIP-160 style equality filter).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "description": "When true, the response is a live server-sent event stream (media type text/event-stream) instead of one JSON document. Select it with the Accept header or this argument; every other argument that selects or filters data is ignored for a stream.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "once",
+            "in": "query",
+            "required": false,
+            "description": "Only with stream=true: close the stream after the first snapshot event.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "description": "Only with stream=true: the last event id received, to resume a stream.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Project sessions retrieved successfully",
+            "description": "A page of sessions. With stream=true the same resource is delivered as a live event stream.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "./session_list_response_schema.json"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
+                  "allOf": [
+                    {
+                      "$ref": "./observability_stream_event_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
+                }
               }
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests, or the live-stream capacity is full; retry after the Retry-After interval.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -644,8 +1001,19 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Live streams are temporarily unavailable; retry after the Retry-After interval.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Lists sessions. raw_session_id restricts the list to the sessions that a client-supplied raw session id refers to (the id as sent at ingestion, before the platform derives the stored id); the match stays within the caller's project and ownership scope and the usual ordering and paging apply. With stream=true the call returns a live event stream of session-list changes; the filter and paging arguments are ignored for a stream."
       }
     },
     "/api/v1beta/projects/{project_id}/observability/sessions/{session_id}": {
@@ -654,17 +1022,46 @@
         "operationId": "getProjectObservabilitySession",
         "responses": {
           "200": {
-            "description": "Project session retrieved successfully",
+            "description": "The session. With stream=true the same resource is delivered as a live event stream.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "./session_schema.json"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
+                  "allOf": [
+                    {
+                      "$ref": "./observability_stream_event_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Session not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
               }
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests, or the live-stream capacity is full; retry after the Retry-After interval.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -672,8 +1069,71 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Live streams are temporarily unavailable; retry after the Retry-After interval.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "With stream=true the call returns a live event stream for this session instead of one JSON document.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "description": "Session identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "description": "When true, the response is a live server-sent event stream (media type text/event-stream) instead of one JSON document. Select it with the Accept header or this argument; every other argument that selects or filters data is ignored for a stream.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "once",
+            "in": "query",
+            "required": false,
+            "description": "Only with stream=true: close the stream after the first snapshot event.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "description": "Only with stream=true: the last event id received, to resume a stream.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/users/{user_id}": {
@@ -692,112 +1152,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/analysis": {
-      "get": {
-        "summary": "Get content-free structural trace analysis",
-        "operationId": "getProjectTraceAnalysis",
-        "responses": {
-          "200": {
-            "description": "Trace analysis retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_analysis_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/projection": {
-      "get": {
-        "summary": "Get bounded content-free trace projection",
-        "operationId": "getProjectTraceProjection",
-        "parameters": [
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 512
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 500,
-              "default": 200
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Content-free trace projection retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_projection_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/lineage": {
-      "get": {
-        "summary": "Get trace execution and intervention lineage",
-        "operationId": "getProjectTraceLineage",
-        "responses": {
-          "200": {
-            "description": "Trace lineage retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./observability_lineage_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -902,7 +1257,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -951,7 +1306,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -987,7 +1342,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1061,7 +1416,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1110,7 +1465,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1122,123 +1477,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/analysis/tools": {
-      "get": {
-        "summary": "Get content-free tool execution analysis",
-        "operationId": "getProjectObservabilityToolAnalysis",
-        "parameters": [
-          {
-            "name": "start_time",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "end_time",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution analysis retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./tool_analysis_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/analysis/insights": {
-      "get": {
-        "summary": "Get content-free structural conformance facts and validation recommendations",
-        "operationId": "getProjectObservabilityAnalysisInsights",
-        "parameters": [
-          {
-            "name": "start_time",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "end_time",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Analysis insights retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./analysis_insights_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/analysis/cohorts/compare": {
+    "/api/v1beta/projects/{project_id}/observability/analysis/compare": {
       "post": {
         "summary": "Compare two bounded observability cohorts without mutating state",
         "operationId": "compareProjectObservabilityCohorts",
@@ -1264,7 +1503,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1273,7 +1512,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments": {
@@ -1292,7 +1543,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1300,8 +1551,40 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       },
       "post": {
         "summary": "Create project trace comment",
@@ -1316,18 +1599,38 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Trace comments retrieved successfully",
+          "201": {
+            "description": "The created comment.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./trace_comments_response_schema.json"
+                  "$ref": "./trace_comment_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid comment payload (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1336,7 +1639,30 @@
               }
             }
           }
-        }
+        },
+        "operationId": "createProjectTraceComment",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback": {
@@ -1364,7 +1690,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1372,8 +1698,51 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid feedback payload (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "upsertProjectTraceFeedback",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
@@ -1401,43 +1770,59 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/score-summary": {
-      "get": {
-        "summary": "Get project trace score summary",
-        "responses": {
-          "200": {
-            "description": "Project trace score summary retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_score_summary_schema.json"
                 }
               }
             }
           },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
+          "404": {
+            "description": "Trace not found in this project.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid collaboration payload (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
           }
-        }
+        },
+        "operationId": "updateProjectTraceCollaboration",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate": {
@@ -1597,7 +1982,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1605,11 +1990,54 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "evaluation_dataset_id is missing, expected_output and corrected_expected_output were both given, or the trace input is redacted and input_text was not provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "createProjectTraceEvaluationDatasetExampleCandidate",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
-    "/api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace": {
+    "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples": {
       "post": {
         "summary": "Create evaluation dataset example from trace",
         "operationId": "project_trace_datasets.create_evaluation_dataset_example_from_trace",
@@ -1809,7 +2237,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1877,7 +2305,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1914,7 +2342,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1957,7 +2385,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2036,7 +2464,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2112,7 +2540,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2139,7 +2567,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2184,7 +2612,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2221,7 +2649,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2266,7 +2694,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2303,7 +2731,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2382,7 +2810,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2404,7 +2832,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}": {
+    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}": {
       "patch": {
         "summary": "Update annotation queue item",
         "requestBody": {
@@ -2465,7 +2893,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2483,11 +2911,31 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "queue_id",
+            "in": "path",
+            "required": true,
+            "description": "Annotation queue the item belongs to.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "description": "Annotation queue item identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/complete": {
+    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}/complete": {
       "post": {
         "summary": "Complete annotation queue item",
         "requestBody": {
@@ -2528,7 +2976,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2545,6 +2993,26 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "queue_id",
+            "in": "path",
+            "required": true,
+            "description": "Annotation queue the item belongs to.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "description": "Annotation queue item identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
             }
           }
         ]
@@ -2611,7 +3079,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2662,7 +3130,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2701,7 +3169,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2783,7 +3251,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2822,7 +3290,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2924,7 +3392,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2983,7 +3451,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3034,7 +3502,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3085,7 +3553,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3126,7 +3594,7 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3187,7 +3655,102 @@
             }
           },
           "429": {
-            "description": "Too many requests — rate limit exceeded.",
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/analysis": {
+      "get": {
+        "summary": "Get a content-free analysis of the project's observability data",
+        "description": "view selects the analysis: insights returns structural conformance facts and validation recommendations; tools returns tool execution analysis. Both cover the window start_time to end_time (at most 90 days) and return no stored content. limit bounds the number of items (insights default 20, tools default 50, maximum 100). Comparing two cohorts is a separate POST operation.",
+        "operationId": "getProjectObservabilityAnalysis",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "description": "Which analysis to return.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "insights",
+                "tools"
+              ]
+            }
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "required": true,
+            "description": "Start of the window (inclusive).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "required": true,
+            "description": "End of the window; after start_time and at most 90 days later.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of items. Default 20 for insights, 50 for tools.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested analysis; the view property of the body repeats the selected view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./observability_analysis_view_response_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {

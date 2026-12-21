@@ -4,7 +4,7 @@ Four Backend routes (M3; declared ahead of the Backend merge):
 
 * POST /api/v1/content-identity/purpose-keys -> bare PurposeKeyGrantV1, no-store;
 * GET  /api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity;
-* GET  /api/v1/projects/{project_id}/datasets/versions/by-root/{root};
+* GET  /api/v1/projects/{project_id}/datasets/versions-by-root;
 * PUT  /api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark (public-benchmark opt-in).
 
 The valid bodies below mirror the Backend's own serializers
@@ -44,7 +44,7 @@ NEW_SCHEMA_FILES = [
 
 PURPOSE_KEYS = "/api/v1/content-identity/purpose-keys"
 IDENTITY = "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity"
-BY_ROOT = "/api/v1/projects/{project_id}/datasets/versions/by-root/{root}"
+BY_ROOT = "/api/v1/projects/{project_id}/datasets/versions-by-root"
 PUBLIC_BENCHMARK = "/api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark"
 
 
@@ -491,7 +491,7 @@ def test_identity_is_enveloped() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 4. GET /api/v1/projects/{project_id}/datasets/versions/by-root/{root}
+# 4. GET /api/v1/projects/{project_id}/datasets/versions-by-root
 # ---------------------------------------------------------------------------
 
 BY_ROOT_OK = _response_validator(BY_ROOT, "get", "200")

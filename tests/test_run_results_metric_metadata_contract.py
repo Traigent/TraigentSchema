@@ -160,15 +160,11 @@ def test_metric_metadata_entries_stay_closed_for_non_identifier_names() -> None:
     assert _errors(payload)
 
 
-def test_run_results_get_endpoint_still_references_run_results_response_schema() -> None:
-    """Sanity check that this contract change did not disturb the endpoint wiring
-    verified by test_success_envelope_and_response_coverage.py."""
-    with (get_schemas_dir() / "execution/execution_endpoints.json").open(
+def test_run_results_view_still_references_run_results_response_schema() -> None:
+    """The run read's results view wraps the run results response schema."""
+    with (get_schemas_dir() / "execution/experiment_run_view_response_schema.json").open(
         encoding="utf-8"
     ) as handle:
         spec = json.load(handle)
-
-    ref = spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref.endswith("run_results_response_schema.json"), ref
+    refs = [x.get("$ref", "") for x in spec["definitions"]["ResultsView"]["allOf"]]
+    assert "./run_results_response_schema.json" in refs

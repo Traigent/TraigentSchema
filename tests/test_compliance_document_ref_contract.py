@@ -275,7 +275,7 @@ def test_endpoints_are_registered_and_wired() -> None:
     base = "/api/v1/projects/{project_id}/compliance-document-refs"
     assert set(paths) == {
         base,
-        base + "/{reference_id}/withdrawals",
+        base + "/{reference_id}/withdraw",
         "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-document-refs",
     }
     for item in paths.values():

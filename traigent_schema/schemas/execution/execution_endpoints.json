@@ -324,7 +324,7 @@
     },
     "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/configuration-runs": {
       "get": {
-        "summary": "List configuration runs through configuration-run routes",
+        "summary": "List the configuration runs of an experiment run",
         "operationId": "configuration_run.get_configuration_runs",
         "parameters": [
           {
@@ -348,11 +348,107 @@
               "minLength": 1,
               "maxLength": 128
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only configuration runs in this status (case-insensitive).",
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            }
+          },
+          {
+            "name": "ranking_eligible",
+            "in": "query",
+            "required": false,
+            "description": "Only configuration runs whose ranking eligibility is true, false or unknown.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false",
+                "unknown"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Configuration runs retrieved successfully"
+            "description": "Configuration runs retrieved successfully. The body is the paginated success envelope {success, message, data: {items, pagination, ranking_summary}} with ranking_summary repeated at the top level.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "pagination",
+                        "ranking_summary"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "pagination": {
+                          "$ref": "../pagination_schema.json"
+                        },
+                        "ranking_summary": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    },
+                    "ranking_summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -363,8 +459,29 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "A filter or pagination value is invalid (closed body; never echoes inputs).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such experiment run visible to the caller (identical for missing and foreign).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Paginated configuration runs (trials) of one experiment run, with a ranking summary. An unknown status or ranking_eligible value is the closed 400; a run that is missing or not visible to the caller is the same 404. Requires project role viewer and read access to the experiment."
       },
       "post": {
         "summary": "Create configuration run",
@@ -874,10 +991,10 @@
         "x-asserted-against-backend": false
       }
     },
-    "/api/v1/projects/{project_id}/traces/{trace_id}": {
+    "/api/v1/projects/{project_id}/workflow-traces/{trace_id}": {
       "get": {
         "operationId": "trace.get_trace",
-        "summary": "Get trace spans",
+        "summary": "Get workflow trace spans",
         "parameters": [
           {
             "name": "project_id",
@@ -890,6 +1007,16 @@
               "minLength": 1,
               "maxLength": 128,
               "description": "Server-issued project id."
+            }
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Workflow trace identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
             }
           }
         ],
@@ -2476,147 +2603,11 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/experiments/{experiment_id}/export": {
-      "get": {
-        "operationId": "experiment.export_experiment",
-        "summary": "Export an experiment's trial data",
-        "description": "The project-scoped form of the experiment export; GET /api/v1/experiments/{experiment_id}/export is still served beside it, and the former /api/v1beta/projects/{project_id}/experiments/{experiment_id}/export mount is retired with no alias. Requires the project role viewer and read access to the experiment. The path identifies the experiment by its stored experiment id. Bounded metadata export. New canonical-operation budgets that a later backend cutover will enforce (they do not describe existing backend behaviour): a hard ceiling of 50000 rows and 33554432 bytes (32 MiB) of serialized file; over the row ceiling is the closed 413, never a silent truncation. Audited and rate limited as a bulk read.",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "experiment_id",
-            "in": "path",
-            "required": true,
-            "description": "The stored experiment id (not a minted experiment reference). An id that is missing, or that the caller cannot read, is the same closed 404.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "csv",
-                "xlsx"
-              ],
-              "default": "csv"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The export file (CSV or XLSX), at most 33554432 bytes",
-            "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary",
-                  "maxLength": 33554432
-                }
-              },
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary",
-                  "maxLength": 33554432
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request (closed body; never echoes inputs).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadBadRequestError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadAuthenticationRequiredError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The project scope or credential does not permit this read.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadForbiddenError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such experiment visible to the caller (identical for missing and foreign).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadNotFoundError"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The export exceeds the row budget.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadPayloadTooLargeError"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server failure (closed body, fixed generic message).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/ExperimentReadServerError"
-                }
-              }
-            }
-          }
-        },
-        "x-max-response-bytes": 33554432
-      }
-    },
     "/api/v1beta/projects/{project_id}/experiments": {
       "post": {
         "operationId": "project_experiments.create_experiment",
-        "summary": "Create experiment (project beta mount)",
-        "description": "Retained sibling of experiment.create_experiment; same request body.",
+        "summary": "Create experiment",
+        "description": "Creates an experiment in the project named in the path.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2660,8 +2651,8 @@
     "/api/v1beta/projects/{project_id}/experiments/{experiment_id}": {
       "put": {
         "operationId": "project_experiments.update_experiment",
-        "summary": "Update experiment (project beta mount)",
-        "description": "Retained sibling of experiment.update_experiment.",
+        "summary": "Update experiment",
+        "description": "Replaces the experiment's editable fields. The experiment must belong to the project named in the path.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2713,8 +2704,8 @@
       },
       "patch": {
         "operationId": "project_experiments.rename_experiment",
-        "summary": "Rename experiment (project beta mount)",
-        "description": "Retained sibling of experiment.rename_experiment.",
+        "summary": "Rename experiment",
+        "description": "Renames the experiment. The experiment must belong to the project named in the path.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2778,8 +2769,8 @@
       },
       "delete": {
         "operationId": "project_experiments.delete_experiment",
-        "summary": "Delete experiment (project beta mount)",
-        "description": "Retained sibling of experiment.delete_experiment.",
+        "summary": "Delete experiment",
+        "description": "Deletes the experiment. The experiment must belong to the project named in the path.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2823,8 +2814,8 @@
     "/api/v1beta/projects/{project_id}/experiments/bulk-update-status": {
       "post": {
         "operationId": "project_experiments.bulk_update_experiment_status",
-        "summary": "Bulk update experiment status (project beta mount)",
-        "description": "Retained sibling of experiment.bulk_update_experiment_status.",
+        "summary": "Bulk update experiment status",
+        "description": "Sets one status on several experiments of the project named in the path.",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2942,10 +2933,67 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status": {
-      "put": {
-        "operationId": "project_experiment_runs.change_run_status",
-        "summary": "Update experiment run status",
+    "/api/v1/projects/{project_id}/configuration-runs": {
+      "get": {
+        "summary": "List the configuration runs of one experiment run",
+        "description": "The required experiment_run_id query parameter names the experiment run whose configuration runs are listed; a missing value is the closed 422 VALIDATION_ERROR. The body is the enriched configuration list.",
+        "operationId": "configuration_run.list_configuration_runs",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "The project id."
+          },
+          {
+            "name": "experiment_run_id",
+            "in": "query",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuration runs retrieved successfully"
+          },
+          "422": {
+            "description": "experiment_run_id is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}": {
+      "get": {
+        "summary": "Get one experiment run: its status, its results or the run record",
+        "description": "The required view query parameter selects the read: status (run state, start and end time, error), results (the run results with paginated configurations) or run (the full run record with its experiment details). The 200 body repeats the answered view in a view property. Requires project role viewer and read access to the experiment; a run the caller may not read is the same 404 as a missing run. Any other or missing view is the closed 422. The run's traces stay a separate list read.",
+        "operationId": "project_experiment_runs.get_project_experiment_run",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -2959,9 +3007,134 @@
             }
           },
           {
-            "name": "run_id",
+            "name": "experiment_run_ref",
             "in": "path",
             "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "status",
+                "results",
+                "run"
+              ]
+            },
+            "description": "Which read to return."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "view=results only: 1-based page of configurations.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "view=results only: configurations per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run status, results or record chosen by view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./experiment_run_view_response_schema.json#/definitions/StatusView"
+                    },
+                    {
+                      "$ref": "./experiment_run_view_response_schema.json#/definitions/ResultsView"
+                    },
+                    {
+                      "$ref": "./experiment_run_view_response_schema.json#/definitions/RunView"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "view",
+                    "mapping": {
+                      "status": "./experiment_run_view_response_schema.json#/definitions/StatusView",
+                      "results": "./experiment_run_view_response_schema.json#/definitions/ResultsView",
+                      "run": "./experiment_run_view_response_schema.json#/definitions/RunView"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "view is missing or not one of status, results, run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such run visible to the caller (identical for missing and foreign).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "project_experiment_runs.change_run_status",
+        "summary": "Change the status of an experiment run",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -2983,14 +3156,72 @@
                   "status": {
                     "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ExperimentRunStatus"
                   }
-                }
+                },
+                "minProperties": 1
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Experiment run status updated successfully"
+            "description": "Experiment run status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "run_id",
+                    "status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "run_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "updated_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The status is missing or not a known status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such run visible to the caller (identical for missing and foreign).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The run cannot move to this status from its current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -3002,70 +3233,19 @@
               }
             }
           }
-        }
-      },
-      "get": {
-        "operationId": "project_experiment_runs.get_run_status",
-        "summary": "Get experiment run status",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Experiment run status retrieved successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
+        },
+        "description": "Changes the status of one experiment run. The body carries only the fields to change; today that is status alone. A status the run cannot move to from its current one is the closed 409. Requires project role editor and write access to the run; a run the caller may not write is the same 404 as a missing run."
       }
     },
-    "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs": {
+    "/api/v1/projects/{project_id}/experiment-runs": {
       "post": {
         "operationId": "project_experiment_runs.create_experiment_run",
         "summary": "Create experiment run",
-        "description": "The server mints the run id; a request body never carries one (not at the top level and not inside experiment_data).",
+        "description": "The experiment is named by experiment_id in the body. The server mints the run id; a request body never carries one (not at the top level and not inside experiment_data).",
         "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "experiment_id",
             "in": "path",
             "required": true,
             "schema": {
@@ -3083,9 +3263,16 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
+                  "experiment_id",
                   "experiment_data"
                 ],
                 "properties": {
+                  "experiment_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The experiment this run belongs to."
+                  },
                   "experiment_data": {
                     "type": "object",
                     "additionalProperties": false,
@@ -3231,7 +3418,7 @@
       },
       "get": {
         "operationId": "project_experiment_runs.get_experiment_runs",
-        "summary": "List experiment runs for an experiment",
+        "summary": "List the runs of an experiment",
         "x-asserted-against-backend": false,
         "parameters": [
           {
@@ -3246,8 +3433,9 @@
           },
           {
             "name": "experiment_id",
-            "in": "path",
+            "in": "query",
             "required": true,
+            "description": "List the runs of this experiment.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -3279,109 +3467,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}": {
-      "get": {
-        "operationId": "project_experiment_runs.get_experiment_run",
-        "summary": "Get experiment run",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Experiment run retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../evaluation/experiment_run_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results": {
-      "get": {
-        "operationId": "project_experiment_runs.get_run_results",
-        "summary": "Get experiment run results",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Experiment run results retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./run_results_response_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/traces": {
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces": {
       "get": {
         "operationId": "project_experiment_runs.get_run_traces",
         "summary": "Get paginated traces for an experiment run",
@@ -3398,9 +3484,10 @@
             }
           },
           {
-            "name": "run_id",
+            "name": "experiment_run_ref",
             "in": "path",
             "required": true,
+            "description": "Experiment run reference or experiment run id.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -3448,129 +3535,6 @@
                     "data"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/configuration-runs": {
-      "get": {
-        "summary": "List the configuration runs of one experiment run",
-        "description": "The required experiment_run_id query parameter names the experiment run whose configuration runs are listed; a missing value is the closed 422 VALIDATION_ERROR. The body is the enriched configuration list.",
-        "operationId": "configuration_run.list_configuration_runs",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "description": "The project id."
-          },
-          {
-            "name": "experiment_run_id",
-            "in": "query",
-            "required": true,
-            "description": "Experiment run reference or experiment run id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Configuration runs retrieved successfully"
-          },
-          "422": {
-            "description": "experiment_run_id is missing.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/experiment-runs/{run_id}": {
-      "get": {
-        "summary": "Get the status or the results of one experiment run",
-        "description": "The required view query parameter selects the read: status (experiment run status) or results (experiment run results). Any other or missing view is the closed 422.",
-        "operationId": "project_experiment_runs.get_project_experiment_run",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "status",
-                "results"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The experiment run status or results chosen by view"
-          },
-          "422": {
-            "description": "view is missing or not one of status, results.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

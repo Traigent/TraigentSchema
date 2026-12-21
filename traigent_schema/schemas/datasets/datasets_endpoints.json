@@ -720,49 +720,6 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/datasets/{dataset_id}/upload": {
-      "post": {
-        "operationId": "dataset.upload_dataset_files_post",
-        "summary": "Upload examples into a dataset",
-        "description": "Project-scoped. The server binds project_id from the URL and checks that the dataset belongs to that project.",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Dataset examples uploaded successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/files/{file_id}": {
       "delete": {
         "operationId": "dataset.delete_dataset_file",
@@ -957,67 +914,6 @@
                       "$ref": "../billing/quota_exceeded_error_schema.json"
                     }
                   ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/datasets/generation-sessions/{session_id}/status": {
-      "get": {
-        "operationId": "dataset.get_dataset_generation_session_status",
-        "summary": "Get the status of a dataset generation session",
-        "description": "Status of one asynchronous example-generation session. Requires project viewer role and read access to the session's dataset. A session that does not resolve, or whose dataset the caller may not read, is answered 404. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the session belongs to that project. Not yet served by the backend.",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Generation session status.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./dataset_generation_session_status_response_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Generation session not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
                 }
               }
             }
@@ -1533,6 +1429,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/generation-sessions/{session_id}/status": {
+      "get": {
+        "operationId": "dataset.get_dataset_generation_session_status",
+        "summary": "Get the status of a dataset generation session",
+        "description": "Status of one asynchronous example-generation session. Requires project viewer role and read access to the session's dataset. A session that does not resolve, or whose dataset the caller may not read, is answered 404. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the session belongs to that project. Not yet served by the backend.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generation session status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_generation_session_status_response_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Generation session not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
                 }
               }
             }

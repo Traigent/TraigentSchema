@@ -163,103 +163,6 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/datasets/versions/by-root/{root}": {
-      "get": {
-        "summary": "Resolve a dataset_root to the project's dataset versions",
-        "description": "Project-scoped. The server binds project_id from the URL; each match is filtered through the owner-scoped parent dataset load and must belong to that project.",
-        "operationId": "getDatasetVersionsByRoot",
-        "x-asserted-against-backend": false,
-        "x-wrap-status": "wrapped",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "root",
-            "in": "path",
-            "required": true,
-            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>).",
-            "schema": {
-              "$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The readable versions with that root, newest first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./dataset_versions_by_root_response_schema.json"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed root.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The credential lacks read access to datasets (for example an API key without a dataset read grant), or the request has no tenant context.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: no version the caller may read in the path project has that root (indistinguishable from an unknown root) (error envelope, application/json).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/versions/{version_id}/content-identity": {
       "get": {
         "operationId": "dataset_version.get_dataset_version_content_identity",
@@ -466,6 +369,103 @@
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/versions-by-root": {
+      "get": {
+        "summary": "Resolve a dataset_root to the project's dataset versions",
+        "description": "Project-scoped. The server binds project_id from the URL; each match is filtered through the owner-scoped parent dataset load and must belong to that project.",
+        "operationId": "getDatasetVersionsByRoot",
+        "x-asserted-against-backend": false,
+        "x-wrap-status": "wrapped",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "root",
+            "in": "query",
+            "required": true,
+            "description": "A MultisetRootV1 (msr1:<kid>:<64 hex>) to resolve.",
+            "schema": {
+              "$ref": "./content_identity_v1_schema.json#/definitions/MultisetRootV1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The readable versions with that root, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_versions_by_root_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed root.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks read access to datasets (for example an API key without a dataset read grant), or the request has no tenant context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: no version the caller may read in the path project has that root (indistinguishable from an unknown root) (error envelope, application/json).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
                 }
               }
             }

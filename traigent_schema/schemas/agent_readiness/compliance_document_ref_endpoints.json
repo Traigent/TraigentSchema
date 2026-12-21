@@ -96,7 +96,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/compliance-document-refs/{reference_id}/withdrawals": {
+    "/api/v1/projects/{project_id}/compliance-document-refs/{reference_id}/withdraw": {
       "post": {
         "summary": "Withdraw a document reference (the member who recorded it, or a project admin)",
         "operationId": "project_compliance_document_refs.withdraw_compliance_document_reference",

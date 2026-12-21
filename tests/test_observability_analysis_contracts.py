@@ -227,7 +227,7 @@ def test_cohort_comparison_request_is_bounded_and_project_is_not_body_controlled
         "comparison": {**cohort, "environment": "canary"},
         "metrics": ["quality_score", "cost_usd", "latency_ms"],
     }
-    path = "/api/v1beta/projects/project-1/observability/analysis/cohorts/compare"
+    path = "/api/v1beta/projects/project-1/observability/analysis/compare"
     assert validator.validate_request(path, "POST", payload) == []
 
     too_large = copy.deepcopy(payload)
@@ -242,7 +242,6 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
     base = "/api/v1beta/projects/{project_id}/observability"
     expected_gets = {
         f"{base}/traces": "trace_list_response_schema.json",
-        f"{base}/traces/{{trace_id}}": "trace_schema.json",
         f"{base}/traces/{{trace_id}}/observations": "trace_observations_response_schema.json",
         f"{base}/traces/{{trace_id}}/comments": "trace_comments_response_schema.json",
         f"{base}/sessions": "session_list_response_schema.json",
@@ -252,11 +251,6 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
         f"{base}/issues/{{issue_id}}": "issue_detail_response_schema.json",
         f"{base}/variants": "trace_variant_list_response_schema.json",
         f"{base}/variants/{{variant_id}}": "trace_variant_detail_response_schema.json",
-        f"{base}/traces/{{trace_id}}/analysis": "trace_analysis_response_schema.json",
-        f"{base}/traces/{{trace_id}}/projection": "trace_projection_response_schema.json",
-        f"{base}/traces/{{trace_id}}/lineage": "observability_lineage_response_schema.json",
-        f"{base}/analysis/tools": "tool_analysis_response_schema.json",
-        f"{base}/analysis/insights": "analysis_insights_response_schema.json",
     }
     for path, schema_name in expected_gets.items():
         response_schema = paths[path]["get"]["responses"]["200"]["content"]["application/json"][
@@ -264,11 +258,71 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
         ]
         assert response_schema["$ref"].endswith(schema_name), path
 
-    projection_parameters = {
-        item["name"]: item["schema"]
-        for item in paths[f"{base}/traces/{{trace_id}}/projection"]["get"]["parameters"]
+    # Folded views: one read per resource, the view argument selects the body.
+    for folded in ("analysis", "projection", "lineage", "score-summary"):
+        assert f"{base}/traces/{{trace_id}}/{folded}" not in paths
+    for folded in ("tools", "insights"):
+        assert f"{base}/analysis/{folded}" not in paths
+    trace_get = paths[f"{base}/traces/{{trace_id}}"]["get"]
+    trace_parameters = {item["name"]: item["schema"] for item in trace_get["parameters"]}
+    assert set(trace_parameters["view"]["enum"]) == {
+        "trace",
+        "analysis",
+        "lineage",
+        "projection",
+        "score_summary",
     }
-    assert projection_parameters["limit"]["maximum"] == 500
+    assert trace_parameters["limit"]["maximum"] == 500
+    assert trace_get["responses"]["200"]["content"]["application/json"]["schema"][
+        "$ref"
+    ].endswith("trace_view_response_schema.json")
+    analysis_get = paths[f"{base}/analysis"]["get"]
+    analysis_parameters = {item["name"]: item["schema"] for item in analysis_get["parameters"]}
+    assert analysis_parameters["view"]["enum"] == ["insights", "tools"]
+    assert analysis_get["responses"]["200"]["content"]["application/json"]["schema"][
+        "$ref"
+    ].endswith("observability_analysis_view_response_schema.json")
+
+
+def test_view_responses_are_discriminated_by_view() -> None:
+    for name, views in (
+        (
+            "trace_view_response_schema.json",
+            {"trace", "analysis", "lineage", "projection", "score_summary"},
+        ),
+        ("observability_analysis_view_response_schema.json", {"insights", "tools"}),
+    ):
+        schema = _load(name)
+        assert schema["discriminator"]["propertyName"] == "view"
+        assert set(schema["discriminator"]["mapping"]) == views
+        assert len(schema["oneOf"]) == len(views)
+        for branch in schema["definitions"].values():
+            view_schema = branch["allOf"][1]
+            assert view_schema["required"] == ["view"]
+            assert len(view_schema["properties"]["view"]["enum"]) == 1
+
+
+def test_stream_is_an_argument_with_event_stream_content() -> None:
+    paths = _load("observability_endpoints.json")["paths"]
+    base = "/api/v1beta/projects/{project_id}/observability"
+    for path in (
+        f"{base}/traces",
+        f"{base}/traces/{{trace_id}}",
+        f"{base}/sessions",
+        f"{base}/sessions/{{session_id}}",
+    ):
+        operation = paths[path]["get"]
+        names = {item["name"] for item in operation["parameters"]}
+        assert {"stream", "once", "Last-Event-ID"} <= names, path
+        content = operation["responses"]["200"]["content"]
+        assert {"application/json", "text/event-stream"} == set(content), path
+    for stream_path in (
+        "traces/stream",
+        "sessions/stream",
+        "traces/{trace_id}/stream",
+        "sessions/{session_id}/stream",
+    ):
+        assert f"{base}/{stream_path}" not in paths
 
 
 def test_analysis_insights_are_content_free_and_measurement_bounded() -> None:

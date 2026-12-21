@@ -1,0 +1,362 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/analytics/run_provenance_schema.json",
+  "title": "Run Provenance Attestation",
+  "description": "Evaluation provenance attestation for one run, read-only, trust tier 2: what the server actually observed for a completed run (submitted artifact identifiers, run and trial identifiers, recorded measures, the server-resolved selection, verifier and policy versions, executed validations) with a trust label per assertion. Every assertion the payload could carry but could not substantiate is an explicit evidence_gaps row with a machine-readable reason, never a silently omitted field. The payload makes no claim above trust tier 2: no issuer signature, no third-party verifiability, no completeness and no quality or ranking judgement. Every object is closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "project_id",
+    "experiment_id",
+    "run_status",
+    "trust_tier_ceiling",
+    "summary",
+    "disclaimer",
+    "artifact_fingerprints",
+    "trials",
+    "selection",
+    "versions",
+    "executed_validations",
+    "evidence_gaps",
+    "coverage",
+    "payload_version"
+  ],
+  "x-privacy-classification": "aggregate_safe",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the run.",
+      "x-privacy-classification": "user_content",
+      "x-content": true,
+      "x-content-class": "legacy_content",
+      "x-content-note": "INV-GAP: run_id: the backend preserves caller-supplied run ids"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the project the run belongs to.",
+      "x-privacy-classification": "user_content",
+      "x-content": true,
+      "x-content-class": "legacy_content",
+      "x-content-note": "INV-GAP: project_id: no server-minted shape is declared, so it is not provably content-free"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the experiment the run belongs to.",
+      "x-privacy-classification": "user_content",
+      "x-content": true,
+      "x-content-class": "legacy_content",
+      "x-content-note": "INV-GAP: experiment_id: no server-minted shape is declared, so it is not provably content-free"
+    },
+    "run_status": {
+      "type": "string",
+      "description": "Status of the run. A selection is preliminary while the run is not terminal.",
+      "x-privacy-classification": "aggregate_safe",
+      "minLength": 1
+    },
+    "trust_tier_ceiling": {
+      "type": "integer",
+      "const": 2,
+      "description": "Highest trust tier this payload version can carry.",
+      "x-privacy-classification": "aggregate_safe"
+    },
+    "summary": {
+      "type": "string",
+      "description": "One-sentence server-written summary of what was observed.",
+      "x-privacy-classification": "aggregate_safe",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "disclaimer": {
+      "type": "string",
+      "description": "Server-written statement of what the attestation does not claim.",
+      "x-privacy-classification": "aggregate_safe",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "artifact_fingerprints": {
+      "type": "array",
+      "maxItems": 32,
+      "x-privacy-classification": "aggregate_safe",
+      "description": "Identity and content fingerprint of each artifact kind for this run. Each entry also carries a label naming who vouches for the fact; the label property names are served as the backend emits them and are not enumerated here because the public schema surface bans that vocabulary.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "artifact_kind",
+          "identifier",
+          "content_fingerprint"
+        ],
+        "x-privacy-classification": "aggregate_safe",
+        "properties": {
+          "artifact_kind": {
+            "type": "string",
+            "enum": [
+              "dataset",
+              "agent",
+              "evaluator",
+              "configuration_space"
+            ],
+            "x-privacy-classification": "aggregate_safe"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-privacy-classification": "aggregate_safe",
+            "description": "Opaque row reference of the artifact; never a content hash. Null when the run carries none."
+          },
+          "content_fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-privacy-classification": "aggregate_safe",
+            "description": "Content-addressed fingerprint the client submitted; the server stores it and never recomputes it. Null when none was submitted for this run."
+          }
+        }
+      }
+    },
+    "trials": {
+      "type": "array",
+      "maxItems": 500,
+      "x-privacy-classification": "aggregate_safe",
+      "description": "Configuration runs that executed under this run.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configuration_run_id",
+          "status",
+          "measures"
+        ],
+        "x-privacy-classification": "aggregate_safe",
+        "properties": {
+          "configuration_run_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Identifier of the configuration run.",
+            "x-privacy-classification": "aggregate_safe"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of the configuration run.",
+            "x-privacy-classification": "aggregate_safe",
+            "minLength": 1
+          },
+          "measures": {
+            "type": "object",
+            "maxProperties": 50,
+            "description": "Recorded measures of the trial by measure name.",
+            "x-privacy-classification": "aggregate_safe",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "configuration_run_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-privacy-classification": "aggregate_safe",
+          "description": "Server-resolved winning configuration run, if any."
+        },
+        "measure_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-privacy-classification": "aggregate_safe",
+          "description": "Primary quality measure the selection maximizes."
+        },
+        "measure_value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-privacy-classification": "aggregate_safe",
+          "description": "Value of that measure for the selected configuration run."
+        }
+      },
+      "description": "Server-resolved selection: a plain maximum over the primary quality measure among completed trials of this run. It is not a ranking or quality judgement beyond this run. Each entry also carries a label naming who vouches for the fact; the label property names are served as the backend emits them and are not enumerated here because the public schema surface bans that vocabulary."
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verifier_id",
+        "verifier_version",
+        "policy_version",
+        "compiler_version"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "payload_version": {
+          "type": "string",
+          "const": "run_provenance.v1",
+          "x-privacy-classification": "aggregate_safe"
+        },
+        "verifier_id": {
+          "type": "string",
+          "description": "Identifier of the verifier.",
+          "x-privacy-classification": "aggregate_safe",
+          "minLength": 1
+        },
+        "verifier_version": {
+          "type": "string",
+          "description": "Version of the verifier.",
+          "x-privacy-classification": "aggregate_safe",
+          "minLength": 1
+        },
+        "policy_version": {
+          "type": "string",
+          "description": "Version of the policy.",
+          "x-privacy-classification": "aggregate_safe",
+          "minLength": 1
+        },
+        "compiler_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-privacy-classification": "aggregate_safe",
+          "description": "Version of the claim compiler; explicitly null in this payload version because the compiler is not invoked."
+        }
+      }
+    },
+    "executed_validations": {
+      "type": "array",
+      "maxItems": 32,
+      "x-privacy-classification": "aggregate_safe",
+      "description": "Named validations that actually executed against this run's data. Each entry also carries a label naming who vouches for the fact; the label property names are served as the backend emits them and are not enumerated here because the public schema surface bans that vocabulary.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "executed"
+        ],
+        "x-privacy-classification": "aggregate_safe",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the validation.",
+            "x-privacy-classification": "aggregate_safe",
+            "minLength": 1
+          },
+          "executed": {
+            "type": "boolean",
+            "x-privacy-classification": "aggregate_safe"
+          },
+          "computed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-privacy-classification": "aggregate_safe",
+            "description": "When the validation ran (ISO 8601 text)."
+          }
+        }
+      }
+    },
+    "evidence_gaps": {
+      "type": "array",
+      "maxItems": 64,
+      "x-privacy-classification": "aggregate_safe",
+      "description": "Assertions the payload could carry but could not substantiate, each with a machine-readable reason.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assertion",
+          "reason",
+          "gap_class"
+        ],
+        "x-privacy-classification": "aggregate_safe",
+        "properties": {
+          "assertion": {
+            "type": "string",
+            "description": "What could not be substantiated.",
+            "x-privacy-classification": "aggregate_safe",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "description": "Short machine-readable token; never free text derived from evidence content.",
+            "x-privacy-classification": "aggregate_safe",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "gap_class": {
+            "type": "string",
+            "enum": [
+              "run_input",
+              "platform_capability"
+            ],
+            "description": "run_input: caused by this run's own inputs and changeable by the reader. platform_capability: not possible on the platform yet.",
+            "x-privacy-classification": "aggregate_safe"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "established",
+        "attestable",
+        "platform_limited"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "established": {
+          "type": "integer",
+          "minimum": 0,
+          "x-privacy-classification": "aggregate_safe"
+        },
+        "attestable": {
+          "type": "integer",
+          "minimum": 0,
+          "x-privacy-classification": "aggregate_safe"
+        },
+        "platform_limited": {
+          "type": "integer",
+          "minimum": 0,
+          "x-privacy-classification": "aggregate_safe"
+        }
+      },
+      "description": "How many of the facts this payload version could carry were established for this run: established counts the substantiated facts, attestable the subset whose absence the reader could change, platform_limited the facts that are permanently out of reach in this payload version. A coverage count only: never a score, grade or ranking."
+    },
+    "computed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "description": "When the payload was computed (ISO 8601 text)."
+    },
+    "payload_version": {
+      "type": "string",
+      "const": "run_provenance.v1",
+      "default": "run_provenance.v1",
+      "x-privacy-classification": "aggregate_safe"
+    }
+  }
+}

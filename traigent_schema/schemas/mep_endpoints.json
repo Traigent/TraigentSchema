@@ -258,11 +258,6 @@
       "paths_file": "./agent_readiness/compliance_applicability_endpoints.json"
     },
     {
-      "name": "Agent Compliance Evidence Export",
-      "description": "Evidence export pack of an Agent as a ZIP with an integrity manifest (AGB-74 slice 5): human project members only, synchronous, size-capped, never cached.",
-      "paths_file": "./agent_readiness/compliance_export_endpoints.json"
-    },
-    {
       "name": "Agent Specification",
       "description": "Closed projection of an Agent's specification pushed by a local tool: the sync and the head revision. No free text.",
       "paths_file": "./specification/specification_endpoints.json"

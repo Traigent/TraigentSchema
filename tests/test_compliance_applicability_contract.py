@@ -391,7 +391,7 @@ def test_stale_revision_is_the_only_conflict_and_it_is_declared_on_the_write() -
     agent = "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-applicability"
     conflict = paths[base]["post"]["responses"]["409"]["content"]["application/json"]["schema"]
     assert conflict["properties"]["error_code"]["enum"] == ["stale_revision"]
-    for path, method in ((base + "/suggestions", "post"), (agent, "get")):
+    for path, method in ((base + "/suggest", "post"), (agent, "get")):
         assert "409" not in paths[path][method]["responses"]
 
 
@@ -433,7 +433,7 @@ def test_endpoints_are_registered_and_wired() -> None:
     paths = load_json(ENDPOINTS_PATH)["paths"]
     base = "/api/v1/projects/{project_id}/compliance-applicability"
     agent = "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-applicability"
-    assert set(paths) == {base, base + "/suggestions", agent}
+    assert set(paths) == {base, base + "/suggest", agent}
     for item in paths.values():
         for operation in item.values():
             assert operation["x-asserted-against-backend"] is False

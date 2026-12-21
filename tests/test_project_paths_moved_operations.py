@@ -15,7 +15,7 @@ IDENT = "datasets/content_identity_endpoints.json"
 AGENTS = "agents/agents_endpoints.json"
 
 ADDED = [
-    (IDENT, "get", P + "/datasets/versions/by-root/{root}"),
+    (IDENT, "get", P + "/datasets/versions-by-root"),
     (EXEC, "get", P + "/harness/sessions/{session_id}"),
     (EXEC, "post", P + "/harness/sessions/{session_id}/backfill"),
     (EXEC, "post", P + "/harness/sessions/{session_id}/events"),

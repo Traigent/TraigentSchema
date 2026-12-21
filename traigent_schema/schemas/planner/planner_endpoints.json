@@ -3,10 +3,10 @@
   "info": {
     "title": "Traigent Planner Contract (registered routes)",
     "version": "1.0.0",
-    "description": "Documented planner routes registered by the service."
+    "description": "Documented planner routes registered by the service: draft status, plan generation and example drafts."
   },
   "paths": {
-    "/api/v1/projects/{project_id}/planner/status/{draft_id}": {
+    "/api/v1beta/projects/{project_id}/planner/drafts/{draft_id}/status": {
       "get": {
         "summary": "Get the status of a planner draft (auth + experiment.read)",
         "parameters": [
@@ -14,13 +14,17 @@
             "name": "project_id",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "draft_id",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -28,7 +32,9 @@
             "description": "Live planner status.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "./planner_status_response_schema.json" }
+                "schema": {
+                  "$ref": "./planner_status_response_schema.json"
+                }
               }
             }
           },
@@ -36,12 +42,264 @@
             "description": "Draft not found or deleted. Per BE#659 this is a 404 error envelope (error_code NOT_FOUND), not a 200 with a not_found status.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "../error_envelope_schema.json" }
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
               }
             }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/planner/drafts/generate": {
+      "post": {
+        "operationId": "project_planner.generate_plan",
+        "summary": "Generate a plan draft, or regenerate parts of an existing draft",
+        "description": "Starts plan generation from a short description. Without draft_id a new draft is created and generation starts (202 with the draft id and status processing); with start_generation set to false only the draft is created (201, status created). With draft_id the named draft of the caller is regenerated, optionally only the listed sections and guided by feedback; regenerating an existing draft requires start_generation true. Requires project role editor and hosted content generation to be available.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "description": "What the user wants; required for a new draft."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "Model to generate with; the service default applies when absent."
+                  },
+                  "draft_id": {
+                    "type": "string",
+                    "description": "An existing draft of the caller to regenerate."
+                  },
+                  "regenerate_sections": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "agent",
+                        "benchmark",
+                        "measure"
+                      ]
+                    }
+                  },
+                  "start_generation": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "feedback": {
+                    "type": "string",
+                    "description": "Guidance for the regeneration."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Draft created without starting generation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Generation started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "draft_id",
+                        "status"
+                      ],
+                      "properties": {
+                        "draft_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "processing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is missing, has no description for a new draft, or restarts an existing draft without start_generation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such draft visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The draft store or hosted content generation is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/planner/example-drafts": {
+      "get": {
+        "operationId": "project_planner.get_example_drafts",
+        "summary": "List example plan drafts to start from",
+        "description": "Example drafts a user can start from, keyed by example id. Requires project role viewer.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The example drafts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {

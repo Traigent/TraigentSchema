@@ -1,6 +1,6 @@
 """Contract tests for the planner status endpoint (TraigentSchema#57).
 
-GET /api/v1/projects/{project_id}/planner/status/{draft_id} returns a {success, message, data} envelope
+GET /api/v1beta/projects/{project_id}/planner/drafts/{draft_id}/status returns a {success, message, data} envelope
 wrapping a live status object (distinct from planner_draft_schema). Missing drafts
 return 404 (ErrorEnvelopeDTO), not a 200 with a not_found status. Modeled against
 TraigentBackend develop (planner_routes.py + planning_service.py).
@@ -67,7 +67,7 @@ def test_endpoint_wired_and_module_registered():
     schemas_dir = get_schemas_dir()
     with open(schemas_dir / "planner" / "planner_endpoints.json", encoding="utf-8") as fh:
         spec = json.load(fh)
-    op = spec["paths"]["/api/v1/projects/{project_id}/planner/status/{draft_id}"]["get"]
+    op = spec["paths"]["/api/v1beta/projects/{project_id}/planner/drafts/{draft_id}/status"]["get"]
     assert op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith(
         "planner_status_response_schema.json"
     )

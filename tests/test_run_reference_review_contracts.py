@@ -41,7 +41,7 @@ def _validator(stem: str) -> Draft7Validator:
 
 
 def _env(data, message="Run reference review queue retrieved successfully") -> dict:
-    return {"success": True, "message": message, "data": data}
+    return {"success": True, "message": message, "view": "reference-review", "data": data}
 
 
 def _review(**over) -> dict:

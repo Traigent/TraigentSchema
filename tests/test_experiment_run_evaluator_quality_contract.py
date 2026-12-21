@@ -225,29 +225,31 @@ def test_caller_controlled_ids_are_content_classified_not_system():
         system_ids(d, name)
 
 
-GET_PATH = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality"
-GET_OP_ID = "project_analytics_runs.get_run_evaluator_quality"
+GET_PATH = "/api/v1/projects/{project_id}/analytics/runs/{run_id}"
+GET_OP_ID = "project_analytics_runs.get_run_analysis"
 
 
-def test_existing_get_shares_the_response_schema_with_the_post():
+def test_evaluator_quality_is_a_view_of_the_run_analysis_read():
     get = CATALOG["paths"][GET_PATH]["get"]
-    shared = "./run_evaluator_quality_response_schema.json"
-    assert get["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] == shared
-    assert OP["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] == shared
-    assert [(p["name"], p["in"], p["required"]) for p in get["parameters"]] == [
-        ("project_id", "path", True),
-        ("run_id", "path", True),
+    branch = "./run_evaluator_quality_read_response_schema.json"
+    one_of = get["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"]
+    assert {"$ref": branch} in one_of
+    assert "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality" not in CATALOG["paths"]
+    envelope = _load("analytics/run_evaluator_quality_read_response_schema.json")
+    # the read branch repeats the view; the compute response keeps its own envelope
+    assert envelope["properties"]["view"]["enum"] == ["evaluator-quality"]
+    assert envelope["properties"]["data"] == _load("analytics/run_evaluator_quality_response_schema.json")["properties"]["data"]
+    assert [(p["name"], p["in"]) for p in get["parameters"][:3]] == [
+        ("project_id", "path"),
+        ("run_id", "path"),
+        ("view", "query"),
     ]
     assert "requestBody" not in get
-    assert sorted(get["responses"]) == ["200", "401", "403", "404", "429", "500", "503"]
+    assert sorted(get["responses"]) == ["200", "401", "403", "404", "422", "429", "500", "503"]
     assert OP["responses"]["503"]["content"]["application/problem+json"]
-    assert (
-        get["responses"]["503"]["content"]["application/json"]["schema"]["$ref"]
-        == "../error_envelope_schema.json"
-    )
 
 
-def test_existing_get_is_unique_and_reachable():
+def test_run_analysis_read_is_unique_and_reachable():
     master = _load("mep_endpoints.json")
     found = []
     for module in master["x-endpoint-modules"]:

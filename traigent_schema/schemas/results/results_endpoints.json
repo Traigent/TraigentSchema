@@ -63,26 +63,6 @@
         }
       }
     },
-    "/api/v1/optimization-comparisons/{comparison_id}/export": {
-      "get": {
-        "summary": "Export optimization comparison",
-        "responses": {
-          "200": {
-            "description": "Comparison export generated successfully — returns a file download (CSV or JSON). Content-Type and Content-Disposition are set by the route; no JSON schema applies."
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/features/report-module-status": {
       "get": {
         "summary": "Get report module availability",
@@ -110,7 +90,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload": {
+    "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": {
       "get": {
         "operationId": "project_experiment_runs_report.get_optimization_report_payload",
         "summary": "Get report payload for an experiment run",
@@ -127,7 +107,7 @@
             }
           },
           {
-            "name": "run_id",
+            "name": "experiment_run_ref",
             "in": "path",
             "required": true,
             "schema": {

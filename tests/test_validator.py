@@ -536,46 +536,6 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_project_path_normalization_for_optimization_dashboard_route(self, planned_validator):
-        """Concrete optimization dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/analytics/dashboards/optimization-overview",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_evaluator_quality_dashboard_route(
-        self, planned_validator
-    ):
-        """Concrete evaluator dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/analytics/dashboards/evaluator-quality",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_project_usage_dashboard_route(self, planned_validator):
-        """Concrete project usage dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/analytics/dashboards/project-usage",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_observability_summary_dashboard_route(
-        self, planned_validator
-    ):
-        """Concrete observability dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/analytics/dashboards/observability-summary",
-            "GET",
-            {},
-        )
-        assert errors == []
-
     def test_project_path_normalization_for_export_jobs_route(self, planned_validator):
         """Concrete export job list paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(

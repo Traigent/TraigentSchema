@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The six project analytics reads sit on project-scoped paths and keep their operation ids."""
+"""The project analytics summary (with its dashboard views) and pricing catalog sit on project-scoped paths."""
 
 from __future__ import annotations
 
@@ -17,10 +17,20 @@ PATHS = CATALOG["paths"]
 PROJECT_SUFFIXES = {
     "summary": "get_project_analytics_summary",
     "pricing-catalog": "get_project_pricing_catalog",
-    "dashboards/optimization-overview": "get_project_optimization_overview_dashboard",
-    "dashboards/evaluator-quality": "get_project_evaluator_quality_dashboard",
-    "dashboards/project-usage": "get_project_usage_dashboard",
-    "dashboards/observability-summary": "get_project_observability_summary_dashboard",
+}
+RETIRED_DASHBOARDS = (
+    "optimization-overview",
+    "evaluator-quality",
+    "project-usage",
+    "observability-summary",
+)
+SUMMARY_VIEWS = ["summary", *RETIRED_DASHBOARDS]
+SUMMARY_FILES = {
+    "summary": "project_analytics_summary_response_schema.json",
+    "optimization-overview": "optimization_overview_dashboard_response_schema.json",
+    "evaluator-quality": "project_evaluator_quality_dashboard_response_schema.json",
+    "project-usage": "project_usage_dashboard_response_schema.json",
+    "observability-summary": "project_observability_summary_dashboard_response_schema.json",
 }
 PROJECT_OPS = [
     (
@@ -85,13 +95,33 @@ _BODY_SUFFIX = (
 EXPECTED = {}
 _P = "/api/v1/projects/{project_id}/analytics/"
 EXPECTED[_P + "summary"] = {
-    "non_path": [DAYS],
+    "non_path": [
+        {
+            "name": "view",
+            "in": "query",
+            "required": False,
+            "description": "Which summary or dashboard to return.",
+            "schema": {"type": "string", "enum": SUMMARY_VIEWS, "default": "summary"},
+        },
+        DAYS,
+        _query("limit", "Dashboard views only: maximum rows in each ranked list.", 25, 5),
+    ],
     "requestBody": None,
     "responses": _analytics_responses(
-        _ok(
-            "Analytics summary retrieved successfully." + _BODY_SUFFIX,
-            "./project_analytics_summary_response_schema.json",
-        ),
+        {
+            "description": "The summary or dashboard chosen by view.",
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "oneOf": [{"$ref": "./" + SUMMARY_FILES[v]} for v in SUMMARY_VIEWS],
+                        "discriminator": {
+                            "propertyName": "view",
+                            "mapping": {v: "./" + SUMMARY_FILES[v] for v in SUMMARY_VIEWS},
+                        },
+                    }
+                }
+            },
+        },
         with_422=True,
     ),
 }
@@ -106,32 +136,6 @@ EXPECTED[_P + "pricing-catalog"] = {
         with_422=False,
     ),
 }
-for _s, _label, _ref in [
-    (
-        "optimization-overview",
-        "Optimization overview dashboard",
-        "./optimization_overview_dashboard_response_schema.json",
-    ),
-    (
-        "evaluator-quality",
-        "Evaluator quality dashboard",
-        "./project_evaluator_quality_dashboard_response_schema.json",
-    ),
-    ("project-usage", "Project usage dashboard", "./project_usage_dashboard_response_schema.json"),
-    (
-        "observability-summary",
-        "Observability summary dashboard",
-        "./project_observability_summary_dashboard_response_schema.json",
-    ),
-]:
-    EXPECTED[f"{_P}dashboards/{_s}"] = {
-        "non_path": [DAYS, LIMIT],
-        "requestBody": None,
-        "responses": _analytics_responses(
-            _ok(f"{_label} retrieved successfully." + _BODY_SUFFIX, _ref), with_422=True
-        ),
-    }
-
 
 @pytest.mark.parametrize("legacy,canonical,method,op_id", ALL_OPS)
 def test_canonical_path_exists_with_only_that_method(legacy, canonical, method, op_id):
@@ -150,7 +154,7 @@ def test_non_path_parameters_request_body_and_responses_are_exact(legacy, canoni
     assert len(op["parameters"]) == len(expected["non_path"]) + 1
 
 
-def test_expected_table_covers_exactly_the_six_ops():
+def test_expected_table_covers_exactly_the_two_ops():
     assert set(EXPECTED) == {canonical for _, canonical, _, _ in ALL_OPS}
 
 
@@ -190,11 +194,16 @@ def test_no_legacy_analytics_paths_reappear():
         assert path not in legacy_exact
 
 
-def test_exactly_these_six_ids_sit_on_the_canonical_paths():
+def test_exactly_these_two_ids_sit_on_the_canonical_paths():
     for _, canonical, method, op_id in ALL_OPS:
         assert PATHS[canonical][method]["operationId"] == op_id
-    assert len(ALL_OPS) == 6
-    assert len({op_id for *_, op_id in ALL_OPS}) == 6
+    assert len(ALL_OPS) == 2
+    assert len({op_id for *_, op_id in ALL_OPS}) == 2
+
+
+def test_dashboards_are_views_of_the_summary_not_paths():
+    for suffix in RETIRED_DASHBOARDS:
+        assert f"{_P}dashboards/{suffix}" not in PATHS
 
 
 def test_operation_ids_are_unique():
@@ -204,6 +213,6 @@ def test_operation_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
-def test_beta_project_mount_declares_none_of_the_six_reads():
+def test_beta_project_mount_declares_none_of_the_reads():
     for suffix in PROJECT_SUFFIXES:
         assert f"/api/v1beta/projects/{{project_id}}/analytics/{suffix}" not in PATHS

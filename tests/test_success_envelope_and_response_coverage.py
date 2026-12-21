@@ -49,7 +49,6 @@ DETAIL_GETS = {
     "datasets/datasets_endpoints.json": ["/api/v1/projects/{project_id}/datasets/{dataset_id}"],
     "execution/execution_endpoints.json": [
         "/api/v1/projects/{project_id}/experiments/{experiment_ref}",
-        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}",
         "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}",
     ],
     "measures/measures_endpoints.json": ["/api/v1/projects/{project_id}/measures/{measure_id}"],
@@ -110,12 +109,11 @@ def test_response_schema_coverage_metric_on_detail_gets():
 # report_routes returns bare jsonify (not enveloped).
 LIST_AND_RESULTS_GETS = {
     "execution/execution_endpoints.json": [
-        "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs",   # LIST — bare {runs:[...]}
-        "/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results",  # results GET — bare paginated payload
+        "/api/v1/projects/{project_id}/experiment-runs",   # LIST — bare {runs:[...]}
     ],
     "results/results_endpoints.json": [
         "/api/v1/optimization-comparisons/{comparison_id}",                              # detail GET — wrapped
-        "/api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload",                         # bare jsonify
+        "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload",                         # bare jsonify
         "/api/v1/features/report-module-status",                                        # bare jsonify
     ],
 }
@@ -145,20 +143,22 @@ def test_run_results_list_references_experiment_run_list_response_schema():
     """The experiment-runs LIST endpoint must reference the list-response schema, not the item schema directly."""
     spec = _load("execution/execution_endpoints.json")
     ref = (
-        spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"]["get"]
+        spec["paths"]["/api/v1/projects/{project_id}/experiment-runs"]["get"]
         ["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
     )
     assert ref.endswith("experiment_run_list_response_schema.json"), ref
 
 
-def test_run_results_get_references_run_results_response_schema():
-    """The run-results GET endpoint must reference the run_results_response_schema."""
+def test_run_results_view_references_run_results_response_schema():
+    """The results view of the run read wraps run_results_response_schema."""
     spec = _load("execution/execution_endpoints.json")
-    ref = (
-        spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results"]["get"]
-        ["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    )
-    assert ref.endswith("run_results_response_schema.json"), ref
+    schema = spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}"]["get"][
+        "responses"
+    ]["200"]["content"]["application/json"]["schema"]
+    assert schema["discriminator"]["propertyName"] == "view"
+    view_schema = _load("execution/experiment_run_view_response_schema.json")
+    refs = [x.get("$ref", "") for x in view_schema["definitions"]["ResultsView"]["allOf"]]
+    assert "./run_results_response_schema.json" in refs
 
 
 def test_comparison_read_surfaces_reference_correct_schemas():
@@ -166,7 +166,7 @@ def test_comparison_read_surfaces_reference_correct_schemas():
     spec = _load("results/results_endpoints.json")
     expected = {
         "/api/v1/optimization-comparisons/{comparison_id}": "comparison_response_schema.json",
-        "/api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload": "report_payload_response_schema.json",
+        "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": "report_payload_response_schema.json",
         "/api/v1/features/report-module-status": "report_module_status_response_schema.json",
     }
     for path, stem in expected.items():
@@ -365,7 +365,7 @@ def test_example_set_read_responses_nest_pagination_under_data():
 
 # ---- #591 review: the analytics dashboard 200 must describe the WIRE body ----
 
-_OVERVIEW_V1 = "/api/v1/projects/{project_id}/analytics/dashboards/optimization-overview"
+_OVERVIEW_V1 = "/api/v1/projects/{project_id}/analytics/summary"  # view=optimization-overview
 
 # Built key-for-key from what the backend actually emits
 # (core_domain_analytics_service.get_optimization_overview_dashboard), NOT from
@@ -422,26 +422,34 @@ def test_overview_dashboard_response_is_the_envelope_not_the_bare_payload():
     val = _overview_response_validator()
 
     schema_valid_payload = _DASHBOARD_PAYLOAD
-    wrapped = {"success": True, "message": "ok", "data": schema_valid_payload}
+    wrapped = {
+        "success": True,
+        "message": "ok",
+        "view": "optimization-overview",
+        "data": schema_valid_payload,
+    }
     assert not list(val.iter_errors(wrapped))
 
     # The bare payload is what the contract used to declare; it is not the wire body.
     assert list(val.iter_errors(schema_valid_payload))
     # Envelope discipline, as for every other wrapped response.
-    assert list(val.iter_errors({"success": True, "data": schema_valid_payload}))
-    assert list(val.iter_errors({"success": False, "message": "x", "data": schema_valid_payload}))
+    view = "optimization-overview"
+    assert list(val.iter_errors({"success": True, "view": view, "data": schema_valid_payload}))
+    assert list(
+        val.iter_errors({"success": False, "message": "x", "view": view, "data": schema_valid_payload})
+    )
     # The payload still has to be a valid dashboard underneath the envelope.
-    assert list(val.iter_errors({"success": True, "message": "ok", "data": {"range_days": 30}}))
+    assert list(
+        val.iter_errors({"success": True, "message": "ok", "view": view, "data": {"range_days": 30}})
+    )
 
 
 def test_overview_mount_declares_the_envelope_response():
     """The analytics handler returns the envelope, so its 200 must declare that body."""
     v1 = _load("analytics/analytics_endpoints.json")["paths"][_OVERVIEW_V1]["get"]
 
-    def ref(op):
-        return op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-
-    assert ref(v1).endswith("optimization_overview_dashboard_response_schema.json")
+    branches = v1["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"]
+    assert {"$ref": "./optimization_overview_dashboard_response_schema.json"} in branches
 
 
 def test_overview_response_wraps_the_unchanged_payload_definition():
@@ -470,13 +478,19 @@ def test_real_response_validates_against_the_envelope_and_payload():
     claim was stale; the field stays required.
     """
     val = _overview_response_validator()
-    real = {"success": True, "message": "ok", "data": _DASHBOARD_PAYLOAD}
+    real = {
+        "success": True,
+        "message": "ok",
+        "view": "optimization-overview",
+        "data": _DASHBOARD_PAYLOAD,
+    }
     assert not list(val.iter_errors(real))
 
     # The field is still required: dropping it is exactly one payload error.
     missing = {
         "success": True,
         "message": "ok",
+        "view": "optimization-overview",
         "data": {
             **_DASHBOARD_PAYLOAD,
             "summary_cards": {

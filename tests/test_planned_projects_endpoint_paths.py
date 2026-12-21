@@ -44,16 +44,6 @@ def _resolve_path_item(item: dict) -> dict:
     return node
 
 
-def test_export_fine_tuning_manifest_path_matches_live_backend_route() -> None:
-    spec = _load_planned_projects_spec()
-    paths = spec["paths"]
-
-    assert CORRECT_PATH in paths, (
-        "exportProjectFineTuningManifest must be declared at the real, shipped "
-        f"analytics-blueprint path; got paths={sorted(paths)}"
-    )
-    operation = _resolve_path_item(paths[CORRECT_PATH])["get"]
-    assert operation["operationId"] == "project_analytics.export_project_fine_tuning_manifest"
 
 
 def test_export_fine_tuning_manifest_no_longer_uses_drifted_core_exports_path() -> None:
@@ -64,10 +54,8 @@ def test_export_fine_tuning_manifest_no_longer_uses_drifted_core_exports_path() 
     )
 
 
-def test_sibling_fine_tuning_jsonl_export_still_uses_core_exports_path() -> None:
-    """exportProjectFineTuningJsonl genuinely lives under core-exports — only the manifest
-    operation had drifted, so this sibling path must be left untouched."""
+
+def test_fine_tuning_exports_are_export_job_kinds_not_paths() -> None:
     spec = _load_planned_projects_spec()
-    jsonl_path = "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl"
-    assert jsonl_path in spec["paths"]
-    assert spec["paths"][jsonl_path]["get"]["operationId"] == "exportProjectFineTuningJsonl"
+    assert CORRECT_PATH not in spec["paths"]
+    assert "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl" not in spec["paths"]

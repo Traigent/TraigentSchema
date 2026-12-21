@@ -35,13 +35,8 @@ FAMILIES = {
 SUFFIXES = {
     "get_project_analytics_summary": "/summary",
     "get_project_pricing_catalog": "/pricing-catalog",
-    "get_project_optimization_overview_dashboard": "/dashboards/optimization-overview",
-    "get_project_evaluator_quality_dashboard": "/dashboards/evaluator-quality",
-    "get_project_usage_dashboard": "/dashboards/project-usage",
-    "get_project_observability_summary_dashboard": "/dashboards/observability-summary",
-    "get_project_run_volume_trend": "/trends/run-volume",
-    "get_project_measure_distribution": "/distributions/measures/{measure_key}",
-    "export_project_fine_tuning_manifest": "/exports/fine-tuning.manifest",
+    "get_project_run_volume_trend": "/run-volume",
+    "get_project_measure_distribution": "/measures/{measure_key}",
     "list_project_export_jobs": "/export-jobs",
     "get_project_export_job": "/export-jobs/{job_id}",
 }
@@ -51,10 +46,6 @@ SUFFIXES = {
 MOVED_TO_PROJECT_PATH = {
     "get_project_analytics_summary",
     "get_project_pricing_catalog",
-    "get_project_optimization_overview_dashboard",
-    "get_project_evaluator_quality_dashboard",
-    "get_project_usage_dashboard",
-    "get_project_observability_summary_dashboard",
 }
 PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
 
@@ -64,7 +55,6 @@ PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
 MOVED_PROJECT_ANALYTICS_V1 = {
     "get_project_run_volume_trend",
     "get_project_measure_distribution",
-    "export_project_fine_tuning_manifest",
     "list_project_export_jobs",
     "get_project_export_job",
 }
@@ -102,19 +92,8 @@ EXPECTED = sorted(
 ENVELOPES = {
     "get_project_analytics_summary": "project_analytics_summary_response_schema",
     "get_project_pricing_catalog": "project_pricing_catalog_response_schema",
-    "get_project_optimization_overview_dashboard": (
-        "optimization_overview_dashboard_response_schema"
-    ),
-    "get_project_evaluator_quality_dashboard": (
-        "project_evaluator_quality_dashboard_response_schema"
-    ),
-    "get_project_usage_dashboard": "project_usage_dashboard_response_schema",
-    "get_project_observability_summary_dashboard": (
-        "project_observability_summary_dashboard_response_schema"
-    ),
     "get_project_run_volume_trend": "project_run_volume_trend_response_schema",
     "get_project_measure_distribution": "project_measure_distribution_response_schema",
-    "export_project_fine_tuning_manifest": "project_fine_tuning_manifest_response_schema",
     "list_project_export_jobs": "project_export_job_list_envelope_response_schema",
     "get_project_export_job": "project_export_job_envelope_response_schema",
 }
@@ -122,23 +101,17 @@ ENVELOPES = {
 # suffix -> {query parameter: (minimum, maximum, default)} from ProjectAnalytics*Query
 BOUNDS = {
     "get_project_analytics_summary": {"days": (1, 3660, 30)},
-    "get_project_optimization_overview_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_evaluator_quality_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_usage_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_observability_summary_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
     "get_project_run_volume_trend": {"days": (1, 3660, 30)},
     "get_project_measure_distribution": {"bins": (1, 100, 10)},
-    "export_project_fine_tuning_manifest": {"limit": (1, 5000, 1000)},
     "list_project_export_jobs": {"page": (1, None, 1), "per_page": (1, 100, 20)},
 }
 # operations whose handlers return a resource not-found (experiment, measure or export job)
 RESOURCE_404 = {
     "get_project_run_volume_trend",
     "get_project_measure_distribution",
-    "export_project_fine_tuning_manifest",
     "get_project_export_job",
 }
-NO_QUERY_VALIDATION = {"get_project_pricing_catalog", "get_project_export_job"}
+NO_QUERY_VALIDATION = {"get_project_pricing_catalog"}
 PATH_PARAMS = {
     "get_project_measure_distribution": {"measure_key"},
     "get_project_export_job": {"job_id"},
@@ -184,9 +157,9 @@ def test_exactly_the_16_method_path_operation_id_triples_are_declared():
         for suffix in SUFFIXES
         if not _declared(family, suffix)
     }
-    assert len(retired) == 22
+    assert len(retired) == 12
     assert not [t for t in found if tuple(t[2].split(".", 1)) in retired]
-    assert len(EXPECTED) == 11
+    assert len(EXPECTED) == 6
     assert found == EXPECTED
 
 
@@ -241,7 +214,7 @@ def test_path_and_query_parameters_match_the_backend_query_models(family, suffix
     assert "requestBody" not in op
 
 
-def test_run_volume_bucket_and_export_query_declarations():
+def test_run_volume_bucket_query_declarations():
     trend = {
         p["name"]: p
         for p in _operation("analytics", "get_project_run_volume_trend")["parameters"]
@@ -249,13 +222,6 @@ def test_run_volume_bucket_and_export_query_declarations():
     }
     assert trend["bucket"]["schema"]["enum"] == ["hour", "day", "week", "month"]
     assert trend["experiment_id"]["schema"]["minLength"] == 1
-    export = {
-        p["name"]: p
-        for p in _operation("analytics", "export_project_fine_tuning_manifest")["parameters"]
-        if p["in"] == "query"
-    }
-    assert set(export) == {"experiment_id", "experiment_run_id", "limit", "include_content"}
-    assert export["include_content"]["schema"] == {"type": "boolean", "default": False}
 
 
 def test_query_bounds_reject_out_of_range_values():
@@ -280,8 +246,16 @@ def test_query_bounds_reject_out_of_range_values():
 @pytest.mark.parametrize(("family", "suffix"), _all_cases())
 def test_success_response_is_the_envelope_and_errors_follow_the_handlers(family, suffix):
     op = _operation(family, suffix)
-    schema = op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert schema == f"./{ENVELOPES[suffix]}.json"
+    schema = op["responses"]["200"]["content"]["application/json"]["schema"]
+    if suffix == "get_project_analytics_summary":
+        # one read with a view selector: the 200 is a oneOf keyed by view
+        assert schema["discriminator"]["propertyName"] == "view"
+        assert {"$ref": f"./{ENVELOPES[suffix]}.json"} in schema["oneOf"]
+    elif suffix == "get_project_export_job":
+        # the job record, or the manifest body when view=artifact on a manifest job
+        assert {"$ref": f"./{ENVELOPES[suffix]}.json"} in schema["oneOf"]
+    else:
+        assert schema["$ref"] == f"./{ENVELOPES[suffix]}.json"
     codes = set(op["responses"])
     assert {"200", "401", "403", "404", "429", "500"} <= codes
     # 404 is the ordinary error envelope on every operation (PROJECT_NOT_FOUND from project-context)
@@ -318,34 +292,10 @@ def test_validation_and_not_found_components_use_the_closed_shapes():
     }
 
 
-def test_export_is_documented_as_an_artifact_producing_get():
-    op = _operation("project_analytics", "export_project_fine_tuning_manifest")
-    description = op["description"]
-    assert "creates an export job" in description
-    assert "audit" in description
-    assert "truncated" in description
-    assert "empty_reason" in description
-    assert op["responses"]["403"] == {"$ref": "#/components/responses/AnalyticsExportPolicyDenied"}
-    assert op["responses"]["500"] == {"$ref": "#/components/responses/AnalyticsExportFailed"}
 
 
-def test_observability_summary_is_a_read_plus_required_admission_audit():
-    description = _operation("analytics", "get_project_observability_summary_dashboard")[
-        "description"
-    ]
-    assert "required durable admission audit" in description
-    assert "observability read grant" in description
 
 
-def test_observability_is_never_called_privacy_safe_or_privacy_preserving():
-    obs_ops = [_operation(f, "get_project_observability_summary_dashboard") for f in FAMILIES if _declared(f, "get_project_observability_summary_dashboard")]
-    payload = _load("projects/project_scoped_observability_summary_dashboard_schema.json")
-    envelope = _load("analytics/project_observability_summary_dashboard_response_schema.json")
-    texts = [json.dumps(x).lower() for x in (*obs_ops, payload, envelope)]
-    for text in texts:
-        assert "privacy-safe" not in text
-        assert "privacy-preserving" not in text
-        assert "privacy safe" not in text
 
 
 # ---- fixtures built from the service ---------------------------------------------------
@@ -599,27 +549,26 @@ def _manifest(**overrides):
 PAYLOADS = {
     "get_project_analytics_summary": SUMMARY,
     "get_project_pricing_catalog": PRICING,
-    "get_project_optimization_overview_dashboard": OVERVIEW,
-    "get_project_evaluator_quality_dashboard": EVALUATOR,
-    "get_project_usage_dashboard": USAGE,
-    "get_project_observability_summary_dashboard": OBSERVABILITY,
     "get_project_run_volume_trend": TREND,
     "get_project_measure_distribution": DISTRIBUTION,
-    "export_project_fine_tuning_manifest": _manifest(),
     "list_project_export_jobs": JOB_LIST,
     "get_project_export_job": JOB_ONE,
 }
 
 
-def _wrap(payload):
-    return {"success": True, "message": "ok", "data": payload}
+def _wrap(payload, view=None):
+    body = {"success": True, "message": "ok", "data": payload}
+    if view:
+        body["view"] = view
+    return body
 
 
 @pytest.mark.parametrize("suffix", sorted(SUFFIXES))
 def test_a_real_response_validates_and_malformed_ones_are_rejected(suffix):
     validator = _validator(ENVELOPES[suffix])
     payload = PAYLOADS[suffix]
-    assert list(validator.iter_errors(_wrap(payload))) == []
+    view = "summary" if suffix == "get_project_analytics_summary" else None
+    assert list(validator.iter_errors(_wrap(payload, view))) == []
     # the bare payload (what the old planned declarations described) is not the wire body
     assert list(validator.iter_errors(payload))
     # envelope discipline
@@ -628,20 +577,21 @@ def test_a_real_response_validates_and_malformed_ones_are_rejected(suffix):
     assert list(validator.iter_errors({"success": False, "message": "x", "data": payload}))
     assert list(validator.iter_errors({"success": True, "message": "ok"}))
     # data must still be a valid payload
-    assert list(validator.iter_errors(_wrap({})))
+    assert list(validator.iter_errors(_wrap({}, view)))
     # a payload missing any single required field is rejected
     for field in PAYLOADS[suffix]:
         broken = {k: v for k, v in payload.items() if k != field}
-        assert list(validator.iter_errors(_wrap(broken))), field
+        assert list(validator.iter_errors(_wrap(broken, view))), field
 
 
 def test_overview_real_response_validates_with_experiments_in_range():
     """The backend emits summary_cards.experiments_in_range, so a real response is clean."""
     validator = _validator("optimization_overview_dashboard_response_schema")
-    assert list(validator.iter_errors(_wrap(OVERVIEW))) == []
+    view = "optimization-overview"
+    assert list(validator.iter_errors(_wrap(OVERVIEW, view))) == []
     missing = copy.deepcopy(OVERVIEW)
     del missing["summary_cards"]["experiments_in_range"]
-    errors = list(validator.iter_errors(_wrap(missing)))
+    errors = list(validator.iter_errors(_wrap(missing, view)))
     assert [(tuple(e.absolute_path), e.validator) for e in errors] == [
         (("data", "summary_cards"), "required")
     ]

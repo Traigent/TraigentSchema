@@ -167,11 +167,11 @@ def test_design_2_1_example_validates_verbatim():
 
 def test_v2_events_endpoint_binds_request_schema():
     v = _v()
-    assert v._endpoint_schemas.get("POST:/api/v1/observability/events") == REQUEST_SCHEMA
+    assert v._endpoint_schemas.get("POST:/api/v1/observability/events/ingest") == REQUEST_SCHEMA
     # a concrete request validates through the endpoint path too
     assert (
         v.validate_request(
-            "/api/v1/observability/events", "POST", _load_fixture("request_multi_event_valid.json")
+            "/api/v1/observability/events/ingest", "POST", _load_fixture("request_multi_event_valid.json")
         )
         == []
     )
@@ -516,7 +516,7 @@ def test_unimplemented_v2_operations_are_marked_pre_release_not_backend_asserted
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path, method in (
-        ("/api/v1/observability/events", "post"),
+        ("/api/v1/observability/events/ingest", "post"),
         ("/api/v1/observability/ingests/{ingest_id}", "get"),
     ):
         operation = catalog["paths"][path][method]
@@ -544,8 +544,8 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
 def test_create_example_from_trace_201_is_the_success_envelope() -> None:
     """The 201 body is {success, message, data}; the example fields live under data."""
     path = (
-        "/api/v1/projects/{project_id}/evaluation-datasets/"
-        "{evaluation_dataset_id}/examples/from-trace"
+        "/api/v1beta/projects/{project_id}/evaluation-datasets/"
+        "{evaluation_dataset_id}/examples"
     )
     spec = json.loads(
         (

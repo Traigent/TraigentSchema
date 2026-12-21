@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "x-privacy-classification": "sdk_runtime_metadata",
   "properties": {
+    "view": { "type": "string", "enum": ["lineage"], "description": "Present when the response is returned as one view of a multi-view operation; names the view." },
     "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "execution_context": { "$ref": "./execution_context_schema.json" },

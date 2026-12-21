@@ -38,7 +38,6 @@ def _errors(fragment: str, instance: Any) -> list[str]:
 CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
-    (EXEC, "get", P + "/experiments/{experiment_id}/export", "experiment.export_experiment"),
     (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
 
@@ -48,7 +47,7 @@ RETAINED = [
     (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
     (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
-    (EXEC, "get", "/api/v1/projects/{project_id}/traces/{trace_id}", "trace.get_trace"),
+    (EXEC, "get", "/api/v1/projects/{project_id}/workflow-traces/{trace_id}", "trace.get_trace"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
     (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
@@ -72,7 +71,8 @@ def test_moved_and_retired_paths_are_gone() -> None:
     # retired duplicates are not re-declared
     ids = {o.get("operationId") for item in {**EXEC, **PLANNED}.values() for o in item.values() if isinstance(o, dict)}
     assert not {"project_experiments.get_experiments", "project_experiments.get_experiment",
-                "project_experiments.export_experiment", "legacy_core_metrics.get_experiment_trend"} & ids
+                "project_experiments.export_experiment", "legacy_core_metrics.get_experiment_trend",
+                "experiment.export_experiment"} & ids
 
 
 def test_operation_ids_are_unique_across_the_catalogs() -> None:
@@ -183,15 +183,6 @@ def test_bulk_mutations_declare_no_id_count_limit() -> None:
         assert "uniqueItems" not in ids
 
 
-def test_export_budgets_are_numeric_and_413_is_closed() -> None:
-    op = EXEC[P + "/experiments/{experiment_id}/export"]["get"]
-    assert op["x-max-response-bytes"] == 33554432
-    fmt = next(p for p in op["parameters"] if p["name"] == "format")
-    assert fmt["schema"]["enum"] == ["csv", "xlsx"]
-    body = {"success": False, "message": "Experiment export exceeds the maximum row limit.",
-            "error": "EXPORT_TOO_LARGE", "error_code": "EXPERIMENT_EXPORT_ROW_LIMIT_EXCEEDED", "details": {"max_rows": 50000}}
-    assert _errors("ExperimentReadPayloadTooLargeError", body) == []
-    assert _errors("ExperimentReadPayloadTooLargeError", {**body, "details": {"max_rows": 5, "observed_rows": 9}})
 
 
 def test_trend_is_bounded_and_returns_the_reference() -> None:
@@ -374,7 +365,6 @@ def test_every_experiment_read_declares_the_closed_server_error() -> None:
     ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
     planned = load_json(SCHEMAS / "planned_projects_endpoints.json")
     ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"],
-           EXEC[P + "/experiments/{experiment_id}/export"]["get"],
            planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"]]
     for op in ops:
         ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]

@@ -577,7 +577,7 @@ class TestRequiredSchemas:
             execution_openapi = json.load(handle)
 
         data_schema = (
-            execution_openapi["paths"]["/api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/traces"][
+            execution_openapi["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces"][
                 "get"
             ]["responses"]["200"]["content"]["application/json"]["schema"]["properties"][
                 "data"
@@ -803,7 +803,7 @@ class TestProjectContracts:
 
     def test_project_run_volume_trend_path_normalizes_and_validates(self, validator):
         errors = validator.validate_request(
-            "/api/v1/projects/proj_123/analytics/trends/run-volume",
+            "/api/v1/projects/proj_123/analytics/run-volume",
             "GET",
             {},
         )
@@ -839,7 +839,7 @@ class TestProjectContracts:
 
     def test_playground_run_request_validates_against_prompts_contract(self, validator):
         errors = validator.validate_request(
-            "/api/v1/projects/proj_123/prompts/prm_0123456789abcdef/playground/run",
+            "/api/v1/projects/proj_123/prompts/prm_0123456789abcdef/run-playground",
             "POST",
             {
                 "version": 1,

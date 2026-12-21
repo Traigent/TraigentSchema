@@ -100,7 +100,7 @@
         }
       }
     },
-    "/api/v1/billing/wallet/admin-adjustments": {
+    "/api/v1/admin/wallet-adjustments": {
       "post": {
         "summary": "Admin: manually adjust a tenant's wallet balance",
         "requestBody": {

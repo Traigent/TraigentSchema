@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "x-privacy-classification": "aggregate_safe",
   "properties": {
+    "view": { "type": "string", "enum": ["tools"], "description": "Present when the response is returned as one view of a multi-view operation; names the view." },
     "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "start_time": { "type": "string", "format": "date-time" },
     "end_time": { "type": "string", "format": "date-time" },

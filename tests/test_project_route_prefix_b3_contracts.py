@@ -26,7 +26,7 @@ RETIRED_V1BETA = [
     "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
     "/api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
 ]
-FROM_TRACE = P + "/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace"
+FROM_TRACE = "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples"
 EXPORT = P + "/experiments/{experiment_id}/export"
 
 
@@ -35,21 +35,6 @@ def test_the_retired_beta_paths_are_not_declared() -> None:
     assert not declared & set(RETIRED_V1BETA)
 
 
-def test_export_takes_the_stored_experiment_id() -> None:
-    op = EXEC[EXPORT]["get"]
-    assert op["operationId"] == "experiment.export_experiment"
-    params = {p["name"]: p for p in op["parameters"]}
-    assert list(params) == ["project_id", "experiment_id", "format"]
-    assert params["experiment_id"]["in"] == "path"
-    assert params["experiment_id"]["schema"]["type"] == "string"
-    assert "$ref" not in params["experiment_id"]["schema"]
-    assert "stored experiment id" in params["experiment_id"]["description"]
-    assert "is still served" in op["description"]
-    assert "Replaces GET" not in op["description"]
-    assert set(op["responses"]["200"]["content"]) == {
-        "text/csv",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    }
 
 
 def test_from_trace_201_is_the_envelope_with_operation_id_and_role() -> None:
@@ -82,6 +67,6 @@ def test_from_trace_lists_the_refusals_in_prose_without_a_403_body() -> None:
     assert "a project with dataset authoring disabled" not in op["description"]
 
 
-def test_export_description_has_no_internal_rollout_label() -> None:
-    description = EXEC[EXPORT]["get"]["description"]
-    assert "a later backend cutover will enforce" in description
+
+def test_experiment_export_is_an_export_job_kind_not_a_path() -> None:
+    assert EXPORT not in EXEC

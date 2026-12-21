@@ -9,12 +9,12 @@
   "totals": {
     "reachableByRule": {
       "allowlist": 0,
-      "consumerReference": 32,
-      "refOrEndpointGraph": 586
+      "consumerReference": 31,
+      "refOrEndpointGraph": 596
     },
-    "reachableCount": 618,
-    "schemaFileCount": 708,
-    "unreachableCount": 90
+    "reachableCount": 627,
+    "schemaFileCount": 706,
+    "unreachableCount": 79
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -26,6 +26,7 @@
     "agent_lifecycle_record/agent_lifecycle_record_response_schema.json",
     "agent_lifecycle_record/agent_lifecycle_run_plan_issue_request_schema.json",
     "agent_lifecycle_record/agent_lifecycle_run_plan_issue_response_schema.json",
+    "agent_readiness/compliance_export_manifest_schema.json",
     "agents/agent_import_request_schema.json",
     "agents/agent_import_validation_error_schema.json",
     "agents/model_parameters_update_request_schema.json",
@@ -34,18 +35,6 @@
     "analytics/db_duplicate_entry_error_schema.json",
     "analytics/decision_payload_response_schema.json",
     "analytics/next_steps_stored_response_schema.json",
-    "analytics/privacy_mode_schema.json",
-    "analytics/run_correlations_response_schema.json",
-    "analytics/run_correlations_schema.json",
-    "analytics/run_example_insights_response_schema.json",
-    "analytics/run_leaderboard_response_schema.json",
-    "analytics/run_leaderboard_schema.json",
-    "analytics/run_parameter_insights_response_schema.json",
-    "analytics/run_parameter_insights_schema.json",
-    "analytics/run_pareto_response_schema.json",
-    "analytics/run_pareto_schema.json",
-    "analytics/run_reference_review_response_schema.json",
-    "analytics/run_reference_review_schema.json",
     "analytics/run_report_response_schema.json",
     "audit/alerts_response_schema.json",
     "audit_evaluate/audit_evaluate_error_schema.json",

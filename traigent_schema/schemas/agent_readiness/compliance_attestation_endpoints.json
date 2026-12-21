@@ -241,7 +241,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/compliance-attester-grants/{grant_id}/withdrawals": {
+    "/api/v1/projects/{project_id}/compliance-attester-grants/{grant_id}/withdraw": {
       "post": {
         "summary": "Withdraw a grant: blocks future signing, leaves history intact (project admin, human session)",
         "operationId": "project_compliance_attester_grants.withdraw_compliance_attester_grant",
@@ -523,7 +523,7 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revocations": {
+    "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revoke": {
       "post": {
         "summary": "Revoke an attestation (the signer while holding a current grant for the statement, or a project admin)",
         "operationId": "project_compliance_attestations.revoke_compliance_attestation",

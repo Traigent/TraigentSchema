@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/observability/trace_view_response_schema.json",
+  "title": "Trace View Response Schema",
+  "description": "Response of the trace read: one body per view, told apart by the view property.",
+  "definitions": {
+    "TraceView": {
+      "allOf": [
+        {
+          "$ref": "./trace_schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "trace"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TraceAnalysisView": {
+      "allOf": [
+        {
+          "$ref": "./trace_analysis_response_schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "analysis"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TraceLineageView": {
+      "allOf": [
+        {
+          "$ref": "./observability_lineage_response_schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "lineage"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TraceProjectionView": {
+      "allOf": [
+        {
+          "$ref": "./trace_projection_response_schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "projection"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TraceScoreSummaryView": {
+      "allOf": [
+        {
+          "$ref": "./trace_score_summary_schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "score_summary"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/definitions/TraceView"
+    },
+    {
+      "$ref": "#/definitions/TraceAnalysisView"
+    },
+    {
+      "$ref": "#/definitions/TraceLineageView"
+    },
+    {
+      "$ref": "#/definitions/TraceProjectionView"
+    },
+    {
+      "$ref": "#/definitions/TraceScoreSummaryView"
+    }
+  ],
+  "discriminator": {
+    "propertyName": "view",
+    "mapping": {
+      "trace": "#/definitions/TraceView",
+      "analysis": "#/definitions/TraceAnalysisView",
+      "lineage": "#/definitions/TraceLineageView",
+      "projection": "#/definitions/TraceProjectionView",
+      "score_summary": "#/definitions/TraceScoreSummaryView"
+    }
+  }
+}

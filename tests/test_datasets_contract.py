@@ -228,7 +228,6 @@ _SCOPED_OPS = [
     ("delete", "/{dataset_id}/examples/{example_id}", "dataset.delete_dataset_example"),
     ("get", "/{dataset_id}/files", "dataset.get_dataset_files"),
     ("post", "/{dataset_id}/files", "dataset.upload_dataset_files"),
-    ("post", "/{dataset_id}/upload", "dataset.upload_dataset_files_post"),
     ("delete", "/{dataset_id}/files/{file_id}", "dataset.delete_dataset_file"),
     (
         "get",
@@ -236,14 +235,9 @@ _SCOPED_OPS = [
         "dataset_version.get_dataset_version_content_identity",
     ),
     ("put", "/{dataset_id}/public-benchmark", "dataset_version.set_dataset_public_benchmark"),
-    ("get", "/versions/by-root/{root}", "getDatasetVersionsByRoot"),
+    ("get", "/versions-by-root", "getDatasetVersionsByRoot"),
     ("post", "/{dataset_id}/archive", "dataset.archive_dataset"),
     ("post", "/{dataset_id}/unarchive", "dataset.unarchive_dataset"),
-    (
-        "get",
-        "/generation-sessions/{session_id}/status",
-        "dataset.get_dataset_generation_session_status",
-    ),
     ("post", "/{dataset_id}/versions", "dataset_version.create_dataset_version"),
     ("get", "/{dataset_id}/versions", "dataset_version.list_dataset_versions"),
     ("get", "/{dataset_id}/versions/{version_id}", "dataset_version.get_dataset_version"),
@@ -256,23 +250,22 @@ _SCOPED_OPS = [
 _CONTENT_IDENTITY_SUFFIXES = {
     "/{dataset_id}/versions/{version_id}/content-identity",
     "/{dataset_id}/public-benchmark",
-    "/versions/by-root/{root}",
+    "/versions-by-root",
 }
 # Declared at the project-scoped address only: the backend serves them at the unscoped address
 # today and the unscoped address was never declared here.
 _PROJECT_ONLY_OPS = [
-    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-7:]
+    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-6:]
 ]
 _PARAM_NAMES = {
     "/{dataset_id}/archive": ["project_id", "dataset_id"],
     "/{dataset_id}/unarchive": ["project_id", "dataset_id"],
-    "/generation-sessions/{session_id}/status": ["project_id", "session_id"],
     "/{dataset_id}/versions": ["project_id", "dataset_id"],
     "/{dataset_id}/versions/{version_id}": ["project_id", "dataset_id", "version_id"],
     "/{dataset_id}/versions/{version_id}/snapshot": ["project_id", "dataset_id", "version_id"],
     "/{dataset_id}/versions/{version_id}/content-identity": ["project_id", "dataset_id", "version_id"],
     "/{dataset_id}/public-benchmark": ["project_id", "dataset_id"],
-    "/versions/by-root/{root}": ["project_id", "root"],
+    "/versions-by-root": ["project_id"],
 }
 _UNSCOPED_STAYS = [
     "/api/v1/content-identity/purpose-keys",
@@ -295,7 +288,7 @@ _ROOT_REMOVED_OPS = [
 
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
-    assert len(_ROOT_REMOVED_OPS) == 13
+    assert len(_ROOT_REMOVED_OPS) == 12
     for method, suffix, op_id in _ROOT_REMOVED_OPS:
         root = paths.get("/api/v1/datasets" + suffix, {})
         assert method not in root, (method, suffix)
@@ -339,7 +332,16 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 23
+    assert len(actual) == 21
+
+
+def test_generation_session_status_is_declared_at_the_project_address_without_the_datasets_segment():
+    paths = _load("datasets_endpoints.json")["paths"]
+    path = "/api/v1/projects/{project_id}/generation-sessions/{session_id}/status"
+    op = paths[path]["get"]
+    assert op["operationId"] == "dataset.get_dataset_generation_session_status"
+    assert [p["name"] for p in op["parameters"] if p["in"] == "path"] == ["project_id", "session_id"]
+    assert "/api/v1/projects/{project_id}/datasets/generation-sessions/{session_id}/status" not in paths
 
 
 def test_deferred_dataset_operations_are_all_absent():

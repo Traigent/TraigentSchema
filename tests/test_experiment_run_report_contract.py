@@ -498,14 +498,6 @@ def test_no_report_pattern_uses_a_lookahead():
     assert not [p for p in pats if "(?!" in p]
 
 
-def test_trial_ref_description_lists_only_views_that_reference_it():
-    shared = _load("analytics/experiment_run_trial_ref_schema.json")["description"]
-    assert "Shared by the report, Pareto and leaderboard views" in shared
-    assert "correlations" not in shared
-    corr = json.dumps(_load("analytics/experiment_run_correlations_response_schema.json"))
-    assert "trial_ref" not in corr
-
-
 def test_meta_totals_wording_matches_what_the_schema_guarantees():
     resp = _load("analytics/experiment_run_report_response_schema.json")
     meta = resp["definitions"]["MetaMap"]

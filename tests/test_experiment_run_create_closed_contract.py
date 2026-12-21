@@ -16,7 +16,7 @@ from jsonschema import Draft7Validator, FormatChecker
 from tests._schema_refs import load_json
 from traigent_schema.utils import get_schemas_dir
 
-PATH = "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"
+PATH = "/api/v1/projects/{project_id}/experiment-runs"
 
 
 def _post() -> dict:
@@ -38,6 +38,7 @@ def _response() -> Draft7Validator:
 
 def _valid_body() -> dict:
     return {
+        "experiment_id": "exp-1",
         "experiment_data": {
             "agent_id": "agent-1",
             "benchmark_id": "bench-1",
@@ -163,6 +164,7 @@ def test_named_limit_lifted_keys_are_not_required_by_the_schema(key: str) -> Non
 def test_top_level_properties_are_exactly_the_declared_set() -> None:
     props = _post()["requestBody"]["content"]["application/json"]["schema"]["properties"]
     assert set(props) == {
+        "experiment_id",
         "experiment_data",
         "metadata",
         "name",

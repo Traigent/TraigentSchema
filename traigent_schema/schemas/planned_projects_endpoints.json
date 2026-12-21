@@ -811,66 +811,11 @@
     },
     "/api/v1/projects/{project_id}/analytics/summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1summary" },
     "/api/v1/projects/{project_id}/analytics/pricing-catalog": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1pricing-catalog" },
-    "/api/v1/projects/{project_id}/analytics/dashboards/optimization-overview": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1dashboards~1optimization-overview" },
-    "/api/v1/projects/{project_id}/analytics/dashboards/evaluator-quality": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1dashboards~1evaluator-quality" },
-    "/api/v1/projects/{project_id}/analytics/dashboards/project-usage": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1dashboards~1project-usage" },
-    "/api/v1/projects/{project_id}/analytics/dashboards/observability-summary": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1dashboards~1observability-summary" },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1runs~1{run_id}" },
     "/api/v1/projects/{project_id}/analytics/export-jobs": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs" },
     "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1export-jobs~1{job_id}" },
-    "/api/v1/projects/{project_id}/analytics/trends/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1trends~1run-volume" },
-    "/api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1distributions~1measures~1{measure_key}" },
-    "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl": {
-      "get": {
-        "summary": "Export project fine-tuning JSONL",
-        "description": "Export project-scoped fine-tuning records as JSONL.",
-        "operationId": "exportProjectFineTuningJsonl",
-        "parameters": [
-          {
-            "name": "experiment_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experiment_run_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 5000,
-              "default": 1000
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSONL export generated successfully"
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1exports~1fine-tuning.manifest" },
+    "/api/v1/projects/{project_id}/analytics/run-volume": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1run-volume" },
+    "/api/v1/projects/{project_id}/analytics/measures/{measure_key}": { "$ref": "./analytics/analytics_endpoints.json#/paths/~1api~1v1~1projects~1{project_id}~1analytics~1measures~1{measure_key}" },
     "/api/v1/projects/{project_id}/experiments/{experiment_ref}/trend": {
       "get": {
         "summary": "Get project experiment trend",

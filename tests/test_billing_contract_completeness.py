@@ -41,7 +41,7 @@ def test_mutating_routes_declare_request_bodies():
         ("wallet_endpoints.json", "/api/v1/billing/wallet/top-ups", "post"): (
             "wallet_top_up_request_schema"
         ),
-        ("wallet_endpoints.json", "/api/v1/billing/wallet/admin-adjustments", "post"): (
+        ("wallet_endpoints.json", "/api/v1/admin/wallet-adjustments", "post"): (
             "wallet_admin_adjustment_request_schema"
         ),
         ("spend_controls_endpoints.json", "/api/v1/billing/spend-approvals", "post"): (

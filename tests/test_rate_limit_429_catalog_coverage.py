@@ -64,7 +64,7 @@ DELIBERATE_EXCEPTIONS = {
     # owner decision (widen rate_limit_info, a oneOf, or align the backend bodies).
     # A per-route limiter adds details.remaining and an integer details.limit, which the
     # closed rate_limit_info details block rejects:
-    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs"),
+    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-runs"),
     ("execution/execution_endpoints.json", "post", "/api/v1/traces/ingest"),
     (
         "observability/observability_endpoints.json",

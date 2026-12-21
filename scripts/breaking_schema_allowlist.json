@@ -17268,6 +17268,1407 @@
       "reason": "Restores two optional annotation keywords that the superseded-operations removal dropped from the extension vocabulary although the restored smart-ops declarations still use them. The keywords are schema annotations, not response members, so no consumer receives a newly emitted member; the restoration is byte-identical to the earlier declaration.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/security/incidents/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b2cfffad841d1de4c241785869a62a054790b58909f6a5a2ad0bb5c54e703a7e"
+        }
+      ],
+      "reason": "Address fix in the API consolidation: the security incident list moves in place to GET /api/v1/audit/incidents, dropping the grouping word; request, response and the platform-admin access level are unchanged. Pre-release, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/wallet_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/billing/wallet/admin-adjustments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9ed81de7c83cc993c8a2defd7524aff6165587d7d2ad2be5b79b1a6ca716d363"
+        }
+      ],
+      "reason": "Address fix in the API consolidation: the platform-admin wallet adjustment moves in place to POST /api/v1/admin/wallet-adjustments, the single operator area; request, response and the platform-admin-only access level are unchanged. Pre-release, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "mfa/mfa_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/mfa/backup-codes/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a89eac8e29d046088e8cebaa2870d677f2015ad01542be0da62619e3c9df2075"
+        }
+      ],
+      "reason": "Address fix in the API consolidation: recovery-code regeneration changes data, so it moves from GET /api/v1/mfa/backup-codes to POST /api/v1/mfa/backup-codes/regenerate; the step-up second factor, the human-session-only rule and the response are unchanged, and the step-up code may now also be sent as a JSON body. Pre-release, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "security/security_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/security/events/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3d0296e0a9c9238539e0b8f3aaf92c9bbc3a7ec4fd196cd86c4d2b2e24ee76cc"
+        }
+      ],
+      "reason": "Address fix in the API consolidation: the platform-admin security event list moves in place to GET /api/v1/admin/security-events, the single operator area; access level and response are unchanged. Pre-release, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/traces/{trace_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6e70a1caa18da15d4d57ffa537644324d5a7dccf3cd4bb43c88bf36351489fa8"
+        }
+      ],
+      "reason": "The workflow trace read moves to /api/v1/projects/{project_id}/workflow-traces/{trace_id}. It reads ingested spans, a different store from the observability trace read, so it keeps its own noun. The old address is removed with no alias, as no customer uses it yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/analysis_insights_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "3cf02b4f4951eeeec700d9ecfe59e680a90c656a1bacf72994431066ee2fd4f9"
+        }
+      ],
+      "reason": "The response gains a view property that names which view of the merged read the body is, because the former sub-resource reads are now views of one operation selected by the view argument. Consumers that ignore unknown members are unaffected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/observability/events/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "dbdcfd5890f450dab03f33134a1306ccceb64c9e2fd0858774244f19e5e6c5d5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2d3027f9da5313c5ea2f0ec66377b6a1ae4338ab15a116f8cbc0e90b3ff056ee"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "29c01a38424460bd2ba6936cd59d04ff7f98436e685d5543d04fcab9ea262488"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/items/{item_id}/complete/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b9ed723871a8a768ceb2dd72e1ed7911ee0ae555b41e687b15fd39be6f2311ca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/analysis/cohorts/compare/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "91e5e1faa8f191cde851f39e39182820720892f8d3372020b26e7c0b6257b3f3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/analysis/insights/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "463015d30c650bf76d1fe9f04069d4dd0d6da57ba645ca47e7e1d050575fc4ff"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/analysis/tools/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "35885096571dff9024b9843416ed6a95e67c259f78f3acbcd4341db6950ecc3f"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/analysis/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3d622bd3dd32309e5d8ee781bcef09aa46597d2152a28ac501b9755dc89a765a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/lineage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0ee57fe215ec4fcfecff1f0c90823a3f585eb83fac516e1290729da09bb5811a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/projection/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c07a4ce9e88ef336eeee071164089af62fff4848c4d68a1d06fd2f332f29c313"
+        }
+      ],
+      "reason": "Addresses are changed in place to follow the concept model and the no-alias rule: the sub-resource analysis, lineage and projection reads become views of the trace and analysis reads, the cohort comparison, annotation queue item update and completion move under their queue or shorten, the event ingest gains an /ingest suffix, and the create-example-from-trace operation moves to the dataset examples collection on /api/v1beta. The old addresses are removed with no alias, as no customer uses them yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "parameter_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/ingest/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e766b61c961bea2f35f91772bf0a58aeaebbe5faea2a522fc9770f390298db41"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/observations/{observation_id}/score-summary/get/parameters/observation_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c5092a61cd3b04d4c8839bcb74761b83d35958794d13f5bf66b6945ff9e7adc1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/observations/{observation_id}/score-summary/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "132d622cac2a1359dece4c98be4a9a65a50012121cdac62ce3fba58cae222861"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/sessions/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e4c732c74c428136682950b8b3066c9aaf9be2b9723a4db67687f9458aed6e5"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/sessions/{session_id}/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2b0162bda5cf4a58b9e74f7e0c6eb5dd04dfb6c56a3a3f2c9c59a52daadd621c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/sessions/{session_id}/get/parameters/session_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "87b46c5c9f6a476c09aa9b80914bddfee9b5ef1ffed073cd6c4b2e2b5b5ab10d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f62070496c6e1922a3d507d6385247f865eea6bafcd6980bb5781dfb149c85ff"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a2150706132daeed59fdabbbe506e712600ec7ac075705a2a3a7c36ab6539aca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3aa2c179527f83e24371fc0826dda73ddecfe29ca3d9c479912f8a77e226c880"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "28f1b43c92941850e7cca8035fd67f83351687c470da7bc93aeb08969301667a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "643540eb7e757ce03e1abc7bffcc33099360258c3cea9ca3f39c9b77f5e20efb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "695d86c50c4501b48c716fa036ed7d213f21283f36dc4cfe5434a6703541e06d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/get/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3106b8729470203405df5f9ee1fced0e2a42435ad004d40cd1b594ae5ebbef21"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d4b745155d5960590423fc62dd273460f367fd14467762ea90cd7d635695400e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/post/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2671be175690c1b99d7c2c6d7d0c3631e16ce2ad529896828aa8f89ff9d26235"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c4ece0a91959d41321eb5d5a7d3ef42714381cb6c9c0d934a28d268418526a47"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate/post/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9b9bd780fe3f2a6fa906de4b4afa6cfb788f8cdfae4fc668275ae946dcbdc724"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback/put/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0ba43ca01e25ab3b292a6a616b142577b4321f44826eabdb88b4daf5459aef36"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback/put/parameters/trace_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "67a1060200eaaaf01acd3c77887f06565478f9ca63509b06abd01ccf898ace4b"
+        }
+      ],
+      "reason": "Path parameters that were implied by the address are now declared on the operations of the kept project-scoped reads and writes, matching what the service already requires. Requests that already carry them are unchanged.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "6b31f42ab0b12c05324daad3145230416929352b6c04b7cd42c7caae19875149"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "c0f3afa735bbca3b09004d7c1d7e41b1d0d54fcef82e62f40d8d45c93f657274"
+        }
+      ],
+      "reason": "The merged trace read now documents the view property as always present in its response, so consumers can tell which view the body carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "response_status_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/post/responses/200",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "096940be3c08aa303441bf72b8c3ebe2b2d077b5641709a16dc8a5f7d2de2a5a"
+        }
+      ],
+      "reason": "The comment creation operation declares only the status the service returns (201), dropping a 200 that the service never produced.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "fa31d9491e5d262d567304908ec7cbcc73e91f33415885c8084eed326f352fd8"
+        }
+      ],
+      "reason": "The merged trace read response is described as one of several view shapes selected by the view argument instead of a single object shape.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_lineage_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "aaa9094b4edaaaaab688aac0ba68a12be3c32ecaa4680e5b73e29f5999bd7670"
+        }
+      ],
+      "reason": "The response gains a view property that names which view of the merged read the body is, because the former sub-resource reads are now views of one operation selected by the view argument. Consumers that ignore unknown members are unaffected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/tool_analysis_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "2ca1c8079aa53e17787ac8fb1471eecc579e29ee31a09a01c44d9658d253a10f"
+        }
+      ],
+      "reason": "The response gains a view property that names which view of the merged read the body is, because the former sub-resource reads are now views of one operation selected by the view argument. Consumers that ignore unknown members are unaffected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_analysis_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "d397ec63dc7e8ae37c2fc61eccf67614d168190ea32abfd1680403fb8dcddf17"
+        }
+      ],
+      "reason": "The response gains a view property that names which view of the merged read the body is, because the former sub-resource reads are now views of one operation selected by the view argument. Consumers that ignore unknown members are unaffected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_projection_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "8434996708f2e84fc89c6ad86cc36d6c4ae0ec3a93b00dca2a5c49e8f974f24d"
+        }
+      ],
+      "reason": "The response gains a view property that names which view of the merged read the body is, because the former sub-resource reads are now views of one operation selected by the view argument. Consumers that ignore unknown members are unaffected.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_export_endpoints.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4b3f964039eba790a6d0628856b830f578d5b2672a15b9427a3d17500751a4c8"
+        }
+      ],
+      "reason": "The compliance evidence pack export is created as the compliance_evidence kind of the project export job create operation, so its separate endpoint catalog is removed; the pack, its manifest and its closed 413 error body are unchanged and the access level (human project members with agent read access, never an API key) is kept in the create operation description. Pre-release consolidation, no alias.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "allOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/summary/get/responses/200/content/application/json/schema/allOf",
+          "role": "response",
+          "subject": "allOf",
+          "old": 1,
+          "new": 0,
+          "fingerprint": "37c5235da66f290e32d09551e0feee61a7f3f0088158ef7761c52aacc0d29946"
+        }
+      ],
+      "reason": "The project summary response is now a oneOf keyed by the view property over the summary and the four dashboard envelopes, each of which keeps the success envelope allOf; no payload member is removed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b2f827dcb2d7daa04ec9cad09955a165bc3641caeca53b0e3940cddad47d848"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/observability-summary/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9980917a2ee13719c61fc6139964d0360d133b5c74ed2d2081973a09238e0d42"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/optimization-overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d7788672edc403c94bb26d9e0debf8a45ed201a131cef0f302c42abf5977469b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/project-usage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b7dc454a78cedac1ef444717f5f0fdfb102aaafe7a1687429baf731c3f1ab7d5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "dd5c1d37edb8b9bee31b2d0a678e23e34843b165c9ad6be64a542c98669ccc02"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "61b9abc33570b7b7fb58df689ba1654a0fae980c44b0bb6fc825293cc946747c"
+        }
+      ],
+      "reason": "Pre-release consolidation with no alias: the operation is replaced by an argument-selected operation (the view of a run or project read, the status and results views of the run read, or the kind of the export job create) that returns the same payload; the replacement is declared in the same change and the changelog fragment names every removed operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/export_type",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "\"compliance_evidence\"",
+              "\"experiment_results\"",
+              "\"fine_tuning_jsonl\"",
+              "\"optimization_comparison\""
+            ]
+          },
+          "old": [
+            "\"fine_tuning_manifest\""
+          ],
+          "new": [
+            "\"compliance_evidence\"",
+            "\"experiment_results\"",
+            "\"fine_tuning_jsonl\"",
+            "\"fine_tuning_manifest\"",
+            "\"optimization_comparison\""
+          ],
+          "fingerprint": "b59e5da98bd96ff6aa28003f2860892e29a9b4baaacaf2ced6d20900774d845b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/json/schema/properties/data/properties/job/properties/export_type",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "\"compliance_evidence\"",
+              "\"experiment_results\"",
+              "\"fine_tuning_jsonl\"",
+              "\"optimization_comparison\""
+            ]
+          },
+          "old": [
+            "\"fine_tuning_manifest\""
+          ],
+          "new": [
+            "\"compliance_evidence\"",
+            "\"experiment_results\"",
+            "\"fine_tuning_jsonl\"",
+            "\"fine_tuning_manifest\"",
+            "\"optimization_comparison\""
+          ],
+          "fingerprint": "c0b37b239848935dfa1670ce89050c823a086bb12782b3641adada7b071d3705"
+        }
+      ],
+      "reason": "The export job record now covers every export kind of the export job create operation, so the export_type enumeration gains fine_tuning_jsonl, experiment_results, optimization_comparison and compliance_evidence; existing fine_tuning_manifest jobs are unchanged and no client holds the new kinds yet (pre-release).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/limit",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "15d89803dcabce76c2074d17bc2a42c77f12700e007b1bc3f504c8f964b3c3e1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/json/schema/properties/data/properties/job/properties/limit",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "5c999975d500400bf6c28f790e0fa89bb5e3aced6d71c784e38ebfe7139c1c1d"
+        }
+      ],
+      "reason": "The export job record limit is null for the export kinds that take no record limit; jobs of the existing fine-tuning manifest kind keep an integer limit. Pre-release consolidation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_correlations_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "bb5ff896ae987e0fd4256d8e0319306b22aafa2af1d21accb8f85427dbb5ca89"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_example_insights_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "9c46d2dd3f439213139dcab820b5b0906a6377f9f4d5c603a3f7de469d3cd756"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_leaderboard_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "3b6d9c688e9370c8c45de202781c5a0498abed2b37bf936b221d7cbbd1912afc"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "2ab90694b9294f491c0e73c4fb50b9735d29da908e7b88746e3662f3667bfec7"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_pareto_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "1b250025c74888adf19963b02f2848cb7f96e9c1c1d06d883bed7ec2c17dab67"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_reference_review_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/view",
+          "role": "response",
+          "subject": "view",
+          "old": false,
+          "new": true,
+          "fingerprint": "1b192c2fbd78546dc8a4e9e03a3118c67d5abe7392fd8c4c63666f958623946e"
+        }
+      ],
+      "reason": "Intentional pre-release contract consolidation of analytics, run reads and exports into argument-selected operations, reviewed in the same change and listed in its changelog fragment; no alias is kept.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/results/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f6da8c8233f1398e868f20a7f5875933ec0316c993bb5eee0c992ac39f937902"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0f640bfda3e641346a44c3419439080c370a78061b4e44f35ed6be100d4e23b2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_id}/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b9e06e88b3f2a6266cd5d34941455d8475dfbdea520303254c5b3111d86ef779"
+        }
+      ],
+      "reason": "Pre-release consolidation with no alias: the operation is replaced by an argument-selected operation (the view of a run or project read, the status and results views of the run read, or the kind of the export job create) that returns the same payload; the replacement is declared in the same change and the changelog fragment names every removed operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/evaluator-quality/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee65208ab2db565f779623b58a95937a2c7d843498910a9dd9c8a030c2543b7d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/observability-summary/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cd1318711b249e02bce8cce04219ad6dfd62fbdafc986f4f6fd067581dda24a6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/optimization-overview/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eb2e4cdf99ea45ff7ef18871b946727f86246fca0f3b9e376ca57ab3b7c73834"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/dashboards/project-usage/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "706e5303fff299f2bdbb49f7eaaf241912bc72e80715b05f2b13339d312cf269"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "22183bc9c8550409bb314919f6700920ecbbee3669487caf33f0856e9d153d55"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "60ee8c70a909a366919d7bce6d94bad88f2645cac02e384218520fb955ad43ae"
+        }
+      ],
+      "reason": "Pre-release consolidation with no alias: the operation is replaced by an argument-selected operation (the view of a run or project read, the status and results views of the run read, or the kind of the export job create) that returns the same payload; the replacement is declared in the same change and the changelog fragment names every removed operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_export_job_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/job/properties/export_type",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "\"compliance_evidence\"",
+              "\"experiment_results\"",
+              "\"fine_tuning_jsonl\"",
+              "\"optimization_comparison\""
+            ]
+          },
+          "old": [
+            "\"fine_tuning_manifest\""
+          ],
+          "new": [
+            "\"compliance_evidence\"",
+            "\"experiment_results\"",
+            "\"fine_tuning_jsonl\"",
+            "\"fine_tuning_manifest\"",
+            "\"optimization_comparison\""
+          ],
+          "fingerprint": "6787da2669b06f326de05bd54216871f7149baf6d814aeb1f943f01492152b26"
+        }
+      ],
+      "reason": "The export job record now covers every export kind of the export job create operation, so the export_type enumeration gains fine_tuning_jsonl, experiment_results, optimization_comparison and compliance_evidence; existing fine_tuning_manifest jobs are unchanged and no client holds the new kinds yet (pre-release).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_export_job_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/job/properties/limit",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "bb8a2627633091376927d094c9f043c6d0cce48b37628008317743882527006f"
+        }
+      ],
+      "reason": "The export job record limit is null for the export kinds that take no record limit; jobs of the existing fine-tuning manifest kind keep an integer limit. Pre-release consolidation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/results_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/optimization-comparisons/{comparison_id}/export/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "176f4214f53699575bc09667ac9ed557e14aabb497edd26380469e9045ed1692"
+        }
+      ],
+      "reason": "Pre-release consolidation with no alias: the operation is replaced by an argument-selected operation (the view of a run or project read, the status and results views of the run read, or the kind of the export job create) that returns the same payload; the replacement is declared in the same change and the changelog fragment names every removed operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_applicability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/compliance-applicability/suggestions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "834252a75fafd835af5a561670f1d450c59e17130bbb1f795a0a9ed184059fb6"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_attestation_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revocations/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5765afe8ec0d43c4d593d2b82483c562126c53bfe1373b501e33f3736200c67a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/compliance-attester-grants/{grant_id}/withdrawals/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "739ed3cfd531681c04d04465102e5cc71f2ff2b414aba13fb3858530861f9ba4"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agent_readiness/compliance_document_ref_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/compliance-document-refs/{reference_id}/withdrawals/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "21f8eff2350097a040fa5941eb0cf5ee04a6520ba220cc1acef14e0d8bae32a5"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "allOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/json/schema/allOf",
+          "role": "response",
+          "subject": "allOf",
+          "old": 1,
+          "new": 0,
+          "fingerprint": "f7336c6b00e39d1d792924f23bcd23d249aa02bc2f071d245df7b59c49012823"
+        }
+      ],
+      "reason": "The export job read no longer composes its artifact bodies through allOf; the artifact view references them directly so the closed bodies stay closed. Pre-release consolidation, no client holds the old composition.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6796d4de370dedd88125df81102a6be06f658e45ffe7ba42525dd591f3c23c02"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/trends/run-volume/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "96f02e292509552910f065f77649a822ac3339d796acc7512a07d5dc0a15073f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/correlations/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "48ed0d4719f207121e236df8d6b0326f1e0debfaa7cd2bcbab4ca9fa4c92205f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/leaderboard/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cdc38e8a4bc0904bd23468d50b0beff7ae6e2b849a38dff65949a261096028fa"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/pareto/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cdc5a5fbe448fe3e418e5d82d6a22ee23aa2a14e8d0eacc5949d5c664e7d5194"
+        }
+      ],
+      "reason": "Pre-release consolidation with no alias: the project trend and distribution reads lose their grouping word (run-volume and measures/{measure_key}), and the three experiment-run analysis reads (leaderboard, Pareto, correlations) are removed: they had no served route, and the run analysis read with a view selector is the served read (it pages with page and limit arguments, not cursors). Every removal is listed in the changelog fragment.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/correlations_problem_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "393861118abddb16ac18421e19f77aa9d97dafc1da87ee0e28bedf51f5509f0a"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/experiment_run_correlations_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b0d477cd43580b398e04372ba13acf4f3bf6dea626703b671054740713c22b9b"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/experiment_run_leaderboard_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fbcae7a2d6861d54fb6b641795b0549089132b9a999c3d28f9979e7b2d2d944a"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/experiment_run_pareto_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c8e4d63b79277c7890b82ecfb8281936ae8147c81214e0e47fbaed8eb6800b52"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/leaderboard_problem_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0753bdfc9ac45ed22de59a81476d6210a1aa4c2fbd528718e27c4ce9a0cb6c9c"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/pareto_problem_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7f3a22bda41925eeb68070c3c30113f4510e434b03f05126f76af787cd3b7b73"
+        }
+      ],
+      "reason": "The schema file only described the experiment-run leaderboard, Pareto or correlations read, which no route serves and which the run analysis read with a view selector replaces; removed together with its operation in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "certification/process_records_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "94726a8785536ef7277b535f880bbb46bd258e3300c02300d8a803b9abed74af"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "crew/crew_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/query/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "034c5a0578508be2de38ad39fccba3eb1de73984c016c01748216f44fd6cc9f8"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/content_identity_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/versions/by-root/{root}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "09035fe7d38948b83ab9c273a100594cb9ec5bd5e5ed6138da9b2d220bedcf64"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/generation-sessions/{session_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d44dda359a7d4555df62e76634e3d6b2c2b6a0601f448bea6e55f444d63535fa"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "11f63c63d5c976e371a39c4cf4d15ac72df7a647e53454f88bb34cd3ab57375f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/status/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fe92f37e9ff379add7d07ddf43c590968354245abfbd1a25a3c10c1d06c606fa"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/runs/{run_id}/traces/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c6edc9d7d98d985ba2d9f7f068800baa5dd89b3b55daa57a8b1309a67870da52"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1929634fc9e94de3275b255a09b00df577f5755f520936ef9f40159367147913"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_id}/runs/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f18dc3e80129f1833529317f619d216338d9545706692381acf47efd9fe460e5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "41aceb98d6ffd855aea1c916f89363b65a1a63dfccd8e4bcfa71adfb4b47658b"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the extra runs segment is dropped from the experiment-run addresses; the run status change becomes a PATCH on the run, the run record is the run view of the single run read, the run list and create address the experiment through a parameter, and the traces list moves under the run reference. Every moved operation is listed in the changelog fragment.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/tvl_reactive_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/reservations/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d8f4bb938cd44153918d77de072728aa867f23ff428d75cc2f9c36e3557ea7b0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/attempts/{attempt_ref}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "533202752337858ce76958e1119e6693bfd95ee64c61697a9362a52deaf2e4f2"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/distributions/measures/{measure_key}/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8df36f6876e0abc147dd3509ad16a0a778a4d09e002d6392b8c88ea063ea89ba"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/trends/run-volume/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d309db9db4c451ddf74567e5aa62c13298cc7a1cb3eb1693a5ea8b80a73367e"
+        }
+      ],
+      "reason": "The planned project catalog follows the renamed trend and distribution reads: it references the new addresses in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planner/planner_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/planner/status/{draft_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2a657b379c8a617d16ad9d634d2d9e7b4ef94760cb0a9dd1d01b11a062f081ab"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the draft status read moves under the draft and takes the served version prefix.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "prompts/prompts_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/prompts/{prompt_ref}/playground/run/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "28ebbba71327c83c6acbaaf7dd14991de21043310ff6c1e56dd475f394933caa"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/results_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiment-runs/runs/{run_id}/report-payload/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cf2e3ab4e9bcae909da1211b3bb238cf0ef256048ddcb848d6966ee1f1087c5d"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: the operation keeps its operation id and behaviour but moves to the address the product model asks for (a verb as a noun becomes a command verb, an extra grouping word or an extra runs segment is dropped, a lookup argument moves to a query parameter, or the version prefix matches the served mount). The new address is declared in the same change and the changelog fragment lists every moved operation.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

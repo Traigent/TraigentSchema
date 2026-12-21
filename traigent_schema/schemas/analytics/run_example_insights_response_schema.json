@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/run_example_insights_response_schema.json",
   "title": "Run Example Insights Success Response",
-  "description": "Platform success envelope for GET /api/v1/analytics/runs/{run_id}/example-insights. The run_example_insights DTO is nested under data.",
+  "description": "Platform success envelope for GET /api/v1/projects/{project_id}/analytics/runs/{run_id}?view=example-insights. The run_example_insights DTO is nested under data.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -13,6 +13,11 @@
     "message": {
       "type": "string",
       "maxLength": 240
+    },
+    "view": {
+      "type": "string",
+      "enum": ["example-insights"],
+      "description": "The analysis this body answers; equals the requested view."
     },
     "data": {
       "$ref": "https://schemas.traigent.ai/analytics/run_example_insights_schema.json"
@@ -26,5 +31,5 @@
       "additionalProperties": true
     }
   },
-  "required": ["success", "message", "data"]
+  "required": ["success", "message", "view", "data"]
 }

@@ -18735,6 +18735,149 @@
       "reason": "Pre-release address fix with no alias: one resource keeps one address family. The key resources read, the key update and suspend write and the key usage read move under /api/v1/keys/{key_id}, keeping their operation ids and request bodies; an update and a suspension now return one response, the key record. The new addresses are declared in the same change.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5dfcc1b2d0b1d8502911c131f56ab9c0c15408d1e61cce646aca4a83ce0303ae"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1599c947b8330a3767c254ede4522679ef4f7ab60acceb952d8e428a1e931a41"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0472592d10bdbd4319199166be5bf2461e47d85e977a92261c481305e258d65b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f2a1381afeaa3ec9127835246ecdb2ec396ac4fa3c4826e35f9836284ad906ec"
+        }
+      ],
+      "reason": "Pre-release removal with no alias: the curation advice read, the IRT fit submission, the next-steps read and the next-steps receipt write are no longer part of the public contract, so their declarations are withdrawn together with the mirrors that pinned them.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/next_steps_receipt_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c98d4d6af7cd84178a19618ce8579ecbe713166a1bd0dd47eba6c9cb8fb9caf6"
+        }
+      ],
+      "reason": "Pre-release removal: this schema described only the response of the next-steps receipt write, which is withdrawn in the same change. No other schema, catalog or package code in this repository references it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/db_integrity_error_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e54e842f6a8a51a93d2cc887a1bfa216e1e5161e79b7ce08a9593c9d4917ac2"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/feature_disabled_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2817a7f7a687a380fd618af31d089ca3536c1fd077a390b2737d8183e1333120"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/idempotency_middleware_error_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cc72945bdaffe1991a42577f34e997912b38d27693d7bc38a41a949ad7893e41"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/irt_fit_accepted_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a00807ea601eab0d8a1e807d8a0d805a4919db6d30b6ca99b8696d368187727b"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/next_steps_receipt_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b6f0f551ca2ec4b2e6f68ad816ad8add429bc5fb8c5f6162deef14f4924f0287"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

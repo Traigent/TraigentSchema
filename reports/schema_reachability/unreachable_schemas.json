@@ -9,11 +9,11 @@
   "totals": {
     "reachableByRule": {
       "allowlist": 0,
-      "consumerReference": 31,
-      "refOrEndpointGraph": 599
+      "consumerReference": 34,
+      "refOrEndpointGraph": 590
     },
-    "reachableCount": 630,
-    "schemaFileCount": 709,
+    "reachableCount": 624,
+    "schemaFileCount": 703,
     "unreachableCount": 79
   },
   "unreachableSchemas": [

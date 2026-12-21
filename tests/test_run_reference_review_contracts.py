@@ -212,48 +212,6 @@ MIDDLEWARE_BODIES = {
             "max_size": 1048576,
         }
     ],
-    "idempotency_middleware_error_schema": [
-        {"error": "Invalid Idempotency-Key", "message": "Key too long"},
-        {"error": "Invalid idempotent request", "message": "Unable to fingerprint request body"},
-        {
-            "error": "Idempotency conflict",
-            "message": "Idempotency-Key already used with different payload",
-        },
-        {"error": "Idempotency conflict", "message": "Idempotency record is in an unknown state"},
-        {"error": "Idempotency conflict", "message": "Idempotency key already used"},
-        {
-            "error": "Request in progress",
-            "message": "A request with this Idempotency-Key is currently processing",
-        },
-        {"error": "Idempotency unavailable", "message": "Operation is not registered"},
-        {"error": "Idempotency unavailable", "message": "Unable to reserve idempotency lease"},
-        {
-            "error": "Idempotency unavailable",
-            "message": "Unable to reserve idempotency lease for billable request",
-        },
-        {
-            "error": "Idempotency unavailable",
-            "message": "Stored idempotent response is unreadable",
-        },
-        {
-            "error": "Idempotency unavailable",
-            "message": "Unable to sanitize hybrid replay receipt",
-        },
-        {"error": "Idempotency unavailable", "message": "Unable to finalize idempotency record"},
-    ],
-    "feature_disabled_response_schema": [
-        {
-            "success": False,
-            "error": "Empirical Intelligence feature not implemented",
-            "message": "The 'empirical_intelligence' feature is disabled in local mode",
-            "error_code": "FEATURE_DISABLED",
-            "feature": "empirical_intelligence",
-            "local_mode": True,
-            "upgrade_message": (
-                "This feature is available in our cloud platform. Contact us to upgrade."
-            ),
-        }
-    ],
 }
 
 
@@ -295,12 +253,6 @@ def test_middleware_error_and_message_are_tied_together():
             }
         )
     )
-    idem = _validator("idempotency_middleware_error_schema")
-    assert list(
-        idem.iter_errors(
-            {"error": "Invalid Idempotency-Key", "message": "Idempotency key already used"}
-        )
-    )
     big = _validator("payload_too_large_schema")
     assert list(
         big.iter_errors(
@@ -311,18 +263,3 @@ def test_middleware_error_and_message_are_tied_together():
             }
         )
     )
-
-
-def test_feature_disabled_body_is_pinned_to_its_single_feature():
-    v = _validator("feature_disabled_response_schema")
-    real = MIDDLEWARE_BODIES["feature_disabled_response_schema"][0]
-    assert not list(v.iter_errors(real))
-    substituted = {
-        **real,
-        "error": "Client Secret feature not implemented",
-        "message": "The 'client_secret' feature is disabled in local mode",
-        "feature": "client_secret",
-    }
-    assert list(v.iter_errors(substituted))
-    for field in ("error", "message", "feature", "upgrade_message"):
-        assert list(v.iter_errors({**real, field: "client-secret"})), field

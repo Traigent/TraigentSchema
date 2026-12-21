@@ -1132,48 +1132,7 @@ class TestNextStepsSchema:
         assert errors == [], f"Unexpected errors: {errors}"
 
 
-class TestNextStepsReceiptSchema:
-    def test_valid_completed_receipt_with_allowlisted_outcomes(self, validator):
-        payload = {
-            "status": "completed",
-            "attempt_id": "attempt:123",
-            "successor_run_id": "run_456",
-            "outcomes": {
-                "holdout_status": "passed",
-                "safety_gate_status": "not_run",
-            },
-        }
-
-        errors = validator.validate_json(
-            payload, "next_steps_receipt_request_schema"
-        )
-
-        assert errors == [], f"Unexpected errors: {errors}"
-
-    def test_receipt_outcomes_require_completed_status(self, validator):
-        errors = validator.validate_json(
-            {
-                "status": "started",
-                "attempt_id": "attempt_123",
-                "outcomes": {"holdout_status": "passed"},
-            },
-            "next_steps_receipt_request_schema",
-        )
-
-        assert errors
-
-    def test_receipt_rejects_arbitrary_metrics_or_content(self, validator):
-        errors = validator.validate_json(
-            {
-                "status": "completed",
-                "attempt_id": "attempt_123",
-                "metrics": {"accuracy": 0.95},
-            },
-            "next_steps_receipt_request_schema",
-        )
-
-        assert errors
-
+class TestNextStepsSchemaRejections:
     def test_next_steps_rejects_unknown_posture_property(
         self,
         validator,
@@ -1959,41 +1918,6 @@ class TestDatasetVersioning:
 
 
 class TestLifecycleEndpointRegistration:
-    def test_analytics_endpoints_reference_remaining_response_schemas(self):
-        with open(
-            get_schemas_dir() / "analytics" / "analytics_endpoints.json",
-            encoding="utf-8",
-        ) as handle:
-            endpoints = json.load(handle)
-
-        next_steps_response = endpoints["paths"][
-            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps"
-        ]["get"]["responses"]["200"]
-        assert (
-            next_steps_response["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_schema.json"
-        )
-
-        receipt = endpoints["paths"][
-            "/api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt"
-        ]["post"]
-        assert (
-            receipt["requestBody"]["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_receipt_request_schema.json"
-        )
-        assert (
-            receipt["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-            == "./next_steps_receipt_response_schema.json"
-        )
-
-        curation_response = endpoints["paths"][
-            "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice"
-        ]["get"]["responses"]["200"]
-        assert (
-            curation_response["content"]["application/json"]["schema"]["$ref"]
-            == "./curation_advice_schema.json"
-        )
-
     def test_public_artifact_lifecycle_schema_and_endpoint_are_not_exposed(self):
         schemas_dir = get_schemas_dir()
         assert not list(schemas_dir.rglob("*artifact_lifecycle_schema.json"))

@@ -76,11 +76,6 @@ DELIBERATE_EXCEPTIONS = {
         "post",
         "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
     ),
-    (
-        "observability/observability_endpoints.json",
-        "post",
-        "/api/v1beta/projects/{project_id}/evaluators/{evaluator_id}/execute",
-    ),
 }
 
 # The experiment-group operations (API revision W9) declare their 429 as a closed
@@ -126,7 +121,7 @@ KNOWN_UNCOVERED = {
     "agent_readiness/agent_posture_endpoints.json": 0,
     "agent_readiness/agent_readiness_endpoints.json": 0,
     "agents/agents_endpoints.json": 0,
-    "analytics/analytics_endpoints.json": 9,
+    "analytics/analytics_endpoints.json": 6,
     "auth/auth_endpoints.json": 8,
     "auth/keys_endpoints.json": 5,
     "billing/marketplace_endpoints.json": 3,

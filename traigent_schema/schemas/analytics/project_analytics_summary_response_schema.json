@@ -10,18 +10,8 @@
     }
   ],
   "properties": {
-    "view": {
-      "type": "string",
-      "enum": [
-        "summary"
-      ],
-      "description": "The analysis this body answers; equals the requested view."
-    },
     "data": {
       "$ref": "../projects/project_scoped_analytics_summary_schema.json"
     }
-  },
-  "required": [
-    "view"
-  ]
+  }
 }

@@ -149,16 +149,12 @@ def test_run_results_list_references_experiment_run_list_response_schema():
     assert ref.endswith("experiment_run_list_response_schema.json"), ref
 
 
-def test_run_results_view_references_run_results_response_schema():
-    """The results view of the run read wraps run_results_response_schema."""
+def test_run_results_read_references_run_results_response_schema():
+    """The results read of a run wraps run_results_response_schema."""
     spec = _load("execution/execution_endpoints.json")
-    schema = spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]
-    assert schema["discriminator"]["propertyName"] == "view"
-    view_schema = _load("execution/experiment_run_view_response_schema.json")
-    refs = [x.get("$ref", "") for x in view_schema["definitions"]["ResultsView"]["allOf"]]
-    assert "./run_results_response_schema.json" in refs
+    path = "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results"
+    schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "./run_results_response_schema.json" in [x.get("$ref", "") for x in schema["allOf"]]
 
 
 def test_comparison_read_surfaces_reference_correct_schemas():
@@ -365,7 +361,7 @@ def test_example_set_read_responses_nest_pagination_under_data():
 
 # ---- #591 review: the analytics dashboard 200 must describe the WIRE body ----
 
-_OVERVIEW_V1 = "/api/v1/projects/{project_id}/analytics/summary"  # view=optimization-overview
+_OVERVIEW_V1 = "/api/v1/projects/{project_id}/analytics/optimization-overview"
 
 # Built key-for-key from what the backend actually emits
 # (core_domain_analytics_service.get_optimization_overview_dashboard), NOT from
@@ -425,7 +421,6 @@ def test_overview_dashboard_response_is_the_envelope_not_the_bare_payload():
     wrapped = {
         "success": True,
         "message": "ok",
-        "view": "optimization-overview",
         "data": schema_valid_payload,
     }
     assert not list(val.iter_errors(wrapped))
@@ -433,14 +428,13 @@ def test_overview_dashboard_response_is_the_envelope_not_the_bare_payload():
     # The bare payload is what the contract used to declare; it is not the wire body.
     assert list(val.iter_errors(schema_valid_payload))
     # Envelope discipline, as for every other wrapped response.
-    view = "optimization-overview"
-    assert list(val.iter_errors({"success": True, "view": view, "data": schema_valid_payload}))
+    assert list(val.iter_errors({"success": True, "data": schema_valid_payload}))
     assert list(
-        val.iter_errors({"success": False, "message": "x", "view": view, "data": schema_valid_payload})
+        val.iter_errors({"success": False, "message": "x", "data": schema_valid_payload})
     )
     # The payload still has to be a valid dashboard underneath the envelope.
     assert list(
-        val.iter_errors({"success": True, "message": "ok", "view": view, "data": {"range_days": 30}})
+        val.iter_errors({"success": True, "message": "ok", "data": {"range_days": 30}})
     )
 
 
@@ -448,8 +442,8 @@ def test_overview_mount_declares_the_envelope_response():
     """The analytics handler returns the envelope, so its 200 must declare that body."""
     v1 = _load("analytics/analytics_endpoints.json")["paths"][_OVERVIEW_V1]["get"]
 
-    branches = v1["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"]
-    assert {"$ref": "./optimization_overview_dashboard_response_schema.json"} in branches
+    schema = v1["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": "./optimization_overview_dashboard_response_schema.json"}
 
 
 def test_overview_response_wraps_the_unchanged_payload_definition():
@@ -481,7 +475,6 @@ def test_real_response_validates_against_the_envelope_and_payload():
     real = {
         "success": True,
         "message": "ok",
-        "view": "optimization-overview",
         "data": _DASHBOARD_PAYLOAD,
     }
     assert not list(val.iter_errors(real))
@@ -490,7 +483,6 @@ def test_real_response_validates_against_the_envelope_and_payload():
     missing = {
         "success": True,
         "message": "ok",
-        "view": "optimization-overview",
         "data": {
             **_DASHBOARD_PAYLOAD,
             "summary_cards": {

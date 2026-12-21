@@ -6942,7 +6942,7 @@
   },
   {
    "file": "observability/observability_endpoints.json",
-   "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema/oneOf/0/allOf/0/properties/observations/items/properties/children/items",
+   "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema/properties/observations/items/properties/children/items",
    "rule": "cyclic_ref",
    "severity": "INFO",
    "role": "response",
@@ -7009,17 +7009,6 @@
   {
    "file": "observability/trace_schema.json",
    "pointer": "#/properties/observations/items/properties/children/items",
-   "rule": "cyclic_ref",
-   "severity": "INFO",
-   "role": "conservative",
-   "message": "recursive $ref chain detected at or below this point; not compared further",
-   "subject": null,
-   "old": null,
-   "new": null
-  },
-  {
-   "file": "observability/trace_view_response_schema.json",
-   "pointer": "#/oneOf/0/allOf/0/properties/observations/items/properties/children/items",
    "rule": "cyclic_ref",
    "severity": "INFO",
    "role": "conservative",

@@ -160,11 +160,10 @@ def test_metric_metadata_entries_stay_closed_for_non_identifier_names() -> None:
     assert _errors(payload)
 
 
-def test_run_results_view_still_references_run_results_response_schema() -> None:
-    """The run read's results view wraps the run results response schema."""
-    with (get_schemas_dir() / "execution/experiment_run_view_response_schema.json").open(
-        encoding="utf-8"
-    ) as handle:
+def test_run_results_read_references_run_results_response_schema() -> None:
+    """The results read of a run wraps the run results response schema."""
+    with (get_schemas_dir() / "execution/execution_endpoints.json").open(encoding="utf-8") as handle:
         spec = json.load(handle)
-    refs = [x.get("$ref", "") for x in spec["definitions"]["ResultsView"]["allOf"]]
-    assert "./run_results_response_schema.json" in refs
+    path = "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results"
+    schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "./run_results_response_schema.json" in [x.get("$ref", "") for x in schema["allOf"]]

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/health_response_schema.json",
   "title": "Audit Health Response",
-  "description": "Response shape for GET /api/v1/audit/summaries?view=health. Mirrors the served handler, which wraps a deterministic health snapshot under `data` (status, rolling 24h counters, warnings, ISO-8601 timestamp). Error path returns `success=false` with `error` and `message` strings; this schema covers both paths so the dashboard never reads through an unrecognized shape.",
+  "description": "Response shape for GET /api/v1/audit/health. Mirrors the served handler, which wraps a deterministic health snapshot under `data` (status, rolling 24h counters, warnings, ISO-8601 timestamp). Error path returns `success=false` with `error` and `message` strings; this schema covers both paths so the dashboard never reads through an unrecognized shape.",
   "type": "object",
   "required": [
     "success"
@@ -75,9 +75,9 @@
           "description": "Count of audit events in the last 30 minutes."
         },
         "critical_events_24h": {
-          "type": "integer",
+          "type": ["integer", "null"],
           "minimum": 0,
-          "description": "Count of events flagged as `severity=critical` in the last 24 hours."
+          "description": "Count of events flagged as `severity=critical` in the last 24 hours. null means the count could not be evaluated on this deployment's database: it is unknown, not zero, and `status` is then `warning`."
         },
         "scope_violations_24h": {
           "type": "integer",

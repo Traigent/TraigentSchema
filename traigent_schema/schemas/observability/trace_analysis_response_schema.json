@@ -7,7 +7,6 @@
   "additionalProperties": false,
   "x-privacy-classification": "aggregate_safe",
   "properties": {
-    "view": { "type": "string", "enum": ["analysis"], "description": "Present when the response is returned as one view of a multi-view operation; names the view." },
     "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "analysis_status": { "type": "string", "enum": ["pending", "running", "completed", "failed", "stale"] },
@@ -69,7 +68,9 @@
           "retry_count": { "type": "integer", "minimum": 0 },
           "fallback_count": { "type": "integer", "minimum": 0 },
           "total_latency_ms": { "type": "integer", "minimum": 0 },
-          "total_cost_usd": { "type": "number", "minimum": 0 }
+          "total_cost_usd": {"type": ["number", "null"], "minimum": 0, "description": "Total tool cost in USD; null when any attempt has an unknown cost."},
+          "priced_cost_usd": {"type": "number", "minimum": 0, "description": "Priced portion of the tool cost; a lower bound when some attempts are unpriced."},
+          "unpriced_attempt_count": {"type": "integer", "minimum": 0, "description": "Number of tool attempts with an unknown cost."}
         },
         "required": ["normalized_tool_id", "attempt_count", "success_count", "failure_count", "retry_count", "fallback_count", "total_latency_ms", "total_cost_usd"]
       }

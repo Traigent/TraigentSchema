@@ -10,10 +10,10 @@
     "reachableByRule": {
       "allowlist": 0,
       "consumerReference": 34,
-      "refOrEndpointGraph": 590
+      "refOrEndpointGraph": 588
     },
-    "reachableCount": 624,
-    "schemaFileCount": 703,
+    "reachableCount": 622,
+    "schemaFileCount": 701,
     "unreachableCount": 79
   },
   "unreachableSchemas": [

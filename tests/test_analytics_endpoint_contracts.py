@@ -247,15 +247,7 @@ def test_query_bounds_reject_out_of_range_values():
 def test_success_response_is_the_envelope_and_errors_follow_the_handlers(family, suffix):
     op = _operation(family, suffix)
     schema = op["responses"]["200"]["content"]["application/json"]["schema"]
-    if suffix == "get_project_analytics_summary":
-        # one read with a view selector: the 200 is a oneOf keyed by view
-        assert schema["discriminator"]["propertyName"] == "view"
-        assert {"$ref": f"./{ENVELOPES[suffix]}.json"} in schema["oneOf"]
-    elif suffix == "get_project_export_job":
-        # the job record, or the manifest body when view=artifact on a manifest job
-        assert {"$ref": f"./{ENVELOPES[suffix]}.json"} in schema["oneOf"]
-    else:
-        assert schema["$ref"] == f"./{ENVELOPES[suffix]}.json"
+    assert schema["$ref"] == f"./{ENVELOPES[suffix]}.json"
     codes = set(op["responses"])
     assert {"200", "401", "403", "404", "429", "500"} <= codes
     # 404 is the ordinary error envelope on every operation (PROJECT_NOT_FOUND from project-context)
@@ -556,10 +548,8 @@ PAYLOADS = {
 }
 
 
-def _wrap(payload, view=None):
+def _wrap(payload):
     body = {"success": True, "message": "ok", "data": payload}
-    if view:
-        body["view"] = view
     return body
 
 
@@ -567,8 +557,7 @@ def _wrap(payload, view=None):
 def test_a_real_response_validates_and_malformed_ones_are_rejected(suffix):
     validator = _validator(ENVELOPES[suffix])
     payload = PAYLOADS[suffix]
-    view = "summary" if suffix == "get_project_analytics_summary" else None
-    assert list(validator.iter_errors(_wrap(payload, view))) == []
+    assert list(validator.iter_errors(_wrap(payload))) == []
     # the bare payload (what the old planned declarations described) is not the wire body
     assert list(validator.iter_errors(payload))
     # envelope discipline
@@ -577,21 +566,20 @@ def test_a_real_response_validates_and_malformed_ones_are_rejected(suffix):
     assert list(validator.iter_errors({"success": False, "message": "x", "data": payload}))
     assert list(validator.iter_errors({"success": True, "message": "ok"}))
     # data must still be a valid payload
-    assert list(validator.iter_errors(_wrap({}, view)))
+    assert list(validator.iter_errors(_wrap({})))
     # a payload missing any single required field is rejected
     for field in PAYLOADS[suffix]:
         broken = {k: v for k, v in payload.items() if k != field}
-        assert list(validator.iter_errors(_wrap(broken, view))), field
+        assert list(validator.iter_errors(_wrap(broken))), field
 
 
 def test_overview_real_response_validates_with_experiments_in_range():
     """The backend emits summary_cards.experiments_in_range, so a real response is clean."""
     validator = _validator("optimization_overview_dashboard_response_schema")
-    view = "optimization-overview"
-    assert list(validator.iter_errors(_wrap(OVERVIEW, view))) == []
+    assert list(validator.iter_errors(_wrap(OVERVIEW))) == []
     missing = copy.deepcopy(OVERVIEW)
     del missing["summary_cards"]["experiments_in_range"]
-    errors = list(validator.iter_errors(_wrap(missing, view)))
+    errors = list(validator.iter_errors(_wrap(missing)))
     assert [(tuple(e.absolute_path), e.validator) for e in errors] == [
         (("data", "summary_cards"), "required")
     ]

@@ -560,8 +560,8 @@
     },
     "/api/v1/projects/{project_id}/analytics/summary": {
       "get": {
-        "summary": "Get a project analytics summary or dashboard chosen by view",
-        "description": "Returns the project-level analytics read that the view query parameter selects: summary (the default; aggregate entity counts, status breakdowns, usage and measure summaries), optimization-overview, evaluator-quality, project-usage or observability-summary (the prebuilt dashboards). The 200 body is the success envelope {success, message, view, data} and view repeats the answered view. days applies to every view; limit applies to the four dashboards only and is rejected for view=summary. Read access to experiments and project role viewer or above. The observability-summary view additionally needs the explicit observability read grant for an API key and writes a required durable admission audit record, because it exposes trace names, cost and token counts. Time series and distributions stay separate reads: run volume over time and the distribution of one measure answer a different question with a different shape, and the cross-project core-metrics reads are not time series of the same unit.",
+        "summary": "Get a project analytics summary",
+        "description": "Aggregate entity counts, status breakdowns, usage and measure summaries of a project. Requires read access to experiments and project role viewer or above. Time series and distributions are separate reads.",
         "operationId": "analytics.get_project_analytics_summary",
         "parameters": [
           {
@@ -569,116 +569,216 @@
             "in": "path",
             "required": true,
             "description": "Project identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": false,
-            "description": "Which summary or dashboard to return.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "summary",
-                "optimization-overview",
-                "evaluator-quality",
-                "project-usage",
-                "observability-summary"
-              ],
-              "default": "summary"
-            }
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "days",
             "in": "query",
             "required": false,
             "description": "Look-back window in days.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 3660,
-              "default": 30
-            }
+            "schema": {"type": "integer", "minimum": 1, "maximum": 3660, "default": 30}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregate entity counts, status breakdowns, usage and measure summaries of a project.",
+            "content": {"application/json": {"schema": {"$ref": "./project_analytics_summary_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsProjectNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"}
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/optimization-overview": {
+      "get": {
+        "summary": "Get the optimization overview dashboard",
+        "description": "The optimization overview dashboard of a project. Requires read access to experiments and project role viewer or above.",
+        "operationId": "analytics.get_project_optimization_overview_dashboard",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look-back window in days.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 3660, "default": 30}
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Dashboard views only: maximum rows in each ranked list.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 25,
-              "default": 5
-            }
+            "description": "Maximum rows in each ranked list.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 25, "default": 5}
           }
         ],
         "responses": {
           "200": {
-            "description": "The summary or dashboard chosen by view.",
+            "description": "The optimization overview dashboard of a project.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./project_analytics_summary_response_schema.json"
-                    },
-                    {
-                      "$ref": "./optimization_overview_dashboard_response_schema.json"
-                    },
-                    {
-                      "$ref": "./project_evaluator_quality_dashboard_response_schema.json"
-                    },
-                    {
-                      "$ref": "./project_usage_dashboard_response_schema.json"
-                    },
-                    {
-                      "$ref": "./project_observability_summary_dashboard_response_schema.json"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "view",
-                    "mapping": {
-                      "summary": "./project_analytics_summary_response_schema.json",
-                      "optimization-overview": "./optimization_overview_dashboard_response_schema.json",
-                      "evaluator-quality": "./project_evaluator_quality_dashboard_response_schema.json",
-                      "project-usage": "./project_usage_dashboard_response_schema.json",
-                      "observability-summary": "./project_observability_summary_dashboard_response_schema.json"
-                    }
-                  }
-                }
-              }
+              "application/json": {"schema": {"$ref": "./optimization_overview_dashboard_response_schema.json"}}
             }
           },
-          "401": {
-            "$ref": "#/components/responses/AnalyticsUnauthenticated"
-          },
-          "403": {
-            "$ref": "#/components/responses/AnalyticsForbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/AnalyticsProjectNotFound"
-          },
-          "422": {
-            "$ref": "#/components/responses/AnalyticsValidationFailed"
-          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsProjectNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
           "429": {
             "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"}
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/evaluator-quality": {
+      "get": {
+        "summary": "Get the evaluator quality dashboard",
+        "description": "The evaluator quality dashboard of a project. Requires read access to experiments and project role viewer or above.",
+        "operationId": "analytics.get_project_evaluator_quality_dashboard",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look-back window in days.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 3660, "default": 30}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum rows in each ranked list.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 25, "default": 5}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The evaluator quality dashboard of a project.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
+              "application/json": {"schema": {"$ref": "./project_evaluator_quality_dashboard_response_schema.json"}}
             }
           },
-          "500": {
-            "$ref": "#/components/responses/AnalyticsInternalError"
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsProjectNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"}
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/project-usage": {
+      "get": {
+        "summary": "Get the project usage dashboard",
+        "description": "The usage dashboard of a project. Requires read access to experiments and project role viewer or above.",
+        "operationId": "analytics.get_project_usage_dashboard",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look-back window in days.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 3660, "default": 30}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum rows in each ranked list.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 25, "default": 5}
           }
+        ],
+        "responses": {
+          "200": {
+            "description": "The usage dashboard of a project.",
+            "content": {"application/json": {"schema": {"$ref": "./project_usage_dashboard_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsProjectNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"}
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/observability-summary": {
+      "get": {
+        "summary": "Get the observability summary dashboard",
+        "description": "The observability summary dashboard of a project. It exposes trace names, cost and token counts, so an API key additionally needs the explicit observability read grant and each read writes a required durable admission audit record. Requires read access to experiments and project role viewer or above.",
+        "operationId": "analytics.get_project_observability_summary_dashboard",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look-back window in days.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 3660, "default": 30}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum rows in each ranked list.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 25, "default": 5}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The observability summary dashboard of a project.",
+            "content": {
+              "application/json": {"schema": {"$ref": "./project_observability_summary_dashboard_response_schema.json"}}
+            }
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsProjectNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"}
         }
       }
     },
@@ -1003,7 +1103,7 @@
       },
       "post": {
         "summary": "Create an export job",
-        "description": "Creates one export job of the kind named in the body and returns the job record; the exported content is read from the job (GET on the job with view=artifact), never from this response. The kinds are fine_tuning_manifest (hashes and references by default; content only with include_content=true and only when the project export policy allows materialized exports), fine_tuning_jsonl, experiment_results (CSV or spreadsheet of one experiment's trial data), optimization_comparison (one comparison as markdown, JSON or CSV) and compliance_evidence (the evidence pack of one agent as a ZIP). Every kind is audited and rate limited as a bulk expensive operation; an export whose audit record cannot be written is refused and its artifact removed. The minimum access depends on the kind: fine_tuning_manifest and fine_tuning_jsonl need write access to experiments and project role editor or above; experiment_results and optimization_comparison need read access to experiments and project role viewer or above; compliance_evidence is limited to human project members with read access to the agent and is never available to an API key. The platform audit-log export is a separate platform-administrator operation and is not a project export job.",
+        "description": "Creates one export job of the kind named in the body and returns the job record; the exported content is read from the job (GET on the job's artifact), never from this response. The kinds are fine_tuning_manifest (hashes and references by default; content only with include_content=true and only when the project export policy allows materialized exports), fine_tuning_jsonl, experiment_results (CSV or spreadsheet of one experiment's trial data), optimization_comparison (one comparison as markdown, JSON or CSV) and compliance_evidence (the evidence pack of one agent as a ZIP). Every kind is audited and rate limited as a bulk expensive operation; an export whose audit record cannot be written is refused and its artifact removed. The minimum access depends on the kind: fine_tuning_manifest and fine_tuning_jsonl need write access to experiments and project role editor or above; experiment_results and optimization_comparison need read access to experiments and project role viewer or above; compliance_evidence is limited to human project members with read access to the agent and is never available to an API key. The platform audit-log export is a separate platform-administrator operation and is not a project export job.",
         "operationId": "project_analytics.create_project_export_job",
         "parameters": [
           {
@@ -1030,7 +1130,7 @@
         },
         "responses": {
           "201": {
-            "description": "The export job was created. status is completed or failed; a completed job's content is read with GET on the job and view=artifact.",
+            "description": "The export job was created. status is completed or failed; a completed job's content is read with GET on the job's artifact.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1086,8 +1186,8 @@
     },
     "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}": {
       "get": {
-        "summary": "Get one export job or its exported content",
-        "description": "view=job (the default) returns the job record: kind, status, retention, record count, artifact file name and content type, and timestamps. view=artifact returns the exported content itself with the job's artifact content type (JSON manifest, application/x-ndjson, text/csv, a spreadsheet, markdown or a ZIP) until the job's expires_at, after which it is 404. The artifact is readable only by a caller who could have created that kind of job. One export job record. A job that does not exist, belongs to another project, or is owned by another user returns the same 404 JSON error (code NOT_FOUND). Authorized by project role viewer or above.",
+        "summary": "Get one export job",
+        "description": "One export job record: kind, status, retention, record count, artifact file name and content type, and timestamps. A job that does not exist, belongs to another project, or is owned by another user returns the same 404 JSON error (code NOT_FOUND). Authorized by project role viewer or above.",
         "operationId": "project_analytics.get_project_export_job",
         "parameters": [
           {
@@ -1095,73 +1195,62 @@
             "in": "path",
             "required": true,
             "description": "Project identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "job_id",
             "in": "path",
             "required": true,
             "description": "Export job identifier returned by the export and list operations.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": false,
-            "description": "job returns the job record; artifact returns the exported content.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "job",
-                "artifact"
-              ],
-              "default": "job"
-            }
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           }
         ],
         "responses": {
           "200": {
-            "description": "The job record (view=job) or the exported content (view=artifact).",
+            "description": "One export job record: kind, status, retention, record count, artifact file name and content type, and timestamps.",
+            "content": {"application/json": {"schema": {"$ref": "./project_export_job_envelope_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"}
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/artifact": {
+      "get": {
+        "summary": "Get the exported content of one export job",
+        "description": "The exported content itself, with the job's artifact content type (JSON manifest, application/x-ndjson, text/csv, a spreadsheet, markdown or a ZIP) until the job's expires_at, after which it is 404. The artifact is readable only by a caller who could have created that kind of job. Authorized by project role viewer or above.",
+        "operationId": "project_analytics.get_project_export_artifact",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "description": "Export job identifier returned by the export and list operations.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The exported content.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./project_export_job_envelope_response_schema.json"
-                    },
-                    {
-                      "$ref": "./project_fine_tuning_manifest_response_schema.json"
-                    }
-                  ],
-                  "description": "The job record (view=job), or the fine-tuning manifest body of a fine_tuning_manifest job (view=artifact)."
-                }
-              },
-              "application/x-ndjson": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "text/csv": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "text/markdown": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
+              "application/json": {"schema": {"$ref": "./project_fine_tuning_manifest_response_schema.json"}},
+              "application/x-ndjson": {"schema": {"type": "string", "format": "binary"}},
+              "text/csv": {"schema": {"type": "string", "format": "binary"}},
+              "text/markdown": {"schema": {"type": "string", "format": "binary"}},
               "application/zip": {
                 "schema": {
                   "type": "string",
@@ -1169,39 +1258,18 @@
                   "description": "Evidence pack of a compliance_evidence job: manifest.json, coverage, applicability, attestations, documents and measurements files."
                 }
               },
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {"schema": {"type": "string", "format": "binary"}}
             }
           },
-          "401": {
-            "$ref": "#/components/responses/AnalyticsUnauthenticated"
-          },
-          "403": {
-            "$ref": "#/components/responses/AnalyticsForbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/AnalyticsResourceNotFound"
-          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
           "429": {
             "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
-          "500": {
-            "$ref": "#/components/responses/AnalyticsInternalError"
-          },
-          "422": {
-            "$ref": "#/components/responses/AnalyticsValidationFailed"
-          }
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"}
         }
       }
     },
@@ -1428,308 +1496,443 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/analytics/runs/{run_id}": {
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/correlations": {
       "get": {
-        "summary": "Get one analysis of an optimization run",
-        "description": "Returns the analysis of one run that the required view query parameter selects: correlations, evaluator-quality, example-insights, leaderboard, parameter-insights, pareto, provenance or reference-review. The 200 body is the platform success envelope {success, message, view, data} and view repeats the requested value so a client can tell the branches apart. The run is resolved only inside the path project. The caller must hold read access to the run; a run that is missing, revoked or not granted to the caller answers the same closed 404 (never a 403 that would reveal it exists). Read access to the experiment and project role viewer or above. The evaluator-quality view is not a pure read: the service can lazily create the audit on first read, and the raw internal audit report is never returned. The example-insights and reference-review views carry only privacy-bounded example references. The report and the decision payload of a run are separate named documents and are not views.",
-        "operationId": "project_analytics_runs.get_run_analysis",
+        "summary": "Get the measure correlations of a run",
+        "description": "Correlations between the measures of one run. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_correlations",
         "parameters": [
           {
             "name": "project_id",
             "in": "path",
             "required": true,
             "description": "Project identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "run_id",
             "in": "path",
             "required": true,
             "description": "Run identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": true,
-            "description": "Which analysis of the run to return. The response body names the view it answers, and only the query parameters listed for that view apply to it. A missing or unknown view, a parameter that belongs to another view, or an invalid value is the closed validation error.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "correlations",
-                "evaluator-quality",
-                "example-insights",
-                "leaderboard",
-                "parameter-insights",
-                "pareto",
-                "provenance",
-                "reference-review"
-              ]
-            }
-          },
-          {
-            "name": "x_measure",
-            "in": "query",
-            "required": false,
-            "description": "view=pareto only: measure on the x axis.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "default": "cost"
-            }
-          },
-          {
-            "name": "y_measure",
-            "in": "query",
-            "required": false,
-            "description": "view=pareto only: measure on the y axis.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "default": "quality"
-            }
-          },
-          {
-            "name": "request_count",
-            "in": "query",
-            "required": false,
-            "description": "view=pareto and view=leaderboard only: request count used for display; the composite score does not use it.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 1000000,
-              "default": 1
-            }
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "method",
             "in": "query",
             "required": false,
-            "description": "view=correlations only: correlation method.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "pearson",
-                "spearman"
-              ],
-              "default": "pearson"
-            }
+            "description": "Correlation method.",
+            "schema": {"type": "string", "enum": ["pearson", "spearman"], "default": "pearson"}
           },
           {
             "name": "min_sample",
             "in": "query",
             "required": false,
-            "description": "view=correlations only: minimum paired samples for a measure pair.",
-            "schema": {
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 10000,
-              "default": 3
-            }
+            "description": "Minimum paired samples for a measure pair.",
+            "schema": {"type": "integer", "minimum": 2, "maximum": 10000, "default": 3}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correlations between the measures of one run.",
+            "content": {"application/json": {"schema": {"$ref": "./run_correlations_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality": {
+      "get": {
+        "summary": "Get the evaluator quality of a run",
+        "description": "The evaluator-quality audit of one run. It is not a pure read: the service can create the audit on first read, and the raw internal audit report is never returned. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_evaluator_quality",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The evaluator-quality audit of one run.",
+            "content": {"application/json": {"schema": {"$ref": "./run_evaluator_quality_read_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/example-insights": {
+      "get": {
+        "summary": "Get the example insights of a run",
+        "description": "Per-example insights of one run. Only privacy-bounded example references are returned. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_example_insights",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per-example insights of one run.",
+            "content": {"application/json": {"schema": {"$ref": "./run_example_insights_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/leaderboard": {
+      "get": {
+        "summary": "Get the leaderboard of a run",
+        "description": "The configurations of one run, ranked. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_leaderboard",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "request_count",
+            "in": "query",
+            "required": false,
+            "description": "Request count used for display; the composite score does not use it.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1}
           },
           {
             "name": "objective",
             "in": "query",
             "required": false,
-            "description": "view=leaderboard only: ranking objective. weighted uses weights; the others rank by the resolved quality, cost or latency axis.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "weighted",
-                "quality",
-                "cost",
-                "latency"
-              ],
-              "default": "weighted"
-            }
+            "description": "Ranking objective. weighted uses weights; the others rank by the resolved quality, cost or latency axis.",
+            "schema": {"type": "string", "enum": ["weighted", "quality", "cost", "latency"], "default": "weighted"}
           },
           {
             "name": "weights",
             "in": "query",
             "required": false,
-            "description": "view=leaderboard only: JSON-object string of measure name to weight (at most 50 keys, finite numbers). The composite is computed over weights normalized to sum to 1.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 8192
-            }
+            "description": "JSON-object string of measure name to weight (at most 50 keys, finite numbers). The composite is computed over weights normalized to sum to 1.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 8192}
           },
           {
             "name": "constraints",
             "in": "query",
             "required": false,
-            "description": "view=leaderboard only: JSON-object string of measure name to finite upper bound (at most 50 keys); a configuration above a bound, or missing the measure, is disqualified and ranked after all others.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 8192
-            }
+            "description": "JSON-object string of measure name to finite upper bound (at most 50 keys); a configuration above a bound, or missing the measure, is disqualified and ranked after all others.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 8192}
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "view=leaderboard only: maximum rows returned.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50
-            }
+            "description": "Maximum rows returned.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The configurations of one run, ranked.",
+            "content": {"application/json": {"schema": {"$ref": "./run_leaderboard_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/parameter-insights": {
+      "get": {
+        "summary": "Get the parameter insights of a run",
+        "description": "Which configuration parameters of one run matter for a measure. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_parameter_insights",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "target_measure",
             "in": "query",
             "required": false,
-            "description": "view=parameter-insights only: measure the parameters are scored against.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "default": "quality"
-            }
+            "description": "Measure the parameters are scored against.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 100, "default": "quality"}
           },
           {
             "name": "min_trials",
             "in": "query",
             "required": false,
-            "description": "view=parameter-insights only: minimum trials required before parameters are scored.",
-            "schema": {
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 10000,
-              "default": 10
-            }
+            "description": "Minimum trials required before parameters are scored.",
+            "schema": {"type": "integer", "minimum": 2, "maximum": 10000, "default": 10}
           },
           {
             "name": "top_k",
             "in": "query",
             "required": false,
-            "description": "view=parameter-insights only: number of top parameters returned.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 10
-            }
+            "description": "Number of top parameters returned.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Which configuration parameters of one run matter for a measure.",
+            "content": {"application/json": {"schema": {"$ref": "./run_parameter_insights_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/pareto": {
+      "get": {
+        "summary": "Get the Pareto front of a run",
+        "description": "The Pareto front of one run over two measures. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_pareto",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "x_measure",
+            "in": "query",
+            "required": false,
+            "description": "Measure on the x axis.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 100, "default": "cost"}
+          },
+          {
+            "name": "y_measure",
+            "in": "query",
+            "required": false,
+            "description": "Measure on the y axis.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 100, "default": "quality"}
+          },
+          {
+            "name": "request_count",
+            "in": "query",
+            "required": false,
+            "description": "Request count used for display; the composite score does not use it.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Pareto front of one run over two measures.",
+            "content": {"application/json": {"schema": {"$ref": "./run_pareto_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/provenance": {
+      "get": {
+        "summary": "Get the provenance of a run",
+        "description": "Where the results of one run come from. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_provenance",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where the results of one run come from.",
+            "content": {"application/json": {"schema": {"$ref": "./run_provenance_response_schema.json"}}}
+          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
+          "503": {
+            "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/analytics/runs/{run_id}/reference-review": {
+      "get": {
+        "summary": "Get the reference review of a run",
+        "description": "Examples of one run whose reference answer may need review. Only privacy-bounded example references are returned. The run is resolved only inside the path project; a run that is missing, revoked or not granted to the caller is the same closed 404. Requires read access to the experiment and project role viewer or above.",
+        "operationId": "project_analytics_runs.get_run_reference_review",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "Run identifier.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "view=reference-review only: 1-based page number.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            }
+            "description": "1-based page number.",
+            "schema": {"type": "integer", "minimum": 1, "default": 1}
           },
           {
             "name": "page_size",
             "in": "query",
             "required": false,
-            "description": "view=reference-review only: rows per page.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50
-            }
+            "description": "Rows per page.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}
           }
         ],
         "responses": {
           "200": {
-            "description": "The analysis chosen by view.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./run_correlations_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_evaluator_quality_read_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_example_insights_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_leaderboard_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_parameter_insights_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_pareto_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_provenance_response_schema.json"
-                    },
-                    {
-                      "$ref": "./run_reference_review_response_schema.json"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "view",
-                    "mapping": {
-                      "correlations": "./run_correlations_response_schema.json",
-                      "evaluator-quality": "./run_evaluator_quality_read_response_schema.json",
-                      "example-insights": "./run_example_insights_response_schema.json",
-                      "leaderboard": "./run_leaderboard_response_schema.json",
-                      "parameter-insights": "./run_parameter_insights_response_schema.json",
-                      "pareto": "./run_pareto_response_schema.json",
-                      "provenance": "./run_provenance_response_schema.json",
-                      "reference-review": "./run_reference_review_response_schema.json"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Examples of one run whose reference answer may need review.",
+            "content": {"application/json": {"schema": {"$ref": "./run_reference_review_response_schema.json"}}}
           },
-          "401": {
-            "$ref": "#/components/responses/AnalyticsUnauthenticated"
-          },
-          "403": {
-            "$ref": "#/components/responses/AnalyticsForbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/AnalyticsResourceNotFound"
-          },
-          "422": {
-            "$ref": "#/components/responses/AnalyticsValidationFailed"
-          },
+          "401": {"$ref": "#/components/responses/AnalyticsUnauthenticated"},
+          "403": {"$ref": "#/components/responses/AnalyticsForbidden"},
+          "404": {"$ref": "#/components/responses/AnalyticsResourceNotFound"},
+          "422": {"$ref": "#/components/responses/AnalyticsValidationFailed"},
           "429": {
             "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
-          "500": {
-            "$ref": "#/components/responses/AnalyticsInternalError"
-          },
+          "500": {"$ref": "#/components/responses/AnalyticsInternalError"},
           "503": {
             "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           }
         }
       }

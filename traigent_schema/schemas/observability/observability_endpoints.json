@@ -512,182 +512,287 @@
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}": {
       "get": {
-        "summary": "Get a project observability trace, or one of its views",
+        "summary": "Get a project observability trace",
         "operationId": "getProjectObservabilityTrace",
         "responses": {
           "200": {
-            "description": "The requested view of the trace; the view property of the JSON body repeats the selected view. With stream=true the same resource is delivered as a live event stream.",
+            "description": "The trace. With stream=true the same resource is delivered as a live event stream.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./trace_view_response_schema.json"
-                }
-              },
+              "application/json": {"schema": {"$ref": "./trace_schema.json"}},
               "text/event-stream": {
                 "schema": {
                   "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
-                  "allOf": [
-                    {
-                      "$ref": "./observability_stream_event_schema.json"
-                    }
-                  ]
+                  "allOf": [{"$ref": "./observability_stream_event_schema.json"}]
                 }
               }
             }
           },
           "404": {
             "description": "Trace not found in this project.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           },
           "413": {
-            "description": "The stored trace is too large to return for this view.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
+            "description": "The stored trace is too large to return.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           },
           "422": {
             "description": "Invalid or conflicting arguments (closed, no value echoed).",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
-                }
-              }
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
             }
           },
           "429": {
             "description": "Too many requests, or the live-stream capacity is full; retry after the Retry-After interval.",
             "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying.",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
+              "Retry-After": {"description": "Seconds to wait before retrying.", "schema": {"type": "integer", "minimum": 0}}
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
           "503": {
             "description": "Live streams are temporarily unavailable; retry after the Retry-After interval.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           }
         },
-        "description": "view selects what is returned. trace (default) is the stored trace. analysis is the content-free structural analysis. lineage is the execution and intervention lineage. projection is a bounded content-free projection, paged with cursor and limit. score_summary is the trace's score summary. cursor and limit apply only to view=projection; any other combination is a closed 422. With stream=true the trace is delivered as a live event stream; view must then be trace.",
+        "description": "The stored trace. With stream=true the trace is delivered as a live event stream.",
         "parameters": [
           {
             "name": "project_id",
             "in": "path",
             "required": true,
             "description": "Project identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
+            "schema": {"type": "string", "minLength": 1}
           },
           {
             "name": "trace_id",
             "in": "path",
             "required": true,
             "description": "Trace identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": false,
-            "description": "Which view of the trace to return.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "trace",
-                "analysis",
-                "lineage",
-                "projection",
-                "score_summary"
-              ],
-              "default": "trace"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "Only with view=projection: opaque continuation cursor.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 512
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Only with view=projection: maximum items per page.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 500,
-              "default": 200
-            }
+            "schema": {"type": "string", "minLength": 1}
           },
           {
             "name": "stream",
             "in": "query",
             "required": false,
             "description": "When true, the response is a live server-sent event stream (media type text/event-stream) instead of one JSON document. Select it with the Accept header or this argument; every other argument that selects or filters data is ignored for a stream.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
+            "schema": {"type": "boolean", "default": false}
           },
           {
             "name": "once",
             "in": "query",
             "required": false,
             "description": "Only with stream=true: close the stream after the first snapshot event.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
+            "schema": {"type": "boolean", "default": false}
           },
           {
             "name": "Last-Event-ID",
             "in": "header",
             "required": false,
             "description": "Only with stream=true: the last event id received, to resume a stream.",
-            "schema": {
-              "type": "string",
-              "maxLength": 128
-            }
+            "schema": {"type": "string", "maxLength": 128}
           }
         ]
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/analysis": {
+      "get": {
+        "summary": "Get the structural analysis of a trace",
+        "description": "The content-free structural analysis of one trace.",
+        "operationId": "getProjectTraceAnalysis",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The content-free structural analysis of one trace.",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_analysis_response_schema.json"}}}]}}}
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "413": {
+            "description": "The stored trace is too large to return for this view.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/lineage": {
+      "get": {
+        "summary": "Get the lineage of a trace",
+        "description": "The execution and intervention lineage of one trace.",
+        "operationId": "getProjectTraceLineage",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The execution and intervention lineage of one trace.",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./observability_lineage_response_schema.json"}}}]}}}
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "413": {
+            "description": "The stored trace is too large to return for this view.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/projection": {
+      "get": {
+        "summary": "Get a projection of a trace",
+        "description": "A bounded content-free projection of one trace, paged with cursor and limit.",
+        "operationId": "getProjectTraceProjection",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque continuation cursor.",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 512}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum items per page.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 500, "default": 200}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A bounded content-free projection of one trace, paged with cursor and limit.",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_projection_response_schema.json"}}}]}}}
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "413": {
+            "description": "The stored trace is too large to return for this view.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/score-summary": {
+      "get": {
+        "summary": "Get the score summary of a trace",
+        "description": "The score summary of one trace.",
+        "operationId": "getProjectTraceScoreSummary",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "description": "Trace identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The score summary of one trace.",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_score_summary_schema.json"}}}]}}}
+          },
+          "404": {
+            "description": "Trace not found in this project.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "413": {
+            "description": "The stored trace is too large to return for this view.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
       }
     },
     "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/observations": {
@@ -2364,90 +2469,37 @@
     },
     "/api/v1/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
-        "summary": "Get evaluator definition, or its versions",
+        "summary": "Get evaluator definition",
         "operationId": "project_evaluation.get_evaluator",
         "responses": {
           "200": {
-            "description": "Evaluator, or its versions, retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "./evaluator_definition_schema.json"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "./evaluator_version_schema.json"
-                      }
-                    },
-                    {
-                      "$ref": "./evaluator_version_schema.json"
-                    },
-                    {
-                      "$ref": "./evaluator_version_snapshot_schema.json"
-                    }
-                  ]
-                }
-              }
-            }
+            "description": "Evaluator retrieved successfully",
+            "content": {"application/json": {"schema": {"$ref": "./evaluator_definition_schema.json"}}}
           },
           "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
           "422": {
-            "description": "Conflicting or invalid selectors (closed, no value echoed).",
+            "description": "Unknown query argument (closed, no value echoed).",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
-                }
-              }
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
             }
           }
         },
-        "description": "Default: the evaluator definition. view=versions lists its versions, newest first. version=<uuid> returns one version; include=snapshot (only with version) adds judge_config_snapshot and judge_config_digest_domain, a deliberate superset of the closed version object. view and version together, include without version, an unknown view or include value, or a malformed version are a closed 422.",
+        "description": "The evaluator definition.",
         "parameters": [
-          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
-          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
           {
-            "name": "view",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "versions"
-              ]
-            }
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           },
           {
-            "name": "version",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "include",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "snapshot"
-              ]
-            }
+            "name": "evaluator_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
           }
         ]
       },
@@ -2455,39 +2507,238 @@
         "summary": "Update evaluator definition",
         "operationId": "project_evaluation.update_evaluator",
         "parameters": [
-          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
-          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "evaluator_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
         ],
         "requestBody": {
           "required": true,
+          "content": {"application/json": {"schema": {"$ref": "./evaluator_update_request_schema.json"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Evaluator updated successfully",
+            "content": {"application/json": {"schema": {"$ref": "./evaluator_definition_schema.json"}}}
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/versions": {
+      "get": {
+        "summary": "List evaluator versions",
+        "description": "The versions of one evaluator, newest first, without their judge-config snapshot.",
+        "operationId": "project_evaluation.list_evaluator_versions",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "evaluator_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The versions of one evaluator, newest first, without their judge-config snapshot.",
+            "content": {
+              "application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "./evaluator_version_schema.json"}}}}]}}
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "404": {"description": "No such evaluator visible to the caller.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
+          "422": {
+            "description": "Unknown query argument (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an evaluator version",
+        "operationId": "project_evaluation.create_evaluator_version",
+        "description": "Snapshots the evaluator's current judge_config as an immutable, content-addressed version. An unchanged judge_config creates nothing: the existing version is returned with 409. The body is optional. Requires write permission and project role editor or above.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "evaluator_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        ],
+        "requestBody": {
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./evaluator_update_request_schema.json"
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "description": {
+                    "type": ["string", "null"],
+                    "maxLength": 4000,
+                    "description": "Free text stored with the version. No NUL characters or unpaired surrogates."
+                  },
+                  "metadata": {
+                    "type": ["object", "null"],
+                    "additionalProperties": true,
+                    "description": "Annotations stored with the version: strict JSON (no NaN or Infinity, no NUL characters) of at most 16000 bytes when serialized."
+                  }
+                }
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "Evaluator updated successfully",
+          "201": {
+            "description": "Version created. The body is the success envelope {success, message, data}.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./evaluator_definition_schema.json"
+                  "allOf": [
+                    {"$ref": "../success_envelope_schema.json"},
+                    {"type": "object", "properties": {"data": {"$ref": "./evaluator_version_schema.json"}}}
+                  ]
                 }
               }
             }
           },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
+          "400": {
+            "description": "The body is not a JSON object, or description or metadata is invalid (closed, no value echoed).",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "401": {
+            "description": "Authentication is required.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "403": {
+            "description": "Missing write permission or project role, or evaluation writes are not available to the tenant.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "404": {
+            "description": "No such evaluator visible to the caller, or project scope denied.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "409": {
+            "description": "A version for this judge_config already exists and is returned in the success envelope; in the rare case that no such version can be read back, an error envelope.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {"$ref": "../success_envelope_schema.json"},
+                        {
+                          "type": "object",
+                          "properties": {"data": {"$ref": "./evaluator_version_schema.json"}}
+                        }
+                      ]
+                    },
+                    {"$ref": "../error_envelope_schema.json"}
+                  ]
                 }
               }
             }
+          },
+          "422": {
+            "description": "The project context cannot be resolved.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "501": {
+            "description": "Evaluation services are not enabled.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "503": {
+            "description": "The authentication backend is unavailable.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/versions/{version_id}": {
+      "get": {
+        "summary": "Get one evaluator version",
+        "description": "One version of an evaluator. include=snapshot adds judge_config_snapshot and judge_config_digest_domain to the same record.",
+        "operationId": "project_evaluation.get_evaluator_version",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "evaluator_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 128}
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "format": "uuid"}
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["snapshot"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One version of an evaluator.",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./evaluator_version_snapshot_schema.json"}}}]}}}
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "422": {
+            "description": "Unknown query argument or include value, or malformed version id (closed, no value echoed).",
+            "content": {
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+            }
+          },
+          "404": {
+            "description": "No such evaluator or version visible to the caller.",
+            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           }
         }
       }
@@ -3330,97 +3581,108 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/analysis": {
+    "/api/v1beta/projects/{project_id}/observability/analysis/insights": {
       "get": {
-        "summary": "Get a content-free analysis of the project's observability data",
-        "description": "view selects the analysis: insights returns structural conformance facts and validation recommendations; tools returns tool execution analysis. Both cover the window start_time to end_time (at most 90 days) and return no stored content. limit bounds the number of items (insights default 20, tools default 50, maximum 100). Comparing two cohorts is a separate POST operation.",
-        "operationId": "getProjectObservabilityAnalysis",
+        "summary": "Get conformance insights",
+        "description": "Structural conformance facts and validation recommendations over the window start_time to end_time (at most 90 days). No stored content is returned.",
+        "operationId": "getProjectObservabilityAnalysisInsights",
         "parameters": [
           {
             "name": "project_id",
             "in": "path",
             "required": true,
             "description": "Project identifier.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "view",
-            "in": "query",
-            "required": true,
-            "description": "Which analysis to return.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "insights",
-                "tools"
-              ]
-            }
+            "schema": {"type": "string", "minLength": 1}
           },
           {
             "name": "start_time",
             "in": "query",
             "required": true,
             "description": "Start of the window (inclusive).",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {"type": "string", "format": "date-time"}
           },
           {
             "name": "end_time",
             "in": "query",
             "required": true,
             "description": "End of the window; after start_time and at most 90 days later.",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {"type": "string", "format": "date-time"}
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Maximum number of items. Default 20 for insights, 50 for tools.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
+            "description": "Maximum number of items.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
           }
         ],
         "responses": {
           "200": {
-            "description": "The requested analysis; the view property of the body repeats the selected view.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./observability_analysis_view_response_schema.json"
-                }
-              }
-            }
+            "description": "Structural conformance facts and validation recommendations over the window start_time to end_time (at most 90 days).",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./analysis_insights_response_schema.json"}}}]}}}
           },
           "422": {
             "description": "Invalid or conflicting arguments (closed, no value echoed).",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"
-                }
-              }
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
             }
           },
           "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/observability/analysis/tools": {
+      "get": {
+        "summary": "Get the tool execution analysis",
+        "description": "Tool execution analysis over the window start_time to end_time (at most 90 days). No stored content is returned.",
+        "operationId": "getProjectObservabilityToolAnalysis",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "required": true,
+            "description": "Start of the window (inclusive).",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "required": true,
+            "description": "End of the window; after start_time and at most 90 days later.",
+            "schema": {"type": "string", "format": "date-time"}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of items.",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution analysis over the window start_time to end_time (at most 90 days).",
+            "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./tool_analysis_response_schema.json"}}}]}}}
+          },
+          "422": {
+            "description": "Invalid or conflicting arguments (closed, no value echoed).",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
+              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
             }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           }
         }
       }

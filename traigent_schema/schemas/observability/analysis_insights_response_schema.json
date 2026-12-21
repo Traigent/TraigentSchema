@@ -92,7 +92,6 @@
     }
   },
   "properties": {
-    "view": { "type": "string", "enum": ["insights"], "description": "Present when the response is returned as one view of a multi-view operation; names the view." },
     "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "start_time": { "type": "string", "format": "date-time" },
     "end_time": { "type": "string", "format": "date-time" },

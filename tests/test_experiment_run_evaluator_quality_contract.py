@@ -225,25 +225,18 @@ def test_caller_controlled_ids_are_content_classified_not_system():
         system_ids(d, name)
 
 
-GET_PATH = "/api/v1/projects/{project_id}/analytics/runs/{run_id}"
-GET_OP_ID = "project_analytics_runs.get_run_analysis"
+GET_PATH = "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality"
+GET_OP_ID = "project_analytics_runs.get_run_evaluator_quality"
 
 
-def test_evaluator_quality_is_a_view_of_the_run_analysis_read():
+def test_evaluator_quality_read_has_its_own_address():
     get = CATALOG["paths"][GET_PATH]["get"]
-    branch = "./run_evaluator_quality_read_response_schema.json"
-    one_of = get["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"]
-    assert {"$ref": branch} in one_of
-    assert "/api/v1/projects/{project_id}/analytics/runs/{run_id}/evaluator-quality" not in CATALOG["paths"]
+    schema = get["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": "./run_evaluator_quality_read_response_schema.json"}
     envelope = _load("analytics/run_evaluator_quality_read_response_schema.json")
-    # the read branch repeats the view; the compute response keeps its own envelope
-    assert envelope["properties"]["view"]["enum"] == ["evaluator-quality"]
+    assert "view" not in envelope["properties"]
     assert envelope["properties"]["data"] == _load("analytics/run_evaluator_quality_response_schema.json")["properties"]["data"]
-    assert [(p["name"], p["in"]) for p in get["parameters"][:3]] == [
-        ("project_id", "path"),
-        ("run_id", "path"),
-        ("view", "query"),
-    ]
+    assert [(p["name"], p["in"]) for p in get["parameters"]] == [("project_id", "path"), ("run_id", "path")]
     assert "requestBody" not in get
     assert sorted(get["responses"]) == ["200", "401", "403", "404", "422", "429", "500", "503"]
     assert OP["responses"]["503"]["content"]["application/problem+json"]

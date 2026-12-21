@@ -1,18 +1,16 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/observability/evaluator_version_snapshot_schema.json",
-  "title": "Evaluator Version With Snapshot V1",
-  "description": "Response of GET /api/v1/projects/{project_id}/evaluators/{evaluator_id}?version=<uuid>&include=snapshot: the closed evaluator version fields (observability/evaluator_version_schema.json) plus judge_config_snapshot and judge_config_digest_domain, both required. Closed, so it is disjoint from the plain version object, which rejects these two keys.",
+  "title": "Evaluator Version Read V1",
+  "description": "Response of GET /api/v1/projects/{project_id}/evaluators/{evaluator_id}/versions/{version_id}: the evaluator version fields (observability/evaluator_version_schema.json), plus judge_config_snapshot and judge_config_digest_domain with include=snapshot. The two snapshot fields are present together or not at all.",
   "version": "1.0.0",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id",
-    "evaluator_id",
-    "version",
-    "judge_config_snapshot",
-    "judge_config_digest_domain"
-  ],
+  "required": ["id", "evaluator_id", "version"],
+  "dependencies": {
+    "judge_config_snapshot": ["judge_config_digest_domain"],
+    "judge_config_digest_domain": ["judge_config_snapshot"]
+  },
   "properties": {
     "id": {
       "$ref": "./evaluator_version_schema.json#/definitions/EvaluatorVersionV1/properties/id"

@@ -52,8 +52,6 @@ RUN_PARAMETER_INSIGHTS_RESPONSE_SCHEMA = "run_parameter_insights_response_schema
 RUN_EXAMPLE_INSIGHTS_SCHEMA = "run_example_insights_schema"
 RUN_EXAMPLE_INSIGHTS_RESPONSE_SCHEMA = "run_example_insights_response_schema"
 RUN_REPORT_RESPONSE_SCHEMA = "run_report_response_schema"
-# the views of GET /projects/{project_id}/analytics/runs/{run_id}; their bodies repeat the view
-_VIEWS = {"pareto", "correlations", "leaderboard", "parameter-insights", "example-insights"}
 PRIVACY_MODE_SCHEMA = "privacy_mode_schema"
 
 ALL_CONTRACT_SCHEMAS = [
@@ -165,9 +163,6 @@ class TestValidFixtures:
         self, validator: SchemaValidator, data_dir: Path, fixture: str, schema: str
     ) -> None:
         data = _success_envelope(_load_fixture(data_dir, fixture))
-        view = schema.removeprefix("run_").removesuffix("_response_schema").replace("_", "-")
-        if view in _VIEWS:
-            data = {**data, "view": view}
         errors = validator.validate_json(data, schema)
         assert errors == [], f"Unexpected response-envelope errors for {fixture}: {errors}"
 

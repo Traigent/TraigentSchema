@@ -2,7 +2,7 @@
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
 """Routes the published SDKs call must be declared in a catalog they validate against.
 
-`GET /api/v1/projects/{project_id}/analytics/summary?view=optimization-overview` is called by the Python
+`GET /api/v1/projects/{project_id}/analytics/optimization-overview` is called by the Python
 SDK (`traigent/cloud/analytics_client.py`) and the JS SDK
 (`src/core-metrics/index.ts`, `src/analytics/analytics-client.ts`), and is served
 by the backend's `analytics_bp` under `/api/v1`. The path is
@@ -32,7 +32,7 @@ SDK_CALLED_ROUTES = [
     ("backend", "GET", "/api/v1/analytics/runs/r1/director-evidence"),
 ]
 
-V1_OVERVIEW = "/api/v1/projects/{project_id}/analytics/summary"
+V1_OVERVIEW = "/api/v1/projects/{project_id}/analytics/optimization-overview"
 
 
 @pytest.mark.parametrize(("contract", "method", "path"), SDK_CALLED_ROUTES)
@@ -79,9 +79,9 @@ def test_v1_overview_declares_the_query_bounds_the_backend_enforces() -> None:
 def test_v1_overview_entry_keeps_its_identity_and_payload() -> None:
     """The operation is the project-scoped overview and its 200 is the envelope over the unchanged payload."""
     v1 = _operation("analytics/analytics_endpoints.json", V1_OVERVIEW)
-    assert v1["operationId"] == "analytics.get_project_analytics_summary"
-    one_of = v1["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"]
-    assert {"$ref": "./optimization_overview_dashboard_response_schema.json"} in one_of
+    assert v1["operationId"] == "analytics.get_project_optimization_overview_dashboard"
+    schema = v1["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": "./optimization_overview_dashboard_response_schema.json"}
 
     envelope = json.loads(
         (

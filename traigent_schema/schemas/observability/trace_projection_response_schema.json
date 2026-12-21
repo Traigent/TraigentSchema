@@ -7,7 +7,6 @@
   "additionalProperties": false,
   "x-privacy-classification": "aggregate_safe",
   "properties": {
-    "view": { "type": "string", "enum": ["projection"], "description": "Present when the response is returned as one view of a multi-view operation; names the view." },
     "project_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "trace_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "projection_mode": { "type": "string", "const": "content_free" },
@@ -33,7 +32,8 @@
           "normalized_model_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
           "input_tokens": { "type": "integer", "minimum": 0 },
           "output_tokens": { "type": "integer", "minimum": 0 },
-          "cost_usd": { "type": "number", "minimum": 0 },
+          "cost_usd": {"type": ["number", "null"], "minimum": 0, "description": "Observation cost in USD; null when the cost is unknown."},
+          "cost_status": {"$ref": "../common_types_schema.json#/definitions/ObservationCostStatus"},
           "is_critical_path": { "type": "boolean" },
           "repeat_group_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 }
         },

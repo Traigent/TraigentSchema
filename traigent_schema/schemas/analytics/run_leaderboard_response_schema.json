@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/run_leaderboard_response_schema.json",
   "title": "Run Leaderboard Success Response",
-  "description": "Platform success envelope for GET /api/v1/projects/{project_id}/analytics/runs/{run_id}?view=leaderboard. The run_leaderboard DTO is nested under data.",
+  "description": "Platform success envelope for GET /api/v1/projects/{project_id}/analytics/runs/{run_id}/leaderboard. The run_leaderboard DTO is nested under data.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -13,11 +13,6 @@
     "message": {
       "type": "string",
       "maxLength": 240
-    },
-    "view": {
-      "type": "string",
-      "enum": ["leaderboard"],
-      "description": "The analysis this body answers; equals the requested view."
     },
     "data": {
       "$ref": "https://schemas.traigent.ai/analytics/run_leaderboard_schema.json"
@@ -31,5 +26,5 @@
       "additionalProperties": true
     }
   },
-  "required": ["success", "message", "view", "data"]
+  "required": ["success", "message", "data"]
 }

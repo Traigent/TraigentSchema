@@ -10,7 +10,7 @@
       "get": {
         "operationId": "experiment_run.get_run_decision_payload",
         "summary": "Get the decision payload for one experiment run",
-        "description": "Pure read: returns the client-safe decision payload of one experiment run addressed by its server-issued reference and an explicit project. Replaces the deprecated GET /api/v1/analytics/runs/{run_id}/decision-payload (and the legacy beta mounts of the same view). Authorization order: authenticate, authorize the URL project, validate experiment_run_ref syntax (400 before any lookup), then resolve the reference under that project and enforce grants. A missing, foreign, ungranted, revoked or retired run is one closed 404 with identical bytes. The encoded response is at most 1 MiB; a payload that cannot be produced within its budget is the closed 503 and never a partial success. No query parameters; the builder never writes, creates jobs or calls providers.",
+        "description": "Pure read: returns the client-safe decision payload of one experiment run addressed by its server-issued reference and an explicit project. Replaces the deprecated GET /api/v1/analytics/runs/{run_id}/decision-payload (and the legacy beta mounts of the same view). Authorization order: authenticate, authorize the URL project, validate experiment_run_ref syntax (400 before any lookup), then resolve the reference under that project and enforce grants. A missing, foreign, ungranted, revoked or retired run is one closed 404 with identical bytes. The encoded response is at most 1 MiB; a payload that cannot be produced within its budget is the closed 503 and never a partial success. The optional intent query parameter says what the payload is for; the builder never writes, creates jobs or calls providers.",
         "x-max-response-bytes": 1048576,
         "x-asserted-against-backend": false,
         "parameters": [
@@ -35,6 +35,22 @@
               "minLength": 47,
               "maxLength": 47,
               "x-identifier": true
+            }
+          },
+          {
+            "name": "intent",
+            "in": "query",
+            "required": false,
+            "description": "What the decision payload is for; defaults to iterate.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iterate",
+                "deploy",
+                "debug",
+                "report"
+              ],
+              "default": "iterate"
             }
           }
         ],

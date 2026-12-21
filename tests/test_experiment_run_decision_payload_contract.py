@@ -78,7 +78,11 @@ def test_parameters_and_ref_pattern():
     assert [(p["name"], p["in"], p["required"]) for p in OP["parameters"]] == [
         ("project_id", "path", True),
         ("experiment_run_ref", "path", True),
+        ("intent", "query", False),
     ]
+    intent = OP["parameters"][2]["schema"]
+    assert intent["enum"] == ["iterate", "deploy", "debug", "report"]
+    assert intent["default"] == "iterate"
     ref = Draft7Validator(OP["parameters"][1]["schema"])
     assert ref.is_valid("experiment_run_" + "a1b2c3d4" * 4)
     assert not ref.is_valid("12345")  # raw integer id

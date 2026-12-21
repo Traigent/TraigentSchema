@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/auth/api_key_usage_history_response_schema.json",
   "title": "API Key Usage History Response",
-  "description": "Response of GET /api/v1/api-keys/{key_id}/usage: one page of the key's usage log, newest first.",
+  "description": "Response of GET /api/v1/keys/{key_id}/usage: one page of the key's usage log, newest first.",
   "type": "object",
   "additionalProperties": true,
   "required": [

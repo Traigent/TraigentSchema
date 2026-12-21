@@ -16940,7 +16940,7 @@
           "fingerprint": "00e325c3c07f2783577d53beded5228b51eb73cc16012915d989c4db69f51000"
         }
       ],
-      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/api-keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
+      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
     },
@@ -18684,6 +18684,55 @@
         }
       ],
       "reason": "Pre-release additive response field: run reads now return the opaque server-issued run reference so clients can address runs without the raw id. The field is optional and nullable (runs that predate references carry null). The run model is a response shape here; no request body accepts it, and there are no external consumers before the first release.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9db07a32bfe9e52ba67b89b8caa967fe75fc17df3e495883e3f6752827e6ec5f"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "10e0d703c4866e1bff67d46a80a7bccdcc18d751cd3d367ac658fcd685357f84"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2b35c4747b5e9fb05e1d4d277da9ab80cd73bef60ac75ac0ac343acb5086cc4f"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/usage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a87b298caf01de42a790127604f957af12c43ce472b295750b9c2c95a33c9aa4"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/usage/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9a9b7057392a0a301a0a27590d22707f3acebaf11e343e33f014fa280b4fc320"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: one resource keeps one address family. The key resources read, the key update and suspend write and the key usage read move under /api/v1/keys/{key_id}, keeping their operation ids and request bodies; an update and a suspension now return one response, the key record. The new addresses are declared in the same change.",
       "version": "Unreleased",
       "pr": "pending"
     }

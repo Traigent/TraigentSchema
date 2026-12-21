@@ -235,7 +235,7 @@ def test_api_key_lifecycle_routes_are_catalogued() -> None:
     paths = _load(KEYS_ENDPOINTS)["paths"]
     for path, method in (
         ("/api/v1/keys", "get"),
-        ("/api/v1/api-keys/{key_id}", "patch"),
+        ("/api/v1/keys/{key_id}", "patch"),
         ("/api/v1/keys/{key_id}", "delete"),
         ("/api/v1/keys/{key_id}/rotate", "post"),
         ("/api/v1/keys/{key_id}/reactivate", "post"),
@@ -280,7 +280,7 @@ def test_rotate_response_models_one_time_secret() -> None:
 def test_lifecycle_action_and_validation_request_shapes() -> None:
     validator = SchemaValidator()
     assert validator.validate_request(
-        "/api/v1/api-keys/key_123", "PATCH", {"status": "suspended", "reason": "temporary hold"}
+        "/api/v1/keys/key_123", "PATCH", {"status": "suspended", "reason": "temporary hold"}
     ) == []
     assert validator.validate_request(
         "/api/v1/keys/validate", "POST", {"api_key": "sk_example"}
@@ -301,7 +301,7 @@ def test_create_and_update_rotation_fields_match_route_defaults() -> None:
     assert validator.validate_request("/api/v1/keys", "POST", create) == []
     assert validator.validate_request("/api/v1/keys", "POST", {"name": "stale"})
     assert validator.validate_request(
-        "/api/v1/api-keys/key_123", "PATCH", {"rotation_interval_days": 91, "auto_rotate": True}
+        "/api/v1/keys/key_123", "PATCH", {"rotation_interval_days": 91, "auto_rotate": True}
     ) == []
 
 
@@ -409,7 +409,7 @@ def _api_key_detail() -> dict:
             },
         ),
         (
-            "/api/v1/api-keys/key_123",
+            "/api/v1/keys/key_123",
             "PATCH",
             {"rotation_enabled": True, "rotation_interval_days": 90},
             "api_key_update_request_schema",
@@ -442,12 +442,16 @@ def _api_key_detail() -> dict:
             },
         ),
         (
-            "/api/v1/api-keys/key_123",
+            "/api/v1/keys/key_123",
             "PATCH",
             {"status": "suspended", "reason": "temporary hold"},
             "api_key_suspend_request_schema",
-            "api_key_action_response_schema",
-            {"success": True, "message": "API key suspended successfully"},
+            "api_key_detail_response_schema",
+            {
+                "success": True,
+                "message": "API key suspended successfully",
+                "data": {**_api_key_detail(), "status": "SUSPENDED", "is_active": False},
+            },
         ),
         (
             "/api/v1/keys/key_123/reactivate",
@@ -484,7 +488,7 @@ def test_lifecycle_concrete_request_and_response_matrix(
         assert "requestBody" not in catalog["paths"][catalog_endpoint][method.lower()]
     else:
         assert validator.validate_request(endpoint, method, request_data) == []
-        # PATCH /api/v1/api-keys/{key_id} is a oneOf of the update and the suspend body: both
+        # PATCH /api/v1/keys/{key_id} is a oneOf of the update and the suspend body: both
         # branches are checked by name, the operation holds the inline union.
         key = f"{method}:{normalized_endpoint}"
         if key in validator._inline_request_schemas:
@@ -494,6 +498,27 @@ def test_lifecycle_concrete_request_and_response_matrix(
             assert validator._endpoint_schemas[key] == request_schema
 
     assert validator.validate_json(response, response_schema) == []
+
+
+def test_update_and_suspend_answer_with_one_key_record_schema() -> None:
+    operation = _load(KEYS_ENDPOINTS)["paths"]["/api/v1/keys/{key_id}"]["patch"]
+    success = {code: r for code, r in operation["responses"].items() if code.startswith("2")}
+    assert list(success) == ["200"]
+    assert success["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "./api_key_detail_response_schema.json"
+    }
+
+    validator = SchemaValidator()
+    record = {
+        **_api_key_detail(),
+        "status": "SUSPENDED",
+        "is_active": False,
+        "custom_metadata": {"suspension_reason": "temporary hold"},
+    }
+    body = {"success": True, "message": "API key suspended successfully", "data": record}
+    assert validator.validate_json(body, "api_key_detail_response_schema") == []
+    del body["data"]
+    assert validator.validate_json(body, "api_key_detail_response_schema")
 
 
 def test_validate_header_form_is_catalogued_without_a_json_body_requirement() -> None:

@@ -385,7 +385,7 @@ def test_evaluator_get_declares_version_selectors_not_a_versions_route():
     route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     get = paths[route]["get"]
     params = {p["name"]: p["schema"] for p in get["parameters"]}
-    assert set(params) == {"view", "version", "include"}
+    assert set(params) == {"project_id", "evaluator_id", "view", "version", "include"}
     assert params["view"]["enum"] == ["versions"]
     assert params["include"]["enum"] == ["snapshot"]
     assert params["version"]["format"] == "uuid"

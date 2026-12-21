@@ -18878,6 +18878,95 @@
       "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "parameter_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c39ae0e462d7cdf87671367488b08427a18ee4584c80ed4726a2651fa93d7d0b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "db7214cd3d899c0a96818afe9d3d46ef5919b990660bef2f0a0ccd0be1308ffe"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2efded08fafdaf36623ace0fd32e53a2cdb726ec8a2fb5c3c8cf379c05a96744"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d62f380c6284a38bd85bab28824c21859136eb1266db1aa5fd4d2f3f3e0c8775"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "38aa338a2c60f17196917878ab2bba20664d8074162651a621815d639505b6b3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23c8940be448ce53426cb43dbec9dea22d2b232338192e6373cb472911400b2d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a97a44bf023cbcc81aeb391595c22ddf8bc95c9f4ec621b3f899fb998d28a84e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ac85e0157778f39c63f6cbf251d6da52f7678808c89fd02d25230e3fa3aaae95"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c9b5d5d0a511f9fc4ae25ce6e24b984fb536c9130f9def7a691e83173c2bf128"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "aa2c315028b5b9fcf54156f09295864e2150d52bc24ffb78985677c70fb6b35e"
+        }
+      ],
+      "reason": "Declares path parameters that are already part of each address template, copied from the removed v1beta declarations of the same operations. Callers already send these values in the URL, so no request changes.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

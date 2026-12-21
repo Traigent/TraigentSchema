@@ -2252,6 +2252,10 @@
     "/api/v1/projects/{project_id}/scores": {
       "post": {
         "summary": "Create trace review scores",
+        "operationId": "project_evaluation.create_score",
+        "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2320,6 +2324,10 @@
     "/api/v1/projects/{project_id}/evaluators": {
       "post": {
         "summary": "Create evaluator definition",
+        "operationId": "project_evaluation.create_evaluator",
+        "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2357,6 +2365,7 @@
     "/api/v1/projects/{project_id}/evaluators/{evaluator_id}": {
       "get": {
         "summary": "Get evaluator definition, or its versions",
+        "operationId": "project_evaluation.get_evaluator",
         "responses": {
           "200": {
             "description": "Evaluator, or its versions, retrieved successfully",
@@ -2407,6 +2416,8 @@
         },
         "description": "Default: the evaluator definition. view=versions lists its versions, newest first. version=<uuid> returns one version; include=snapshot (only with version) adds judge_config_snapshot and judge_config_digest_domain, a deliberate superset of the closed version object. view and version together, include without version, an unknown view or include value, or a malformed version are a closed 422.",
         "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
+          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
           {
             "name": "view",
             "in": "query",
@@ -2442,6 +2453,11 @@
       },
       "patch": {
         "summary": "Update evaluator definition",
+        "operationId": "project_evaluation.update_evaluator",
+        "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
+          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2479,6 +2495,11 @@
     "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute": {
       "post": {
         "summary": "Execute evaluator synchronously",
+        "operationId": "project_evaluation.execute_evaluator",
+        "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
+          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2506,6 +2527,11 @@
     "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill": {
       "post": {
         "summary": "Backfill evaluator over existing traces",
+        "operationId": "project_evaluation.backfill_evaluator",
+        "parameters": [
+          {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}},
+          {"name": "evaluator_id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}
+        ],
         "requestBody": {
           "required": true,
           "content": {

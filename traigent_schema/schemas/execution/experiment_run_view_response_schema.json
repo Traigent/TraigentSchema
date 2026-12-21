@@ -42,6 +42,20 @@
             "null"
           ],
           "description": "Failure message when the run failed; otherwise null."
+        },
+        "experiment_run_ref": {
+          "description": "Opaque server-issued reference to this experiment run, or null for a run that predates references.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 47,
+              "maxLength": 47,
+              "pattern": "^experiment_run_[0-9a-f]{32}$"
+            },
+            {
+              "const": null
+            }
+          ]
         }
       },
       "additionalProperties": true
@@ -61,6 +75,20 @@
               "type": "string",
               "enum": [
                 "results"
+              ]
+            },
+            "experiment_run_ref": {
+              "description": "Opaque server-issued reference to this experiment run, or null for a run that predates references.",
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 47,
+                  "maxLength": 47,
+                  "pattern": "^experiment_run_[0-9a-f]{32}$"
+                },
+                {
+                  "const": null
+                }
               ]
             }
           }
@@ -86,6 +114,9 @@
         },
         "id": {
           "$ref": "../evaluation/experiment_run_schema.json#/properties/id"
+        },
+        "experiment_run_ref": {
+          "$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_run_ref"
         },
         "experiment_id": {
           "$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_id"

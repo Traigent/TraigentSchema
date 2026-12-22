@@ -10,11 +10,11 @@
     "reachableByRule": {
       "allowlist": 0,
       "consumerReference": 34,
-      "refOrEndpointGraph": 588
+      "refOrEndpointGraph": 589
     },
-    "reachableCount": 622,
-    "schemaFileCount": 701,
-    "unreachableCount": 79
+    "reachableCount": 623,
+    "schemaFileCount": 703,
+    "unreachableCount": 80
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -35,6 +35,7 @@
     "analytics/db_duplicate_entry_error_schema.json",
     "analytics/decision_payload_response_schema.json",
     "analytics/next_steps_stored_response_schema.json",
+    "analytics/project_fine_tuning_manifest_response_schema.json",
     "analytics/run_report_response_schema.json",
     "audit/alerts_response_schema.json",
     "audit_evaluate/audit_evaluate_error_schema.json",

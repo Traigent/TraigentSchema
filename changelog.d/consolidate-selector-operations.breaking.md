@@ -10,4 +10,5 @@
   generate-examples moves to `POST /api/v1/projects/{project_id}/dataset-generations`
   with `dataset_id` in the body. Also declared: `GET /api/v1/me`,
   `GET /api/v1/keys/{key_id}/resources` and `/usage`,
-  `GET /api/v1/projects/{project_id}/configuration-runs?experiment_run_id=`.
+  `GET /api/v1/projects/{project_id}/configuration-runs?experiment_run_id=` and
+  `GET /api/v1/projects/{project_id}/experiment-runs/{run_id}?view=`.

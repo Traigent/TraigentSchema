@@ -5,3 +5,4 @@
   - The evaluator quality dashboard names `avg_output_score_in_range`.
   - Run parameter insights name `knob_suspiciousness`, the advisory ranking of parameter values.
   - The API key record names `resource_access_scope`.
+  - Creating a score answers one of two closed shapes, following the request form: the stored score record for a measure score (`measure_id`, `target_type`, `target_id` and one typed value), or `accepted`, `score_ids`, `scores` and `errors` for a trace score. The request now accepts `null` for the typed values that are not set.

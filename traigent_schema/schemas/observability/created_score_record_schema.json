@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/observability/created_score_record_schema.json",
+  "title": "Created Score Record Schema",
+  "description": "One stored score, returned for the measure score request form (review_score_create_request_schema.json#/definitions/MeasureScoreRequest): measure_id, target_type, target_id and one typed value.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "measure_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "measure_label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evaluator_run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "observability_trace",
+        "observability_observation",
+        "configuration_run",
+        "experiment_run"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "evaluator",
+        "api",
+        "human",
+        "user",
+        "llm",
+        "model",
+        "sdk"
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ],
+      "description": "The typed value that is set, whichever of the three it is.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "numeric_value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "categorical_value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Categorical score.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "boolean_value": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "value_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Value type of the measure definition, a free-form label."
+    },
+    "categories": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "comment": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Comment stored with the score.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "correction_output": {
+      "description": "Corrected output supplied with the score, any JSON value.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Metadata stored with the score. The caller chooses the keys.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "actor_user_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "id",
+    "tenant_id",
+    "project_id",
+    "measure_id",
+    "measure_label",
+    "evaluator_run_id",
+    "target_type",
+    "target_id",
+    "source",
+    "value",
+    "numeric_value",
+    "categorical_value",
+    "boolean_value",
+    "value_type",
+    "categories",
+    "comment",
+    "correction_output",
+    "metadata",
+    "actor_user_id",
+    "created_at",
+    "updated_at"
+  ]
+}

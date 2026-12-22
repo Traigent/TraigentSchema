@@ -20083,6 +20083,326 @@
       "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 3,
+          "new": 0,
+          "fingerprint": "c2ed0aa579fe48a8b8f0aa6b299c0c9776dce09c1ffee6964a2a61d79cee91b6"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "parameter_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/parameters/view",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a9cb9537d3d62e14abb1c2c4eb8649dac96b8deb23d8cc0421fdb0f0c8280bbf"
+        }
+      ],
+      "reason": "Pre-release, no alias: the parameter belonged to one view and moved to that result's own address, or was the view selector itself.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "response_status_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/responses/422",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "dea7bbe58732b7053a085002c04fdf737844dd920fd2d33ef4e929fa33b845bf"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_view_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9c91d79deb742303a4b75f1f6a1ae9e5c314eb578238dc746d0b608fd0094779"
+        }
+      ],
+      "reason": "Pre-release, no alias: the wrapper only described a response selected by a view argument; each result now has its own address and response schema.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/experiment_data",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "681bd8618b6602bc0fbe62c856f24f72c9d8e87c86c5328f0cf3856fb84d3378"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/results/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "4de09eac96cdb5266711f15b42240b68cb16e0eccbc0cf548f3c6388397b497a"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/choice_check",
+          "role": "response",
+          "subject": "choice_check",
+          "old": false,
+          "new": true,
+          "fingerprint": "e3ce3703ecc177eace70fa1c376f471c9b729dd2ed382e357e5777d421e0df64"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/configuration_runs_count",
+          "role": "response",
+          "subject": "configuration_runs_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "7b5a6946e4263f9ce265aec951e51c9e103512df12b22c27498116696022a026"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/run_id",
+          "role": "response",
+          "subject": "run_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "06a91098bba1a9c94a8ecebdb2444e1e3b2dbc7397bd88744f919ee13af02b7f"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/total_examples",
+          "role": "response",
+          "subject": "total_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "bf88ea254bd43b10bbe2ef0969fac15ca76edb92c9b587eed25cb43c4dfba94b"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items",
+          "role": "response",
+          "subject": "experiment_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "7f20f4e8685c07373341a562a97298c8a69089afd1a9b0bbf4787627880dacaf"
+        },
+        {
+          "pointer": "#/properties/runs/items",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "ff0c4c1ce3fb7b7795fb8fa7d5929ee8ac1a0baf372bb0a74bde405c2d0c1079"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/results",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null",
+              "object"
+            ]
+          },
+          "old": null,
+          "new": [
+            "null",
+            "object"
+          ],
+          "fingerprint": "5b8e500f81e770c2e4a15189c6ecfe5217d6b424a3cd987260641a56925566e2"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/runs/items/properties/experiment_data",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "101d5ecffa3ac90552b12b17541498e2f7f7c67276b00a25fdc3b712f0f08511"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/runs/items/properties/results/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "45a1a2e69bfc23952b677247dc3ea60a7818fc376e3ad7e3954059769bc4362e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/experiment_parameters",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "9ff3114ebbdd6c58bdd0ee1e0a1647d8b7125e52f57c9e445d7eb5ce0e0abf27"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "oneOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/measures/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 3,
+          "fingerprint": "d3787efc5e4411e70a2d44fe1b965fd98c6fcd88244821bba87e61d0a772cd49"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/_details_omitted_fields",
+          "role": "response",
+          "subject": "_details_omitted_fields",
+          "old": false,
+          "new": true,
+          "fingerprint": "991d3b7ff9f7213c2c9e17709ace521d3ca075b9b3a32df626b08c11f62333d0"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/_details_truncated",
+          "role": "response",
+          "subject": "_details_truncated",
+          "old": false,
+          "new": true,
+          "fingerprint": "f2b8c680029711321595f4bedf009c970e9745201a0d11988cf7d771262ce9cb"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/end_time",
+          "role": "response",
+          "subject": "end_time",
+          "old": false,
+          "new": true,
+          "fingerprint": "13c46ac65b198b1fa0b198cba7db0d889bca46eee4d8f47d6db09a3012833b9a"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/start_time",
+          "role": "response",
+          "subject": "start_time",
+          "old": false,
+          "new": true,
+          "fingerprint": "b1fd0aa8800d2323450c1b0160da767301092d7f6b7e50db9f2f13b35212beb4"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/experiment_parameters",
+          "role": "response",
+          "subject": "infrastructure",
+          "old": true,
+          "new": false,
+          "fingerprint": "131fd0f1ac8407ce1e58816590d1463f91d54ce133c12f4323357c23a9166d0a"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

@@ -2,12 +2,17 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/run_results_response_schema.json",
   "title": "Run Results Response Schema",
-  "description": "Response schema for GET /api/v1/experiment-runs/runs/{run_id}/results. The route is in the 'bare' wrap-map list (experiment_run_routes), so there is no {success,message,data} envelope. The payload is directly the results object. Configurations are paginated via configurations_pagination (a run-results-specific extension of the standard pagination shape). Over-materialization of this surface is tracked in TraigentBackend#1106.",
+  "description": "Response of GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results. The body is the results object itself, without a success envelope. Configuration rows are paginated; see configurations_pagination.",
   "type": "object",
   "definitions": {
     "MetricRole": {
       "type": "string",
-      "enum": ["quality", "cost", "latency", "tokens"],
+      "enum": [
+        "quality",
+        "cost",
+        "latency",
+        "tokens"
+      ],
       "description": "Authoritative category for a metric on this response, resolved once at read time:\n- quality: response/accuracy-type metric\n- cost: dollar or token-cost metric\n- latency: time-based (duration) metric\n- tokens: token-count metric"
     },
     "MetricMetadataEntry": {
@@ -37,7 +42,10 @@
           "description": "Resolved category for this metric, or null when it cannot be resolved. A null role must not be assigned to the cost/latency axis or re-guessed from the metric name."
         }
       },
-      "required": ["direction", "role"],
+      "required": [
+        "direction",
+        "role"
+      ],
       "additionalProperties": false
     },
     "MetricMetadataMap": {
@@ -46,6 +54,99 @@
         "$ref": "#/definitions/MetricMetadataEntry"
       },
       "description": "Metric name to authoritative direction/role metadata. Has an entry for every key present in the sibling `metrics` map, so its key set is deliberately as open as that map's: no key pattern and no key-count cap."
+    },
+    "ConfigurationRunRow": {
+      "type": "object",
+      "description": "One configuration run as the results read returns it.",
+      "required": [
+        "id",
+        "experiment_run_id",
+        "experiment_parameters"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/id"
+        },
+        "experiment_run_id": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/experiment_run_id"
+        },
+        "experiment_parameters": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The configuration that was tried. The client chooses the parameter names; none is required.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "measures": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Measured values: one entry per example, or one value per measure name the client chose; a value may be nested. Without detailed, a long or nested value is replaced by a summary with omitted, type and count or keys, and the row carries _details_truncated.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "summary_stats": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/summary_stats"
+        },
+        "metadata": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/metadata"
+        },
+        "workflow_metadata": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/workflow_metadata"
+        },
+        "status": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/status"
+        },
+        "error_message": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/error_message"
+        },
+        "start_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the configuration run started."
+        },
+        "end_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the configuration run ended."
+        },
+        "created_at": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/created_at"
+        },
+        "updated_at": {
+          "$ref": "../evaluation/configuration_run_schema.json#/properties/updated_at"
+        },
+        "_details_truncated": {
+          "type": "boolean",
+          "description": "Present when detail values of this row were replaced by summaries."
+        },
+        "_details_omitted_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of the fields that were replaced by summaries."
+        }
+      }
     }
   },
   "properties": {
@@ -61,9 +162,9 @@
     },
     "configurations": {
       "type": "array",
-      "description": "Page of configuration run result objects. Shape is the BE configuration_run to_dict() serialization; see evaluation/configuration_run_schema.json for the canonical resource definition.",
+      "description": "Page of configuration runs of this experiment run.",
       "items": {
-        "$ref": "../evaluation/configuration_run_schema.json"
+        "$ref": "#/definitions/ConfigurationRunRow"
       }
     },
     "results": {
@@ -104,17 +205,23 @@
       ]
     },
     "start_time": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date-time",
       "description": "ISO 8601 timestamp when the run started"
     },
     "end_time": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date-time",
       "description": "ISO 8601 timestamp when the run completed"
     },
     "configurations_pagination": {
-      "description": "Run-results-specific pagination metadata, present when configurations have been paginated by the route layer (_bound_run_results_payload). Extends the standard pagination shape with run-results-specific fields.",
+      "description": "Pagination of the configuration rows: the standard pagination fields plus fields specific to run results.",
       "type": "object",
       "properties": {
         "page": {
@@ -155,7 +262,14 @@
           "description": "Whether per-configuration detail fields are included (controlled by ?detailed=true)"
         }
       },
-      "required": ["page", "per_page", "total", "total_pages", "has_next", "has_prev"],
+      "required": [
+        "page",
+        "per_page",
+        "total",
+        "total_pages",
+        "has_next",
+        "has_prev"
+      ],
       "additionalProperties": false
     },
     "configurations_truncated": {
@@ -165,8 +279,30 @@
     "configuration_details_truncated": {
       "type": "boolean",
       "description": "True when detail fields have been stripped from any configuration in the page (i.e. ?detailed was not set)"
+    },
+    "experiment_run_ref": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_run_ref"
+    },
+    "status": {
+      "type": "string",
+      "description": "Current run status."
+    },
+    "is_complete": {
+      "type": "boolean",
+      "description": "Whether the run has completed."
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Failure message when the run failed; otherwise null."
     }
   },
-  "required": ["run_id", "experiment_id", "configurations"],
-  "additionalProperties": true
+  "required": [
+    "run_id",
+    "experiment_id",
+    "configurations"
+  ],
+  "additionalProperties": false
 }

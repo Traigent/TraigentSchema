@@ -53,6 +53,8 @@ ADDED = [
     ("get", EVALUATOR + "/versions", "project_evaluation.list_evaluator_versions"),
     ("get", EVALUATOR + "/versions/{version_id}", "project_evaluation.get_evaluator_version"),
     ("post", EVALUATOR + "/versions", "project_evaluation.create_evaluator_version"),
+    ("get", P + "/experiment-runs/{experiment_run_ref}/results",
+     "project_experiment_runs.get_run_results"),
     ("get", "/api/v1/audit/health", "audit.get_audit_health"),
     ("get", "/api/v1/audit/statistics", "audit.get_audit_statistics"),
     ("get", "/api/v1/audit/retention-policies", "audit.get_retention_policies"),
@@ -106,18 +108,14 @@ def _resolve(document: dict, parameter: dict) -> dict:
     return parameter
 
 
-# The single experiment run read still selects its result with a view argument.
-STILL_SELECTS = {f"GET {P}/experiment-runs/{{experiment_run_ref}}"}
-
-
-def test_only_the_single_run_read_declares_a_view_query_parameter() -> None:
+def test_no_operation_declares_a_view_query_parameter() -> None:
     offenders = []
     for document, path, method, item, operation in _operations():
         for declared in item.get("parameters", []) + operation.get("parameters", []):
             parameter = _resolve(document, declared)
             if (parameter["in"], parameter["name"]) == ("query", "view"):
                 offenders.append(f"{method.upper()} {path}")
-    assert set(offenders) == STILL_SELECTS
+    assert offenders == []
 
 
 def test_parameter_references_are_resolved() -> None:

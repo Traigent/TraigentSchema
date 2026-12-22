@@ -149,16 +149,12 @@ def test_run_results_list_references_experiment_run_list_response_schema():
     assert ref.endswith("experiment_run_list_response_schema.json"), ref
 
 
-def test_run_results_view_references_run_results_response_schema():
-    """The results view of the run read wraps run_results_response_schema."""
+def test_run_results_read_references_run_results_response_schema():
+    """The results read of a run wraps run_results_response_schema."""
     spec = _load("execution/execution_endpoints.json")
-    schema = spec["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]
-    assert schema["discriminator"]["propertyName"] == "view"
-    view_schema = _load("execution/experiment_run_view_response_schema.json")
-    refs = [x.get("$ref", "") for x in view_schema["definitions"]["ResultsView"]["allOf"]]
-    assert "./run_results_response_schema.json" in refs
+    path = "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results"
+    schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "./run_results_response_schema.json" in [x.get("$ref", "") for x in schema["allOf"]]
 
 
 def test_comparison_read_surfaces_reference_correct_schemas():

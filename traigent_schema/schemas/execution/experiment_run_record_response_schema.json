@@ -1,0 +1,448 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/experiment_run_record_response_schema.json",
+  "title": "Experiment Run Record Response",
+  "description": "Body of GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}: the run record as served, not wrapped in the success envelope.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "experiment_id",
+    "experiment_data",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/id"
+    },
+    "experiment_id": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_id"
+    },
+    "experiment_data": {
+      "type": "object",
+      "description": "What the run was started with, plus the details added when detailed is true. The fields the server writes are named here; clients also store keys of their own, so the object is open.",
+      "additionalProperties": true,
+      "properties": {
+        "configurations": {
+          "$ref": "../evaluation/experiment_run_schema.json#/definitions/ExperimentModelParameters/properties/configurations"
+        },
+        "metadata": {
+          "$ref": "../evaluation/experiment_run_schema.json#/definitions/ExperimentModelParameters/properties/metadata"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Agent the run was created for.",
+          "x-identifier": true
+        },
+        "dataset_id": {
+          "type": "string",
+          "description": "Evaluation dataset of the run.",
+          "x-identifier": true
+        },
+        "eval_dataset_id": {
+          "type": "string",
+          "description": "Same value as dataset_id.",
+          "x-identifier": true
+        },
+        "evaluation_set_id": {
+          "type": "string",
+          "description": "Same value as dataset_id.",
+          "x-identifier": true
+        },
+        "benchmark_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Same value as dataset_id.",
+          "x-identifier": true
+        },
+        "measures": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          },
+          "description": "Measures of the run: measure names or measure objects. The client that creates the run chooses the keys of a measure object."
+        },
+        "warm_start_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Earlier experiment the run was asked to start from, or null.",
+          "x-identifier": true
+        },
+        "optimization_config": {
+          "type": "object",
+          "description": "Optimization settings of a run created through a session.",
+          "additionalProperties": false,
+          "properties": {
+            "max_trials": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "optimization_goal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "algorithm": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "run_budget": {
+              "type": "object",
+              "description": "Limits the run was given.",
+              "additionalProperties": false,
+              "properties": {
+                "max_duration_seconds": {
+                  "type": "integer"
+                },
+                "max_estimated_spend_usd": {
+                  "type": "number"
+                },
+                "max_parallel_workers": {
+                  "type": "integer"
+                },
+                "early_stop_on_budget_exhaustion": {
+                  "type": "boolean"
+                }
+              },
+              "required": []
+            }
+          },
+          "required": []
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Experiment name (detailed=true).",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Experiment description (detailed=true).",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "model_parameters": {
+          "type": "object",
+          "description": "Model settings of the experiment (detailed=true).",
+          "additionalProperties": false,
+          "properties": {
+            "model_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-identifier": true
+            },
+            "temperature": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Sampling temperature."
+            },
+            "max_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Output token limit."
+            },
+            "top_p": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Nucleus sampling value."
+            },
+            "frequency_penalty": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Frequency penalty."
+            },
+            "presence_penalty": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Presence penalty."
+            },
+            "top_k": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Top-k sampling value."
+            },
+            "repetition_penalty": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Repetition penalty."
+            }
+          },
+          "required": [
+            "model_id",
+            "temperature",
+            "max_tokens",
+            "top_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "repetition_penalty"
+          ]
+        },
+        "model": {
+          "type": "object",
+          "description": "Model the settings name (detailed=true).",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "vendor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "capabilities": {
+              "type": [
+                "array",
+                "string",
+                "null"
+              ],
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": "Capabilities of the model: a list, or the same list as JSON text."
+            }
+          },
+          "required": [
+            "name",
+            "vendor",
+            "model_type",
+            "capabilities"
+          ]
+        },
+        "agent": {
+          "type": "object",
+          "description": "Agent of the experiment (detailed=true).",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "x-identifier": true
+            },
+            "agent_id": {
+              "type": "string",
+              "description": "Same value as id.",
+              "x-identifier": true
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Agent name.",
+              "x-content": true,
+              "x-privacy-classification": "user_content"
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Agent description.",
+              "x-content": true,
+              "x-privacy-classification": "user_content"
+            },
+            "agent_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "agent_type_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Same value as agent_type."
+            }
+          },
+          "required": [
+            "id",
+            "agent_id",
+            "name",
+            "description",
+            "agent_type",
+            "agent_type_id"
+          ]
+        },
+        "benchmark": {
+          "type": "object",
+          "description": "Evaluation dataset of the experiment (detailed=true).",
+          "additionalProperties": false,
+          "properties": {
+            "benchmark_id": {
+              "type": "string",
+              "x-identifier": true
+            },
+            "benchmark_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Dataset name.",
+              "x-content": true,
+              "x-privacy-classification": "user_content"
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Dataset description.",
+              "x-content": true,
+              "x-privacy-classification": "user_content"
+            },
+            "label": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Dataset label.",
+              "x-content": true,
+              "x-privacy-classification": "user_content"
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "benchmark_id",
+            "benchmark_name",
+            "description",
+            "label",
+            "type"
+          ]
+        }
+      },
+      "required": [],
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "status": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/status"
+    },
+    "error_message": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/error_message"
+    },
+    "results": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The results stored for the run, or null. The object holds keys written by the client that ran it, so its fields are not listed here.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "created_at": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/created_at"
+    },
+    "started_at": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/started_at"
+    },
+    "completed_at": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/completed_at"
+    },
+    "metadata": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/metadata"
+    },
+    "name": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/name"
+    },
+    "description": {
+      "$ref": "../evaluation/experiment_run_schema.json#/properties/description"
+    },
+    "choice_check": {
+      "description": "Whether the choice of this run needs another check, derived from what the SDK reported, or null when it does not apply.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "A check that has not been run.",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "enum": [
+                "margin_not_supported",
+                "margin_not_computed",
+                "margin_not_reported",
+                "repeat_check_not_reported"
+              ]
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "attention",
+                "info"
+              ]
+            },
+            "status": {
+              "const": "not_checked"
+            },
+            "source": {
+              "const": "reported_by_sdk"
+            }
+          },
+          "required": [
+            "reason",
+            "level",
+            "status",
+            "source"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

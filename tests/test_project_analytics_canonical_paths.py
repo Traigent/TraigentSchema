@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The project analytics summary (with its dashboard views) and pricing catalog sit on project-scoped paths."""
+"""The project analytics summary (and its dashboard reads) and pricing catalog sit on project-scoped paths."""
 
 from __future__ import annotations
 
@@ -18,20 +18,12 @@ PROJECT_SUFFIXES = {
     "summary": "get_project_analytics_summary",
     "pricing-catalog": "get_project_pricing_catalog",
 }
-RETIRED_DASHBOARDS = (
+DASHBOARDS = (
     "optimization-overview",
     "evaluator-quality",
     "project-usage",
     "observability-summary",
 )
-SUMMARY_VIEWS = ["summary", *RETIRED_DASHBOARDS]
-SUMMARY_FILES = {
-    "summary": "project_analytics_summary_response_schema.json",
-    "optimization-overview": "optimization_overview_dashboard_response_schema.json",
-    "evaluator-quality": "project_evaluator_quality_dashboard_response_schema.json",
-    "project-usage": "project_usage_dashboard_response_schema.json",
-    "observability-summary": "project_observability_summary_dashboard_response_schema.json",
-}
 PROJECT_OPS = [
     (
         f"/api/v1/analytics/{s}",
@@ -95,33 +87,13 @@ _BODY_SUFFIX = (
 EXPECTED = {}
 _P = "/api/v1/projects/{project_id}/analytics/"
 EXPECTED[_P + "summary"] = {
-    "non_path": [
-        {
-            "name": "view",
-            "in": "query",
-            "required": False,
-            "description": "Which summary or dashboard to return.",
-            "schema": {"type": "string", "enum": SUMMARY_VIEWS, "default": "summary"},
-        },
-        DAYS,
-        _query("limit", "Dashboard views only: maximum rows in each ranked list.", 25, 5),
-    ],
+    "non_path": [DAYS],
     "requestBody": None,
     "responses": _analytics_responses(
-        {
-            "description": "The summary or dashboard chosen by view.",
-            "content": {
-                "application/json": {
-                    "schema": {
-                        "oneOf": [{"$ref": "./" + SUMMARY_FILES[v]} for v in SUMMARY_VIEWS],
-                        "discriminator": {
-                            "propertyName": "view",
-                            "mapping": {v: "./" + SUMMARY_FILES[v] for v in SUMMARY_VIEWS},
-                        },
-                    }
-                }
-            },
-        },
+        _ok(
+            "Aggregate entity counts, status breakdowns, usage and measure summaries of a project.",
+            "./project_analytics_summary_response_schema.json",
+        ),
         with_422=True,
     ),
 }
@@ -201,9 +173,10 @@ def test_exactly_these_two_ids_sit_on_the_canonical_paths():
     assert len({op_id for *_, op_id in ALL_OPS}) == 2
 
 
-def test_dashboards_are_views_of_the_summary_not_paths():
-    for suffix in RETIRED_DASHBOARDS:
+def test_dashboards_have_their_own_addresses():
+    for suffix in DASHBOARDS:
         assert f"{_P}dashboards/{suffix}" not in PATHS
+        assert list(PATHS[_P + suffix]) == ["get"]
 
 
 def test_operation_ids_are_unique():

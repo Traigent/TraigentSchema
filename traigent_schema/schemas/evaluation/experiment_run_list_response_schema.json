@@ -2,17 +2,88 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/experiment_run_list_response_schema.json",
   "title": "Experiment Run List Response Schema",
-  "description": "Response schema for GET /api/v1/experiment-runs/{experiment_id}/runs — returns a bare {runs:[...]} payload (experiment_run_routes is in the 'bare' wrap-map list). The experiment_data embed shape mirrors ExperimentModelParameters from experiment_run_schema.json; the decision to tighten or widen the embed is deferred to TraigentBackend#1134.",
+  "description": "Response of GET /api/v1/projects/{project_id}/experiment-runs: every run of the requested experiment, without pagination.",
   "type": "object",
   "properties": {
     "runs": {
       "type": "array",
       "items": {
-        "$ref": "./experiment_run_schema.json"
+        "$ref": "#/definitions/ExperimentRunRow"
       },
-      "description": "List of experiment runs for the requested experiment. Currently unpaginated (all runs for the experiment are returned); pagination is a TraigentBackend#1134 follow-up."
+      "description": "Runs of the requested experiment. All of them are returned; the list is not paginated."
     }
   },
-  "required": ["runs"],
-  "additionalProperties": false
+  "required": [
+    "runs"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "ExperimentRunRow": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "experiment_data",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "experiment_run_ref": {
+          "$ref": "./experiment_run_schema.json#/properties/experiment_run_ref"
+        },
+        "experiment_id": {
+          "$ref": "./experiment_run_schema.json#/properties/experiment_id"
+        },
+        "status": {
+          "$ref": "./experiment_run_schema.json#/properties/status"
+        },
+        "error_message": {
+          "$ref": "./experiment_run_schema.json#/properties/error_message"
+        },
+        "created_at": {
+          "$ref": "./experiment_run_schema.json#/properties/created_at"
+        },
+        "started_at": {
+          "$ref": "./experiment_run_schema.json#/properties/started_at"
+        },
+        "completed_at": {
+          "$ref": "./experiment_run_schema.json#/properties/completed_at"
+        },
+        "metadata": {
+          "$ref": "./experiment_run_schema.json#/properties/metadata"
+        },
+        "name": {
+          "$ref": "./experiment_run_schema.json#/properties/name"
+        },
+        "description": {
+          "$ref": "./experiment_run_schema.json#/properties/description"
+        },
+        "run_id": {
+          "$ref": "./experiment_run_schema.json#/properties/id"
+        },
+        "experiment_data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the run was started with. Clients also store keys of their own, so the object is open.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "results": {
+          "$ref": "../execution/experiment_run_record_response_schema.json#/properties/results"
+        },
+        "choice_check": {
+          "$ref": "../execution/experiment_run_record_response_schema.json#/properties/choice_check"
+        },
+        "configuration_runs_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of configuration runs of this run."
+        },
+        "total_examples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of examples in the evaluation dataset of this run."
+        }
+      }
+    }
+  }
 }

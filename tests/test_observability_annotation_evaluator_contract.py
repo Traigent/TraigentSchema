@@ -223,7 +223,8 @@ def test_trace_feedback_response_wraps_trace_feedback_schema():
 
 def test_trace_collaboration_state_required_fields():
     schema = _load("trace_collaboration_state_schema.json")
-    assert set(schema["required"]) == {"trace_id", "is_bookmarked", "is_published"}
+    # the server sends neither the trace read nor the update answer a trace_id here
+    assert set(schema["required"]) == {"is_bookmarked", "is_published"}
 
 
 def test_trace_collaboration_update_request_needs_at_least_one_field(v):
@@ -380,17 +381,18 @@ def test_evaluator_definition_response_carries_target_filters(v):
     assert v.validate_json({**resp, "target_filters": {"tags": []}}, "evaluator_definition_schema")
 
 
-def test_evaluator_get_declares_version_selectors_not_a_versions_route():
+def test_evaluator_definition_versions_and_one_version_have_their_own_addresses():
     paths = _load("observability_endpoints.json")["paths"]
-    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
-    get = paths[route]["get"]
-    params = {p["name"]: p["schema"] for p in get["parameters"]}
-    assert set(params) == {"view", "version", "include"}
-    assert params["view"]["enum"] == ["versions"]
-    assert params["include"]["enum"] == ["snapshot"]
-    assert params["version"]["format"] == "uuid"
-    assert "422" in get["responses"]
-    assert f"{route}/versions" not in paths or "get" not in paths[f"{route}/versions"]
+    definition = paths[_EVALUATOR_GET]["get"]
+    assert {p["name"] for p in definition["parameters"]} == {"project_id", "evaluator_id"}
+    listing = paths[_EVALUATOR_GET + "/versions"]["get"]
+    assert {p["name"] for p in listing["parameters"]} == {"project_id", "evaluator_id"}
+    one = paths[_EVALUATOR_GET + "/versions/{version_id}"]["get"]
+    params = {p["name"]: p for p in one["parameters"]}
+    assert set(params) == {"project_id", "evaluator_id", "version_id", "include"}
+    assert params["version_id"]["in"] == "path"
+    assert params["version_id"]["schema"] == {"type": "string", "format": "uuid"}
+    assert params["include"]["schema"]["enum"] == ["snapshot"]
 
 
 _EVALUATOR_GET = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
@@ -412,43 +414,47 @@ _DEFINITION = {
 }
 
 
-def _evaluator_get_200(v, payload):
+_ADDRESS_SUFFIX = {"definition": "", "list": "/versions", "one": "/versions/{version_id}"}
+
+
+def _ok(v, address, payload):
     doc = _load("observability_endpoints.json")
-    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    path = _EVALUATOR_GET + _ADDRESS_SUFFIX[address]
+    schema = doc["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    payload = {"success": True, "message": "ok", "data": payload}
     return v._run_validator(
         payload,
-        {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_200.json", **schema},
+        {"$id": "https://schemas.traigent.ai/observability/_evaluator_read_200.json", **schema},
     )
 
 
-def test_evaluator_get_200_is_one_of_four_referenced_shapes():
-    doc = _load("observability_endpoints.json")
-    schema = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
-    assert schema["oneOf"] == [
-        {"$ref": "./evaluator_definition_schema.json"},
-        {"type": "array", "items": {"$ref": "./evaluator_version_schema.json"}},
-        {"$ref": "./evaluator_version_schema.json"},
-        {"$ref": "./evaluator_version_snapshot_schema.json"},
-    ]
-
-
-@pytest.mark.parametrize("payload", [_DEFINITION, [_VERSION, {**_VERSION, "version": 1}], [], _VERSION, _SNAPSHOT])
-def test_evaluator_get_200_accepts_each_real_shape(v, payload):
-    assert _evaluator_get_200(v, payload) == []
-
-
-@pytest.mark.parametrize("payload", [
-    {},
-    {**_VERSION, "name": "e"},
-    {**_SNAPSHOT, "name": "e"},
-    {k: _SNAPSHOT[k] for k in ("id", "evaluator_id", "version", "judge_config_snapshot")},
-    {**_VERSION, "judge_config_digest_domain": "traigent.evaluator.judge_config.v1"},
-    {**_SNAPSHOT, "judge_config_digest_domain": "other"},
-    [_DEFINITION],
-    [{}],
+@pytest.mark.parametrize(("address", "payload"), [
+    ("definition", _DEFINITION),
+    ("list", [_VERSION, {**_VERSION, "version": 1}]),
+    ("list", []),
+    ("one", _VERSION),
+    ("one", _SNAPSHOT),
 ])
-def test_evaluator_get_200_rejects_empty_and_mixed_shapes(v, payload):
-    assert _evaluator_get_200(v, payload)
+def test_evaluator_read_accepts_its_real_shape(v, address, payload):
+    assert _ok(v, address, payload) == []
+
+
+@pytest.mark.parametrize(("address", "payload"), [
+    ("definition", _VERSION),
+    ("definition", {}),
+    ("list", [_SNAPSHOT]),
+    ("list", [_DEFINITION]),
+    ("list", [{}]),
+    ("one", {}),
+    ("one", _DEFINITION),
+    ("one", {**_VERSION, "name": "e"}),
+    ("one", {**_SNAPSHOT, "name": "e"}),
+    ("one", {k: _SNAPSHOT[k] for k in ("id", "evaluator_id", "version", "judge_config_snapshot")}),
+    ("one", {**_VERSION, "judge_config_digest_domain": "traigent.evaluator.judge_config.v1"}),
+    ("one", {**_SNAPSHOT, "judge_config_digest_domain": "other"}),
+])
+def test_evaluator_read_rejects_empty_and_mixed_shapes(v, address, payload):
+    assert _ok(v, address, payload)
 
 
 _STORED_SNAPSHOT = {"instructions": "score it", "context_source": None}
@@ -456,8 +462,8 @@ _STORED_SNAPSHOT = {"instructions": "score it", "context_source": None}
 
 def test_evaluator_snapshot_accepts_the_stored_judge_config_shape(v):
     body = {**_SNAPSHOT, "judge_config_snapshot": _STORED_SNAPSHOT}
-    assert _evaluator_get_200(v, body) == []
-    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": {"instructions": "x"}}) == []
+    assert _ok(v, "one", body) == []
+    assert _ok(v, "one", {**_SNAPSHOT, "judge_config_snapshot": {"instructions": "x"}}) == []
 
 
 @pytest.mark.parametrize("snapshot", [
@@ -468,16 +474,35 @@ def test_evaluator_snapshot_accepts_the_stored_judge_config_shape(v):
     {"instructions": "x", "context_source": 3},
 ])
 def test_evaluator_snapshot_stays_closed_and_typed(v, snapshot):
-    assert _evaluator_get_200(v, {**_SNAPSHOT, "judge_config_snapshot": snapshot})
+    assert _ok(v, "one", {**_SNAPSHOT, "judge_config_snapshot": snapshot})
 
 
-def test_evaluator_get_422_uses_the_closed_error_schema(v):
+def test_evaluator_get_422_uses_the_closed_error_schemas(v):
     doc = _load("observability_endpoints.json")
-    r422 = doc["paths"][_EVALUATOR_GET]["get"]["responses"]["422"]
-    ref = r422["content"]["application/json"]["schema"]["$ref"]
-    assert ref == "../closed_request_error_schema.json#/definitions/Unprocessable"
+    r422 = doc["paths"][_EVALUATOR_GET + _ADDRESS_SUFFIX["one"]]["get"]["responses"]["422"]
+    refs = [branch["$ref"] for branch in r422["content"]["application/json"]["schema"]["anyOf"]]
+    assert refs == [
+        "../validation_error_schema.json",
+        "../closed_request_error_schema.json#/definitions/Unprocessable",
+    ]
     body = {"success": False, "error": "Unprocessable Entity", "code": "UNPROCESSABLE_ENTITY"}
     schema = {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_422.json",
-              "$ref": ref}
+              "anyOf": [{"$ref": ref} for ref in refs]}
     assert v._run_validator(body, schema) == []
     assert v._run_validator({**body, "echo": "view=nope"}, schema)
+
+
+@pytest.mark.parametrize(("path", "method", "status"), [
+    ("/api/v1/projects/{project_id}/scores", "post", "201"),
+    ("/api/v1/projects/{project_id}/evaluators", "post", "201"),
+    (_EVALUATOR_GET, "get", "200"),
+    (_EVALUATOR_GET, "patch", "200"),
+    (_EVALUATOR_GET + "/execute", "post", "202"),
+    (_EVALUATOR_GET + "/backfill", "post", "202"),
+])
+def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, method, status):
+    operation = _load("observability_endpoints.json")["paths"][path][method]
+    schema = operation["responses"][status]["content"]["application/json"]["schema"]
+    envelope, payload = schema["allOf"]
+    assert envelope == {"$ref": "../success_envelope_schema.json"}
+    assert list(payload["properties"]) == ["data"]

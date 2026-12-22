@@ -258,48 +258,28 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
         ]
         assert response_schema["$ref"].endswith(schema_name), path
 
-    # Folded views: one read per resource, the view argument selects the body.
-    for folded in ("analysis", "projection", "lineage", "score-summary"):
-        assert f"{base}/traces/{{trace_id}}/{folded}" not in paths
-    for folded in ("tools", "insights"):
-        assert f"{base}/analysis/{folded}" not in paths
-    trace_get = paths[f"{base}/traces/{{trace_id}}"]["get"]
-    trace_parameters = {item["name"]: item["schema"] for item in trace_get["parameters"]}
-    assert set(trace_parameters["view"]["enum"]) == {
-        "trace",
-        "analysis",
-        "lineage",
-        "projection",
-        "score_summary",
+    # A different result has its own address, with one response type.
+    own_address = {
+        f"{base}/traces/{{trace_id}}": "trace_schema.json",
+        f"{base}/traces/{{trace_id}}/analysis": "trace_analysis_response_schema.json",
+        f"{base}/traces/{{trace_id}}/lineage": "observability_lineage_response_schema.json",
+        f"{base}/traces/{{trace_id}}/projection": "trace_projection_response_schema.json",
+        f"{base}/traces/{{trace_id}}/score-summary": "trace_score_summary_schema.json",
+        f"{base}/analysis/insights": "analysis_insights_response_schema.json",
+        f"{base}/analysis/tools": "tool_analysis_response_schema.json",
     }
-    assert trace_parameters["limit"]["maximum"] == 500
-    assert trace_get["responses"]["200"]["content"]["application/json"]["schema"][
-        "$ref"
-    ].endswith("trace_view_response_schema.json")
-    analysis_get = paths[f"{base}/analysis"]["get"]
-    analysis_parameters = {item["name"]: item["schema"] for item in analysis_get["parameters"]}
-    assert analysis_parameters["view"]["enum"] == ["insights", "tools"]
-    assert analysis_get["responses"]["200"]["content"]["application/json"]["schema"][
-        "$ref"
-    ].endswith("observability_analysis_view_response_schema.json")
-
-
-def test_view_responses_are_discriminated_by_view() -> None:
-    for name, views in (
-        (
-            "trace_view_response_schema.json",
-            {"trace", "analysis", "lineage", "projection", "score_summary"},
-        ),
-        ("observability_analysis_view_response_schema.json", {"insights", "tools"}),
-    ):
-        schema = _load(name)
-        assert schema["discriminator"]["propertyName"] == "view"
-        assert set(schema["discriminator"]["mapping"]) == views
-        assert len(schema["oneOf"]) == len(views)
-        for branch in schema["definitions"].values():
-            view_schema = branch["allOf"][1]
-            assert view_schema["required"] == ["view"]
-            assert len(view_schema["properties"]["view"]["enum"]) == 1
+    for path, schema_name in own_address.items():
+        response_schema = paths[path]["get"]["responses"]["200"]["content"]["application/json"][
+            "schema"
+        ]
+        if "allOf" in response_schema:  # declared inside the success envelope that is served
+            response_schema = response_schema["allOf"][1]["properties"]["data"]
+        assert response_schema["$ref"].endswith(schema_name), path
+    assert f"{base}/analysis" not in paths
+    projection = paths[f"{base}/traces/{{trace_id}}/projection"]["get"]
+    projection_parameters = {item["name"]: item["schema"] for item in projection["parameters"]}
+    assert projection_parameters["limit"]["maximum"] == 500
+    assert "cursor" in projection_parameters
 
 
 def test_stream_is_an_argument_with_event_stream_content() -> None:

@@ -60,12 +60,6 @@ MOVES = [
     ),
     (
         "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/example-scoring/{experiment_run_id}/curation-advice",
-        P + "/example-scoring/{experiment_run_id}/curation-advice",
-        {"get": "example_scoring.get_curation_advice"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
         "/api/v1/analytics/example-scoring/{experiment_run_id}/summary",
         P + "/example-scoring/{experiment_run_id}/summary",
         {"get": "example_scoring.get_scoring_summary"},
@@ -81,24 +75,6 @@ MOVES = [
         "/api/v1/sessions/{session_id}/guidance-results",
         P + "/sessions/{session_id}/guidance-results",
         {"post": "guidance.submit_guidance_results"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/experiments/{experiment_run_id}/next-steps",
-        P + "/analytics/experiments/{experiment_run_id}/next-steps",
-        {"get": "next_steps.get_next_steps"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/experiments/{experiment_run_id}/fit-irt",
-        P + "/analytics/experiments/{experiment_run_id}/fit-irt",
-        {"post": "next_steps.fit_irt_model"},
-    ),
-    (
-        "analytics/analytics_endpoints.json",
-        "/api/v1/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt",
-        P + "/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt",
-        {"post": "next_steps.record_next_step_receipt"},
     ),
 ]
 IDS = [old for _, old, _, _ in MOVES]

@@ -6,8 +6,7 @@ tests) -- kept in a focused module rather than appended to that already-large
 file, matching this repo's existing split between
 ``tests/test_session_submit_results_schema.py`` and the endpoint-catalog tests
 it lives alongside. Precedent read before writing this file:
-``traigent_schema/schemas/analytics/next_steps_receipt_request_schema.json``,
-its response schema, and ``tests/test_session_submit_results_schema.py``.
+``tests/test_session_submit_results_schema.py``.
 
 Authoritative contract: ``runs/agent-lifecycle-contract-integration/
 PART1_CONTRACT_FREEZE_DRAFT.md`` (Route 3: lines 626-693; Route 4: lines

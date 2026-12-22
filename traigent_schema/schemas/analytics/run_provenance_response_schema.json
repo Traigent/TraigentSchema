@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/run_provenance_response_schema.json",
   "title": "Run Provenance Success Response",
-  "description": "Platform success envelope for GET /api/v1/projects/{project_id}/analytics/runs/{run_id}?view=provenance. The provenance attestation is nested under data.",
+  "description": "Platform success envelope for GET /api/v1/projects/{project_id}/analytics/runs/{run_id}/provenance. The provenance attestation is nested under data.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -13,13 +13,6 @@
     "message": {
       "type": "string",
       "maxLength": 240
-    },
-    "view": {
-      "type": "string",
-      "enum": [
-        "provenance"
-      ],
-      "description": "The analysis this body answers; equals the requested view."
     },
     "data": {
       "$ref": "https://schemas.traigent.ai/analytics/run_provenance_schema.json"
@@ -36,7 +29,6 @@
   "required": [
     "success",
     "message",
-    "view",
     "data"
   ]
 }

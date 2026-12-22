@@ -16940,7 +16940,7 @@
           "fingerprint": "00e325c3c07f2783577d53beded5228b51eb73cc16012915d989c4db69f51000"
         }
       ],
-      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/api-keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
+      "reason": "API key update (PUT) and suspend (POST) are now one declaration, PATCH /api/v1/keys/{key_id}: a body with status suspended suspends, any other body updates. Pre-release, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
     },
@@ -18684,6 +18684,1740 @@
         }
       ],
       "reason": "Pre-release additive response field: run reads now return the opaque server-issued run reference so clients can address runs without the raw id. The field is optional and nullable (runs that predate references carry null). The run model is a response shape here; no request body accepts it, and there are no external consumers before the first release.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9db07a32bfe9e52ba67b89b8caa967fe75fc17df3e495883e3f6752827e6ec5f"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "10e0d703c4866e1bff67d46a80a7bccdcc18d751cd3d367ac658fcd685357f84"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2b35c4747b5e9fb05e1d4d277da9ab80cd73bef60ac75ac0ac343acb5086cc4f"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/usage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a87b298caf01de42a790127604f957af12c43ce472b295750b9c2c95a33c9aa4"
+        },
+        {
+          "pointer": "#/paths//api/v1/api-keys/{key_id}/usage/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9a9b7057392a0a301a0a27590d22707f3acebaf11e343e33f014fa280b4fc320"
+        }
+      ],
+      "reason": "Pre-release address fix with no alias: one resource keeps one address family. The key resources read, the key update and suspend write and the key usage read move under /api/v1/keys/{key_id}, keeping their operation ids and request bodies; an update and a suspension now return one response, the key record. The new addresses are declared in the same change.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/fit-irt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5dfcc1b2d0b1d8502911c131f56ab9c0c15408d1e61cce646aca4a83ce0303ae"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1599c947b8330a3767c254ede4522679ef4f7ab60acceb952d8e428a1e931a41"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/experiments/{experiment_run_id}/next-steps/{decision_id}/receipt/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0472592d10bdbd4319199166be5bf2461e47d85e977a92261c481305e258d65b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/curation-advice/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f2a1381afeaa3ec9127835246ecdb2ec396ac4fa3c4826e35f9836284ad906ec"
+        }
+      ],
+      "reason": "Pre-release removal with no alias: the curation advice read, the IRT fit submission, the next-steps read and the next-steps receipt write are no longer part of the public contract, so their declarations are withdrawn together with the mirrors that pinned them.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/next_steps_receipt_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c98d4d6af7cd84178a19618ce8579ecbe713166a1bd0dd47eba6c9cb8fb9caf6"
+        }
+      ],
+      "reason": "Pre-release removal: this schema described only the response of the next-steps receipt write, which is withdrawn in the same change. No other schema, catalog or package code in this repository references it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/db_integrity_error_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e54e842f6a8a51a93d2cc887a1bfa216e1e5161e79b7ce08a9593c9d4917ac2"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/feature_disabled_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2817a7f7a687a380fd618af31d089ca3536c1fd077a390b2737d8183e1333120"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/idempotency_middleware_error_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cc72945bdaffe1991a42577f34e997912b38d27693d7bc38a41a949ad7893e41"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/irt_fit_accepted_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a00807ea601eab0d8a1e807d8a0d805a4919db6d30b6ca99b8696d368187727b"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/next_steps_receipt_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b6f0f551ca2ec4b2e6f68ad816ad8add429bc5fb8c5f6162deef14f4924f0287"
+        }
+      ],
+      "reason": "Pre-release, no alias: the schema described only a body of a removed operation and no operation refers to it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "parameter_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c39ae0e462d7cdf87671367488b08427a18ee4584c80ed4726a2651fa93d7d0b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "db7214cd3d899c0a96818afe9d3d46ef5919b990660bef2f0a0ccd0be1308ffe"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2efded08fafdaf36623ace0fd32e53a2cdb726ec8a2fb5c3c8cf379c05a96744"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d62f380c6284a38bd85bab28824c21859136eb1266db1aa5fd4d2f3f3e0c8775"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "38aa338a2c60f17196917878ab2bba20664d8074162651a621815d639505b6b3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "23c8940be448ce53426cb43dbec9dea22d2b232338192e6373cb472911400b2d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a97a44bf023cbcc81aeb391595c22ddf8bc95c9f4ec621b3f899fb998d28a84e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/parameters/evaluator_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ac85e0157778f39c63f6cbf251d6da52f7678808c89fd02d25230e3fa3aaae95"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c9b5d5d0a511f9fc4ae25ce6e24b984fb536c9130f9def7a691e83173c2bf128"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/parameters/project_id",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "aa2c315028b5b9fcf54156f09295864e2150d52bc24ffb78985677c70fb6b35e"
+        }
+      ],
+      "reason": "Declares path parameters that are already part of each address template, copied from the removed v1beta declarations of the same operations. Callers already send these values in the URL, so no request changes.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "244df08eb6880e61bdf91ac091c5a9ae8f8bbe37aaf41db169806eac0eb05dae"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation selected its result with a view argument; each result now has its own address.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "3eb5d05cae782dac8da5208e19b1b3a3a35a434c4e669402fa0dfed9d074aee6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/summary/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 5,
+          "new": 0,
+          "fingerprint": "a539acdff9d0bce6b26e6283623f14a640c5be4a366ca47b91744f4bb7bf5f31"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "schema_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/vnd.openxmlformats-officedocument.spreadsheetml.sheet/schema",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9caaa866ed86767845ed0a8df783b3a18f5472568b2fbbafe1af1eab98aa256c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/x-ndjson/schema",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3261fefafac14bdeedba01bf3f1be435643616c4da8be0200fb2779a5321d76f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/application/zip/schema",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0d1e261288a2219977b3e915155813a5f33042f3ebcb1415e23fc866699ebe1a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/text/csv/schema",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "21aea03100b4d5ca4d7d8892baa710aa4f6845a3d7156d47f39706bc3dd29a6e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/export-jobs/{job_id}/get/responses/200/content/text/markdown/schema",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9dac72ab93ae09fac58123e0845a120c8a8ba5b1eca3a093ab5bf48f88528cab"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/optimization_overview_dashboard_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "6024339b5d68ca992df06bb92d414fb6fa89242ac9fd0af8dac8c33c15c72e13"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_analytics_summary_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "62576dfe5ec433e854639145fb8ef1a0c0eceeea23dcdc849f130bbb6881951e"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_evaluator_quality_dashboard_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "85e082e1e3126ef51f1c54b29e742638f94e36d8025168c0bf0e47552c3a3cb1"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_observability_summary_dashboard_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "c516da4a2eab25279c017ce1197d3b6d32e0660ddded59bb8f365df19f09c690"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_usage_dashboard_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "e79a4bbe2be9d9a1767dcd4b5462d950b55edb22c6108d7f9b7b65ff0b4c5963"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_correlations_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "b8a18310500c9beb42b189db1654bcf086d356f19da35765e6c95ae85909f499"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_evaluator_quality_read_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "dc36070dc66e52dc2cd4eefaf3a6001df6830576266e6125bb4da8f395caa4bc"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_example_insights_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "62809a6391997741a10b7c8d70c44e14cd3fe5c162e08e1fc9fcd7213dfb3e03"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_leaderboard_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "301f4c34ced5d2615dd983876459d7f0ffc66262c51d0b7858e214e83efaf49f"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "68daa6fc634ca6b6fce7320c07a61067329766117924878c442d4fabfb3bf842"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_pareto_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "f29aa59de496deaa9c77fb4705c04a0f308153b7b15ed550bc564d25c050f8bd"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_provenance_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "46fc93c595176dc3c2a0d331c520bf3213eea9eb673f5aa426e250aefe24a4b6"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_reference_review_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "response",
+          "subject": "view",
+          "old": true,
+          "new": false,
+          "fingerprint": "2858345908e7c68ec67e58da9eb092a5d427c0f3713ebb9ede71aa24f72d8174"
+        }
+      ],
+      "reason": "Pre-release, no alias: no operation selects by view any more, so the body no longer names a view.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/audit_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/audit/summaries/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "857ef416497df063d1fe020ec8bb5e3cf5003ca55ec7d5c267598a9d23cc35a8"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation selected its result with a view argument; each result now has its own address.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/evaluator_version_snapshot_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "judge_config_digest_domain",
+          "old": true,
+          "new": false,
+          "fingerprint": "c1c9b9671c06fe29c293a82cf617b2275c7cd5c295fb82f8e0bd52d91995d44d"
+        },
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "judge_config_snapshot",
+          "old": true,
+          "new": false,
+          "fingerprint": "6395230dc900a44055a4d471668219b01991c5e295958a73db95b865ace1156a"
+        }
+      ],
+      "reason": "One version is one read; the two snapshot fields are present together with include=snapshot and absent otherwise.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_analysis_view_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ce6a2b12cef5c6c1b7d429b54782952689f7471a9c7f71f32679afb555d89008"
+        }
+      ],
+      "reason": "Pre-release, no alias: the wrapper only described a response selected by a view argument; each result now has its own address and response schema.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/analysis/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5d6aa75a09a4638d18686367b08cd16ebb7f51270afa0138d86a1acf894400eb"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation selected its result with a view argument; each result now has its own address.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 4,
+          "new": 0,
+          "fingerprint": "4fa394aca9d184a413931ea3141e2e1b6b06950e887f3a08b791c3046d489f4c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 5,
+          "new": 0,
+          "fingerprint": "8e74450285e135a24576defe79c9bcd75d91591d911de2c6597345be7a8e2793"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "object"
+            ]
+          },
+          "old": null,
+          "new": [
+            "object"
+          ],
+          "fingerprint": "00eddc4c7405b522c5d9185792036e063f08ace036d62f45501748d6897afdf0"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "object"
+            ]
+          },
+          "old": null,
+          "new": [
+            "object"
+          ],
+          "fingerprint": "c9f23848b2dd925ac0651956432d2adb40cbedf773f50e65c3599debe80679b9"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_view_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2ecfe506f0bdc3fbaa6db8bc6425591f78ad590dec7b5c1903d0d3780147d788"
+        }
+      ],
+      "reason": "Pre-release, no alias: the wrapper only described a response selected by a view argument; each result now has its own address and response schema.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/analytics/runs/{run_id}/$ref",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9eda688cb1b2c84674af83da13c92ea765d441d9f2239c445a70af40a87effba"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation selected its result with a view argument; each result now has its own address.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/health_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/critical_events_24h",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "3e22a38627c8623dc2607b8e03523bef81f9d8da48eefc0d87c1d3bbb3dd2ea0"
+        }
+      ],
+      "reason": "Corrects the response to what is served: the value may be null when the server does not know it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "audit/retention_policies_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/data/items/properties/description",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "7f886172e4fa4afe7dc4573471669a90743c304c209bc68458b8fe5066deb8e9"
+        },
+        {
+          "pointer": "#/properties/policies/items/properties/description",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "dec80986cc962a085a528e8adf05a00799fc2705450ca218e0e8b31dda3d65df"
+        }
+      ],
+      "reason": "Corrects the response to what is served: the value may be null when the server does not know it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_analysis_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/tool_summaries/items/properties/priced_cost_usd",
+          "role": "response",
+          "subject": "priced_cost_usd",
+          "old": false,
+          "new": true,
+          "fingerprint": "082b4d9a249cbf13f9301acb12a9d91b8250451bc01f2caa702434a8f6043671"
+        },
+        {
+          "pointer": "#/properties/tool_summaries/items/properties/unpriced_attempt_count",
+          "role": "response",
+          "subject": "unpriced_attempt_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "c266c465f05a26a0449761889bb5bf0458725f3dadfcfb47e60232e938af762e"
+        }
+      ],
+      "reason": "Corrects the response to what is served: a closed object now declares a field that is returned.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_analysis_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/tool_summaries/items/properties/total_cost_usd",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "null",
+            "number"
+          ],
+          "fingerprint": "0d698837486ed8ab02db61799caf03324728d599b38e18cf897779dbcc293e85"
+        }
+      ],
+      "reason": "Corrects the response to what is served: the value may be null when the server does not know it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_projection_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/items/items/properties/cost_status",
+          "role": "response",
+          "subject": "cost_status",
+          "old": false,
+          "new": true,
+          "fingerprint": "da870a9f67ed05b07e4e3ec7b4615289141fe48ae1f33fb9babd907c94ced4ef"
+        }
+      ],
+      "reason": "Corrects the response to what is served: a closed object now declares a field that is returned.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_projection_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/items/items/properties/cost_usd",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "number"
+          ],
+          "new": [
+            "null",
+            "number"
+          ],
+          "fingerprint": "371cf5c51074d4cd744adc1acbd2b99583e8ba2ff252e0199f30b9263ac5f308"
+        }
+      ],
+      "reason": "Corrects the response to what is served: the value may be null when the server does not know it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/get/responses/200/content/application/json/schema/properties/items/items/properties/collaboration",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "4d795907091ad02d1583849c0b71324683be7fb30f89d7d8da226dd628edab06"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "27983dd2bad6e142d8864946af0a4c52093dd8d63de6c23436dbf633248a759b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/{user_id}/get/responses/200/content/application/json/schema/properties/recent_traces/items/properties/collaboration",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "eafc75de2faf5badaa11f76ac743324d6183e9f09759d44e318b2a5dcccddd1d"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the collaboration state to what is served, which carries no trace_id.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_collaboration_state_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "1b42ccb779c233702d5503af9f9b24f35eaa586cf3ef1f43edd19c21378ddd4f"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the collaboration state to what is served, which carries no trace_id.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_evaluator_quality_dashboard_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/summary_cards/properties/avg_output_score_in_range",
+          "role": "response",
+          "subject": "avg_output_score_in_range",
+          "old": false,
+          "new": true,
+          "fingerprint": "07f438398e9dada1f99e273de234580265697c6264d941a5dfd002de818b2d8e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "judge_config",
+          "old": true,
+          "new": false,
+          "fingerprint": "46887897c32038a3874efd044961e51e19997ea565f82303a056609af5687c1b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "98144599ef593f63d56c570832733546c4b53a66bfd8c6e35daf732bc4c5358b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "519a85c1d97340d60bc385f929014bc332e076d5554908fbe3e59057ad61201e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "9b980a5b59578351c9f904298b4753b563cc14102ad34b77737b6ee754154a40"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "judge_config",
+          "old": true,
+          "new": false,
+          "fingerprint": "b01102a911d24da1d71af608c74e0e699ed57bc3a47aaff3bb6768185662afd2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "9662f5a34beaff25345b3829cdf35e3f13ffac4fcb6b9d5cd69eb2c9d1329f65"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "64a8b56da8ba675a2669b5c339e4d00a455aeb74c19d1939e464e42c656754da"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "7f72da1a17c5ef2985d6eadfc41f54a2ba9805c2ab6c466cfa093e958588d021"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "evaluator_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "18e0cf98e40b5c52fbb1a7f2d72e90ec7fc9234d96a3922ab8176e8af04365d3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "items",
+          "old": true,
+          "new": false,
+          "fingerprint": "cb7d486240c635dd061196e47d53ba473d6ab419078bca29964f392220178712"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "skipped_count",
+          "old": true,
+          "new": false,
+          "fingerprint": "385477572ce4d7f71ca2c45ad0b7576bd4f1885d7d63df7e444be824e02662f7"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "skipped_target_ids",
+          "old": true,
+          "new": false,
+          "fingerprint": "2a8347a2f8c7bd4e1d57bf183f8cb912f3ad799fdc7869ea4973862c7700bc85"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "submitted_count",
+          "old": true,
+          "new": false,
+          "fingerprint": "f4c2072819c494d8d93ff7c64b46f9c0eb9748bcd5dd60eb6e79016ab304d2bd"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "a42ee3ae4a6586427117963558380bbfc8d8af8bed8c56f8172093e0804d0b0f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "evaluator_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "e335596fcfb5eb26ff74edfbd639567257cc70fe1ee823acf30f9bfca6f6fe02"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "edb73f1c182386e9117f1a7706683539d7247c7bcccdc0cc911c1edcc4b98922"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "6b8b379cf5326fd4be0621a7d2d24223297623957e7a2bbeb379ccbacfd08d3b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "status",
+          "old": true,
+          "new": false,
+          "fingerprint": "4db1c7f10b6bc8653ebac9220effa3470b4b261a0a950cb1836480b612ab1f58"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "3eb336590d193e31cee4f3dbd36965a79abe4ba7dc7e4a72e4860a16ed7ccde3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "d66547d010bf9fe4a1fb2c8ebc612424e88695635bd0a82e125405ba61c55aa0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "accepted",
+          "old": true,
+          "new": false,
+          "fingerprint": "38f5ff76eb8bc6b45718fe4e0963cacd8e62695a82dfa5106b13f5e6ccefa5ec"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "errors",
+          "old": true,
+          "new": false,
+          "fingerprint": "2cc76dfbdd3059cf2e46884f7823d74235c4411f074f8922a0e2bee0e8deefc1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "score_ids",
+          "old": true,
+          "new": false,
+          "fingerprint": "1ccee1b026f9b5907e3fa21791d764fb56563cfc0c207a2ef09c5b81478015f0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "scores",
+          "old": true,
+          "new": false,
+          "fingerprint": "4a4931ca4b6bffc5fbd7aa424bbbac116e965cdcc21dc1793b50f29c40cf9d8c"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "b3c9df76f01c68532f8432b79fdd3404c85aa12e586ab3b9cc8f189069e4344a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "3c1ec8bb1a1a4cd21c0acea6efa6216d00fef0d9f0c578c88ada1663f8a48928"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "bf937d77082a91636cf171af271a09e71960883839d1f0ef83b99dedcfebb4e6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "e67b25628943546c790307979160581d10bf4ed21a41bff8174724bca83c712c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "f2a7aae7f551390cea8fca248c23b7ff233f5e75c7f67393bf3d0af5a13cf6f2"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_scoped_evaluator_quality_dashboard_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/summary_cards/properties/avg_output_score_in_range",
+          "role": "conservative",
+          "subject": "avg_output_score_in_range",
+          "old": false,
+          "new": true,
+          "fingerprint": "084ab3622f54be6656cda8465c1f9be2494a44889d2205272d351dc3f3ebb86e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/knob_suspiciousness",
+          "role": "response",
+          "subject": "knob_suspiciousness",
+          "old": false,
+          "new": true,
+          "fingerprint": "2581ca292d0e5bdf7d634dcb28865a40a82c7023243206d31afbcfaca4b63289"
+        }
+      ],
+      "reason": "Pre-release, no alias: names a served field of the run parameter insights.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/knob_suspiciousness",
+          "role": "conservative",
+          "subject": "knob_suspiciousness",
+          "old": false,
+          "new": true,
+          "fingerprint": "d5765f9a3468051ffa31d85ede1ce1da06f84eee71a6226b375578c48a88b9f7"
+        }
+      ],
+      "reason": "Pre-release, no alias: names a served field of the run parameter insights.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_detail_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/resource_access_scope",
+          "role": "conservative",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "31d3daa4a1c8a0900f746cd646b635cb2b5466e4de44cf237a669f64d7af1448"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_detail_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "55fd33367dafeb689a8acac3c280c3746ebb964a0327fe5a6a43a19da5066b54"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/keys/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/resource_access_scope",
+          "role": "response",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "a4728b5072b175b78fe1af92ad5eed90f016f847d22e5d601089af2d9b289c92"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/get/responses/200/content/application/json/schema/properties/data/properties/resource_access_scope",
+          "role": "response",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "d8238d3cb49c7276d361d8d9bddde4917834a33906cd406134c5bf5a27509954"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/responses/200/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 3,
+          "new": 0,
+          "fingerprint": "c2ed0aa579fe48a8b8f0aa6b299c0c9776dce09c1ffee6964a2a61d79cee91b6"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "parameter_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/parameters/view",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a9cb9537d3d62e14abb1c2c4eb8649dac96b8deb23d8cc0421fdb0f0c8280bbf"
+        }
+      ],
+      "reason": "Pre-release, no alias: the parameter belonged to one view and moved to that result's own address, or was the view selector itself.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "response_status_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/get/responses/422",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "dea7bbe58732b7053a085002c04fdf737844dd920fd2d33ef4e929fa33b845bf"
+        }
+      ],
+      "reason": "Pre-release, no alias: the operation now has one response type; the other results have their own addresses.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_view_response_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9c91d79deb742303a4b75f1f6a1ae9e5c314eb578238dc746d0b608fd0094779"
+        }
+      ],
+      "reason": "Pre-release, no alias: the wrapper only described a response selected by a view argument; each result now has its own address and response schema.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/experiment_data",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "681bd8618b6602bc0fbe62c856f24f72c9d8e87c86c5328f0cf3856fb84d3378"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/results/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "4de09eac96cdb5266711f15b42240b68cb16e0eccbc0cf548f3c6388397b497a"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/choice_check",
+          "role": "response",
+          "subject": "choice_check",
+          "old": false,
+          "new": true,
+          "fingerprint": "e3ce3703ecc177eace70fa1c376f471c9b729dd2ed382e357e5777d421e0df64"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/configuration_runs_count",
+          "role": "response",
+          "subject": "configuration_runs_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "7b5a6946e4263f9ce265aec951e51c9e103512df12b22c27498116696022a026"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/run_id",
+          "role": "response",
+          "subject": "run_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "06a91098bba1a9c94a8ecebdb2444e1e3b2dbc7397bd88744f919ee13af02b7f"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/total_examples",
+          "role": "response",
+          "subject": "total_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "bf88ea254bd43b10bbe2ef0969fac15ca76edb92c9b587eed25cb43c4dfba94b"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items",
+          "role": "response",
+          "subject": "experiment_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "7f20f4e8685c07373341a562a97298c8a69089afd1a9b0bbf4787627880dacaf"
+        },
+        {
+          "pointer": "#/properties/runs/items",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "ff0c4c1ce3fb7b7795fb8fa7d5929ee8ac1a0baf372bb0a74bde405c2d0c1079"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/runs/items/properties/results",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null",
+              "object"
+            ]
+          },
+          "old": null,
+          "new": [
+            "null",
+            "object"
+          ],
+          "fingerprint": "5b8e500f81e770c2e4a15189c6ecfe5217d6b424a3cd987260641a56925566e2"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/runs/items/properties/experiment_data",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "101d5ecffa3ac90552b12b17541498e2f7f7c67276b00a25fdc3b712f0f08511"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/runs/items/properties/results/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "45a1a2e69bfc23952b677247dc3ea60a7818fc376e3ad7e3954059769bc4362e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the run list rows to what is served (run_id, stored results, counts and check outcome).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/experiment_parameters",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "9ff3114ebbdd6c58bdd0ee1e0a1647d8b7125e52f57c9e445d7eb5ce0e0abf27"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "oneOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/measures/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 3,
+          "fingerprint": "d3787efc5e4411e70a2d44fe1b965fd98c6fcd88244821bba87e61d0a772cd49"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/_details_omitted_fields",
+          "role": "response",
+          "subject": "_details_omitted_fields",
+          "old": false,
+          "new": true,
+          "fingerprint": "991d3b7ff9f7213c2c9e17709ace521d3ca075b9b3a32df626b08c11f62333d0"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/_details_truncated",
+          "role": "response",
+          "subject": "_details_truncated",
+          "old": false,
+          "new": true,
+          "fingerprint": "f2b8c680029711321595f4bedf009c970e9745201a0d11988cf7d771262ce9cb"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/end_time",
+          "role": "response",
+          "subject": "end_time",
+          "old": false,
+          "new": true,
+          "fingerprint": "13c46ac65b198b1fa0b198cba7db0d889bca46eee4d8f47d6db09a3012833b9a"
+        },
+        {
+          "pointer": "#/properties/configurations/items/properties/start_time",
+          "role": "response",
+          "subject": "start_time",
+          "old": false,
+          "new": true,
+          "fingerprint": "b1fd0aa8800d2323450c1b0160da767301092d7f6b7e50db9f2f13b35212beb4"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/experiment_parameters",
+          "role": "response",
+          "subject": "infrastructure",
+          "old": true,
+          "new": false,
+          "fingerprint": "131fd0f1ac8407ce1e58816590d1463f91d54ce133c12f4323357c23a9166d0a"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "anyOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/422/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 4,
+          "new": 2,
+          "fingerprint": "08397906c2076396f5adcc74906ea8d42dadb8c8b31182451df6ecbc1f914555"
+        }
+      ],
+      "reason": "Pre-release, no alias: the 422 refusal also declares the field and reason form that is served; the earlier fixed bodies stay.",
       "version": "Unreleased",
       "pr": "pending"
     }

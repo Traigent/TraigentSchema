@@ -11,18 +11,8 @@
     }
   ],
   "properties": {
-    "view": {
-      "type": "string",
-      "enum": [
-        "optimization-overview"
-      ],
-      "description": "The analysis this body answers; equals the requested view."
-    },
     "data": {
       "$ref": "../projects/project_scoped_optimization_overview_dashboard_schema.json"
     }
-  },
-  "required": [
-    "view"
-  ]
+  }
 }

@@ -10,18 +10,8 @@
     }
   ],
   "properties": {
-    "view": {
-      "type": "string",
-      "enum": [
-        "evaluator-quality"
-      ],
-      "description": "The analysis this body answers; equals the requested view."
-    },
     "data": {
       "$ref": "../projects/project_scoped_evaluator_quality_dashboard_schema.json"
     }
-  },
-  "required": [
-    "view"
-  ]
+  }
 }

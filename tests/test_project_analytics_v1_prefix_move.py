@@ -24,9 +24,10 @@ FIXTURE = Path(__file__).parent / "fixtures" / "project_analytics_v1_prefix_move
 BASELINE = json.loads(FIXTURE.read_text(encoding="utf-8"))["operations"]
 ALL_BASELINE_SUFFIXES = [path[len(OLD_PREFIX):] for path in BASELINE]
 # Consolidated since the move: the manifest read is an export job kind, the per-run evaluator-quality
-# read is a view of the run read, and the export job read gained the view selector.
-CONSOLIDATED = ["exports/fine-tuning.manifest", "runs/{run_id}/evaluator-quality"]
-CHANGED = ["export-jobs/{job_id}"]
+# read has its own address under the run.
+CONSOLIDATED = ["exports/fine-tuning.manifest"]
+# Changed since the move: these two reads carry their own tests (operation ids and addresses).
+CHANGED = ["export-jobs/{job_id}", "runs/{run_id}/evaluator-quality"]
 # Renamed since the move: the trend and the distribution lost their grouping word.
 RENAMED = {"trends/run-volume": "run-volume", "distributions/measures/{measure_key}": "measures/{measure_key}"}
 SUFFIXES = [x for x in ALL_BASELINE_SUFFIXES if x not in CONSOLIDATED + CHANGED]
@@ -54,11 +55,10 @@ def test_consolidated_declarations_are_gone(suffix):
     assert NEW_PREFIX + suffix not in CATALOG["paths"]
 
 
-def test_export_job_read_keeps_its_baseline_parameters_and_adds_the_view_selector():
+def test_export_job_read_and_artifact_keep_the_baseline_parameters():
     old = BASELINE[OLD_PREFIX + "export-jobs/{job_id}"]["get"]
-    new = CATALOG["paths"][NEW_PREFIX + "export-jobs/{job_id}"]["get"]
-    assert new["parameters"][: len(old["parameters"])] == old["parameters"]
-    assert [p["name"] for p in new["parameters"][len(old["parameters"]) :]] == ["view"]
+    for suffix in ("export-jobs/{job_id}", "export-jobs/{job_id}/artifact"):
+        assert CATALOG["paths"][NEW_PREFIX + suffix]["get"]["parameters"] == old["parameters"]
 
 
 @pytest.mark.parametrize("suffix", SUFFIXES)

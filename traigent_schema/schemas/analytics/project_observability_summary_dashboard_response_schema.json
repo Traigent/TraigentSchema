@@ -10,18 +10,8 @@
     }
   ],
   "properties": {
-    "view": {
-      "type": "string",
-      "enum": [
-        "observability-summary"
-      ],
-      "description": "The analysis this body answers; equals the requested view."
-    },
     "data": {
       "$ref": "../projects/project_scoped_observability_summary_dashboard_schema.json"
     }
-  },
-  "required": [
-    "view"
-  ]
+  }
 }

@@ -1,0 +1,7 @@
+- **Reads are declared as they are served (pre-release, changed in place with no alias).** Each body below is what the server answers.
+  - `GET /api/v1beta/projects/{project_id}/observability/traces/{trace_id}` answers the success envelope with the trace in `data`; the collaboration state no longer requires `trace_id`, which the server does not send.
+  - Creating a score, and creating, reading, updating, executing and backfilling an evaluator under `/api/v1/projects/{project_id}`, answer the success envelope with the result in `data`.
+  - The `application/json` download of an export job is the plain file, without an envelope: the fine-tuning manifest or the comparison report.
+  - The evaluator quality dashboard names `avg_output_score_in_range`.
+  - Run parameter insights name `knob_suspiciousness`, the advisory ranking of parameter values.
+  - The API key record names `resource_access_scope`.

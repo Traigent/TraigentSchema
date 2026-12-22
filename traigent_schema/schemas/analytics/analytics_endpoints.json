@@ -1247,7 +1247,7 @@
           "200": {
             "description": "The exported content.",
             "content": {
-              "application/json": {"schema": {"$ref": "./project_fine_tuning_manifest_response_schema.json"}},
+              "application/json": {"schema": {"$ref": "./export_artifact_json_schema.json"}},
               "application/x-ndjson": {"schema": {"type": "string", "format": "binary"}},
               "text/csv": {"schema": {"type": "string", "format": "binary"}},
               "text/markdown": {"schema": {"type": "string", "format": "binary"}},

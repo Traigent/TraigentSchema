@@ -9,5 +9,5 @@
     "is_bookmarked": { "type": "boolean" },
     "is_published": { "type": "boolean" }
   },
-  "required": ["trace_id", "is_bookmarked", "is_published"]
+  "required": ["is_bookmarked", "is_published"]
 }

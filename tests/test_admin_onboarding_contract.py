@@ -345,6 +345,12 @@ def _api_key_detail() -> dict:
         "updated_at": "2026-08-04T00:00:00Z",
         "is_active": True,
         "needs_rotation": False,
+        "resource_access_scope": {
+            "agent": "granted",
+            "benchmark": "granted",
+            "experiment": "granted",
+            "measure": "granted",
+        },
     }
 
 

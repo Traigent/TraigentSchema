@@ -19621,6 +19621,468 @@
       "reason": "Corrects the response to what is served: the value may be null when the server does not know it.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/get/responses/200/content/application/json/schema/properties/items/items/properties/collaboration",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "4d795907091ad02d1583849c0b71324683be7fb30f89d7d8da226dd628edab06"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "27983dd2bad6e142d8864946af0a4c52093dd8d63de6c23436dbf633248a759b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/{user_id}/get/responses/200/content/application/json/schema/properties/recent_traces/items/properties/collaboration",
+          "role": "response",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "eafc75de2faf5badaa11f76ac743324d6183e9f09759d44e318b2a5dcccddd1d"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the collaboration state to what is served, which carries no trace_id.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/trace_collaboration_state_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "trace_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "1b42ccb779c233702d5503af9f9b24f35eaa586cf3ef1f43edd19c21378ddd4f"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the collaboration state to what is served, which carries no trace_id.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/project_evaluator_quality_dashboard_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/summary_cards/properties/avg_output_score_in_range",
+          "role": "response",
+          "subject": "avg_output_score_in_range",
+          "old": false,
+          "new": true,
+          "fingerprint": "07f438398e9dada1f99e273de234580265697c6264d941a5dfd002de818b2d8e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "judge_config",
+          "old": true,
+          "new": false,
+          "fingerprint": "46887897c32038a3874efd044961e51e19997ea565f82303a056609af5687c1b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "98144599ef593f63d56c570832733546c4b53a66bfd8c6e35daf732bc4c5358b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "519a85c1d97340d60bc385f929014bc332e076d5554908fbe3e59057ad61201e"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "9b980a5b59578351c9f904298b4753b563cc14102ad34b77737b6ee754154a40"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "judge_config",
+          "old": true,
+          "new": false,
+          "fingerprint": "b01102a911d24da1d71af608c74e0e699ed57bc3a47aaff3bb6768185662afd2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "9662f5a34beaff25345b3829cdf35e3f13ffac4fcb6b9d5cd69eb2c9d1329f65"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "name",
+          "old": true,
+          "new": false,
+          "fingerprint": "64a8b56da8ba675a2669b5c339e4d00a455aeb74c19d1939e464e42c656754da"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "7f72da1a17c5ef2985d6eadfc41f54a2ba9805c2ab6c466cfa093e958588d021"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "evaluator_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "18e0cf98e40b5c52fbb1a7f2d72e90ec7fc9234d96a3922ab8176e8af04365d3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "items",
+          "old": true,
+          "new": false,
+          "fingerprint": "cb7d486240c635dd061196e47d53ba473d6ab419078bca29964f392220178712"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "skipped_count",
+          "old": true,
+          "new": false,
+          "fingerprint": "385477572ce4d7f71ca2c45ad0b7576bd4f1885d7d63df7e444be824e02662f7"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "skipped_target_ids",
+          "old": true,
+          "new": false,
+          "fingerprint": "2a8347a2f8c7bd4e1d57bf183f8cb912f3ad799fdc7869ea4973862c7700bc85"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "submitted_count",
+          "old": true,
+          "new": false,
+          "fingerprint": "f4c2072819c494d8d93ff7c64b46f9c0eb9748bcd5dd60eb6e79016ab304d2bd"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "a42ee3ae4a6586427117963558380bbfc8d8af8bed8c56f8172093e0804d0b0f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "evaluator_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "e335596fcfb5eb26ff74edfbd639567257cc70fe1ee823acf30f9bfca6f6fe02"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "edb73f1c182386e9117f1a7706683539d7247c7bcccdc0cc911c1edcc4b98922"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "6b8b379cf5326fd4be0621a7d2d24223297623957e7a2bbeb379ccbacfd08d3b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "status",
+          "old": true,
+          "new": false,
+          "fingerprint": "4db1c7f10b6bc8653ebac9220effa3470b4b261a0a950cb1836480b612ab1f58"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "3eb336590d193e31cee4f3dbd36965a79abe4ba7dc7e4a72e4860a16ed7ccde3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": "target_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "d66547d010bf9fe4a1fb2c8ebc612424e88695635bd0a82e125405ba61c55aa0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "accepted",
+          "old": true,
+          "new": false,
+          "fingerprint": "38f5ff76eb8bc6b45718fe4e0963cacd8e62695a82dfa5106b13f5e6ccefa5ec"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "errors",
+          "old": true,
+          "new": false,
+          "fingerprint": "2cc76dfbdd3059cf2e46884f7823d74235c4411f074f8922a0e2bee0e8deefc1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "score_ids",
+          "old": true,
+          "new": false,
+          "fingerprint": "1ccee1b026f9b5907e3fa21791d764fb56563cfc0c207a2ef09c5b81478015f0"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": "scores",
+          "old": true,
+          "new": false,
+          "fingerprint": "4a4931ca4b6bffc5fbd7aa424bbbac116e965cdcc21dc1793b50f29c40cf9d8c"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "b3c9df76f01c68532f8432b79fdd3404c85aa12e586ab3b9cc8f189069e4344a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "3c1ec8bb1a1a4cd21c0acea6efa6216d00fef0d9f0c578c88ada1663f8a48928"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "bf937d77082a91636cf171af271a09e71960883839d1f0ef83b99dedcfebb4e6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/responses/202/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "e67b25628943546c790307979160581d10bf4ed21a41bff8174724bca83c712c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/scores/post/responses/201/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "f2a7aae7f551390cea8fca248c23b7ff233f5e75c7f67393bf3d0af5a13cf6f2"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_scoped_evaluator_quality_dashboard_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/summary_cards/properties/avg_output_score_in_range",
+          "role": "conservative",
+          "subject": "avg_output_score_in_range",
+          "old": false,
+          "new": true,
+          "fingerprint": "084ab3622f54be6656cda8465c1f9be2494a44889d2205272d351dc3f3ebb86e"
+        }
+      ],
+      "reason": "Pre-release, no alias: corrects the response to what is served (success envelope, or a served field).",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/knob_suspiciousness",
+          "role": "response",
+          "subject": "knob_suspiciousness",
+          "old": false,
+          "new": true,
+          "fingerprint": "2581ca292d0e5bdf7d634dcb28865a40a82c7023243206d31afbcfaca4b63289"
+        }
+      ],
+      "reason": "Pre-release, no alias: names a served field of the run parameter insights.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/run_parameter_insights_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/knob_suspiciousness",
+          "role": "conservative",
+          "subject": "knob_suspiciousness",
+          "old": false,
+          "new": true,
+          "fingerprint": "d5765f9a3468051ffa31d85ede1ce1da06f84eee71a6226b375578c48a88b9f7"
+        }
+      ],
+      "reason": "Pre-release, no alias: names a served field of the run parameter insights.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_detail_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/resource_access_scope",
+          "role": "conservative",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "31d3daa4a1c8a0900f746cd646b635cb2b5466e4de44cf237a669f64d7af1448"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_detail_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "conservative",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "55fd33367dafeb689a8acac3c280c3746ebb964a0327fe5a6a43a19da5066b54"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/keys_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/keys/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/resource_access_scope",
+          "role": "response",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "a4728b5072b175b78fe1af92ad5eed90f016f847d22e5d601089af2d9b289c92"
+        },
+        {
+          "pointer": "#/paths//api/v1/keys/{key_id}/get/responses/200/content/application/json/schema/properties/data/properties/resource_access_scope",
+          "role": "response",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "d8238d3cb49c7276d361d8d9bddde4917834a33906cd406134c5bf5a27509954"
+        }
+      ],
+      "reason": "Pre-release, no alias: names the resource scope map the key record already carries.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

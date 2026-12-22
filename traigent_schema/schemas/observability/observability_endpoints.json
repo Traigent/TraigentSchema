@@ -518,7 +518,14 @@
           "200": {
             "description": "The trace. With stream=true the same resource is delivered as a live event stream.",
             "content": {
-              "application/json": {"schema": {"$ref": "./trace_schema.json"}},
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "../success_envelope_schema.json"},
+                    {"type": "object", "properties": {"data": {"$ref": "./trace_schema.json"}}}
+                  ]
+                }
+              },
               "text/event-stream": {
                 "schema": {
                   "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
@@ -2377,37 +2384,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "properties": {
-                    "accepted": {
-                      "type": "integer",
-                      "minimum": 0
+                  "allOf": [
+                    {
+                      "$ref": "../success_envelope_schema.json"
                     },
-                    "score_ids": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "scores": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "./review_score_schema.json"
-                      }
-                    },
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "properties": {
+                            "accepted": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "score_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "scores": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "./review_score_schema.json"
+                              }
+                            },
+                            "errors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "accepted",
+                            "score_ids",
+                            "scores",
+                            "errors"
+                          ]
+                        }
                       }
                     }
-                  },
-                  "required": [
-                    "accepted",
-                    "score_ids",
-                    "scores",
-                    "errors"
                   ]
                 }
               }
@@ -2449,7 +2468,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./evaluator_definition_schema.json"
+                  "allOf": [
+                    {
+                      "$ref": "../success_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "./evaluator_definition_schema.json"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -2474,7 +2505,21 @@
         "responses": {
           "200": {
             "description": "Evaluator retrieved successfully",
-            "content": {"application/json": {"schema": {"$ref": "./evaluator_definition_schema.json"}}}
+            "content": {"application/json": {"schema": {
+              "allOf": [
+                {
+                  "$ref": "../success_envelope_schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "./evaluator_definition_schema.json"
+                    }
+                  }
+                }
+              ]
+            }}}
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -2527,7 +2572,21 @@
         "responses": {
           "200": {
             "description": "Evaluator updated successfully",
-            "content": {"application/json": {"schema": {"$ref": "./evaluator_definition_schema.json"}}}
+            "content": {"application/json": {"schema": {
+              "allOf": [
+                {
+                  "$ref": "../success_envelope_schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "./evaluator_definition_schema.json"
+                    }
+                  }
+                }
+              ]
+            }}}
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -2609,7 +2668,7 @@
                   "metadata": {
                     "type": ["object", "null"],
                     "additionalProperties": true,
-                    "description": "Annotations stored with the version: strict JSON (no NaN or Infinity, no NUL characters) of at most 16000 bytes when serialized."
+                    "description": "Annotations stored with the version: strict JSON (no NaN or Infinity, no NUL characters) of at most 16000 bytes when serialized. The caller chooses its keys."
                   }
                 }
               }
@@ -2767,7 +2826,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./evaluator_run_schema.json"
+                  "allOf": [
+                    {
+                      "$ref": "../success_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "./evaluator_run_schema.json"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -2811,7 +2882,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./evaluator_backfill_result_schema.json"
+                  "allOf": [
+                    {
+                      "$ref": "../success_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "./evaluator_backfill_result_schema.json"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

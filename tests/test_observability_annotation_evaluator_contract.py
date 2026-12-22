@@ -223,7 +223,8 @@ def test_trace_feedback_response_wraps_trace_feedback_schema():
 
 def test_trace_collaboration_state_required_fields():
     schema = _load("trace_collaboration_state_schema.json")
-    assert set(schema["required"]) == {"trace_id", "is_bookmarked", "is_published"}
+    # the server sends neither the trace read nor the update answer a trace_id here
+    assert set(schema["required"]) == {"is_bookmarked", "is_published"}
 
 
 def test_trace_collaboration_update_request_needs_at_least_one_field(v):
@@ -420,8 +421,7 @@ def _ok(v, address, payload):
     doc = _load("observability_endpoints.json")
     path = _EVALUATOR_GET + _ADDRESS_SUFFIX[address]
     schema = doc["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
-    if address != "definition":
-        payload = {"success": True, "message": "ok", "data": payload}
+    payload = {"success": True, "message": "ok", "data": payload}
     return v._run_validator(
         payload,
         {"$id": "https://schemas.traigent.ai/observability/_evaluator_read_200.json", **schema},
@@ -487,3 +487,19 @@ def test_evaluator_get_422_uses_the_closed_error_schema(v):
               "$ref": ref}
     assert v._run_validator(body, schema) == []
     assert v._run_validator({**body, "echo": "view=nope"}, schema)
+
+
+@pytest.mark.parametrize(("path", "method", "status"), [
+    ("/api/v1/projects/{project_id}/scores", "post", "201"),
+    ("/api/v1/projects/{project_id}/evaluators", "post", "201"),
+    (_EVALUATOR_GET, "get", "200"),
+    (_EVALUATOR_GET, "patch", "200"),
+    (_EVALUATOR_GET + "/execute", "post", "202"),
+    (_EVALUATOR_GET + "/backfill", "post", "202"),
+])
+def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, method, status):
+    operation = _load("observability_endpoints.json")["paths"][path][method]
+    schema = operation["responses"][status]["content"]["application/json"]["schema"]
+    envelope, payload = schema["allOf"]
+    assert envelope == {"$ref": "../success_envelope_schema.json"}
+    assert list(payload["properties"]) == ["data"]

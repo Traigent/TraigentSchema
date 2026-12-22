@@ -20,6 +20,7 @@
     "parent_key_id": {"type": ["string", "null"], "maxLength": 128, "x-identifier": true},
     "permissions": {"type": "array", "items": {"type": "string"}},
     "scopes": {"type": "array", "items": {"type": "string"}},
+    "resource_access_scope": {"type": ["object", "null"], "description": "For each resource type, which rows of that type the key can reach: all in the project (project) or only granted ones (granted). Null when the key has no complete map.", "additionalProperties": false, "required": ["agent", "benchmark", "experiment", "measure"], "properties": {"agent": {"type": "string", "enum": ["project", "granted"]}, "benchmark": {"type": "string", "enum": ["project", "granted"]}, "experiment": {"type": "string", "enum": ["project", "granted"]}, "measure": {"type": "string", "enum": ["project", "granted"]}}},
     "rate_limit_tier": {"type": "string", "minLength": 1, "maxLength": 50},
     "custom_rate_limits": {"type": ["object", "null"]},
     "rotation_enabled": {"type": "boolean"},
@@ -38,5 +39,5 @@
     "last_used_ip": {"type": ["string", "null"], "maxLength": 45},
     "analytics": {"type": "object", "additionalProperties": true}
   },
-  "required": ["id", "key_id", "key_prefix", "user_id", "tenant_id", "project_id", "key_type", "key_name", "description", "status", "version", "parent_key_id", "permissions", "scopes", "rate_limit_tier", "custom_rate_limits", "rotation_enabled", "rotation_interval_days", "last_rotated_at", "next_rotation_at", "expires_at", "last_used_at", "usage_count", "created_at", "updated_at", "is_active", "needs_rotation"]
+  "required": ["id", "key_id", "key_prefix", "user_id", "tenant_id", "project_id", "key_type", "key_name", "description", "status", "version", "parent_key_id", "permissions", "scopes", "resource_access_scope", "rate_limit_tier", "custom_rate_limits", "rotation_enabled", "rotation_interval_days", "last_rotated_at", "next_rotation_at", "expires_at", "last_used_at", "usage_count", "created_at", "updated_at", "is_active", "needs_rotation"]
 }

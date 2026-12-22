@@ -457,6 +457,25 @@
         }
       ]
     },
+    "QueryWindowRefused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["success", "message", "error", "error_code", "details"],
+      "properties": {
+        "success": {"const": false},
+        "message": {"const": "Invalid query parameters"},
+        "error": {"const": "start_time, end_time, or limit is invalid"},
+        "error_code": {"enum": ["VALIDATION_ERROR"]},
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["_global"],
+          "properties": {
+            "_global": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"const": "start_time, end_time, or limit is invalid"}}
+          }
+        }
+      }
+    },
     "ProviderCredentialRejected": {
       "allOf": [
         {"$ref": "./agents/agent_import_credential_error_schema.json"},

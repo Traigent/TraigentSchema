@@ -5,4 +5,9 @@
   - The evaluator quality dashboard names `avg_output_score_in_range`.
   - Run parameter insights name `knob_suspiciousness`, the advisory ranking of parameter values.
   - The API key record names `resource_access_scope`.
-  - Creating a score answers one of two closed shapes, following the request form: the stored score record for a measure score (`measure_id`, `target_type`, `target_id` and one typed value), or `accepted`, `score_ids`, `scores` and `errors` for a trace score. The request now accepts `null` for the typed values that are not set.
+  - Creating a score answers one of two closed shapes, following the request form: the stored score record for a measure score (`measure_id`, `target_type`, `target_id` and one typed value), or `accepted`, `score_ids`, `scores` and `errors` for a trace score.
+  - Looser: the `422` of reading an evaluator also allows the standard field-by-field validation refusal, where before only the fixed text was allowed. The version list and single version reads are new addresses and declare the same `422`.
+  - Looser: the score request accepts `null` for `numeric_value`, `categorical_value` and `boolean_value`, as the typed values that are not set.
+  - Looser: reading, updating, creating, executing and backfilling an evaluator, and creating a score, declare the `404` they answer; those that take a body also declare `422`. The version list and single version reads declare their `404` too.
+  - Looser: the trace projection declares the `400` for an invalid paging argument (`invalid_page_size`).
+  - Looser: the `422` of the observability analysis reads (insights and tools) also allows the fixed sentence for a refused time window or limit.

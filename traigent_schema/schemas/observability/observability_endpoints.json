@@ -751,6 +751,12 @@
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "400": {
+            "description": "Invalid paging argument (error_code invalid_page_size). No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
           }
         }
       }
@@ -2450,6 +2456,18 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "No such measure or target visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
+          },
+          "422": {
+            "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
+            }
           }
         }
       }
@@ -2503,6 +2521,18 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "No such measure visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
+          },
+          "422": {
+            "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
+            }
           }
         }
       }
@@ -2535,9 +2565,18 @@
             "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
           "422": {
-            "description": "Unknown query argument (closed, no value echoed).",
+            "description": "Unknown query argument. A refused query names the field and the reason; a request without tenant context answers a fixed body. No submitted value is echoed.",
             "content": {
-              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+              "application/json": {"schema": {"anyOf": [
+                {"$ref": "../validation_error_schema.json"},
+                {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}
+              ]}}
+            }
+          },
+          "404": {
+            "description": "No such evaluator visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
             }
           }
         },
@@ -2600,6 +2639,18 @@
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "404": {
+            "description": "No such evaluator or measure visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
+          },
+          "422": {
+            "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
+            }
           }
         }
       }
@@ -2636,9 +2687,12 @@
           },
           "404": {"description": "No such evaluator visible to the caller.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "422": {
-            "description": "Unknown query argument (closed, no value echoed).",
+            "description": "Unknown query argument. A refused query names the field and the reason; a request without tenant context answers a fixed body. No submitted value is echoed.",
             "content": {
-              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+              "application/json": {"schema": {"anyOf": [
+                {"$ref": "../validation_error_schema.json"},
+                {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}
+              ]}}
             }
           }
         }
@@ -2799,9 +2853,12 @@
             "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
           },
           "422": {
-            "description": "Unknown query argument or include value, or malformed version id (closed, no value echoed).",
+            "description": "Unknown query argument or include value, or malformed version id. A refused query names the field and the reason; a request without tenant context answers a fixed body. No submitted value is echoed.",
             "content": {
-              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+              "application/json": {"schema": {"anyOf": [
+                {"$ref": "../validation_error_schema.json"},
+                {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}
+              ]}}
             }
           },
           "404": {
@@ -2850,6 +2907,18 @@
                   ]
                 }
               }
+            }
+          },
+          "404": {
+            "description": "No such evaluator or target visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
+          },
+          "422": {
+            "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
             }
           }
         }
@@ -2916,6 +2985,18 @@
                   "$ref": "../rate_limit_info_schema.json"
                 }
               }
+            }
+          },
+          "404": {
+            "description": "No such evaluator or target visible to the caller.",
+            "content": {
+              "application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}
+            }
+          },
+          "422": {
+            "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
+            "content": {
+              "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
             }
           }
         }
@@ -3714,9 +3795,9 @@
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./analysis_insights_response_schema.json"}}}]}}}
           },
           "422": {
-            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "description": "Invalid or conflicting arguments. A refused time window or limit carries one fixed sentence; other refusals answer a fixed body. No submitted value is echoed.",
             "content": {
-              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+              "application/json": {"schema": {"anyOf": [{"$ref": "../closed_request_error_schema.json#/definitions/QueryWindowRefused"}, {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}]}}
             }
           },
           "429": {
@@ -3767,9 +3848,9 @@
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./tool_analysis_response_schema.json"}}}]}}}
           },
           "422": {
-            "description": "Invalid or conflicting arguments (closed, no value echoed).",
+            "description": "Invalid or conflicting arguments. A refused time window or limit carries one fixed sentence; other refusals answer a fixed body. No submitted value is echoed.",
             "content": {
-              "application/json": {"schema": {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}}
+              "application/json": {"schema": {"anyOf": [{"$ref": "../closed_request_error_schema.json#/definitions/QueryWindowRefused"}, {"$ref": "../closed_request_error_schema.json#/definitions/Unprocessable"}]}}
             }
           },
           "429": {

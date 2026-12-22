@@ -477,14 +477,17 @@ def test_evaluator_snapshot_stays_closed_and_typed(v, snapshot):
     assert _ok(v, "one", {**_SNAPSHOT, "judge_config_snapshot": snapshot})
 
 
-def test_evaluator_get_422_uses_the_closed_error_schema(v):
+def test_evaluator_get_422_uses_the_closed_error_schemas(v):
     doc = _load("observability_endpoints.json")
     r422 = doc["paths"][_EVALUATOR_GET + _ADDRESS_SUFFIX["one"]]["get"]["responses"]["422"]
-    ref = r422["content"]["application/json"]["schema"]["$ref"]
-    assert ref == "../closed_request_error_schema.json#/definitions/Unprocessable"
+    refs = [branch["$ref"] for branch in r422["content"]["application/json"]["schema"]["anyOf"]]
+    assert refs == [
+        "../validation_error_schema.json",
+        "../closed_request_error_schema.json#/definitions/Unprocessable",
+    ]
     body = {"success": False, "error": "Unprocessable Entity", "code": "UNPROCESSABLE_ENTITY"}
     schema = {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_422.json",
-              "$ref": ref}
+              "anyOf": [{"$ref": ref} for ref in refs]}
     assert v._run_validator(body, schema) == []
     assert v._run_validator({**body, "echo": "view=nope"}, schema)
 

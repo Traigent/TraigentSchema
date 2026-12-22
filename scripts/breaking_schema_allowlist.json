@@ -20403,6 +20403,23 @@
       "reason": "Pre-release, no alias: corrects the results rows to what is served (client parameter names, list or object measures, start and end times).",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "anyOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/get/responses/422/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 4,
+          "new": 2,
+          "fingerprint": "08397906c2076396f5adcc74906ea8d42dadb8c8b31182451df6ecbc1f914555"
+        }
+      ],
+      "reason": "Pre-release, no alias: the 422 refusal also declares the field and reason form that is served; the earlier fixed bodies stay.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

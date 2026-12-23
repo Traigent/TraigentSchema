@@ -70,9 +70,12 @@ def test_moved_and_retired_paths_are_gone() -> None:
     assert "/api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend" not in PLANNED
     # retired duplicates are not re-declared
     ids = {o.get("operationId") for item in {**EXEC, **PLANNED}.values() for o in item.values() if isinstance(o, dict)}
-    assert not {"project_experiments.get_experiments", "project_experiments.get_experiment",
+    assert not {"project_experiments.get_experiment",
                 "project_experiments.export_experiment", "legacy_core_metrics.get_experiment_trend",
                 "experiment.export_experiment"} & ids
+    # the project experiment list is served and declared at one address
+    served = [p for p, item in EXEC.items() if item.get("get", {}).get("operationId") == "project_experiments.get_experiments"]
+    assert served == ["/api/v1beta/projects/{project_id}/experiments"]
 
 
 def test_operation_ids_are_unique_across_the_catalogs() -> None:

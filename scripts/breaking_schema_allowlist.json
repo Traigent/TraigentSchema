@@ -20420,6 +20420,413 @@
       "reason": "Pre-release, no alias: the 422 refusal also declares the field and reason form that is served; the earlier fixed bodies stay.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-groups/search/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "001ae730639adae76b2cdab93c403f93efa50665c3fe1d3cc93fd78d3ac5c340"
+        }
+      ],
+      "reason": "Pre-release, no alias: the search operation is withdrawn because it was never served; the group list is declared at its project address instead.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_record_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/experiment_run_ref",
+          "role": "response",
+          "subject": "experiment_run_ref",
+          "old": false,
+          "new": true,
+          "fingerprint": "80b7ba2d5777409327c896ba34be28fff6230a76504bbfd69caf11e4d59d4c69"
+        }
+      ],
+      "reason": "Pre-release: the single run read declares the run reference as an optional, nullable field, as the run results already do.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cb1e469fa5e0e488599ea51c8a59eac1c57a7099786971f56a5538eb4ed8e637"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/policies/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5531bae4b59d19f2a0d0378930c460ceb128673a56fe7a09f5561059eae7b3fc"
+        }
+      ],
+      "reason": "Pre-release: the project policy read and update are moved, not removed; they are declared in a listed file at the same address.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/configuration_run_measures_request_schema.json",
+      "rule": "oneOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/properties/measures/oneOf",
+          "role": "request",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 3,
+          "fingerprint": "a0968d4d94c34c40502de5130f91ccb753894625a7ba0c3e1c2fc064dc873195"
+        }
+      ],
+      "reason": "The measurement update also accepts an object with a metrics map; the third branch declares that served form. The other two forms stay, now with an empty value refused as served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/patch/requestBody/content/application/json/schema/oneOf/1/properties/measures/oneOf",
+          "role": "request",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 3,
+          "fingerprint": "2d09c9dcb0a8b9e0ebe057438484f4e33298806a195f4f9e026a5d71783e24d5"
+        }
+      ],
+      "reason": "The measurement update also accepts an object with a metrics map; the third branch declares that served form. The other two forms stay, now with an empty value refused as served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_create_request_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/slug",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 100,
+          "new": 63,
+          "fingerprint": "650c68ffaac94bf6f03a91bbe462c6bd7564a7f7bfd48121d211ac47eca92359"
+        }
+      ],
+      "reason": "The service refuses a slug longer than 63 characters; the declared bound now matches.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_create_request_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/name",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9 _.\\-]*\\s*$",
+          "fingerprint": "1cb4c72ca22b573cfd8e8f8749517ed35b8d567976ea1f608fed46eb1e2fa0a6"
+        }
+      ],
+      "reason": "The pattern declares the character rule the service applies to project names and slugs; values outside it were already refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_create_request_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/slug",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[a-z0-9][a-z0-9-]{0,99}$",
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9\\-]*\\s*$",
+          "fingerprint": "64af906936f6479564fb7c8f06f876efa724ac9e30b2008491bc4e7dd0683eb1"
+        }
+      ],
+      "reason": "The pattern declares the character rule the service applies to project names and slugs; values outside it were already refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_create_request_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/status",
+          "role": "request",
+          "subject": "status",
+          "old": true,
+          "new": false,
+          "fingerprint": "c05499936172b5abdbeb0acb38ff0cb40de4d976b1d7f9c54b84bf48e19988a7"
+        }
+      ],
+      "reason": "Create never accepted a status: the service refuses the key, and a new project is active.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/description",
+          "role": "conservative",
+          "subject": "maxLength",
+          "old": 2000,
+          "new": 4000,
+          "fingerprint": "7cdd8f7a1fac7c52c3f1de8e5da9562202ed5a952310f7319d13a1e312d23b50"
+        }
+      ],
+      "reason": "The service accepts and returns a description of up to 4000 characters; the declared bound now matches.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_update_request_schema.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/properties/slug",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 100,
+          "new": 63,
+          "fingerprint": "f22d0cada2985ea25260abbeecdb951984274f7460b45a049e06462e3da17875"
+        }
+      ],
+      "reason": "The service refuses a slug longer than 63 characters; the declared bound now matches.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_update_request_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/name",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9 _.\\-]*\\s*$",
+          "fingerprint": "0113828ef7f95fc4633f91f46e403f24eee2e4be32d4bfaecb789c6711ab9780"
+        }
+      ],
+      "reason": "The pattern declares the character rule the service applies to project names and slugs; values outside it were already refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_update_request_schema.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/properties/slug",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[a-z0-9][a-z0-9-]{0,99}$",
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9\\-]*\\s*$",
+          "fingerprint": "2d8b5ce0912456dd7a9a1a85c50813e2cfe9c885e04640d9f41d4de151ad3708"
+        }
+      ],
+      "reason": "The pattern declares the character rule the service applies to project names and slugs; values outside it were already refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/get/responses/200/content/application/json/schema/properties/items/items/properties/description",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 2000,
+          "new": 4000,
+          "fingerprint": "58ee8f22ca96eeec869afb03df8d1aab22c118624bfd455aa339674dcb16f49b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/post/requestBody/content/application/json/schema/properties/slug",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 100,
+          "new": 63,
+          "fingerprint": "68c4f2a51c1bd5e1b3aef775b909934f70c1b6c79bc11db5dc4e25bc894398f6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/post/responses/201/content/application/json/schema/properties/description",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 2000,
+          "new": 4000,
+          "fingerprint": "8c7deeb35533dd59823d3fcc39299fe08af181bb59691a6ad59e5ff9231fe145"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/get/responses/200/content/application/json/schema/properties/description",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 2000,
+          "new": 4000,
+          "fingerprint": "037cf30e13f2d45fb5d4723e98a6c001e4c2253d23315b2fa275add2d815c28f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch/requestBody/content/application/json/schema/properties/slug",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 100,
+          "new": 63,
+          "fingerprint": "f85c199bb6653d0534d0048e88957c077feba08de777505fcbebd2b4923aebab"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch/responses/200/content/application/json/schema/properties/description",
+          "role": "response",
+          "subject": "maxLength",
+          "old": 2000,
+          "new": 4000,
+          "fingerprint": "26fc6da6ce10338aa626eaa432fc34e7435fc3899ff922ec06d4eabad5da557b"
+        }
+      ],
+      "reason": "The service refuses a slug longer than 63 characters and accepts a description of up to 4000; the declared bounds now match.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/post/requestBody/content/application/json/schema/properties/name",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9 _.\\-]*\\s*$",
+          "fingerprint": "7b5d52a66a53a540c82f66b8ee6abdef53fb0102ce2c85c9dbba3f803b1f9a95"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/post/requestBody/content/application/json/schema/properties/slug",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[a-z0-9][a-z0-9-]{0,99}$",
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9\\-]*\\s*$",
+          "fingerprint": "509e1de32ca3723182cae0a93956dbeacd6e58a33f91deecea40fd9771d1485a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch/requestBody/content/application/json/schema/properties/name",
+          "role": "request",
+          "subject": "pattern",
+          "old": null,
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9 _.\\-]*\\s*$",
+          "fingerprint": "006248ef783698d152001b63df09cb44d641d81791a9e533c6022b03f6cba247"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch/requestBody/content/application/json/schema/properties/slug",
+          "role": "request",
+          "subject": "pattern",
+          "old": "^[a-z0-9][a-z0-9-]{0,99}$",
+          "new": "^\\s*[A-Za-z0-9][A-Za-z0-9\\-]*\\s*$",
+          "fingerprint": "765276887141b07ecc4068dba9b206af1076c97cc1d6a1ed976e9d1e0826b886"
+        }
+      ],
+      "reason": "The pattern declares the character rule the service applies to project names and slugs; values outside it were already refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/post/requestBody/content/application/json/schema/properties/status",
+          "role": "request",
+          "subject": "status",
+          "old": true,
+          "new": false,
+          "fingerprint": "a38b9c47aadc5607da9a267a4617780a7498c29ffcb3ad61b94f9b12b896fe82"
+        }
+      ],
+      "reason": "The service takes no status when a project is created; the field was never read.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/post/responses/201/content/application/json/schema/properties/agent_id",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "66bd1942d3e0ab74955bf011d07c62f0e6edb69eda131435afbca7d5510a26f2"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/post/responses/201/content/application/json/schema/properties/previous_revision_id",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "5df864b0b0644b9c90480e0ec6ad6504987a62495217ad83e03ab37d95f249d1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/post/responses/201/content/application/json/schema/properties/project_id",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "96fa9d04f76678ed5207c02b001dac1d3956f4165dbe5b16fc48d8bfc562bf02"
+        }
+      ],
+      "reason": "These fields may be null and were already described as nullable, with a keyword that JSON Schema validators ignore; the type now says so.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

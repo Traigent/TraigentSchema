@@ -1,0 +1,1304 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Traigent Tenant Administration Contract",
+    "version": "1.0.0",
+    "description": "Tenants, their memberships and their single sign-on configuration."
+  },
+  "paths": {
+    "/api/v1beta/admin/tenants": {
+      "get": {
+        "summary": "List tenants",
+        "operationId": "enterprise_admin.list_tenants",
+        "description": "Requires a signed-in user session; API keys are refused. A platform administrator sees every tenant; anyone else sees the tenants they own or administer, possibly none. Most recently updated first. An unknown query argument is refused.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Matches part of the name or slug, ignoring case."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "suspended",
+                "trial",
+                "cancelled",
+                "deleted"
+              ]
+            }
+          },
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "free",
+                "basic",
+                "professional",
+                "enterprise"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of tenants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not read tenants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A query argument is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_admin_validation_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a tenant",
+        "operationId": "enterprise_admin.create_tenant",
+        "description": "For platform administrators.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./tenant_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_create_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request content type is not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../analytics/unsupported_content_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ADMIN_REQUIRED: the caller is not a platform administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the slug is already in use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./tenant_admin_validation_error_schema.json"
+                    },
+                    {
+                      "$ref": "../validation_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/admin/tenants/{tenant_id}": {
+      "get": {
+        "summary": "Get a tenant",
+        "operationId": "enterprise_admin.get_tenant",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_read_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not administer tenants. SSO_REQUIRED: the tenant requires single sign-on and the session did not come from it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or not one the caller administers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change a tenant",
+        "operationId": "enterprise_admin.update_tenant",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. An owner or administrator acts on the tenant the session is signed in to.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./tenant_update_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_update_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request content type is not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../analytics/unsupported_content_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not administer tenants. PLATFORM_ADMIN_REQUIRED: the body names a field reserved to platform administrators. SSO_REQUIRED: the tenant requires single sign-on and the session did not come from it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or not one the caller administers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the slug is already in use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./tenant_admin_validation_error_schema.json"
+                    },
+                    {
+                      "$ref": "../validation_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/admin/tenants/{tenant_id}/memberships": {
+      "get": {
+        "summary": "List the memberships of a tenant",
+        "operationId": "enterprise_admin.list_tenant_memberships",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. An owner or administrator acts on the tenant the session is signed in to. Default memberships first, then oldest first. An unknown query argument is refused.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "invited",
+                "suspended"
+              ]
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "admin",
+                "member",
+                "viewer"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of memberships.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_membership_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not administer tenants. SSO_REQUIRED: the tenant requires single sign-on and the session did not come from it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or not one the caller administers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A query argument is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_admin_validation_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a user to a tenant",
+        "operationId": "enterprise_admin.create_tenant_membership",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. An owner or administrator acts on the tenant the session is signed in to. Only an owner or a platform administrator may grant the owner role.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./tenant_membership_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new membership.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_membership_create_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request content type is not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../analytics/unsupported_content_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SEAT_LIMIT_EXCEEDED: the plan has no free user seat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller may not grant this membership. INSUFFICIENT_ROLE: the credential may not administer tenants. SSO_REQUIRED: the tenant requires single sign-on and the session did not come from it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or USER_NOT_REGISTERED: no registered user matches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the user is already a member. TENANT_NOT_ACTIVE: the tenant is not active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./tenant_admin_validation_error_schema.json"
+                    },
+                    {
+                      "$ref": "../validation_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/admin/tenants/{tenant_id}/memberships/{membership_id}": {
+      "patch": {
+        "summary": "Change a membership",
+        "operationId": "enterprise_admin.update_tenant_membership",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. An owner or administrator acts on the tenant the session is signed in to.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "membership_id",
+            "in": "path",
+            "required": true,
+            "description": "Membership identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./tenant_membership_update_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed membership.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_membership_update_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request content type is not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../analytics/unsupported_content_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SEAT_LIMIT_EXCEEDED: activating the membership needs a free user seat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller may not make this change. INSUFFICIENT_ROLE: the credential may not administer tenants. SSO_REQUIRED: the tenant requires single sign-on and the session did not come from it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant or membership not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the change conflicts with the state of the tenant, for example it would leave no active owner. MEMBERSHIP_CHANGED: an expected value differs from the stored one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./tenant_admin_validation_error_schema.json"
+                    },
+                    {
+                      "$ref": "../validation_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/admin/tenants/{tenant_id}/sso": {
+      "get": {
+        "summary": "Read the single sign-on configuration",
+        "operationId": "enterprise_admin.get_tenant_sso_config",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. The client secret is not returned.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The configuration, or null data when there is none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_sso_config_read_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not administer tenants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or not one the caller administers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save the single sign-on configuration",
+        "operationId": "enterprise_admin.upsert_tenant_sso_config",
+        "description": "Requires a signed-in user session; API keys are refused. Open to platform administrators, and to owners and administrators of the tenant; for anyone else the tenant is not found. An owner or administrator acts on the tenant the session is signed in to. Turning on enforce_sso or require_idp_mfa ends the current sessions of the tenant's active members.",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "description": "Tenant identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./tenant_sso_config_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./tenant_sso_config_update_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SSO_LOGIN_NOT_AVAILABLE: enforce_sso needs a complete sign-in configuration. saml_enforcement_unavailable: SSO cannot be required with SAML. saml_idp_initiated_unavailable: sign-in started at the identity provider is not available. Or the request content type is not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../analytics/unsupported_content_type_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session, or a session that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "INSUFFICIENT_ROLE: the credential may not administer tenants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found, or not one the caller administers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SSO_DOMAIN_UNAVAILABLE: one or more domains cannot be claimed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body does not fit the request model, or a provider setting is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./tenant_admin_validation_error_schema.json"
+                    },
+                    {
+                      "$ref": "../validation_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../closed_request_error_schema.json#/definitions/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/InternalError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/Unavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

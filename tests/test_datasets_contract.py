@@ -286,6 +286,10 @@ _ROOT_REMOVED_OPS = [
 ]
 
 
+# The only dataset operation served outside a project address.
+_ROOT_KEPT = ["/api/v1/datasets/generate"]
+
+
 def test_root_dataset_operations_are_removed_and_project_twins_asserted():
     paths = _load("datasets_endpoints.json")["paths"]
     assert len(_ROOT_REMOVED_OPS) == 12
@@ -296,7 +300,7 @@ def test_root_dataset_operations_are_removed_and_project_twins_asserted():
         assert op["operationId"] == op_id
         assert op.get("x-asserted-against-backend") is not False
         assert "deprecated" not in op
-    assert not [p for p in paths if p.startswith("/api/v1/datasets")]
+    assert [p for p in paths if p.startswith("/api/v1/datasets")] == _ROOT_KEPT
 
 
 @pytest.mark.parametrize("method,suffix,op_id", _PROJECT_ONLY_OPS)
@@ -306,10 +310,15 @@ def test_project_only_dataset_operations_are_declared_with_backend_param_names(
     paths = _scoped_paths(suffix)
     op = paths[_SCOPED + suffix][method]
     assert op["operationId"] == op_id
-    assert op["x-asserted-against-backend"] is False
+    if suffix in ("/{dataset_id}/archive", "/{dataset_id}/unarchive"):
+        assert op["x-asserted-against-backend"] is False
+    else:
+        assert "x-asserted-against-backend" not in op
     assert [p["name"] for p in op["parameters"] if p["in"] == "path"] == _PARAM_NAMES[suffix]
     assert all(p["required"] for p in op["parameters"] if p["in"] == "path")
-    assert not any(path.startswith("/api/v1/datasets") for path in paths)
+    # only the main catalogue holds the kept address; the content-identity one has no root address
+    root = [p for p in paths if p.startswith("/api/v1/datasets")]
+    assert root == ([] if op_id in {"dataset_version.get_dataset_version_content_identity", "dataset_version.set_dataset_public_benchmark", "getDatasetVersionsByRoot"} else _ROOT_KEPT)
     assert {"200", "201"} & set(op["responses"])
 
 

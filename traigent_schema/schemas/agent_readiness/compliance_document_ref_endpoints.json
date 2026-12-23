@@ -10,7 +10,6 @@
       "post": {
         "summary": "Record a customer-declared document reference (project member with write access, human session)",
         "operationId": "project_compliance_document_refs.create_compliance_document_reference",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -240,7 +239,6 @@
       "get": {
         "summary": "List the document references of one Agent (project members only; the URL is returned here and nowhere else)",
         "operationId": "project_compliance_document_refs.list_compliance_document_references",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

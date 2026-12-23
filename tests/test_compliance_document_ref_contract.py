@@ -278,7 +278,10 @@ def test_endpoints_are_registered_and_wired() -> None:
         base + "/{reference_id}/withdraw",
         "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-document-refs",
     }
-    for item in paths.values():
+    for path, item in paths.items():
         for operation in item.values():
-            assert operation["x-asserted-against-backend"] is False
+            if path.endswith("/withdraw"):
+                assert operation["x-asserted-against-backend"] is False
+            else:
+                assert "x-asserted-against-backend" not in operation
             assert "429" in operation["responses"]

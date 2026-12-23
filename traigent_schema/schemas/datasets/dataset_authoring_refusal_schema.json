@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_authoring_refusal_schema.json",
+  "title": "Dataset Authoring Refusals",
+  "description": "Refusal bodies of the example-set and dataset-generation operations that are not the shared error envelope. Refer to one definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "Plain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "CapabilityDisabled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "error",
+        "error_code",
+        "capability"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "message": {
+          "type": "string"
+        },
+        "error": {
+          "const": "capability_disabled"
+        },
+        "error_code": {
+          "const": "capability_disabled"
+        },
+        "capability": {
+          "type": "string"
+        }
+      }
+    },
+    "Idempotency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "message"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -10,7 +10,6 @@
       "post": {
         "summary": "Declare or replace the manager-set posture (deployment stage and criticality) of a project Agent",
         "operationId": "project_agent_readiness.create_agent_posture_revision",
-        "x-asserted-against-backend": false,
         "description": "Human session only, with project owner or admin role. declared_by and declared_at are derived by the server from the authenticated session and are rejected if supplied.",
         "parameters": [
           {

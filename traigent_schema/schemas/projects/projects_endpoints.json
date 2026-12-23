@@ -1,0 +1,210 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Traigent Projects",
+    "version": "1.0.0",
+    "description": "Creating and updating the projects of the caller's tenant, at /api/v1beta/projects."
+  },
+  "paths": {
+    "/api/v1beta/projects": {
+      "post": {
+        "operationId": "projects.create_project",
+        "summary": "Create a project",
+        "description": "Needs the admin permission.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./project_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_create_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not readable JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the admin permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A project with this name or slug exists (PROJECT_ALREADY_EXISTS).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}": {
+      "patch": {
+        "operationId": "projects.update_project",
+        "summary": "Update a project",
+        "description": "Needs the admin permission.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./project_update_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The project after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_update_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not readable JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the admin permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project in the caller's tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A project with this name or slug exists (PROJECT_ALREADY_EXISTS).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is not valid (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

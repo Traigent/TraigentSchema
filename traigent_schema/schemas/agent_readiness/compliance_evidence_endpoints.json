@@ -11,7 +11,6 @@
         "summary": "Get an Agent's compliance evidence coverage",
         "description": "Viewer-level read over the same Agent scope as the readiness detail. Tenant and project come only from the authenticated context. An Agent invisible in the authorized scope (unknown, foreign or archived) and a deployment with the feature off both return the same generic readiness 404. The response is an evidence inventory, not a determination.",
         "operationId": "project_agent_compliance_evidence.get_agent_compliance_evidence",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

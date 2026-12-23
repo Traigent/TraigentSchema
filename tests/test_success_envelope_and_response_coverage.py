@@ -240,7 +240,6 @@ def test_experiment_group_response_schemas_wrap_payloads_in_data():
     schema = _load("execution/experiment_group_schema.json")
     base = "/api/v1/projects/{project_id}/experiment-groups"
     operations = [
-        ("post", f"{base}/search"),
         ("get", f"{base}/{{group_ref}}"),
         ("get", f"{base}/{{group_ref}}/configuration-runs"),
         ("get", f"{base}/{{group_ref}}/experiments"),

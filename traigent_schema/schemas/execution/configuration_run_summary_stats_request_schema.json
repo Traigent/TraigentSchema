@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/configuration_run_summary_stats_request_schema.json",
+  "title": "Configuration Run Summary Stats Request",
+  "description": "Body of PUT /api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats. summary_stats keeps the client's own keys, at most 100 at the top level and 8 levels of nesting.",
+  "type": "object",
+  "required": [
+    "summary_stats"
+  ],
+  "properties": {
+    "summary_stats": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "properties": {
+        "metrics": {
+          "$ref": "../evaluation/configuration_run_schema.json#/definitions/MeasureResults"
+        },
+        "execution_time": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

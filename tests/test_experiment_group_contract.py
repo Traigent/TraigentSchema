@@ -376,10 +376,6 @@ def test_grouped_configuration_run_list_is_paginated() -> None:
 
 PROJECT_GROUPS = "/api/v1/projects/{project_id}/experiment-groups"
 GROUP_OPERATIONS = {
-    ("post", f"{PROJECT_GROUPS}/search"): (
-        "experiment_group.list_groups",
-        "ExperimentGroupsPageEnvelope",
-    ),
     ("get", f"{PROJECT_GROUPS}/{{group_ref}}"): (
         "experiment_group.get_group",
         "ExperimentGroupDetailEnvelope",
@@ -970,58 +966,6 @@ def _operation_validator(schema: dict[str, Any]) -> Draft7Validator:
     )
 
 
-def test_group_search_route_is_a_cursor_only_post_with_the_filters_in_the_body() -> None:
-    """Asserted against the OPERATION: POST .../search must carry the request body."""
-    spec = _load_schema("execution/execution_endpoints.json")
-    path = f"{PROJECT_GROUPS}/search"
-    operation = spec["paths"][path]["post"]
-
-    # Filters and search text are in the body, never query parameters.
-    assert [p["name"] for p in operation["parameters"]] == ["project_id"]
-    request = _request_schema(spec, "post", path)
-    assert request["additionalProperties"] is False
-    assert set(request["properties"]) == {
-        "search",
-        "agent_id",
-        "dataset_id",
-        "dataset_scope",
-        "sort_by",
-        "sort_order",
-        "limit",
-        "cursor",
-    }
-    assert request["properties"]["search"]["maxLength"] == 200
-    assert request["properties"]["dataset_scope"]["enum"] == [
-        "all",
-        "with_dataset",
-        "without_dataset",
-    ]
-    assert request["properties"]["sort_by"]["enum"] == (
-        _load_schema("execution/experiment_group_schema.json")["definitions"][
-            "ExperimentGroupSortField"
-        ]["enum"]
-    )
-    assert request["properties"]["limit"]["maximum"] == 100
-    assert request["properties"]["limit"]["default"] == 20
-    assert request["properties"]["cursor"]["maxLength"] == 4096
-
-    validator = _operation_validator(request)
-    assert list(validator.iter_errors({})) == []
-    assert list(validator.iter_errors({"search": "x" * 200, "limit": 100})) == []
-    for bad in (
-        {"search": "x" * 201},
-        {"limit": 101},
-        {"limit": 0},
-        {"cursor": "c" * 4097},
-        {"dataset_scope": "none"},
-        {"sort_by": "group_id"},
-        {"page": 1},
-        {"per_page": 10},
-        {"offset": 0},
-    ):
-        assert list(validator.iter_errors(bad)), bad
-
-
 def test_paged_get_routes_take_limit_and_cursor_only() -> None:
     spec = _load_schema("execution/execution_endpoints.json")
     for suffix in ("configuration-runs", "experiments"):
@@ -1247,7 +1191,6 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
     spec = _load_schema("execution/execution_endpoints.json")
     page = {"limit": 20, "next_cursor": None, "has_more": False}
     samples = {
-        "experiment_group.list_groups": {"items": [_group()], "pagination": page},
         "experiment_group.get_group": {"group": _group(), "column_manifest": _manifest()},
         "experiment_group.list_group_runs": {
             "items": [_browse_row()],
@@ -1580,12 +1523,10 @@ def test_group_routes_are_cursor_only_and_project_scoped() -> None:
         assert not names & {"page", "per_page", "offset"}, (path, method)
         project = next(p for p in operation["parameters"] if p["name"] == "project_id")
         assert project["schema"] == {"type": "string", "minLength": 1, "maxLength": 128}
-    for body in ("ExperimentGroupSearchRequest", "GroupConfigurationRunQuery"):
-        properties = schema[body]["properties"]
-        assert schema[body]["additionalProperties"] is False
-        assert not set(properties) & {"page", "per_page", "offset"}, body
+    body = schema["GroupConfigurationRunQuery"]
+    assert body["additionalProperties"] is False
+    assert not set(body["properties"]) & {"page", "per_page", "offset"}
     for envelope in (
-        "ExperimentGroupsPageEnvelope",
         "GroupConfigurationRunsPageEnvelope",
         "GroupExperimentsPageEnvelope",
     ):
@@ -1642,12 +1583,6 @@ def test_group_list_tie_break_is_canonical_identity_not_opaque_group_id() -> Non
     # (6) The old mandate 'group_id ascending' as the tie-break must be gone.
     assert "group_id ascending" not in sort_field_desc
     assert "group_id ascending for groups" not in top_desc
-
-    # (6b) The search request's sort_by carries exactly the authoritative field enum.
-    search_request = schema["definitions"]["ExperimentGroupSearchRequest"]
-    assert search_request["properties"]["sort_by"]["enum"] == (
-        schema["definitions"]["ExperimentGroupSortField"]["enum"]
-    )
 
     # (7) The row-level configuration-run tie-break is untouched: still
     #     configuration_run_id ascending, and the group amendment did not bleed

@@ -457,7 +457,7 @@
                     "additionalProperties": true
                   },
                   "content_identity": {
-                    "description": "Optional content identity envelope (content identity M3 PR-5-lite; execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: TraigentBackend src/services/content_identity/run_binding.py never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
+                    "description": "Optional content identity envelope (execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: the service never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
                     "anyOf": [
                       {
                         "$ref": "../execution/content_identity_wire_v1_schema.json#/definitions/SessionContentIdentityWireV1"
@@ -1183,7 +1183,7 @@
     "/api/v1/sessions/{session_id}/identity-binding": {
       "get": {
         "summary": "Get the session's stored content-identity binding",
-        "description": "TraigentBackend src/routes/traigent_session_routes.py get_session_identity_binding (content identity M3 PR-5-lite). Returns what the Backend stored when the session's create body and its trials' results carried content_identity: the run binding (record_state is 'draft' in Release 1) and its trial bindings, served by src/services/content_identity/run_binding.py RunIdentityBindingService.read. No identity rule is evaluated here -- this is a read of stored facts, never a verdict. Requires experiment.read; the session must be a typed (interactive) session visible to the caller. Declared ahead of the Backend branch landing on develop with parity tests.",
+        "description": "Returns what was stored when the session's create body and its trials' results carried content_identity: the run binding (record_state is 'draft') and its trial bindings. No identity rule is evaluated here: this is a read of stored facts, never a verdict. Requires experiment.read; the session must be a typed (interactive) session visible to the caller.",
         "operationId": "getSessionIdentityBinding",
         "x-asserted-against-backend": false,
         "parameters": [

@@ -15,6 +15,7 @@
     "run_id": {
       "$ref": "../evaluation/experiment_run_schema.json#/properties/id"
     },
+    "experiment_run_ref": {"$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_run_ref"},
     "experiment_id": {
       "$ref": "../evaluation/experiment_run_schema.json#/properties/experiment_id"
     },

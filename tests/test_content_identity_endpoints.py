@@ -197,7 +197,7 @@ def test_catalog_is_registered_in_the_backend_contract_root() -> None:
     assert "./datasets/content_identity_endpoints.json" in files
 
 
-def test_catalog_declares_exactly_the_routes_ahead_of_the_backend() -> None:
+def test_catalog_declares_exactly_the_four_content_identity_routes() -> None:
     operations = {
         (path, method): op
         for path, methods in CATALOG["paths"].items()
@@ -210,7 +210,7 @@ def test_catalog_declares_exactly_the_routes_ahead_of_the_backend() -> None:
         (PUBLIC_BENCHMARK, "put"),
     }
     for key, op in operations.items():
-        assert op["x-asserted-against-backend"] is False, key
+        assert "x-asserted-against-backend" not in op, key
         assert op["operationId"], key
     assert operations[(IDENTITY, "get")]["operationId"] == "dataset_version.get_dataset_version_content_identity"
     assert operations[(PUBLIC_BENCHMARK, "put")]["operationId"] == "dataset_version.set_dataset_public_benchmark"

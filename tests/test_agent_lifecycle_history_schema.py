@@ -290,7 +290,7 @@ def test_endpoint_registered_with_expected_params_and_responses() -> None:
     inventory = _load(ENDPOINTS_PATH)
     assert ROUTE in inventory["paths"]
     op = inventory["paths"][ROUTE]["get"]
-    assert op["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in op
     assert op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith(
         "agent_lifecycle_history_response_schema.json"
     )

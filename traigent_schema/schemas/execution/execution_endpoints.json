@@ -3,15 +3,15 @@
   "info": {
     "title": "Traigent Backend Execution Routes",
     "version": "1.0.0",
-    "description": "Canonical backend routes for experiments, runs, configuration runs, traces and experiment groups. Experiment groups are served only under /api/v1/projects/{project_id}/experiment-groups (API revision W9): opaque group_ref paths, cursor-only paging, search text and filters in POST bodies, closed problem+json denials."
+    "description": "Canonical backend routes for experiments, runs, configuration runs, traces and experiment groups. Experiment groups are described under /api/v1/projects/{project_id}/experiment-groups: opaque group_ref paths and closed problem+json denials. The group list takes page numbers or a cursor; the reads of one group take a cursor only."
   },
   "paths": {
-    "/api/v1/projects/{project_id}/experiment-groups/search": {
-      "post": {
+    "/api/v1/projects/{project_id}/experiment-groups": {
+      "get": {
         "operationId": "experiment_group.list_groups",
-        "summary": "Search the project's experiment groups",
+        "summary": "List the project's experiment groups",
         "x-asserted-against-backend": false,
-        "description": "A read, served as POST so the search text and filters stay out of URLs, logs and traces. Cursor only: page, per_page and offset are rejected.",
+        "description": "Not served at this address yet. Two kinds of paging: page numbers (page, per_page), answered with data.pagination and its total; or a cursor (limit, cursor), answered with data.cursor. Sending neither means page numbers. Sending parameters of both kinds is refused with 400 validation.malformed_request. A project that does not exist and one the caller cannot see are the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -22,35 +22,131 @@
               "minLength": 1,
               "maxLength": 128
             }
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only the groups of this agent."
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Only the groups of this dataset. An empty value is refused."
+          },
+          {
+            "name": "dataset_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupDatasetScope"
+            },
+            "description": "without_dataset cannot be combined with dataset_id."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupSortField"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            },
+            "description": "Page numbers."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Page numbers."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "description": "Cursor paging."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cursor paging: next_cursor of the previous answer, with the same filters, sort and limit."
           }
         ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupSearchRequest"
-                  }
-                ]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "A page of groups",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupsPageEnvelope"
+                  "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupListResponse"
                 }
               }
             }
           },
           "400": {
-            "$ref": "#/components/responses/GroupsBadRequest"
+            "description": "A refused filter, sort or paging value, or both kinds of paging at once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupErrorEnvelope"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/GroupsUnauthenticated"
@@ -61,17 +157,23 @@
           "404": {
             "$ref": "#/components/responses/GroupsNotFound"
           },
-          "413": {
-            "$ref": "#/components/responses/GroupsPayloadTooLarge"
-          },
-          "422": {
-            "$ref": "#/components/responses/GroupsValidationFailed"
-          },
           "429": {
             "$ref": "#/components/responses/GroupsRateLimited"
           },
           "500": {
-            "$ref": "#/components/responses/GroupsInternalError"
+            "description": "An unexpected failure; no detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_group_schema.json#/definitions/ExperimentGroupErrorEnvelope"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupsProblem"
+                }
+              }
+            }
           },
           "503": {
             "$ref": "#/components/responses/GroupsServiceUnavailable"
@@ -83,7 +185,6 @@
       "get": {
         "operationId": "experiment_group.get_group",
         "summary": "One experiment group with its full column manifest",
-        "x-asserted-against-backend": false,
         "description": "The group overview and the authoritative column manifest of the whole group. Source experiments are not embedded: page them with experiment_group.list_group_experiments.",
         "parameters": [
           {
@@ -152,7 +253,6 @@
       "get": {
         "operationId": "experiment_group.list_group_runs",
         "summary": "A page of the group's configuration runs",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -240,7 +340,6 @@
       "get": {
         "operationId": "experiment_group.list_group_experiments",
         "summary": "A page of the group's source experiments",
-        "x-asserted-against-backend": false,
         "description": "Keyset-paged by creation time then id.",
         "parameters": [
           {
@@ -864,6 +963,128 @@
             }
           }
         }
+      },
+      "put": {
+        "operationId": "configuration_run.update_configuration_run_status",
+        "summary": "Update configuration run status",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./configuration_run_status_update_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status updated: the run after the write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./configuration_run_record_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "status is missing or not a known value, or the change is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./configuration_run_field_error_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the permission to write experiments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such configuration run in the project (CONFIGURATION_RUN_NOT_FOUND), or no such project for this caller (the closed problem document).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The run cannot move from its current status to the requested one (INVALID_CONFIGURATION_RUN_STATUS_TRANSITION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement": {
@@ -967,6 +1188,118 @@
             }
           }
         }
+      },
+      "put": {
+        "operationId": "configuration_run.update_configuration_run_measurement",
+        "summary": "Update configuration run measurement",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./configuration_run_measures_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Measurement updated: the run after the write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./configuration_run_record_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "measures is missing, empty or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./configuration_run_field_error_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the permission to write experiments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such configuration run in the project (CONFIGURATION_RUN_NOT_FOUND), or no such project for this caller (the closed problem document).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/traces/ingest": {
@@ -987,8 +1320,7 @@
           "201": {
             "description": "Traces ingested successfully"
           }
-        },
-        "x-asserted-against-backend": false
+        }
       }
     },
     "/api/v1/projects/{project_id}/workflow-traces/{trace_id}": {
@@ -2608,7 +2940,6 @@
         "operationId": "project_experiments.create_experiment",
         "summary": "Create experiment",
         "description": "Creates an experiment in the project named in the path.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -2646,6 +2977,205 @@
             }
           }
         }
+      },
+      "get": {
+        "operationId": "project_experiments.get_experiments",
+        "summary": "List experiments",
+        "description": "The experiments of the project named in the path, newest first unless sort_by says otherwise.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Another name for per_page; when both are sent they must agree.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Another way to choose the page: a whole multiple of the page size, agreeing with page when both are sent.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "Sort field.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "name",
+                "status",
+                "id",
+                "last_run_at"
+              ],
+              "default": "created_at"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "description": "desc or asc.",
+            "schema": {
+              "type": "string",
+              "default": "desc"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Matches part of the name or description, ignoring letter case; only the first 256 characters are used.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only experiments with this status, ignoring letter case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "required": false,
+            "description": "Only experiments of this agent.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": false,
+            "description": "Only experiments on this dataset.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "benchmark_id",
+            "in": "query",
+            "required": false,
+            "description": "Another name for dataset_id; when both are sent they must agree.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of experiments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A paging value is out of range, agent_id is empty or too long, or the dataset filters disagree.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "sort_by or status is not one of the allowed values (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1beta/projects/{project_id}/experiments/{experiment_id}": {
@@ -2653,7 +3183,6 @@
         "operationId": "project_experiments.update_experiment",
         "summary": "Update experiment",
         "description": "Replaces the experiment's editable fields. The experiment must belong to the project named in the path.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -2706,7 +3235,6 @@
         "operationId": "project_experiments.rename_experiment",
         "summary": "Rename experiment",
         "description": "Renames the experiment. The experiment must belong to the project named in the path.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -2771,7 +3299,6 @@
         "operationId": "project_experiments.delete_experiment",
         "summary": "Delete experiment",
         "description": "Deletes the experiment. The experiment must belong to the project named in the path.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -2816,7 +3343,6 @@
         "operationId": "project_experiments.bulk_update_experiment_status",
         "summary": "Bulk update experiment status",
         "description": "Sets one status on several experiments of the project named in the path.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -3489,6 +4015,130 @@
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/summary-stats": {
+      "put": {
+        "operationId": "configuration_run.update_configuration_run_summary_stats",
+        "summary": "Update configuration run summary stats",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Configuration run reference: a server-issued `configuration_run_` reference; previously issued `trial_` references and configuration run ids are also accepted.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./configuration_run_summary_stats_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary stats updated: the run after the write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./configuration_run_record_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "summary_stats is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./configuration_run_field_error_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the permission to write experiments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such configuration run in the project (CONFIGURATION_RUN_NOT_FOUND), or no such project for this caller (the closed problem document).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "summary_stats has too many keys or is nested too deeply (VALIDATION_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
             "content": {
               "application/json": {
                 "schema": {

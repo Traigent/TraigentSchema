@@ -554,18 +554,18 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_project_path_normalization_for_rate_limit_policy_route(self, planned_validator):
+    def test_project_path_normalization_for_rate_limit_policy_route(self, validator):
         """Concrete project policy paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
+        errors = validator.validate_request(
             "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_retention_policy_route(self, planned_validator):
+    def test_project_path_normalization_for_retention_policy_route(self, validator):
         """Concrete retention policy paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
+        errors = validator.validate_request(
             "/api/v1/projects/project_abc/policies",
             "GET",
             {},

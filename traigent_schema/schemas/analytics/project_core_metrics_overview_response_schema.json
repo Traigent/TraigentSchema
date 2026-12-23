@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/analytics/project_core_metrics_overview_response_schema.json",
+  "title": "Project Core Metrics Overview Response",
+  "description": "Success envelope of GET /api/v1beta/projects/{project_id}/core-metrics/overview.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Core metrics retrieved successfully"
+    },
+    "data": {
+      "$ref": "../projects/project_scoped_core_metrics_overview_schema.json"
+    }
+  }
+}

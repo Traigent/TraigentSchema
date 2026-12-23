@@ -128,6 +128,16 @@
       "paths_file": "./guidance/guidance_endpoints.json"
     },
     {
+      "name": "Projects",
+      "description": "The projects of the caller's tenant (/api/v1beta/projects).",
+      "paths_file": "./projects/projects_endpoints.json"
+    },
+    {
+      "name": "Project Production Requirement List",
+      "description": "The production requirements of a project (/api/v1beta/projects/{project_id}/production-requirements; flag-gated).",
+      "paths_file": "./production_requirements/production_requirement_list_endpoints.json"
+    },
+    {
       "name": "Analytics",
       "description": "Current backend example-scoring analytics routes.",
       "paths_file": "./analytics/analytics_endpoints.json"
@@ -229,7 +239,7 @@
     },
     {
       "name": "Crews",
-      "description": "Crew catalog: a named set of agents that cooperate on one job; roles, immutable revisions with bindings, archive. Declared ahead of the backend (x-asserted-against-backend false).",
+      "description": "Crew catalog: a named set of agents that cooperate on one job; roles, immutable revisions with bindings, archive. The membership search operation is not served yet.",
       "paths_file": "./crew/crew_endpoints.json"
     },
     {
@@ -266,6 +276,26 @@
       "name": "Agent Specification Reads",
       "description": "Closed reads of the head revision's Requirements and Realizations by an authorised caller.",
       "paths_file": "./specification/specification_read_endpoints.json"
+    },
+    {
+      "name": "Tenant Administration",
+      "description": "Tenants, memberships and single sign-on configuration (/api/v1beta/admin/tenants).",
+      "paths_file": "./tenants/tenant_admin_endpoints.json"
+    },
+    {
+      "name": "Prompt Management",
+      "description": "Project-scoped prompt management routes.",
+      "paths_file": "./prompts/prompts_endpoints.json"
+    },
+    {
+      "name": "Optimization Sessions",
+      "description": "Optimization session, hybrid session and recommendation routes.",
+      "paths_file": "./optimization/optimization_endpoints.json"
+    },
+    {
+      "name": "Project Policies",
+      "description": "Export, rate-limit and retention policy of a project.",
+      "paths_file": "./projects/project_policies_endpoints.json"
     }
   ]
 }

@@ -360,7 +360,7 @@ def test_e4_posture_write_follows_the_target_revision_convention() -> None:
     operation = endpoints["paths"][posture_path]["post"]
     target_operation = readiness["paths"][target_path]["post"]
     assert set(endpoints["paths"][posture_path]) == {"post"}
-    assert operation["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in operation
     assert operation["requestBody"]["content"]["application/json"]["schema"][
         "$ref"
     ] == "./agent_posture_schema.json#/definitions/PostureDeclarationRequest"
@@ -598,7 +598,7 @@ def test_e5_target_route_accepts_accuracy_and_still_answers_declared_target() ->
     operation = readiness["paths"][
         "/api/v1/projects/{project_id}/agents/{agent_ref}/target-revisions"
     ]["post"]
-    assert operation["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in operation
     assert operation["responses"]["201"]["content"]["application/json"]["schema"][
         "$ref"
     ].endswith("#/definitions/DeclaredTarget")

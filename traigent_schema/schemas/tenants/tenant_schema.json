@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_schema.json",
+  "title": "Tenant Record",
+  "description": "One tenant, as tenant administration serves it.",
+  "x-privacy-classification": "tenant_admin_safe",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "trial",
+        "cancelled",
+        "deleted"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "basic",
+        "professional",
+        "enterprise"
+      ]
+    },
+    "quotas": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Caller-defined quota values."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Caller-defined metadata."
+    },
+    "optimization_only": {
+      "type": "boolean",
+      "description": "True when the workspace is limited to optimization."
+    },
+    "created_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "updated_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "membership_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of memberships of any status."
+    },
+    "has_sso_config": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "slug",
+    "status",
+    "tier",
+    "quotas",
+    "metadata",
+    "optimization_only",
+    "created_by",
+    "updated_by",
+    "created_at",
+    "updated_at",
+    "membership_count",
+    "has_sso_config"
+  ]
+}

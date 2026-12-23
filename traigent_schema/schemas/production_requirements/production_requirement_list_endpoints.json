@@ -1,0 +1,371 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Traigent Project Production Requirement List",
+    "version": "1.0.0",
+    "description": "The list of a project's production requirements, at /api/v1beta/projects/{project_id}/production-requirements."
+  },
+  "paths": {
+    "/api/v1beta/projects/{project_id}/production-requirements": {
+      "get": {
+        "summary": "List production requirements",
+        "operationId": "project_production_requirements.list_project_requirements",
+        "description": "The requirements of the project. Flag-gated: while the feature is off the answer is the closed 404 production_requirements_disabled. An API key's agent grants narrow the list.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this agent. An agent the caller cannot see gives an empty list.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requirements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agent_id is empty, too long or sent more than once (invalid_requirement).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError400"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated (authentication_required).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError401"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not read the requirements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError403"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The feature is disabled (production_requirements_disabled), or the project is not visible (not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError404"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProductionRequirement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "head_id",
+          "revision_id",
+          "revision_number",
+          "previous_revision_id",
+          "status",
+          "scope",
+          "project_id",
+          "agent_id",
+          "kind",
+          "latency_threshold_ms",
+          "environment",
+          "max_violation_rate",
+          "confidence",
+          "window_hours",
+          "grace_minutes",
+          "min_samples",
+          "max_unresolved_fraction",
+          "closure_windows",
+          "closure_max_age_hours",
+          "false_alarm_budget",
+          "horizon_days",
+          "provenance",
+          "declared_by_user_id",
+          "created_at"
+        ],
+        "properties": {
+          "head_id": {
+            "type": "string"
+          },
+          "revision_id": {
+            "type": "string"
+          },
+          "revision_number": {
+            "type": "integer"
+          },
+          "previous_revision_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "tenant_floor"
+            ]
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "latency_threshold_ms": {
+            "type": "integer"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "max_violation_rate": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "window_hours": {
+            "type": "integer"
+          },
+          "grace_minutes": {
+            "type": "integer"
+          },
+          "min_samples": {
+            "type": "integer"
+          },
+          "max_unresolved_fraction": {
+            "type": "number"
+          },
+          "closure_windows": {
+            "type": "integer"
+          },
+          "closure_max_age_hours": {
+            "type": "integer"
+          },
+          "false_alarm_budget": {
+            "type": "number"
+          },
+          "horizon_days": {
+            "type": "integer"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "declared_by_user_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProductionRequirementError400": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "error",
+          "error_code"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_requirement",
+              "closure_unreachable"
+            ]
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "invalid_requirement",
+              "closure_unreachable"
+            ]
+          }
+        }
+      },
+      "ProductionRequirementError401": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "error",
+          "error_code"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "authentication_required"
+            ]
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "authentication_required"
+            ]
+          }
+        }
+      },
+      "ProductionRequirementError403": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "error",
+          "error_code"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "authorization_denied",
+              "tenant_not_registered",
+              "production_requirements_unavailable_in_shared_tenant"
+            ]
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "authorization_denied",
+              "tenant_not_registered",
+              "production_requirements_unavailable_in_shared_tenant"
+            ]
+          }
+        }
+      },
+      "ProductionRequirementError404": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "error",
+          "error_code"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "production_requirements_disabled",
+              "not_found",
+              "agent_not_found",
+              "requirement_not_found"
+            ]
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "production_requirements_disabled",
+              "not_found",
+              "agent_not_found",
+              "requirement_not_found"
+            ]
+          }
+        }
+      },
+      "ProductionRequirementList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionRequirement"
+            }
+          }
+        }
+      }
+    }
+  }
+}

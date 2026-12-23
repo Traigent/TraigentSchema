@@ -69,6 +69,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -156,6 +166,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -229,6 +249,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -318,6 +348,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -391,6 +431,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -472,6 +522,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -535,6 +595,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_role_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -630,6 +700,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -740,6 +820,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -821,6 +911,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -939,6 +1039,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal including API keys, foreign or missing)",
             "content": {
@@ -1010,6 +1120,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_membership_proposal_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1095,6 +1215,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_membership_proposal_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

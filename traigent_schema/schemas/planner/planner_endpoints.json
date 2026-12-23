@@ -287,6 +287,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such project visible to the caller.",
             "content": {

@@ -106,6 +106,12 @@ def test_new_declaration_equals_the_baseline_plus_path_parameters(rel, old, new,
             assert "operationId" not in old_op
         else:
             assert old_op["operationId"] == op_id
+        # the shared 403 is not part of the recorded declaration
+        responses = dict(new_op["responses"])
+        if "403" not in old_op["responses"]:
+            refusal = responses.pop("403", None)
+            assert refusal is None or refusal["description"] == "The caller may not use this operation."
+        new_op = {**new_op, "responses": responses}
         for part in set(new_op) | set(old_op):
             if part not in ("parameters", "operationId"):
                 assert new_op.get(part) == old_op.get(part), (method, part)

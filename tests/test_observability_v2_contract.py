@@ -532,7 +532,7 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
     ):
         operation = catalog["paths"][path]["post"]
         responses = operation["responses"]
-        assert set(responses) == {"202", "410"}, path
+        assert set(responses) == {"202", "403", "410"}, path
         assert operation["x-stability"] == "pre-release", path
         assert operation["x-asserted-against-backend"] is False, path
         assert "declared ahead of TraigentBackend #2127" in operation["description"], path

@@ -1,0 +1,1 @@
+- The 403 response of 26 operations and the 404 response of three example-set operations accept every body the service sends.

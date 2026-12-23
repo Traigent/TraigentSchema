@@ -330,7 +330,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
                 }
               }
             }

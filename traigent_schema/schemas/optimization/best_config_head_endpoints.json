@@ -79,7 +79,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./agent_head_error_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "./agent_head_error_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
                 }
               }
             }

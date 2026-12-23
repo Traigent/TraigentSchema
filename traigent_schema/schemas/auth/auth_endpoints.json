@@ -1402,7 +1402,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./verify_email_mfa_response_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "./verify_email_mfa_response_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
                 }
               }
             }

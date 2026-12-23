@@ -91,6 +91,11 @@
                 "schema": {
                   "$ref": "./decision_payload_problem_schema.json#/definitions/ForbiddenProblem"
                 }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
               }
             }
           },
@@ -1489,6 +1494,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "./report_problem_schema.json#/definitions/ForbiddenProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

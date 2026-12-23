@@ -20927,6 +20927,518 @@
       "reason": "The playground operation is declared at the address that is served; the former address is not served.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/model-parameters/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "5efa3fbd1381bb3a7b7da25f82184b3489fcc4f0a87ad2c982e5faf9ef677f64"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/model-parameters/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "705f9bc192f683f6b566824a1e571af9d73252c6628be4aa8a9730396805957c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/model-parameters/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "47568d753e424fe86773ee9c349bb41f99eb5ade6e0fe317471e2a9527d1bbdf"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/model-parameters/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "bc0ee78c03f52169abafc96e2aaf4eb3dd83a6a5ec2754890a44319383709f70"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "agents/agents_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/model-parameters/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "3033a4c49d5143af695b3f31cbc1a92313d97e5776f47ac7cebce9ee4221b5dd"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/auth_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/auth/verify-email/post/responses/403/content/application/json/schema/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "5e214c621b9d60b728be0461011bdda13b9848ef3b445262961942ac5163fae8"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "auth/auth_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/auth/verify-email/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "6c39010a9a7801b9f72e5f9762864e9020117d178a031e21d75872a6b3956e71"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/content_identity_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark/put/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "9fd496f11d2519e46065d8d3ead2662c4369cc5c2862f3c5b5500158451be200"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/content_identity_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark/put/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "833bc45777ea07e0eaa13cd9478d56d04f1c8df4a488d289e02723120120ed27"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark/put/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "1b22b7698ddd8956c36c8bdc46adefceeb777fbde9e28fb740bc7bf7eb329540"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark/put/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "5a0cc358cf3c64cc173109db9f2133aeafe329d73aecaf585bbcabe7378dffc3"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/content_identity_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/public-benchmark/put/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "7688fe8ddd55758b64ed473369cb7e8c5a097783b5f1a871d46160dc34d5cded"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/example-sets/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "03ed86eda2409888894a3322d0b07a1ff64a449d9050ee460ac9fadead2e1b13"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/get/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "e4bf2843dc8b4efa3c8a3b5c8903a957408d3c20e0cabae146b26e7402c89c44"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/upload/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "3b103bee49e06ad8d72eb720cb3eab7e97e68e58462449ade969c653150cfe10"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/versions/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "5622fe598679b26e826b67399eadaadb468d87bf071ad1b0317ee9ed123cecac"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/example-sets/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "d761038c5bcaeda61d74e7d678c08bbd55f5b7138f7fa80698d063fab6c64df4"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/get/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "9960424d741ebc7f8c5acb0474c2b1333029106b5edce7c0bb1d271faec3d53f"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/upload/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "f71ce2836019aefdf852366fd3ed471e83979fb726246fa115b82b191e6a6fb1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/versions/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "eb3e8b4c9d08fc1ef9e48221a6b4d1911be6227a44497d7ec7119724a4343a2c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/versions/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "d20e58c62a3eee37c1dd1c0bae90f394fddcae481e616e0d9af1f6b5f5ee2093"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/versions/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "fd129dd7030749cc962f54ccf9db04536ae41b4d0fb1044bd2f7cc62bb4cb6ad"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/example-sets/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "687365c8593da9a268516560bb66a93e99ce2c7b879a4d564404c4fa10dea83f"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/get/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "e8187d3109e161fb1bc44aacf6bf8a43f5f9e7c7bed6e0a81238faa816a0a0b7"
+        },
+        {
+          "pointer": "#/paths//api/v1/example-sets/{set_id}/upload/post/responses/404/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "22d2edad3e3715a774887e5e5141e35d097a97c612463b48f3d4da70bbbbe272"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/versions/post/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "aa13088d8f4fc37b34f7735f04298598d5e58a86a7a806dfd649767131e0065f"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/best_config_head_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "23b5247f365654b8eac6f208a153c9c36c6d9967ba7f52268983fa095b2a2d2d"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/best_config_head_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "c8fcdf583bfaacb40d908a554bb576f2d77d4ecd99e2ceaf75d0a018b2eef06c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error_code",
+          "old": true,
+          "new": false,
+          "fingerprint": "7dfd56a9ba38b49634e517fabf9bc2f00f984fd2692ad9602bc06f18298c41b3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "69cf90e0af45d813b7ab26f18e3da6f13ebbac8fd8d07e9b5617ba6af0f5d756"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "a3fb61c5eb1e53faaf23d84dc2f9986423dfbb1eff847382b77f68ba6c2302cb"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/best_config_head_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/agents/{agent_ref}/best-config-head/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "7ad31f69e02f149f66a5c05948de89e5eae23cd2abad1f6d3f9b35e5b5b6ddcc"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_list_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "0f5466e2270eda9bedeb326e5d16c350e471040e405dd3027bd17bdb286e5f65"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_list_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "72760b9afe1ea04ce84eb04cf2f89b52be633de2158a43df79c78c3f576277ce"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "error_code",
+          "old": true,
+          "new": false,
+          "fingerprint": "900da900cc996f3086476dfc307eb2d405cb905d76d7c647397e9b0dc18ad6bb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": "success",
+          "old": true,
+          "new": false,
+          "fingerprint": "76e7cc2e1e3260d78eb199ea88a98b119ea106ae57f0d448a049065eaa661f4e"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_list_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get/responses/403/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "2b1863dc80912a056dfb220603ccd3c1711e105488aa37aaed07b565c8d63b43"
+        }
+      ],
+      "reason": "The service also sends this refusal body; the former body stays accepted.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

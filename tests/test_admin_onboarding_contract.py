@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._schema_refs import SCHEMA_ID_BASE, build_registry, ref_errors
 from traigent_schema import SchemaValidator
 from traigent_schema.utils import get_schemas_dir
 
@@ -373,6 +374,7 @@ def _api_key_detail() -> dict:
                     "key_name": "automation",
                     "key_type": "user",
                     "created_at": "2026-08-04T00:00:00Z",
+                    "resource_access_scope": None,
                 },
             },
         ),
@@ -559,3 +561,52 @@ def test_defaults_are_explicit_schema_metadata() -> None:
         "include_expired": False,
         "scope": "user",
     }
+
+
+# ---------------------------------------------------------------------------
+# Create-key answer: the resource access map of the key
+# ---------------------------------------------------------------------------
+
+CREATED_KEY = {
+    "key": "example-one-time-value",
+    "key_id": "key_demo",
+    "key_prefix": "demo",
+    "key_name": "Demo key",
+    "key_type": "user",
+    "created_at": "2026-01-01T00:00:00Z",
+    "resource_access_scope": {
+        "agent": "project",
+        "benchmark": "granted",
+        "experiment": "project",
+        "measure": "project",
+    },
+}
+
+
+def _created_key_errors(body: dict) -> list[str]:
+    ref = SCHEMA_ID_BASE + "auth/api_key_resource_schema.json"
+    return ref_errors(build_registry(), ref, body)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{}, {"resource_access_scope": None}],
+)
+def test_created_key_data_accepts_the_scope_values(change: dict) -> None:
+    assert _created_key_errors({**CREATED_KEY, **change}) == []
+
+
+def test_created_key_data_requires_the_scope() -> None:
+    body = {k: v for k, v in CREATED_KEY.items() if k != "resource_access_scope"}
+    assert _created_key_errors(body)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"resource_access_scope": "project"},
+        {"resource_access_scope": {"agent": "project"}},
+    ],
+)
+def test_created_key_data_refuses_other_values(change: dict) -> None:
+    assert _created_key_errors({**CREATED_KEY, **change})

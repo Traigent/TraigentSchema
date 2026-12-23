@@ -3,7 +3,9 @@ admits the portal's client fields (#135/#123), score/confidence 0-1 unit (#139).
 import json
 
 import pytest
+from jsonschema import Draft7Validator
 
+from tests._schema_refs import SCHEMA_ID_BASE, build_registry
 from traigent_schema import SchemaValidator
 from traigent_schema.utils import get_schemas_dir
 
@@ -402,3 +404,34 @@ def test_dataset_version_list_bounds_page_and_page_size_as_the_server_does():
     }
     assert params["page"] == {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1}
     assert params["per_page"] == {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+
+
+_NO_ACTIVE_MODEL = {
+    "success": False,
+    "message": "No active model is available. Activate a model, then try again.",
+    "error": "No active model",
+    "error_code": "NO_ACTIVE_MODEL",
+}
+
+
+def _generate_conflict_errors(body):
+    catalog = "datasets/datasets_endpoints.json"
+    responses = _load("datasets_endpoints.json")["paths"]["/api/v1/datasets/generate"]["post"]
+    schema = responses["responses"]["409"]["content"]["application/json"]["schema"]
+    validator = Draft7Validator(
+        {"$id": SCHEMA_ID_BASE + catalog, **schema}, registry=build_registry()
+    )
+    return list(validator.iter_errors(body))
+
+
+def test_generate_conflict_accepts_no_active_model_and_the_idempotency_body():
+    assert _generate_conflict_errors(_NO_ACTIVE_MODEL) == []
+    assert _generate_conflict_errors({"error": "conflict", "message": "Key reused"}) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"message": "Another message"}, {"error_code": "OTHER_CODE"}, {"extra": "value"}],
+)
+def test_generate_conflict_refuses_other_coded_bodies(change):
+    assert _generate_conflict_errors({**_NO_ACTIVE_MODEL, **change})

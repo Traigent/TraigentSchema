@@ -20827,6 +20827,106 @@
       "reason": "These fields may be null and were already described as nullable, with a keyword that JSON Schema validators ignore; the type now says so.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_resource_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/resource_access_scope",
+          "role": "conservative",
+          "subject": "resource_access_scope",
+          "old": false,
+          "new": true,
+          "fingerprint": "f7ae188c4351499618ffb95a93d75df0f21c6972f80ff26e945d3258177c8932"
+        }
+      ],
+      "reason": "The create-key answer now declares the resource access map of the key, so that the closed object matches the answer.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/generate/post/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "b78ee8ef51027efc1e2cacc9b195df6b3cd0a8c56dd7cbcc8d364dc15cc465a9"
+        }
+      ],
+      "reason": "The 409 answer now has two bodies: the existing idempotency body and a coded refusal for having no active model.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/generate/post/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "error",
+          "old": true,
+          "new": false,
+          "fingerprint": "13292507df4a89a49b49c974b469254415c4fff2dde4df0757104bcca0f4d4a9"
+        },
+        {
+          "pointer": "#/paths//api/v1/datasets/generate/post/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": "message",
+          "old": true,
+          "new": false,
+          "fingerprint": "920c6fa304aceaf01cf1ef8cb1d91a08c9719607d1254217caee0978944562ff"
+        }
+      ],
+      "reason": "The 409 answer now has two bodies: the existing idempotency body and a coded refusal for having no active model.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/datasets/generate/post/responses/409/content/application/json/schema",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "<now unconstrained>"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": null,
+          "fingerprint": "02b98039f324b11ddd83ebb46044fa9ed4c1fd2c74da0c9e3f1b00769e5568e5"
+        }
+      ],
+      "reason": "The 409 answer now has two bodies: the existing idempotency body and a coded refusal for having no active model.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "prompts/prompts_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/prompts/{prompt_ref}/run-playground/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0ba1c80a222e172dca5c8a0bb5fe5047318004ebdd932bc56d8087310b0b4676"
+        }
+      ],
+      "reason": "The playground operation is declared at the address that is served; the former address is not served.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

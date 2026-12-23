@@ -841,7 +841,7 @@ class TestProjectContracts:
 
     def test_playground_run_request_validates_against_prompts_contract(self, validator):
         errors = validator.validate_request(
-            "/api/v1/projects/proj_123/prompts/prm_0123456789abcdef/run-playground",
+            "/api/v1/projects/proj_123/prompts/prm_0123456789abcdef/playground/run",
             "POST",
             {
                 "version": 1,

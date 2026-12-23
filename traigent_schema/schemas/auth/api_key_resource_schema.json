@@ -18,7 +18,8 @@
     "key_prefix": {"type": "string", "minLength": 1, "maxLength": 16},
     "key_name": {"type": ["string", "null"], "maxLength": 255},
     "key_type": {"type": "string", "enum": ["user", "service", "admin", "temporary", "readonly", "system"]},
-    "created_at": {"type": ["string", "null"], "format": "date-time"}
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "resource_access_scope": {"$ref": "./api_key_detail_schema.json#/properties/resource_access_scope"}
   },
-  "required": ["key", "key_id", "key_prefix", "key_name", "key_type", "created_at"]
+  "required": ["key", "key_id", "key_prefix", "key_name", "key_type", "created_at", "resource_access_scope"]
 }

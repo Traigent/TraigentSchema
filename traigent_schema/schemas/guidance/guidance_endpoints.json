@@ -35,7 +35,7 @@
             }
           },
           "401": {"description": "Authentication required."},
-          "403": {"description": "Insufficient permissions."},
+          "403": {"description": "Insufficient permissions.", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "422": {
             "description": "Descriptor is schema-valid but declares no local scoring authority (or no local generation capability), so no plan is issued and cold start is discovery-only. Body is `{error, reason}` with a fixed phrase and a closed `reason` code. A write sent with no explicit project is also refused with 422 (`code` PROJECT_CONTEXT_REQUIRED, see projects/write_scope_error_schema.json).",
             "content": {
@@ -126,7 +126,14 @@
             "description": "Authentication required."
           },
           "403": {
-            "description": "Insufficient permissions."
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "404": {
             "description": "Session not found for the canonical tenant context."
@@ -236,7 +243,14 @@
             "description": "Authentication required."
           },
           "403": {
-            "description": "Insufficient permissions."
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "404": {
             "description": "Session not found for the canonical tenant context."

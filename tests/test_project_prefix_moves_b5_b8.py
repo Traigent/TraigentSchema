@@ -8,6 +8,7 @@ first, then any path parameter the old declaration left undeclared. The operatio
 request body and every response are unchanged, and the old path is gone from every catalog
 (no alias is kept).
 """
+
 from __future__ import annotations
 
 import json
@@ -110,14 +111,22 @@ def test_new_declaration_equals_the_baseline_plus_path_parameters(rel, old, new,
         responses = dict(new_op["responses"])
         if "403" not in old_op["responses"]:
             refusal = responses.pop("403", None)
-            assert refusal is None or refusal["description"] == "The caller may not use this operation."
+            assert (
+                refusal is None
+                or refusal["description"] == "The caller may not use this operation."
+            )
+        elif "content" not in old_op["responses"]["403"] and "content" in responses["403"]:
+            # the recorded 403 named no body; the served one is the usual error body
+            body = {"schema": {"$ref": "../error_envelope_schema.json"}}
+            assert responses["403"]["content"] == {"application/json": body}
+            responses["403"] = {k: v for k, v in responses["403"].items() if k != "content"}
         new_op = {**new_op, "responses": responses}
         for part in set(new_op) | set(old_op):
             if part not in ("parameters", "operationId"):
                 assert new_op.get(part) == old_op.get(part), (method, part)
         old_params = old_op.get("parameters", [])
         added = new_op["parameters"][: len(new_op["parameters"]) - len(old_params)]
-        assert new_op["parameters"][len(added):] == old_params
+        assert new_op["parameters"][len(added) :] == old_params
         # every added declaration is pinned whole: name, location, required, description and schema
         assert added == ADDED[old][method], (method, "added path parameters")
         assert added[0]["name"] == "project_id"

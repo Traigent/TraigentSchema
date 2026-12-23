@@ -16,7 +16,7 @@
           "201": {"description": "Decision created", "content": {"application/json": {"schema": {"$ref": "./next_decision_response_schema.json"}}}},
           "400": {"description": "Malformed profile or idempotency key"},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Insufficient experiment write permission"},
+          "403": {"description": "Insufficient experiment write permission", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Run not found in the canonical tenant/project scope"},
           "409": {"description": "Pinned profile, treatment, lineage, or active-decision conflict"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
@@ -34,7 +34,7 @@
           "201": {"description": "Receipt stored", "content": {"application/json": {"schema": {"$ref": "./receipt_response_schema.json"}}}},
           "400": {"description": "Malformed receipt or submitted receipt lacks result_ref"},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Insufficient experiment write permission"},
+          "403": {"description": "Insufficient experiment write permission", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Lifecycle or decision not found in canonical tenant/project scope"},
           "409": {"description": "Attempt/idempotency conflict, expired lease, or result does not belong to the lifecycle lineage"}
         }
@@ -49,7 +49,7 @@
           "200": {"description": "Idempotent successor replay", "content": {"application/json": {"schema": {"$ref": "./reopen_response_schema.json"}}}},
           "201": {"description": "Successor lifecycle created", "content": {"application/json": {"schema": {"$ref": "./reopen_response_schema.json"}}}},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Insufficient experiment write permission"},
+          "403": {"description": "Insufficient experiment write permission", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Lifecycle not found in canonical tenant/project scope"},
           "409": {"description": "Lifecycle is active, reason lacks authoritative evidence, or lineage/profile/treatment conflict"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
@@ -62,7 +62,7 @@
         "responses": {
           "200": {"description": "Server-integrity-tagged allowlisted execution specification", "content": {"application/json": {"schema": {"$ref": "./resolve_decision_response_schema.json"}}}},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Insufficient experiment write permission"},
+          "403": {"description": "Insufficient experiment write permission", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Decision not found in canonical tenant/project scope"},
           "409": {"description": "Decision is non-executable, terminal, already leased, or expired"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
@@ -77,7 +77,7 @@
         "responses": {
           "200": {"description": "Internal same-snapshot comparison", "content": {"application/json": {"schema": {"$ref": "./shadow_evaluate_response_schema.json"}}}},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Service principal required"},
+          "403": {"description": "Service principal required", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Snapshot not found in canonical tenant/project scope"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}},
           "503": {"description": "Shield, rule, policy, or calibration evaluator unavailable"}
@@ -92,7 +92,7 @@
           "201": {"description": "Authoritative result registered or idempotently replayed", "content": {"application/json": {"schema": {"$ref": "./register_authoritative_result_response_schema.json"}}}},
           "400": {"description": "Malformed, unbound, or unsupported result"},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Service principal required"},
+          "403": {"description": "Service principal required", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Lifecycle or source run not found in canonical tenant/project scope"},
           "409": {"description": "Result reference, attempt binding, or lifecycle lineage conflict"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
@@ -107,7 +107,7 @@
           "201": {"description": "Verified artifact revision registered", "content": {"application/json": {"schema": {"$ref": "./register_artifact_revision_response_schema.json"}}}},
           "400": {"description": "Malformed artifact revision"},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Service principal required"},
+          "403": {"description": "Service principal required", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Lifecycle, parent, or source result not found"},
           "409": {"description": "Artifact lineage, type, or source-result conflict"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}
@@ -122,7 +122,7 @@
           "200": {"description": "Artifact revision consumption recorded", "content": {"application/json": {"schema": {"$ref": "./consume_artifact_revision_response_schema.json"}}}},
           "400": {"description": "Malformed revision consumption"},
           "401": {"description": "Authentication required"},
-          "403": {"description": "Service principal required"},
+          "403": {"description": "Service principal required", "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}},
           "404": {"description": "Revision or successor run not found"},
           "409": {"description": "Fingerprint, single-use, or lifecycle-lineage conflict"},
           "429": {"description": "Too many requests: rate limit exceeded", "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}}

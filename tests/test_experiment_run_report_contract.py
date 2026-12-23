@@ -95,7 +95,9 @@ def test_declared_statuses_and_media_types():
     assert set(OP["responses"]) == {"200", *PROBLEMS}
     for status, resp in OP["responses"].items():
         media = "application/json" if status == "200" else "application/problem+json"
-        assert set(resp["content"]) == {media}, status
+        # a caller can also be refused before the operation, with the usual error body
+        extra = {"application/json"} if status == "403" else set()
+        assert set(resp["content"]) == {media} | extra, status
     for status in ("429", "503"):
         assert "Retry-After" in OP["responses"][status]["headers"]
     assert "never a partial success" in OP["responses"]["503"]["description"]

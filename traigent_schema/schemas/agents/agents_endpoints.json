@@ -232,7 +232,7 @@
             "$ref": "#/components/responses/AgentsBadRequestEither"
           },
           "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
+            "$ref": "#/components/responses/AgentsWriteForbidden"
           },
           "409": {
             "description": "An active agent with the same key already exists in the project (error_code AGENT_ALREADY_EXISTS).",
@@ -448,7 +448,7 @@
             "$ref": "#/components/responses/AgentsBadRequestEither"
           },
           "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
+            "$ref": "#/components/responses/AgentsWriteForbidden"
           },
           "409": {
             "$ref": "#/components/responses/AgentsConflict"
@@ -631,7 +631,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
                 }
               }
             }
@@ -1092,6 +1099,33 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/AgentsProblem"
+            }
+          },
+          "application/json": {
+            "schema": {
+              "$ref": "../error_envelope_schema.json"
+            }
+          }
+        }
+      },
+      "AgentsWriteForbidden": {
+        "description": "Authenticated but not allowed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/AgentsProblem"
+            }
+          },
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "../error_envelope_schema.json"
+                },
+                {
+                  "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                }
+              ]
             }
           }
         }

@@ -70,7 +70,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductionRequirementError403"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionRequirementError403"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
                 }
               }
             }

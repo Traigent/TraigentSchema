@@ -484,11 +484,35 @@
             }
           },
           "409": {
-            "description": "The idempotency key was already used for a different request.",
+            "description": "The idempotency key was already used for a different request, or no active model is available (`NO_ACTIVE_MODEL`).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Idempotency"
+                  "anyOf": [
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Idempotency"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "../error_envelope_schema.json"
+                        },
+                        {
+                          "required": [
+                            "error_code"
+                          ],
+                          "properties": {
+                            "message": {
+                              "const": "No active model is available. Activate a model, then try again."
+                            },
+                            "error_code": {
+                              "const": "NO_ACTIVE_MODEL"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             }

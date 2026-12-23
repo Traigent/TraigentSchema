@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/example_set_upload_response_schema.json",
+  "title": "Example Set Upload Response",
+  "description": "200 body of POST /api/v1/example-sets/{set_id}/upload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message",
+    "stats"
+  ],
+  "properties": {
+    "message": {
+      "type": "string"
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "skipped",
+        "invalid"
+      ],
+      "properties": {
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "row_errors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "row",
+          "reason"
+        ],
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Line of the file; the header is line 1."
+          },
+          "reason": {
+            "enum": [
+              "missing input",
+              "duplicate input"
+            ]
+          }
+        }
+      },
+      "description": "Present only when rows were left out."
+    }
+  }
+}

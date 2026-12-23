@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_sso_config_request_schema.json",
+  "title": "Tenant Single Sign-On Configuration Request",
+  "description": "Create or replace a tenant's single sign-on configuration. Settings are merged into the stored settings of the same provider type, and a setting sent as __REDACTED__ keeps its stored value. Changing the provider type starts from the settings sent.",
+  "x-privacy-classification": "secret",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "provider_type": {
+      "type": "string",
+      "enum": [
+        "oidc",
+        "saml"
+      ]
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "enforce_sso": {
+      "type": "boolean",
+      "default": false
+    },
+    "require_idp_mfa": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Absent or null keeps the stored value; a new configuration starts at false."
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {},
+      "description": "Provider settings. After merging, OIDC needs issuer, client_id and jwks_uri. SAML accepts idp_metadata_xml in place of idp_entity_id, sso_url and signing_certs."
+    },
+    "allowed_domains": {
+      "description": "Domains, as a list or a comma separated string. At most 100.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "x-content": true
+          }
+        },
+        {
+          "type": "string",
+          "maxLength": 26000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "provider_type"
+  ]
+}

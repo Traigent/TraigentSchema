@@ -10,7 +10,6 @@
       "get": {
         "operationId": "agent.get_agent_types",
         "summary": "List the kinds an agent can be (public static catalog)",
-        "x-asserted-against-backend": false,
         "responses": {
           "200": {
             "description": "The agent types",
@@ -39,7 +38,6 @@
       "get": {
         "operationId": "agent.get_agents",
         "summary": "List the project's agents",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -190,7 +188,6 @@
       "post": {
         "operationId": "agent.create_agent",
         "summary": "Create an agent; the response carries its server-minted id",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -267,7 +264,6 @@
       "post": {
         "operationId": "agent.search_agents",
         "summary": "Search the project's agents by name and text",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -337,7 +333,6 @@
       "get": {
         "operationId": "agent.get_agent",
         "summary": "Get one agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -399,7 +394,6 @@
       "put": {
         "operationId": "agent.update_agent",
         "summary": "Update an agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -477,7 +471,6 @@
       "delete": {
         "operationId": "agent.delete_agent",
         "summary": "Delete an agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -696,7 +689,6 @@
         "operationId": "agent_context.get_agent_context",
         "summary": "Resolve the project and tenant of an agent the caller can reach",
         "description": "Given an agent reference, answers which project and tenant the caller reaches it in, so a client that holds only the reference can pick the right project. Only a signed-in person can ask; the answer is never cached. An agent the caller cannot reach is the same 404 as a missing one. When the lookup runs out of its time or membership budget the answer is the closed 503.",
-        "x-asserted-against-backend": false,
         "requestBody": {
           "required": true,
           "content": {

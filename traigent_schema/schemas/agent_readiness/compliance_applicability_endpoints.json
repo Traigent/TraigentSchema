@@ -10,7 +10,6 @@
       "post": {
         "summary": "Record an applicability revision (project admin, human session)",
         "operationId": "project_compliance_applicability.create_compliance_applicability_revision",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -233,7 +232,6 @@
       "get": {
         "summary": "The current applicability screen of one Agent, with paginated history (project members)",
         "operationId": "project_compliance_applicability.get_compliance_applicability",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

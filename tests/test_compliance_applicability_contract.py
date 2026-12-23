@@ -434,9 +434,12 @@ def test_endpoints_are_registered_and_wired() -> None:
     base = "/api/v1/projects/{project_id}/compliance-applicability"
     agent = "/api/v1/projects/{project_id}/agents/{agent_ref}/compliance-applicability"
     assert set(paths) == {base, base + "/suggest", agent}
-    for item in paths.values():
+    for path, item in paths.items():
         for operation in item.values():
-            assert operation["x-asserted-against-backend"] is False
+            if path.endswith("/suggest"):
+                assert operation["x-asserted-against-backend"] is False
+            else:
+                assert "x-asserted-against-backend" not in operation
             assert "429" in operation["responses"]
 
 

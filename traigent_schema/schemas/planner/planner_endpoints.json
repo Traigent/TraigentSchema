@@ -243,7 +243,6 @@
         "operationId": "project_planner.get_example_drafts",
         "summary": "List example plan drafts to start from",
         "description": "Example drafts a user can start from, keyed by example id. Requires project role viewer.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

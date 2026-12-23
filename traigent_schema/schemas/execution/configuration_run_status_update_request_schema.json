@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/configuration_run_status_update_request_schema.json",
+  "title": "Configuration Run Status Update Request",
+  "description": "Body of PUT /api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/status. Other keys are ignored.",
+  "type": "object",
+  "required": [
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ConfigurationRunStatus"
+    },
+    "error_message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-content": true
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Alias of error_message.",
+      "x-content": true
+    }
+  }
+}

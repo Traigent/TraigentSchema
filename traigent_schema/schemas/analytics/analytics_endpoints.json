@@ -12,7 +12,6 @@
         "summary": "Get the decision payload for one experiment run",
         "description": "Pure read: returns the client-safe decision payload of one experiment run addressed by its server-issued reference and an explicit project. Replaces the deprecated GET /api/v1/analytics/runs/{run_id}/decision-payload (and the legacy beta mounts of the same view). Authorization order: authenticate, authorize the URL project, validate experiment_run_ref syntax (400 before any lookup), then resolve the reference under that project and enforce grants. A missing, foreign, ungranted, revoked or retired run is one closed 404 with identical bytes. The encoded response is at most 1 MiB; a payload that cannot be produced within its budget is the closed 503 and never a partial success. The optional intent query parameter says what the payload is for; the builder never writes, creates jobs or calls providers.",
         "x-max-response-bytes": 1048576,
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -1368,7 +1367,6 @@
         "summary": "Get the report for one experiment run",
         "description": "Pure read: returns the client-safe enveloped report of one experiment run addressed by its server-issued reference and an explicit project. Replaces the deprecated GET /api/v1/analytics/runs/{run_id}/report. Distinct from GET /api/v1/experiment-runs/runs/{run_id}/report-payload (bare response, feature gate, export audit), which is not changed here. Authorization order: authenticate, authorize the URL project, validate experiment_run_ref syntax (400 before any lookup), then resolve the reference under that project and enforce grants. A missing, foreign, ungranted, revoked or retired run is one closed 404 with identical bytes. The encoded response is at most 8 MiB, enforced on the serialized envelope (the handler measures the final serialized bytes, sends those same bytes, and over-limit = the closed 503); the schema gives no static byte bound. Rows beyond the collection caps are truncated server-side (meta.aggregated_results_total and meta.raw_example_results_total carry the untruncated counts); insights beyond 50 and warnings beyond 1000 are truncated server-side in a deterministic order, a warning longer than 512 characters is omitted (never cut, so no partial identifier is emitted), and the server reports the untruncated counts under the optional meta keys insights_total and warnings_total (extra keys of the open meta map, counting omitted over-length warnings; the schema does not require them or type them beyond the open meta value rule); the canonical projection omits experiment_context.experiment_id, experiment_context.run_id, provenance.source_endpoints and report_id (internal ids), and uses the opaque run-scoped trial_ref instead of trial_id, and a report that cannot be produced within its budget is the closed 503 and never a partial success. No query parameters; the builder never writes, creates jobs or calls providers. A report of a run with any configuration whose trial_ref (configuration_run_ref) is not yet issued is the closed 503 until the backfill completes.",
         "x-max-response-bytes": 8388608,
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -1933,6 +1931,141 @@
           "503": {
             "description": "Authentication dependency temporarily unavailable (transient auth database failure), returned through the ordinary error envelope.",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/core-metrics/overview": {
+      "get": {
+        "operationId": "project_core_metrics_v1beta.get_core_metrics_overview",
+        "summary": "Get project core metrics",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_core_metrics_overview_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project for this caller (the closed problem document).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend": {
+      "get": {
+        "operationId": "project_core_metrics_v1beta.get_experiment_trend",
+        "summary": "Get experiment trend",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "description": "The experiment id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_core_metrics_experiment_trend_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project for this caller (the closed problem document), or no such experiment in it (NOT_FOUND).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
           }
         }
       }

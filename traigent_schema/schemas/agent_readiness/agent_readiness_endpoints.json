@@ -10,7 +10,6 @@
       "post": {
         "summary": "List project Agent readiness evidence (search)",
         "operationId": "project_agent_readiness.list_agent_readiness",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -136,7 +135,6 @@
         "summary": "Get project Agent recorded lifecycle history bridged via experiment-run links",
         "description": "Lane 3: closed, paginated view of agent-lifecycle-record revisions bridged onto this Agent through an experiment-run link (record.experiment_run_id or one of the revision's run plans' experiment_run_id resolving to an ExperimentRun whose Experiment.agent_id matches). A derived association, never a causal claim; no attribution, actor identity, or record content is returned. An agent invisible in the authorized project scope (unknown or foreign, archived excluded) returns the same generic readiness 404 as GET .../agent-readiness/{agent_id}.",
         "operationId": "project_agent_readiness.get_agent_lifecycle_history",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -247,7 +245,6 @@
       "get": {
         "summary": "The one next step for this agent",
         "operationId": "project_agent_readiness.get_agent_next_step",
-        "x-asserted-against-backend": false,
         "description": "AgentNextStep contract v1: the ONE next step for the agent, computed by the readiness resolver. An agent the caller cannot see is the closed 404; a failed read is the closed 503 (no exception text).",
         "parameters": [
           {
@@ -337,7 +334,6 @@
       "get": {
         "summary": "Get project Agent readiness evidence detail",
         "operationId": "project_agent_readiness.get_agent_readiness",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -449,7 +445,6 @@
         "summary": "Declare or replace the project Agent team latency or accuracy requirement",
         "description": "Each metric (SDK_MEAN_RESPONSE_TIME, SDK_MEAN_ACCURACY) keeps its own immutable revision chain per Agent; expected_current_revision_id is checked against the declared metric's chain only.",
         "operationId": "project_agent_readiness.create_agent_readiness_target",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

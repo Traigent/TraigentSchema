@@ -261,3 +261,13 @@ def test_a_rejected_query_value_is_declared_as_400(path: str) -> None:
     assert "422" not in responses
     schema = responses["400"]["content"]["application/json"]["schema"]
     assert schema == {"$ref": "../error_envelope_schema.json"}
+
+
+def test_the_run_record_takes_the_run_reference_or_null_and_does_not_require_it() -> None:
+    validator = SchemaValidator(contract="backend")
+    name = "experiment_run_record_response_schema"
+    assert validator.validate_json(PLAIN, name) == []
+    for value in ("experiment_run_" + "0" * 32, None):
+        assert validator.validate_json({**PLAIN, "experiment_run_ref": value}, name) == []
+    for value in ("run-1", 7):
+        assert validator.validate_json({**PLAIN, "experiment_run_ref": value}, name)

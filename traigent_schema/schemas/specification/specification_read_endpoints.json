@@ -10,7 +10,6 @@
       "get": {
         "summary": "List the Requirements of an Agent",
         "operationId": "specification.list_requirements",
-        "x-asserted-against-backend": false,
         "description": "Requires project viewer access and agent READ. Cursor-paginated Requirements of the head revision, each with a Realization summary. limit defaults to 20, maximum 100. Unknown, foreign-tenant, other-project, non-member and feature-disabled callers all receive the same SpecificationNotFound body.",
         "parameters": [
           {

@@ -10,7 +10,6 @@
       "post": {
         "summary": "Grant one attestation statement to a project member (project admin, human session)",
         "operationId": "project_compliance_attester_grants.create_compliance_attester_grant",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -138,7 +137,6 @@
       "get": {
         "summary": "List attester grant records",
         "operationId": "project_compliance_attester_grants.list_compliance_attester_grants",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -375,7 +373,6 @@
       "post": {
         "summary": "Record an authenticated attestation (needs an active grant for the statement)",
         "operationId": "project_compliance_attestations.sign_compliance_attestation",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -667,7 +664,6 @@
       "get": {
         "summary": "List an Agent's attestations",
         "operationId": "project_compliance_attestations.list_compliance_attestations",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

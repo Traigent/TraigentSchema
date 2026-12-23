@@ -82,7 +82,7 @@ DELIBERATE_EXCEPTIONS = {
 # application/problem+json body (the GroupsRateLimited response component), not the
 # application/json rate_limit_info envelope.
 PROBLEM_JSON_429 = {
-    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/search"),
+    ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs"),
     ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query"),
@@ -94,6 +94,11 @@ PROBLEM_JSON_429 = {
 _RL = "../rate_limit_info_schema.json"
 _QUOTA = "../billing/quota_exceeded_error_schema.json"
 ANYOF_429 = {
+    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets/generate"): [
+        "../rate_limit_info_schema.json",
+        "../billing/quota_exceeded_error_schema.json",
+        "../auth/auth_rate_limit_response_schema.json",
+    ],
     ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets"): [_RL, _QUOTA],
     ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive"): [_RL, _QUOTA],
     (

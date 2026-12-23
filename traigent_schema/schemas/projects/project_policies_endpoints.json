@@ -1,0 +1,270 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Traigent Project Policies",
+    "version": "1.0.0",
+    "description": "The export, rate-limit and retention policy of a project, at /api/v1/projects/{project_id}/policies."
+  },
+  "paths": {
+    "/api/v1/projects/{project_id}/policies": {
+      "get": {
+        "summary": "Get a project policy chosen by policy (export, rate-limits or retention)",
+        "description": "The required policy query parameter selects the policy. Any other or missing policy is the closed 422. Project admins only.",
+        "operationId": "project_policies.get_project_policy",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "policy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "export",
+                "rate-limits",
+                "retention"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The policy chosen by policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_policy_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only a project admin may use project policies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project does not exist or the caller cannot see it (identical for both).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "policy is missing or not one of export, rate-limits, retention.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a project policy chosen by policy (export, rate-limits or retention)",
+        "description": "The required policy query parameter selects the policy; the body is that policy's update request. Any other or missing policy is the closed 422. Project admins only.",
+        "operationId": "project_policies.update_project_policy",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "policy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "export",
+                "rate-limits",
+                "retention"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "./project_export_policy_update_request_schema.json"
+                  },
+                  {
+                    "$ref": "./project_rate_limit_policy_update_request_schema.json"
+                  },
+                  {
+                    "$ref": "./project_retention_policy_update_request_schema.json"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated policy chosen by policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project_policy_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not JSON, or a value is above what the plan allows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only a project admin may use project policies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project does not exist or the caller cannot see it (identical for both).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "policy is missing or not one of export, rate-limits, retention, or the body is not a valid update of that policy (an unknown field, or no field).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotFoundProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail",
+          "problem_id"
+        ],
+        "properties": {
+          "type": {
+            "const": "urn:traigent:problem:not_found"
+          },
+          "title": {
+            "const": "Not Found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "not_found"
+          },
+          "detail": {
+            "const": "The requested resource was not found."
+          },
+          "problem_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

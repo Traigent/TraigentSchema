@@ -536,9 +536,11 @@ class TestRequiredSchemas:
             for module in modules
             if isinstance(module, dict)
         }
-        assert "./optimization/optimization_endpoints.json" not in paths_files
+        assert "./optimization/optimization_endpoints.json" in paths_files
+        assert "./prompts/prompts_endpoints.json" in paths_files
+        assert "./projects/project_policies_endpoints.json" in paths_files
         assert "./optimization/optimization_plan_endpoints.json" in paths_files
-        assert "./projects/projects_endpoints.json" not in paths_files
+        assert "./projects/projects_endpoints.json" in paths_files
         assert "./datasets/datasets_endpoints.json" in paths_files
         assert "./observability/observability_endpoints.json" in paths_files
         assert "./auth/auth_endpoints.json" in paths_files

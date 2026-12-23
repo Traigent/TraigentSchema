@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/projects/project_update_response_schema.json",
+  "title": "Project Update Response",
+  "description": "Success envelope that carries one project in data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Project updated successfully"
+    },
+    "data": {
+      "$ref": "./project_schema.json"
+    }
+  }
+}

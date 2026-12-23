@@ -19,7 +19,6 @@ RUN = "evaluation/experiment_run_schema.json"
 REQUEST_DEFINITIONS = {
     "ColumnPredicate",
     "GroupedConfigurationRunQueryRequest",
-    "ExperimentGroupSearchRequest",
     "GroupConfigurationRunQuery",
 }
 

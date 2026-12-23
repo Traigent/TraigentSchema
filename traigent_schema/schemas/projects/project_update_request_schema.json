@@ -6,24 +6,42 @@
   "additionalProperties": false,
   "properties": {
     "name": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
-      "maxLength": 255
+      "maxLength": 255,
+      "pattern": "^\\s*[A-Za-z0-9][A-Za-z0-9 _.\\-]*\\s*$",
+      "description": "Surrounding whitespace is trimmed. The name starts with a letter or digit and holds letters, digits, spaces, '.', '-' and '_'."
     },
     "slug": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "pattern": "^[a-z0-9][a-z0-9-]{0,99}$"
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 63,
+      "pattern": "^\\s*[A-Za-z0-9][A-Za-z0-9\\-]*\\s*$",
+      "description": "Surrounding whitespace is trimmed and letters are lower-cased; letters, digits and '-', starting with a letter or digit."
     },
     "description": {
-      "type": ["string", "null"],
-      "maxLength": 2000
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
     },
     "status": {
-      "type": "string",
-      "enum": ["active", "archived"]
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "active",
+        "archived",
+        null
+      ]
     }
   },
-  "minProperties": 1
+  "description": "Body of PATCH /api/v1beta/projects/{project_id}. A field that is missing or null is left unchanged, and an empty object changes nothing. The status of the default project is not changed."
 }

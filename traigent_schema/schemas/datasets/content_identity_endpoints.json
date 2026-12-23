@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Backend Content Identity Routes",
     "version": "1.0.0",
-    "description": "Content identity v1 routes (docs/identity/content-identity-v1.md): the tenant purpose-key grant the SDKs need to mint example ids, the server-computed identity of a hosted dataset version, root-to-version resolution, and the per-dataset public-benchmark opt-in. Each operation is x-asserted-against-backend false until the backend implementation lands with parity tests."
+    "description": "Content identity v1 routes (docs/identity/content-identity-v1.md): the tenant purpose-key grant the SDKs need to mint example ids, the server-computed identity of a hosted dataset version, root-to-version resolution, and the per-dataset public-benchmark opt-in."
   },
   "paths": {
     "/api/v1/content-identity/purpose-keys": {
@@ -11,7 +11,6 @@
         "summary": "Issue the caller tenant's content-identity purpose keys",
         "description": "The tenant is the authenticated binding, never a header or the body. Same permission as creating an optimization session (experiment.write); an API key stating a foreign X-Tenant-Id frame is answered 404. Every grant is audited (key id only); a grant that cannot be audited is not issued (503). Rate limited per route (defaults 2/s, 30/min, 600/h, 5000/day). Excluded from the idempotency replay cache so key material is never persisted.",
         "operationId": "issueContentIdentityPurposeKeys",
-        "x-asserted-against-backend": false,
         "x-wrap-status": "bare",
         "x-required-permission": "experiment.write",
         "x-traigent-body": "No request body is read; any body sent is ignored.",
@@ -168,7 +167,6 @@
         "operationId": "dataset_version.get_dataset_version_content_identity",
         "summary": "Get a hosted dataset version's server-computed content identity",
         "description": "Server-computed content identity of a hosted dataset version. The server binds project_id from the URL. The dataset must belong to that project for every caller, tenant owners, tenant admins and platform admins included; a dataset of another project of the tenant is the same not-found as a missing one.",
-        "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
           {
@@ -264,7 +262,6 @@
         "operationId": "dataset_version.set_dataset_public_benchmark",
         "summary": "Set or clear the dataset's public-benchmark opt-in",
         "description": "Sets or clears the dataset's public-benchmark opt-in. Requires dataset write access and the project editor role, then tenant owner or admin membership; API-key principals are refused.",
-        "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
           {
@@ -381,7 +378,6 @@
         "summary": "Resolve a dataset_root to the project's dataset versions",
         "description": "Project-scoped. The server binds project_id from the URL; each match is filtered through the owner-scoped parent dataset load and must belong to that project.",
         "operationId": "getDatasetVersionsByRoot",
-        "x-asserted-against-backend": false,
         "x-wrap-status": "wrapped",
         "parameters": [
           {

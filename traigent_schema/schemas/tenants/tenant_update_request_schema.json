@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_update_request_schema.json",
+  "title": "Tenant Update Request",
+  "description": "Change a tenant. A field that is absent, null or (for name and slug) blank is left unchanged; at least one field must carry a value. status, tier, quotas and optimization_only are for platform administrators.",
+  "x-privacy-classification": "tenant_admin_safe",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "slug": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "active",
+        "suspended",
+        "trial",
+        "cancelled",
+        "deleted",
+        null
+      ]
+    },
+    "tier": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "free",
+        "basic",
+        "professional",
+        "enterprise",
+        null
+      ]
+    },
+    "quotas": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "metadata": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "optimization_only": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "slug"
+      ],
+      "properties": {
+        "slug": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "tier"
+      ],
+      "properties": {
+        "tier": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "quotas"
+      ],
+      "properties": {
+        "quotas": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "metadata"
+      ],
+      "properties": {
+        "metadata": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "optimization_only"
+      ],
+      "properties": {
+        "optimization_only": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

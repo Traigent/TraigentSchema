@@ -11,7 +11,6 @@
         "summary": "Read an agent's promotion head (generation 0 when never promoted)",
         "description": "Captured by an SDK when an optimization STARTS and sent back as X-Traigent-Expected-Head-Generation when it publishes the winner. Refusal order: authentication, path project (closed 404), permission experiment.read, agent READ, agent in the path project, then a malformed agent ref or environment (400).",
         "operationId": "best_configs.get_agent_head",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

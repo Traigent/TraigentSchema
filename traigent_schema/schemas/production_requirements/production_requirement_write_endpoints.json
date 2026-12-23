@@ -298,8 +298,7 @@
             "type": "integer"
           },
           "previous_revision_id": {
-            "type": "string",
-            "nullable": true
+            "type": ["string", "null"]
           },
           "status": {
             "type": "string",
@@ -316,12 +315,10 @@
             ]
           },
           "project_id": {
-            "type": "string",
-            "nullable": true
+            "type": ["string", "null"]
           },
           "agent_id": {
-            "type": "string",
-            "nullable": true
+            "type": ["string", "null"]
           },
           "kind": {
             "type": "string"

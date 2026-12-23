@@ -863,7 +863,7 @@
     },
     "ExperimentGroupListPayload": {
       "type": "object",
-      "description": "Route-specific payload for GET /api/v1/experiment-groups, nested under success-envelope data. Page/per_page mode returns pagination; cursor mode returns cursor. Exactly one mode drives a response - the oneOf below rejects a payload that carries both pagination and cursor as well as one that carries neither - but pagination remains the default so existing page/per_page consumers are unaffected.",
+      "description": "Route-specific payload for GET /api/v1/projects/{project_id}/experiment-groups, nested under success-envelope data. Page/per_page mode returns pagination; cursor mode returns cursor. Exactly one mode drives a response - the oneOf below rejects a payload that carries both pagination and cursor as well as one that carries neither - but pagination remains the default so existing page/per_page consumers are unaffected.",
       "required": [
         "items"
       ],
@@ -897,7 +897,7 @@
     },
     "ExperimentGroupListResponse": {
       "type": "object",
-      "description": "Success-envelope response for GET /api/v1/experiment-groups. experiment_group_routes uses response_handler.paginated_response, so the paginated group-list payload is nested under data.",
+      "description": "Success-envelope response for GET /api/v1/projects/{project_id}/experiment-groups. The paginated group-list payload is nested under data.",
       "allOf": [
         {
           "$ref": "../success_envelope_schema.json"
@@ -925,7 +925,7 @@
     },
     "GroupedConfigurationRunListPayload": {
       "type": "object",
-      "description": "Route-specific payload for GET /api/v1/experiment-groups/{group_id}/configuration-runs, nested under success-envelope data. Page/per_page mode returns pagination; cursor mode returns cursor. Exactly one mode drives a response - the oneOf below rejects a payload carrying both pagination and cursor as well as one carrying neither. column_manifest is optional here for backward compatibility with existing producers, and describes the full group rather than the returned window whenever present.",
+      "description": "Route-specific payload for GET /api/v1/projects/{project_id}/experiment-groups/{group_id}/configuration-runs, nested under success-envelope data. Page/per_page mode returns pagination; cursor mode returns cursor. Exactly one mode drives a response - the oneOf below rejects a payload carrying both pagination and cursor as well as one carrying neither. column_manifest is optional here for backward compatibility with existing producers, and describes the full group rather than the returned window whenever present.",
       "required": [
         "items"
       ],
@@ -962,7 +962,7 @@
     },
     "GroupedConfigurationRunListResponse": {
       "type": "object",
-      "description": "Success-envelope response for GET /api/v1/experiment-groups/{group_id}/configuration-runs. experiment_group_routes uses response_handler.paginated_response, so the paginated configuration-run payload is nested under data.",
+      "description": "Success-envelope response for GET /api/v1/projects/{project_id}/experiment-groups/{group_id}/configuration-runs. The paginated configuration-run payload is nested under data.",
       "allOf": [
         {
           "$ref": "../success_envelope_schema.json"
@@ -1401,63 +1401,6 @@
         }
       ]
     },
-    "ExperimentGroupSearchRequest": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "search": {
-          "type": "string",
-          "maxLength": 200
-        },
-        "agent_id": {
-          "type": "string",
-          "maxLength": 255
-        },
-        "dataset_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255
-        },
-        "dataset_scope": {
-          "type": "string",
-          "enum": [
-            "all",
-            "with_dataset",
-            "without_dataset"
-          ],
-          "default": "all"
-        },
-        "sort_by": {
-          "type": "string",
-          "enum": [
-            "created_at",
-            "updated_at",
-            "agent_id",
-            "experiment_count",
-            "experiment_run_count",
-            "configuration_run_count"
-          ]
-        },
-        "sort_order": {
-          "type": "string",
-          "enum": [
-            "asc",
-            "desc"
-          ],
-          "default": "desc"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "default": 20
-        },
-        "cursor": {
-          "type": "string",
-          "maxLength": 4096
-        }
-      }
-    },
     "GroupConfigurationRunQuery": {
       "type": "object",
       "additionalProperties": false,
@@ -1560,44 +1503,6 @@
           "type": "boolean"
         }
       }
-    },
-    "ExperimentGroupsPageEnvelope": {
-      "type": "object",
-      "required": [
-        "success",
-        "message",
-        "data"
-      ],
-      "properties": {
-        "success": {
-          "type": "boolean",
-          "const": true
-        },
-        "message": {
-          "type": "string",
-          "minLength": 1
-        },
-        "data": {
-          "type": "object",
-          "required": [
-            "items",
-            "pagination"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "items": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/ExperimentGroupOverview"
-              }
-            },
-            "pagination": {
-              "$ref": "#/definitions/GroupPageBlock"
-            }
-          }
-        }
-      },
-      "additionalProperties": true
     },
     "ExperimentGroupDetailEnvelope": {
       "type": "object",

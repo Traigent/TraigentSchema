@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_quick_generate_request_schema.json",
+  "title": "Dataset Quick Generate Request",
+  "description": "Body of POST /api/v1/datasets/generate. Unknown keys are accepted and ignored.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "description",
+    "use_case"
+  ],
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000,
+      "description": "What the examples are about. Needs at least one letter or digit.",
+      "x-content": true,
+      "x-privacy-classification": "user_content"
+    },
+    "use_case": {
+      "enum": [
+        "question-answering",
+        "summarization",
+        "translation",
+        "code-generation",
+        "chat",
+        "classification",
+        "generation",
+        "extraction",
+        "other"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 10
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "pattern": "^[a-zA-Z0-9 _-]*$",
+      "description": "Dataset name. The server makes one from the description when absent."
+    },
+    "seed_examples": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "output"
+        ],
+        "properties": {
+          "input": {
+            "type": "string",
+            "x-content": true,
+            "x-privacy-classification": "user_content",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "output": {
+            "type": "string",
+            "x-content": true,
+            "x-privacy-classification": "user_content",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        }
+      }
+    },
+    "external_generation_allowed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "false marks the dataset private, and generation is then refused."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Also accepted as the Idempotency-Key header.",
+      "maxLength": 255
+    }
+  }
+}

@@ -7,6 +7,124 @@
   },
   "paths": {
     "/api/v1/example-sets": {
+      "post": {
+        "operationId": "createExampleSet",
+        "summary": "Create an example set",
+        "description": "The new set is answered without its examples.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./example_set_direct_create_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new example set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused body: no `agent_id`, too many examples or an example that cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission, the operation is not available to this workspace, or the capability is off in this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The agent does not exist or is not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`VALIDATION_ERROR`: a field has the wrong type or is out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The set could not be created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "summary": "List example sets (paginated)",
         "description": "Paginated example sets. Query parameters: `page` (default 1), `per_page` (default 20; a value above 100 is rejected with a 400 `invalid_page_size`, never clamped), and the `name` / `created_after` / `created_before` filters.",
@@ -64,6 +182,370 @@
                       "type": "string"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/example-sets/{set_id}": {
+      "get": {
+        "operationId": "getExampleSet",
+        "summary": "Get an example set with its examples",
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The example set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./example_set_detail_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The set does not exist or is not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The set could not be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/example-sets/{set_id}/upload": {
+      "post": {
+        "operationId": "uploadExampleSetExamples",
+        "summary": "Add examples from a CSV file",
+        "description": "The file needs an `input` column, and an `output` column when the set type is input-output. `explanation` and `tags` (comma separated) are optional. At most 10,000 rows. A row with no input, or with an input the set already has, is left out and listed.",
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "A .csv file."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./example_set_upload_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused file: missing, not CSV, empty, unreadable, missing columns or too many rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission, the operation is not available to this workspace, or the capability is off in this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The set does not exist or is not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file or the request is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The examples could not be added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/generate": {
+      "post": {
+        "operationId": "generateDataset",
+        "summary": "Create a dataset and queue example generation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./dataset_quick_generate_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The dataset was created and generation was queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_quick_generate_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A refused field, or a body that cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Idempotency"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks permission, hosted generation or the capability is off, or the dataset is marked private (`DATASET_EXTERNAL_GENERATION_BLOCKED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The idempotency key was already used for a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Idempotency"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`VALIDATION_ERROR`: description, count, use_case or seed_examples.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or quota exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "../billing/quota_exceeded_error_schema.json"
+                    },
+                    {
+                      "$ref": "../auth/auth_rate_limit_response_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`BENCHMARK_GENERATION_FAILED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./dataset_authoring_refusal_schema.json#/definitions/Idempotency"
+                    }
+                  ]
                 }
               }
             }
@@ -925,8 +1407,7 @@
       "post": {
         "operationId": "dataset_version.create_dataset_version",
         "summary": "Create a dataset version",
-        "description": "Snapshot the dataset's current examples as an immutable, content-addressed version. Requires project editor role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
-        "x-asserted-against-backend": false,
+        "description": "Snapshot the dataset's current examples as an immutable, content-addressed version. Requires project editor role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1049,8 +1530,7 @@
       "get": {
         "operationId": "dataset_version.list_dataset_versions",
         "summary": "List a dataset's versions",
-        "description": "One page of the dataset's versions, newest first (default 20 per page, maximum 100). Entries never carry content_snapshot. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
-        "x-asserted-against-backend": false,
+        "description": "One page of the dataset's versions, newest first (default 20 per page, maximum 100). Entries never carry content_snapshot. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1157,8 +1637,7 @@
       "get": {
         "operationId": "dataset_version.get_dataset_version",
         "summary": "Get a dataset version",
-        "description": "One dataset version. content_snapshot is included only when the query parameter include=snapshot is passed. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
-        "x-asserted-against-backend": false,
+        "description": "One dataset version. content_snapshot is included only when the query parameter include=snapshot is passed. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -1251,8 +1730,7 @@
       "get": {
         "operationId": "dataset_version.get_dataset_version_snapshot",
         "summary": "Get a dataset version's content snapshot",
-        "description": "The version's content_snapshot verbatim, for offline digest recomputation. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project. Not yet served by the backend.",
-        "x-asserted-against-backend": false,
+        "description": "The version's content_snapshot verbatim, for offline digest recomputation. Requires project viewer role. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the dataset belongs to that project.",
         "parameters": [
           {
             "name": "project_id",

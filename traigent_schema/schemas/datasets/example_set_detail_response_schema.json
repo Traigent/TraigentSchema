@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/example_set_detail_response_schema.json",
+  "title": "Example Set Detail Response",
+  "description": "200 body of GET /api/v1/example-sets/{set_id}: the example set with its examples, a bare object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "example_set_id",
+    "tenant_id",
+    "project_id",
+    "agent_id",
+    "name",
+    "description",
+    "type",
+    "selection_method",
+    "num_examples",
+    "similarity_threshold",
+    "tags",
+    "created_at",
+    "updated_at",
+    "examples"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/id"
+    },
+    "example_set_id": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/example_set_id"
+    },
+    "tenant_id": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/tenant_id"
+    },
+    "project_id": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/project_id"
+    },
+    "agent_id": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/agent_id"
+    },
+    "name": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/name"
+    },
+    "description": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/description"
+    },
+    "type": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/type"
+    },
+    "selection_method": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/selection_method"
+    },
+    "num_examples": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/num_examples"
+    },
+    "similarity_threshold": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/similarity_threshold"
+    },
+    "tags": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/tags"
+    },
+    "created_at": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/created_at"
+    },
+    "updated_at": {
+      "$ref": "./example_set_list_response_schema.json#/definitions/SerializedExampleSet/properties/updated_at"
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "$ref": "./example_set_examples_list_response_schema.json#/definitions/SerializedExample"
+      }
+    }
+  }
+}

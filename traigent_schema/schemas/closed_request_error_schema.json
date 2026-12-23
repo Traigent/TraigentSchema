@@ -25,7 +25,6 @@
         "success": {"const": false},
         "message": {
           "enum": [
-            "API key is not scoped to the requested project",
             "Authenticated principal is not scoped to the requested project",
             "API key project scope is invalid",
             "Authenticated principal project scope is invalid",
@@ -34,6 +33,19 @@
         },
         "error": {"const": "PROJECT_ACCESS_DENIED"},
         "error_code": {"enum": ["PROJECT_ACCESS_DENIED"]}
+      }
+    },
+    "ApiKeyProjectMismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["success", "message", "error", "error_code"],
+      "properties": {
+        "success": {"const": false},
+        "message": {
+          "const": "This API key belongs to a different project than the one requested. Sign in again with the project set, or use a key of that project."
+        },
+        "error": {"const": "API_KEY_PROJECT_MISMATCH"},
+        "error_code": {"enum": ["API_KEY_PROJECT_MISMATCH"]}
       }
     },
     "ContextNotFound": {

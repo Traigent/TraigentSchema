@@ -39,3 +39,24 @@ def test_any_other_map_is_rejected(value: object) -> None:
 
 def test_the_record_always_carries_it() -> None:
     assert "resource_access_scope" in _schema()["required"]
+
+
+def _request_errors(value: object) -> list:
+    path = get_schemas_dir() / "auth" / "api_key_create_request_schema.json"
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    body = {"key_name": "automation", "resource_access_scope": value}
+    return list(Draft7Validator(schema).iter_errors(body))
+
+
+@pytest.mark.parametrize("value", [{"agent": "granted"}, MAP, {}])
+def test_a_create_request_may_ask_for_granted_access(value: object) -> None:
+    assert _request_errors(value) == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [{"agent": "project"}, {"dataset": "granted"}, ["agent"], None],
+    ids=["project-value", "unknown-type", "list", "null"],
+)
+def test_a_create_request_refuses_any_other_scope(value: object) -> None:
+    assert _request_errors(value)

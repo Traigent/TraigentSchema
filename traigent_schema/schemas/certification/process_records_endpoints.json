@@ -123,6 +123,9 @@
                       "$ref": "../closed_request_error_schema.json#/definitions/ProjectAccessDenied"
                     },
                     {
+                      "$ref": "../closed_request_error_schema.json#/definitions/ApiKeyProjectMismatch"
+                    },
+                    {
                       "$ref": "../closed_request_error_schema.json#/definitions/ContextForbidden"
                     },
                     {
@@ -1188,6 +1191,9 @@
                   "anyOf": [
                     {
                       "$ref": "../closed_request_error_schema.json#/definitions/ProjectAccessDenied"
+                    },
+                    {
+                      "$ref": "../closed_request_error_schema.json#/definitions/ApiKeyProjectMismatch"
                     },
                     {
                       "$ref": "../closed_request_error_schema.json#/definitions/ContextForbidden"
@@ -3382,6 +3388,9 @@
         "anyOf": [
           {
             "$ref": "../closed_request_error_schema.json#/definitions/ProjectAccessDenied"
+          },
+          {
+            "$ref": "../closed_request_error_schema.json#/definitions/ApiKeyProjectMismatch"
           },
           {
             "$ref": "../closed_request_error_schema.json#/definitions/ContextForbidden"

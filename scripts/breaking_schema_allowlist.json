@@ -21439,6 +21439,95 @@
       "reason": "The service also sends this refusal body; the former body stays accepted.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_resource_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/project_id",
+          "role": "conservative",
+          "subject": "project_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "a08c38aece7d491351070c96e7f89ebebda12faafd110df468cd2e6bcc683ad5"
+        }
+      ],
+      "reason": "The create-key answer now declares the project of the key, so that the closed object matches the answer.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "certification/process_records_endpoints.json",
+      "rule": "anyOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/prepare/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 9,
+          "new": 10,
+          "fingerprint": "64a4580a2fdff064ca335d08365d7b5710c065953904c7df6f056eb2a8fe7c45"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/verify/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 5,
+          "new": 6,
+          "fingerprint": "6619b5d74f49586a5d0c0e91f5d9860464d708f233dd6c6bcf3724aa61c744fb"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/{process_record_ref}/get/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 7,
+          "new": 8,
+          "fingerprint": "1c115b079257204b1a28af2b538f9811f4c05fd4db1f208332462e948fc83cbd"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/{process_record_ref}/finalize/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 9,
+          "new": 10,
+          "fingerprint": "74f4dd1816093f1c23091ea8d417579f894f434683f4995dfa855688348aff85"
+        }
+      ],
+      "reason": "One refusal body is added for a project-bound key that asks for another project; the other bodies are unchanged.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_context_error_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/error_code",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "\"API_KEY_PROJECT_MISMATCH\""
+            ]
+          },
+          "old": [
+            "\"PROJECT_ACCESS_DENIED\"",
+            "\"PROJECT_CONTEXT_REQUIRED\"",
+            "\"PROJECT_NOT_FOUND\""
+          ],
+          "new": [
+            "\"API_KEY_PROJECT_MISMATCH\"",
+            "\"PROJECT_ACCESS_DENIED\"",
+            "\"PROJECT_CONTEXT_REQUIRED\"",
+            "\"PROJECT_NOT_FOUND\""
+          ],
+          "fingerprint": "17e62705a4b44d6307fe78e17d93a7d48f5691812399c0a4c347122b54814f58"
+        }
+      ],
+      "reason": "A new code names the refusal of a project-bound key that asks for another project.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

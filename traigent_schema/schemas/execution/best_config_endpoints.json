@@ -37,6 +37,16 @@
           "200": {
             "description": "Best configs retrieved successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -348,6 +358,16 @@
           "304": {
             "description": "Cached best config is current"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Best config not found"
           },
@@ -386,6 +406,16 @@
         "responses": {
           "200": {
             "description": "Best config versions retrieved successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -442,6 +472,16 @@
         "responses": {
           "200": {
             "description": "Best config rollback published successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "409": {
             "description": "Rollback precondition failed"

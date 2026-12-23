@@ -126,6 +126,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No manifest for this ingest_id under the authenticated scope.",
             "content": {
@@ -168,6 +178,16 @@
         "responses": {
           "202": {
             "description": "Current backend behavior: the v1beta snapshot payload is accepted for asynchronous observability ingestion."
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "410": {
             "description": "SNAPSHOT_PROTOCOL_RETIRED \u2014 the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
@@ -467,6 +487,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid or conflicting arguments (closed, no value echoed).",
             "content": {
@@ -530,6 +560,16 @@
                 "schema": {
                   "description": "A text/event-stream body. The schema describes the JSON object carried in the data field of each server-sent event.",
                   "allOf": [{"$ref": "./observability_stream_event_schema.json"}]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -626,6 +666,16 @@
             "description": "The content-free structural analysis of one trace.",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_analysis_response_schema.json"}}}]}}}
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Trace not found in this project.",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
@@ -672,6 +722,16 @@
           "200": {
             "description": "The execution and intervention lineage of one trace.",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./observability_lineage_response_schema.json"}}}]}}}
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "404": {
             "description": "Trace not found in this project.",
@@ -734,6 +794,16 @@
             "description": "A bounded content-free projection of one trace, paged with cursor and limit.",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_projection_response_schema.json"}}}]}}}
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Trace not found in this project.",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
@@ -787,6 +857,16 @@
             "description": "The score summary of one trace.",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./trace_score_summary_schema.json"}}}]}}}
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Trace not found in this project.",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
@@ -823,6 +903,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -847,6 +937,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_score_summary_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1091,6 +1191,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid or conflicting arguments (closed, no value echoed).",
             "content": {
@@ -1155,6 +1265,16 @@
                       "$ref": "./observability_stream_event_schema.json"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1269,6 +1389,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1374,6 +1504,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1423,6 +1563,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1455,6 +1605,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./issue_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1533,6 +1693,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1578,6 +1748,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_variant_detail_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1660,6 +1840,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1723,6 +1913,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_comment_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1807,6 +2007,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -1883,6 +2093,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./trace_collaboration_state_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2095,6 +2315,16 @@
                     "lineage",
                     "recommended_evaluator_plan"
                   ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2447,6 +2677,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -2512,6 +2752,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -2559,6 +2809,16 @@
                 }
               ]
             }}}
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -2635,6 +2895,16 @@
                 }
               ]
             }}}
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -2909,6 +3179,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such evaluator or target visible to the caller.",
             "content": {
@@ -2977,6 +3257,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3012,6 +3302,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./annotation_queue_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3061,6 +3361,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3094,6 +3404,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./annotation_queue_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3143,6 +3463,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3176,6 +3506,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./annotation_queue_item_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3224,6 +3564,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -3255,6 +3605,16 @@
                       "type": "null"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3495,6 +3855,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3531,6 +3901,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./review_score_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3585,6 +3965,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3635,6 +4025,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3671,6 +4071,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./evaluator_run_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -3735,6 +4145,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -3788,6 +4208,16 @@
             "description": "Structural conformance facts and validation recommendations over the window start_time to end_time (at most 90 days).",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./analysis_insights_response_schema.json"}}}]}}}
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid or conflicting arguments. A refused time window or limit carries one fixed sentence; other refusals answer a fixed body. No submitted value is echoed.",
             "content": {
@@ -3840,6 +4270,16 @@
           "200": {
             "description": "Tool execution analysis over the window start_time to end_time (at most 90 days).",
             "content": {"application/json": {"schema": {"allOf": [{"$ref": "../success_envelope_schema.json"}, {"type": "object", "properties": {"data": {"$ref": "./tool_analysis_response_schema.json"}}}]}}}
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "422": {
             "description": "Invalid or conflicting arguments. A refused time window or limit carries one fixed sentence; other refusals answer a fixed body. No submitted value is echoed.",

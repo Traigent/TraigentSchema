@@ -96,4 +96,10 @@ def test_each_moved_operation_equals_its_pre_move_operation() -> None:
         head["parameters"] = params[1:]
         if not head["parameters"]:
             del head["parameters"]
+        # the shared 403 is not part of the recorded declaration
+        if "403" not in base["responses"]:
+            refusal = head["responses"].pop("403", None)
+            assert refusal is None or refusal["description"] == (
+                "The caller may not use this operation."
+            ), key
         assert head == base, key

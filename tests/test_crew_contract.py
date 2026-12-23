@@ -626,12 +626,17 @@ def test_endpoints_catalog_shape() -> None:
     for item in doc["paths"].values():
         for op in item.values():
             assert "429" in op["responses"] and "404" in op["responses"]
-            assert "403" not in op["responses"]
+            declared_403 = op["responses"].get("403")
+            assert declared_403 is None or declared_403["description"] == (
+                "The caller may not use this operation."
+            )
             assert any(p["name"] == "project_id" for p in op["parameters"])
             for status, resp in op["responses"].items():
                 ref = resp["content"]["application/json"]["schema"]["$ref"]
                 if status == "429":
                     assert ref == "./crew_rate_limit_schema.json"
+                elif status == "403":
+                    assert ref == "../error_envelope_schema.json"
                 elif status.startswith(("4", "5")):
                     assert ref == "./crew_error_schema.json"
 

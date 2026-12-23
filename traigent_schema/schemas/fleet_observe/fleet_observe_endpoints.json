@@ -66,6 +66,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found: flag off, API key principal, not a project member of the required role, or missing",
             "content": {
@@ -232,6 +242,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found: flag off, API key principal, not a project member of the required role, or missing",
             "content": {
@@ -340,6 +360,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found: flag off, API key principal, not a project member of the required role, or missing",
             "content": {
@@ -436,6 +466,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./fleet_observe_responses_schema.json#/definitions/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -544,6 +584,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./fleet_observe_responses_schema.json#/definitions/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -676,6 +726,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./fleet_observe_responses_schema.json#/definitions/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

@@ -36,6 +36,16 @@
           "200": {
             "description": "Measures retrieved successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -63,6 +73,23 @@
         "responses": {
           "201": {
             "description": "Measure created successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
@@ -109,6 +136,16 @@
           "201": {
             "description": "Default measure created successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -146,6 +183,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./measure_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -190,6 +237,23 @@
           "200": {
             "description": "Measure updated successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -221,6 +285,16 @@
         "responses": {
           "204": {
             "description": "Measure deleted successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",

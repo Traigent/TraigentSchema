@@ -70,6 +70,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -197,6 +207,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -260,6 +280,16 @@
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"
           },
@@ -307,6 +337,16 @@
           },
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"
@@ -388,6 +428,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -455,6 +505,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResolvedPromptEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
                 }
               }
             }
@@ -606,6 +666,16 @@
           },
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"

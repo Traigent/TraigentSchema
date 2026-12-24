@@ -394,6 +394,10 @@ def test_a_grant_withdrawal_declares_an_empty_object_body() -> None:
     post = load_json(ENDPOINTS_PATH)["paths"][path]["post"]
     ref = post["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     assert ref.endswith("#/definitions/AttesterGrantWithdrawRequest")
+    # a body that is not empty is refused, with the body of the revoke operation
+    revoke = "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revoke"
+    refused = load_json(ENDPOINTS_PATH)["paths"][revoke]["post"]["responses"]["400"]
+    assert post["responses"]["400"] == refused
 
 
 def test_the_evidence_summary_carries_the_standing_attestation_id_and_can_revoke() -> None:

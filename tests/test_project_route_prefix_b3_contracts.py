@@ -18,8 +18,6 @@ def _paths(rel: str) -> dict:
 EXEC = _paths("execution/execution_endpoints.json")
 OBS = _paths("observability/observability_endpoints.json")
 RETIRED_V1BETA = [
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire",
     "/api/v1beta/projects/{project_id}/experiments/{experiment_id}/export",
     "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
     "/api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",

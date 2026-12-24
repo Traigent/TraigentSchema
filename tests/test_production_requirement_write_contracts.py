@@ -21,10 +21,8 @@ WRITES = WRITES_FILE["paths"]
 COMPONENTS = WRITES_FILE["components"]["schemas"]
 REQ = "/api/v1beta/projects/{project_id}/production-requirements"
 WRITES_ID = SCHEMA_ID_BASE + "production_requirements/production_requirement_write_endpoints.json"
-RETIRED_V1BETA = [
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire",
-]
+REVISE = REQ + "/{head_id}/revisions"
+RETIRE = REQ + "/{head_id}/retire"
 
 
 def _catch_all_500_body() -> dict:
@@ -35,12 +33,13 @@ def _catch_all_500_body() -> dict:
 
 
 def test_the_write_is_declared_at_the_project_address() -> None:
-    assert set(WRITES) == {REQ}
-    assert not set(WRITES) & set(RETIRED_V1BETA)
+    assert set(WRITES) == {REQ, REVISE, RETIRE}
 
 
 WRITE_OPS = [
     (REQ, "project_production_requirements.create_project_requirement", ["project_id"]),
+    (REVISE, "project_production_requirements.revise_project_requirement", ["project_id", "head_id"]),
+    (RETIRE, "project_production_requirements.retire_project_requirement", ["project_id", "head_id"]),
 ]
 
 
@@ -95,8 +94,13 @@ def test_requirement_request_bodies() -> None:
         "max_violation_rate",
     }
     assert create["properties"]["kind"]["enum"] == ["latency_violation_rate"]
-    assert "ReviseProductionRequirementRequest" not in COMPONENTS
-    assert "RetireProductionRequirementRequest" not in COMPONENTS
+    revise = COMPONENTS["ReviseProductionRequirementRequest"]
+    assert revise["additionalProperties"] is False
+    assert revise["required"] == ["expected_current_revision_id"]
+    assert "kind" not in revise["properties"]
+    retire = COMPONENTS["RetireProductionRequirementRequest"]
+    assert retire["additionalProperties"] is False
+    assert set(retire["properties"]) == {"expected_current_revision_id"}
 
 
 def test_requirement_errors_are_closed_codes() -> None:

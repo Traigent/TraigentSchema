@@ -21603,6 +21603,23 @@
       "reason": "The four hybrid session operations are no longer served, so the contract stops declaring them.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "certification/process_records_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/verify/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b22353936681d60c1455b116157d70c4f1c64a9159e75c560dbe142527fd986"
+        }
+      ],
+      "reason": "The operation that verifies a supplied process record is no longer served; the verifier function of the package remains.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

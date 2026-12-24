@@ -79,9 +79,6 @@ def _record_refusals() -> list[dict]:
         paths[RECORD + "{process_record_ref}"]["get"]["responses"]["403"]["content"][
             "application/json"
         ]["schema"],
-        paths[RECORD + "verify"]["post"]["responses"]["403"]["content"]["application/json"][
-            "schema"
-        ],
         document["components"]["schemas"]["ProcessRecordWriteForbidden"],
     ]
 
@@ -98,7 +95,7 @@ def _absolute_refs(node, base: str):
     return out
 
 
-@pytest.mark.parametrize("position", range(3))
+@pytest.mark.parametrize("position", range(2))
 def test_process_record_refusals_accept_the_mismatch(registry, position: int) -> None:
     schema = _absolute_refs(_record_refusals()[position], SCHEMA_ID_BASE + CATALOG)
     validator = Draft7Validator(schema, registry=registry)

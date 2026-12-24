@@ -99,7 +99,6 @@
       "post": {
         "summary": "Withdraw a document reference (the member who recorded it, or a project admin)",
         "operationId": "project_compliance_document_refs.withdraw_compliance_document_reference",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

@@ -142,7 +142,6 @@
       "post": {
         "summary": "Evaluate suggestions for posted screening answers (project members; pure, nothing is stored)",
         "operationId": "project_compliance_applicability.suggest_compliance_applicability",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

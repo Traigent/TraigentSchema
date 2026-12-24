@@ -164,7 +164,6 @@
         "summary": "Ingest project observability traces (v1beta snapshot protocol)",
         "description": "Current backend behavior accepts the legacy snapshot-ingest and returns 202. The v2 direct-cutover retirement in 14-observability-ingest-v2 \u00a77 is declared ahead of TraigentBackend #2127: once that backend change lands, this endpoint returns typed 410 SNAPSHOT_PROTOCOL_RETIRED and does not admit, translate, or materialize the payload. This pre-release operation is not asserted against current backend parity because its declared retirement is not live yet.",
         "x-stability": "pre-release",
-        "x-asserted-against-backend": false,
         "requestBody": {
           "required": true,
           "content": {
@@ -2389,7 +2388,6 @@
       "post": {
         "summary": "Create evaluation dataset example from trace",
         "operationId": "project_trace_datasets.create_evaluation_dataset_example_from_trace",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

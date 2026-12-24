@@ -1185,7 +1185,6 @@
         "summary": "Get the session's stored content-identity binding",
         "description": "Returns what was stored when the session's create body and its trials' results carried content_identity: the run binding (record_state is 'draft') and its trial bindings. No identity rule is evaluated here: this is a read of stored facts, never a verdict. Requires experiment.read; the session must be a typed (interactive) session visible to the caller.",
         "operationId": "getSessionIdentityBinding",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "session_id",

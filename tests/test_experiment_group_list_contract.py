@@ -41,7 +41,7 @@ def _query() -> dict:
 
 def test_the_list_is_declared_and_the_search_operation_is_gone() -> None:
     assert OPERATION["operationId"] == "experiment_group.list_groups"
-    assert OPERATION["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in OPERATION
     assert PATH + "/search" not in CATALOG["paths"]
 
 

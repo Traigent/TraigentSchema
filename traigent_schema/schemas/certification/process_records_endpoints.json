@@ -5,14 +5,12 @@
     "version": "1.0.0",
     "description": "Project-scoped preparation, retrieval and issuance of process record certificates."
   },
-  "x-asserted-against-backend": false,
   "paths": {
     "/api/v1/projects/{project_id}/process-records/{process_record_ref}": {
       "get": {
         "operationId": "certification_process_record.retrieve_process_record",
         "summary": "Retrieve an issued process record",
         "description": "Returns the stored certificate after checked re-verification. Optional companions are separate from the signed bundle.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -429,7 +427,6 @@
         "operationId": "certification_process_record.finalize_process_record",
         "summary": "Issue a process record certificate",
         "description": "Issues and stores a signed certificate for the named build session. After an ambiguous failure, retrieve the record before retrying. Until the build session is finalized, the reference does not yet resolve to an issuance and the call returns the declared 404 with code LINEAGE_UNMAPPED; finalize the build session first, then retry.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -1050,7 +1047,6 @@
         "operationId": "certification_process_record.prepare_process_record",
         "summary": "Check receipt readiness for a process record",
         "description": "Reports the receipts currently visible for a build session. Send the build_session_ref as process_record_ref. The response echoes that reference. This probe does not reserve issuance. Until the build session is finalized, the reference does not yet resolve to an issuance and the call returns the declared 404 with code LINEAGE_UNMAPPED; finalize the build session first, then retry.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

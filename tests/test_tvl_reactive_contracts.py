@@ -751,9 +751,6 @@ def _entries(node):
 
 # Operations of these catalogs that keep the mark: (last path segment, method).
 _MARKED_OPERATIONS = {
-    ("reserve", "post"),
-    ("report-result", "post"),
-    ("tvl-import", "post"),
     ("deploy-publications", "post"),
     ("{key}", "get"),
 }

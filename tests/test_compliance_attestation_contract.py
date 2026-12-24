@@ -357,10 +357,7 @@ def test_endpoints_are_registered_and_wired() -> None:
         for operation in item.values():
             assert operation["responses"]
             assert "404" in operation["responses"]
-            if path.endswith(("/withdraw", "/revoke")):
-                assert operation["x-asserted-against-backend"] is False
-            else:
-                assert "x-asserted-against-backend" not in operation
+            assert "x-asserted-against-backend" not in operation
             for key in ("signer", "signer_user_id", "recorded_at", "tenant_id", "project_id"):
                 body = operation.get("requestBody")
                 if body:

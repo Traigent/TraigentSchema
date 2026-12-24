@@ -1274,7 +1274,6 @@
     },
     "/api/v1beta/projects/{project_id}/crews/memberships/search": {
       "post": {
-        "x-asserted-against-backend": false,
         "summary": "Query crew memberships with an agent filter in the body (agent ids are content, never in the URL)",
         "operationId": "listCrewMembershipsQuery",
         "parameters": [

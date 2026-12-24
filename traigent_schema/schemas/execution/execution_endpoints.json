@@ -10,7 +10,6 @@
       "get": {
         "operationId": "experiment_group.list_groups",
         "summary": "List the project's experiment groups",
-        "x-asserted-against-backend": false,
         "description": "Not served at this address yet. Two kinds of paging: page numbers (page, per_page), answered with data.pagination and its total; or a cursor (limit, cursor), answered with data.cursor. Sending neither means page numbers. Sending parameters of both kinds is refused with 400 validation.malformed_request. A project that does not exist and one the caller cannot see are the same closed 404.",
         "parameters": [
           {
@@ -1456,8 +1455,7 @@
               }
             }
           }
-        },
-        "x-asserted-against-backend": false
+        }
       }
     },
     "/api/v1/projects/{project_id}/harness/sessions/{session_id}": {
@@ -3690,7 +3688,6 @@
         "summary": "Get one experiment run",
         "description": "The run record, including its status, error message and start and completion times. Requires project role viewer and read access to the experiment; a run the caller may not read is the same 404 as a missing run.",
         "operationId": "project_experiment_runs.get_project_experiment_run",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -3745,7 +3742,6 @@
       "patch": {
         "operationId": "project_experiment_runs.change_run_status",
         "summary": "Change the status of an experiment run",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -3820,7 +3816,6 @@
         "summary": "Get the results of one experiment run",
         "description": "The run results with paginated configurations. Requires project role viewer and read access to the experiment; a run the caller may not read is the same 404 as a missing run.",
         "operationId": "project_experiment_runs.get_run_results",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -3896,7 +3891,6 @@
         "operationId": "project_experiment_runs.create_experiment_run",
         "summary": "Create experiment run",
         "description": "The experiment is named by experiment_id in the body. The server mints the run id; a request body never carries one (not at the top level and not inside experiment_data).",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -4073,7 +4067,6 @@
       "get": {
         "operationId": "project_experiment_runs.get_experiment_runs",
         "summary": "List the runs of an experiment",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -4125,7 +4118,6 @@
       "get": {
         "operationId": "project_experiment_runs.get_run_traces",
         "summary": "Get paginated traces for an experiment run",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

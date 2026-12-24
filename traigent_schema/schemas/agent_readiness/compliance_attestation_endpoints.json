@@ -243,7 +243,6 @@
       "post": {
         "summary": "Withdraw a grant: blocks future signing, leaves history intact (project admin, human session)",
         "operationId": "project_compliance_attester_grants.withdraw_compliance_attester_grant",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -534,7 +533,6 @@
       "post": {
         "summary": "Revoke an attestation (the signer while holding a current grant for the statement, or a project admin)",
         "operationId": "project_compliance_attestations.revoke_compliance_attestation",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

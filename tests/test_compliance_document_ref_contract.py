@@ -280,8 +280,5 @@ def test_endpoints_are_registered_and_wired() -> None:
     }
     for path, item in paths.items():
         for operation in item.values():
-            if path.endswith("/withdraw"):
-                assert operation["x-asserted-against-backend"] is False
-            else:
-                assert "x-asserted-against-backend" not in operation
+            assert "x-asserted-against-backend" not in operation
             assert "429" in operation["responses"]

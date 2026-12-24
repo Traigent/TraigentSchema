@@ -55,7 +55,6 @@ KNOWN_ORPHAN_ALLOWLIST: frozenset[str] = frozenset(
         # Execution sub-schemas for internal modes.
         "execution/best_config_response_schema.json",
         "execution/dataset_storage_schema.json",
-        "execution/hybrid_session_schema.json",
         "execution/saas_execution_schema.json",
         "execution/service_registration_schema.json",
         # Harness / agent-work schemas.
@@ -482,13 +481,6 @@ class TestRequiredSchemas:
     def test_cost_response_schemas_exist(self, schemas_dir):
         assert (schemas_dir / "costs" / "cost_users_response_schema.json").exists()
         assert (schemas_dir / "costs" / "cost_user_usage_response_schema.json").exists()
-
-    def test_hybrid_session_create_request_schema_exists(self, schemas_dir):
-        assert (
-            schemas_dir
-            / "optimization"
-            / "hybrid_session_create_request_schema.json"
-        ).exists()
 
     def test_project_rate_limit_policy_schema_exists(self, schemas_dir):
         assert (
@@ -1472,3 +1464,13 @@ class TestProjectRetentionPolicyResponseRequiredness:
         for field_schema in policy_schema["properties"].values():
             assert "default" not in field_schema
 
+
+def test_hybrid_session_operations_are_not_declared():
+    """Session optimization is declared under /api/v1/sessions only."""
+    declared = [
+        path
+        for catalog in sorted(get_schemas_dir().rglob("*_endpoints.json"))
+        for path in json.loads(catalog.read_text(encoding="utf-8")).get("paths", {})
+    ]
+    assert "/api/v1/sessions" in declared
+    assert [path for path in declared if path.startswith("/api/v1/hybrid/")] == []

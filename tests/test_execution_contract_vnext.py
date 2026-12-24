@@ -25,16 +25,6 @@ def _session_create_payload(**overrides: Any) -> dict[str, Any]:
     return payload
 
 
-def _hybrid_create_payload(**overrides: Any) -> dict[str, Any]:
-    payload: dict[str, Any] = {
-        "problem_statement": "Optimize tone and retrieval quality",
-        "search_space": {"temperature": [0.0, 1.0]},
-        "optimization_config": {"max_trials": 10},
-    }
-    payload.update(overrides)
-    return payload
-
-
 def _hybrid_api_options() -> dict[str, Any]:
     return {
         "endpoint": "https://eval.example.com/score",
@@ -60,11 +50,6 @@ def test_algorithm_auto_validates_strategy_schema_and_sdk_requests() -> None:
         "POST",
         _session_create_payload(algorithm="auto"),
     ) == []
-    assert validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(algorithm="auto"),
-    ) == []
 
 
 def test_offline_true_validates_on_sdk_requests() -> None:
@@ -74,11 +59,6 @@ def test_offline_true_validates_on_sdk_requests() -> None:
         "/api/v1/sessions",
         "POST",
         _session_create_payload(offline=True),
-    ) == []
-    assert validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(offline=True),
     ) == []
 
 
@@ -98,18 +78,6 @@ def test_session_create_rejects_execution_mode_legacy_values() -> None:
             _session_create_payload(algorithm="grid", offline=True, execution_mode=mode),
         )
         assert errors != [], f"execution_mode={mode!r} must be rejected on session create"
-
-
-def test_hybrid_session_create_rejects_execution_mode_legacy_values() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    for mode in ("local", "edge_analytics", "hybrid", "hybrid_api"):
-        errors = validator.validate_request(
-            "/api/v1/hybrid/sessions",
-            "POST",
-            _hybrid_create_payload(execution_mode=mode),
-        )
-        assert errors != [], f"execution_mode={mode!r} must be rejected on hybrid session create"
 
 
 def test_session_create_rejects_flat_hybrid_api_keys() -> None:
@@ -132,19 +100,6 @@ def test_session_create_rejects_flat_hybrid_api_keys() -> None:
                 hybrid_api_endpoint="https://eval.example.com/score",
                 hybrid_api_transport_type="http",
             ),
-        )
-        != []
-    )
-
-
-def test_hybrid_session_create_rejects_flat_hybrid_api_keys() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    assert (
-        validator.validate_request(
-            "/api/v1/hybrid/sessions",
-            "POST",
-            _hybrid_create_payload(hybrid_api_endpoint="https://eval.example.com/score"),
         )
         != []
     )
@@ -188,12 +143,6 @@ def test_hybrid_api_options_validate_on_schema_and_sdk_requests() -> None:
         "POST",
         _session_create_payload(hybrid_api_options=options),
     ) == []
-    assert validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(hybrid_api_options=options),
-    ) == []
-
 
 def test_optimization_strategy_capabilities_use_only_local_or_cloud_execution_modes() -> None:
     """Traigent#2271: capability metadata is canonical local/cloud only — no hybrid,

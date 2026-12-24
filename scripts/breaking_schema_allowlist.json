@@ -21528,6 +21528,81 @@
       "reason": "A new code names the refusal of a project-bound key that asks for another project.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/hybrid_session_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebf5f59eff8010fa3355ee2de5e6b6e5e48c9390e06e0b8644fbae25f6a8cfb4"
+        }
+      ],
+      "reason": "The file described only the hybrid session operations or their session record, which are no longer served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/hybrid_session_create_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "79b86d34d33791ee1c6e93e59eb17ebd07d01afd18465f2324e062df5962ef0f"
+        }
+      ],
+      "reason": "The file described only the hybrid session operations or their session record, which are no longer served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/optimization_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f41afff2b5141ef75bbcc506ae2a0713874dad2429c1eed4c1604ae46eb5fe38"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/abort/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0cfb371d1598df14baeb69574fbc9672154f701ee2a2d0caa0bf5d0e80c5d539"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fc2ac6e5d234e9cf27dcb8b86f99741b0cfe4a044a8fc8d2ff000d9bcebf9f36"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d89ced81b2a21e724ce59c402411dfdbfe34dd79ba3a5317f738e99303e3232"
+        }
+      ],
+      "reason": "The four hybrid session operations are no longer served, so the contract stops declaring them.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

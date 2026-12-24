@@ -1,4 +1,4 @@
-"""Pin objective propagation through session and hybrid creation requests."""
+"""Pin objective propagation through session creation requests."""
 
 from __future__ import annotations
 
@@ -47,19 +47,6 @@ def _legacy_object_objectives() -> list[dict[str, object]]:
             "weight": 0.3,
         },
     ]
-
-
-def _hybrid_create_payload(objectives: object | None = None) -> dict[str, object]:
-    payload: dict[str, object] = {
-        "config_space": [
-            {"temperature": 0.1, "model": "fast"},
-            {"temperature": 0.8, "model": "accurate"},
-        ],
-        "task_description": "Optimize support reply quality.",
-    }
-    if objectives is not None:
-        payload["objectives"] = objectives
-    return payload
 
 
 def test_session_create_accepts_z_score_and_robust_normalization() -> None:
@@ -130,56 +117,6 @@ def test_session_create_rejects_untyped_objective_objects() -> None:
     assert errors, "Expected validation errors when a typed objective omits orientation"
 
 
-def test_hybrid_create_accepts_optional_typed_objectives() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    errors = validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(_typed_objectives()),
-    )
-
-    assert errors == [], f"Expected clean validation, got: {errors}"
-
-
-def test_hybrid_create_preserves_legacy_string_objectives() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    errors = validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(["accuracy"]),
-    )
-
-    assert errors == [], f"Expected clean validation, got: {errors}"
-
-
-def test_hybrid_create_preserves_legacy_object_objectives() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    errors = validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(_legacy_object_objectives()),
-    )
-
-    assert errors == [], f"Expected clean validation, got: {errors}"
-
-
-def test_hybrid_create_rejects_untyped_objective_objects() -> None:
-    validator = SchemaValidator(contract="sdk_tuning")
-    objectives = deepcopy(_typed_objectives())
-    objectives[0].pop("weight")
-
-    errors = validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        _hybrid_create_payload(objectives),
-    )
-
-    assert errors, "Expected validation errors when a typed objective omits weight"
-
-
 def test_creation_endpoints_wire_objective_contracts() -> None:
     with open(
         get_schemas_dir() / "optimization" / "optimization_endpoints.json",
@@ -193,15 +130,4 @@ def test_creation_endpoints_wire_objective_contracts() -> None:
     assert (
         session_objectives["oneOf"][0]["$ref"]
         == "./session_create_request_definitions_schema.json#/definitions/TypedObjectiveArray"
-    )
-
-    with open(
-        get_schemas_dir() / "optimization" / "hybrid_session_create_request_schema.json",
-        encoding="utf-8",
-    ) as handle:
-        hybrid_schema = json.load(handle)
-
-    assert (
-        hybrid_schema["definitions"]["CanonicalTypedObjectiveDefinition"]["allOf"][0]["$ref"]
-        == "https://schemas.traigent.ai/optimization/objective_definition_schema.json"
     )

@@ -267,7 +267,6 @@ The library includes schemas organized by domain:
 - `evaluation_results_schema.json` - Evaluation results
 
 ### Execution (`schemas/execution/`)
-- `hybrid_session_schema.json` - Hybrid session configs
 - `saas_execution_schema.json` - SaaS execution specs
 - `dataset_storage_schema.json` - Dataset storage configs
 - `metric_submission_schema.json` - Metric submission format

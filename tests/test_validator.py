@@ -275,18 +275,6 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_sdk_hybrid_session_request_uses_inline_contract_schema(self, sdk_validator):
-        errors = sdk_validator.validate_request(
-            "/api/v1/hybrid/sessions",
-            "POST",
-            {
-                "problem_statement": "Optimize tone and retrieval quality",
-                "search_space": {"temperature": [0.0, 1.0]},
-                "optimization_config": {"max_trials": 10},
-            },
-        )
-        assert errors == []
-
     def test_sdk_session_path_parameters_normalize_for_inline_request_schemas(self, sdk_validator):
         errors = sdk_validator.validate_request(
             "/api/v1/sessions/sess_abc/results",

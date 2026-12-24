@@ -560,11 +560,6 @@
         "src/schemas/harness_schemas.py:5"
       ]
     },
-    "hybrid_session_schema.json": {
-      "traigent-js": [
-        "docs/SCHEMA_ALIGNMENT_AUDIT.md:63"
-      ]
-    },
     "intermediate_report_schema.json": {
       "Traigent": [
         "reports/sdk-smart-pruning-result.md:14"
@@ -1493,7 +1488,6 @@
     "guaranteed_selection_request_schema.json",
     "guaranteed_selection_result_schema.json",
     "harness_session_record.json",
-    "hybrid_session_schema.json",
     "intermediate_report_schema.json",
     "issue_detail_response_schema.json",
     "issue_evidence_ref_schema.json",

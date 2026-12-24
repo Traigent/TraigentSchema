@@ -1,8 +1,8 @@
 """Session lifecycle status, next-trial consistency, results body and 413 (issues 619, 621-623).
 
 Pins, against the wire the Backend serves:
-* one lowercase session-lifecycle enum bound to the hybrid status ``status`` and the next-trial
-  ``session_status`` (``complete`` and ``completed`` are both on the wire today);
+* one lowercase session-lifecycle enum bound to the next-trial ``session_status``
+  (``complete`` and ``completed`` are both on the wire today);
 * the next-trial response rejects a terminal status that still offers work;
 * the typed next-trial fields, the ``/results`` 200 body and the 413 response on the session POSTs;
 * the dead ``HealthStatus`` definition is gone.
@@ -25,12 +25,11 @@ ENDPOINTS = SCHEMAS / "optimization" / "optimization_endpoints.json"
 NEXT_TRIAL = SCHEMA_ID_BASE + "optimization/session_next_trial_response_schema.json"
 RESULTS = SCHEMA_ID_BASE + "optimization/session_results_response_schema.json"
 LIFECYCLE = SCHEMA_ID_BASE + "optimization/session_lifecycle_status_schema.json"
-HYBRID_SESSION = SCHEMA_ID_BASE + "execution/hybrid_session_schema.json#/definitions/SessionStatus"
 
 REGISTRY = build_registry()
 
 # Every lowercase literal the Backend normalizer can emit (SessionStatus, ExperimentStatus,
-# ExperimentRunStatus, ConfigurationRunStatus, HybridSessionPhase, plus the SDK public set).
+# ExperimentRunStatus, ConfigurationRunStatus, session phases, plus the SDK public set).
 WIRE_STATUSES = {
     "aborted", "active", "awaiting_results", "cancelled", "cold_start_a", "cold_start_b",
     "complete", "completed", "created", "elimination_round", "expired", "failed",
@@ -96,11 +95,8 @@ def test_next_trial_inlines_exactly_the_shared_enum() -> None:
 
 
 @pytest.mark.parametrize("value", sorted(WIRE_STATUSES))
-def test_every_wire_status_validates_on_both_bound_fields(value: str) -> None:
+def test_every_wire_status_validates_on_the_bound_field(value: str) -> None:
     assert _errors(LIFECYCLE, value) == []
-    assert _endpoint_response_errors(
-        "/api/v1/hybrid/sessions/{session_id}/status", "get", "200", {"status": value}
-    ) == []
     has_next = value not in TERMINAL
     payload = _next(session_status=value, has_next=has_next)
     if not has_next:
@@ -111,22 +107,7 @@ def test_every_wire_status_validates_on_both_bound_fields(value: str) -> None:
 @pytest.mark.parametrize("value", ["ok", "COMPLETED", "done", "finished", ""])
 def test_a_value_the_backend_never_emits_is_rejected(value: str) -> None:
     assert _errors(LIFECYCLE, value)
-    assert _endpoint_response_errors(
-        "/api/v1/hybrid/sessions/{session_id}/status", "get", "200", {"status": value}
-    )
     assert _errors(NEXT_TRIAL, _next(session_status=value))
-
-
-def test_hybrid_complete_validates_and_the_record_schema_shares_the_enum() -> None:
-    assert _endpoint_response_errors(
-        "/api/v1/hybrid/sessions/{session_id}/status",
-        "get",
-        "200",
-        {"session_id": "s", "status": "complete"},
-    ) == []
-    assert _errors(HYBRID_SESSION, "complete") == []
-    assert _errors(HYBRID_SESSION, "completed") == []
-    assert _errors(HYBRID_SESSION, "bogus")
 
 
 # --- 622 ---------------------------------------------------------------------------------

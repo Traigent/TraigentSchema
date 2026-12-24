@@ -374,7 +374,7 @@ class TestValidateRequest:
         unregistered endpoint rather than silently passing.
         """
         errors = validator.validate_request(
-            "/api/v1/projects/project_abc/memberships",
+            "/api/v1beta/projects/project_abc/membership-candidates",
             "GET",
             {},
         )
@@ -560,25 +560,25 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_list_route(self, planned_validator):
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/memberships",
+    def test_project_path_normalization_for_membership_list_route(self, validator):
+        errors = validator.validate_request(
+            "/api/v1beta/projects/project_abc/memberships",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_create_route(self, planned_validator):
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/memberships",
+    def test_project_path_normalization_for_membership_create_route(self, validator):
+        errors = validator.validate_request(
+            "/api/v1beta/projects/project_abc/memberships",
             "POST",
             {"user_id": "user_123", "role": "editor", "status": "active"},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_update_route(self, planned_validator):
-        errors = planned_validator.validate_request(
-            "/api/v1/projects/project_abc/memberships/project_membership_123",
+    def test_project_path_normalization_for_membership_update_route(self, validator):
+        errors = validator.validate_request(
+            "/api/v1beta/projects/project_abc/memberships/project_membership_123",
             "PATCH",
             {"role": "viewer"},
         )

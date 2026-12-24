@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""Path move of the project-scoped measure operations and the core metrics overview.
+"""Path move of the project-scoped measure operations.
 
 Each moved operation must equal its pre-move operation (committed fixture, commit 8df49e21)
 after removing exactly two differences: the path key, and the added project_id path parameter.
@@ -25,7 +25,6 @@ MOVED = {
     ("get", NP + "/measures/{measure_id}"),
     ("put", NP + "/measures/{measure_id}"),
     ("delete", NP + "/measures/{measure_id}"),
-    ("get", NP + "/core-metrics/overview"),
 }
 PROJECT_ID = {
     "name": "project_id",
@@ -42,6 +41,7 @@ RETIRED_PATHS = [
     "/api/v1beta/projects/{project_id}/measures/{measure_id}",
     "/api/v1beta/projects/{project_id}/core-metrics/overview",
     "/api/v1beta/core-metrics/overview",
+    "/api/v1/projects/{project_id}/core-metrics/overview",
 ]
 
 
@@ -67,7 +67,7 @@ def _head_op(method: str, path: str) -> dict:
     raise AssertionError(f"{method} {path} is not declared")
 
 
-def test_the_seven_moved_operations_are_declared_on_the_project_paths() -> None:
+def test_the_moved_operations_are_declared_on_the_project_paths() -> None:
     declared = {
         (m, p)
         for paths in _catalogs().values()
@@ -84,7 +84,7 @@ def test_root_and_beta_declarations_are_gone() -> None:
 
 
 def test_each_moved_operation_equals_its_pre_move_operation() -> None:
-    entries = _fixture()
+    entries = [e for e in _fixture() if (e["method"], e["new_path"]) in MOVED]
     assert {(e["method"], e["new_path"]) for e in entries} == MOVED
     for entry in entries:
         key = (entry["method"], entry["new_path"])

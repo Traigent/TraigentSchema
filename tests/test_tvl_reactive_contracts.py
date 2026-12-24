@@ -770,7 +770,7 @@ def test_catalogs_are_registered_and_every_error_is_the_closed_envelope():
                     "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/",
                     "/api/v1/best-configs/agent-heads/{agent_ref}",
                     "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive-policy",
-                    "/api/v1/projects/{project_id}/production-requirements/tvl-import",
+                    "/api/v1beta/projects/{project_id}/production-requirements/tvl-import",
                 )
             )
             for _method, o in item.items():
@@ -1567,7 +1567,7 @@ def test_deploy_publish_request_is_closed_and_integer_typed():
         assert PUBLISH_REQ({x: y for x, y in _pub().items() if x != k})
 
 
-IMPORT_PATH = "/api/v1/projects/{project_id}/production-requirements/tvl-import"
+IMPORT_PATH = "/api/v1beta/projects/{project_id}/production-requirements/tvl-import"
 RECEIPT = v("tvl_reactive_import_schema", "ReactiveImportReceipt")
 
 

@@ -21620,6 +21620,121 @@
       "reason": "The operation that verifies a supplied process record is no longer served; the verifier function of the package remains.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "98777c7ac9c57a3797326249e479b2948dbe45fe4df281239105d190f657f2f1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "474d5ea3018f508a96b2b52803f19d9f6a9ed37acc0ee44f410c86b585b466a3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a42f1c2b873cf9cc42285a0481397fcc0deaad496b71b066257ad1e46e9cf75f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "876f43ed9ee9bec9bc36d91f0a96501e353c5bc8e38c1b3e8586a20da7e9db18"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bb0573c5e7dc105f0715a42d722669d621e0ec42aaa52436928dad795ec00133"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_ref}/trend/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "822504376835a7f61b9ec1cf9aca6b18004032278a9ff7e3574662970fa9051d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fe3742f76493dc1ecb02d82061596dc2707dd829f77124142dbbedb301781b7a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6ad46d930aac73a7c3142f40cbde6454dc3d9a5fec1e4a68fd9d57b0c7b216b6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/{membership_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d7a4b368ccadc228444ea62733e3e0e9ebdb667d33eb4fca86dc0ef2a0fed597"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee8691f8461a4081ae79d20d01433b6327b138d8781e9e5fc2247708253eefe4"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/tvl_reactive_import_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/tvl-import/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a7214db2594e7b3bfab6ce3f8f81bd8fac371e501cf5148f61fc6955349ab749"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

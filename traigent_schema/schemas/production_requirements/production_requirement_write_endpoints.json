@@ -3,10 +3,10 @@
   "info": {
     "title": "Traigent Project Production Requirement Writes",
     "version": "1.0.0",
-    "description": "Project-scoped create, revise and retire of an Agent's production requirement, at /api/v1/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json. The requirement list read stays at /api/v1beta/projects/{project_id}/production-requirements and is not declared here."
+    "description": "Project-scoped create, revise and retire of an Agent's production requirement, at /api/v1beta/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json. The requirement list read stays at /api/v1beta/projects/{project_id}/production-requirements and is not declared here."
   },
   "paths": {
-    "/api/v1/projects/{project_id}/production-requirements": {
+    "/api/v1beta/projects/{project_id}/production-requirements": {
       "post": {
         "summary": "Declare a production requirement for an agent",
         "operationId": "project_production_requirements.create_project_requirement",

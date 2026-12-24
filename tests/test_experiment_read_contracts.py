@@ -38,7 +38,6 @@ def _errors(fragment: str, instance: Any) -> list[str]:
 CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
-    (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
 
 RETAINED = [
@@ -49,7 +48,6 @@ RETAINED = [
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
     (EXEC, "get", "/api/v1/projects/{project_id}/workflow-traces/{trace_id}", "trace.get_trace"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
-    (PLANNED, "get", "/api/v1/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
 ]
 
 
@@ -366,9 +364,7 @@ def test_experiment_read_tuned_variables_and_objectives_are_closed_bindings() ->
 
 def test_every_experiment_read_declares_the_closed_server_error() -> None:
     ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
-    planned = load_json(SCHEMAS / "planned_projects_endpoints.json")
-    ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"],
-           planned["paths"][P + "/experiments/{experiment_ref}/trend"]["get"]]
+    ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"]]
     for op in ops:
         ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith(ref_suffix), op["operationId"]

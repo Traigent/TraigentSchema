@@ -94,12 +94,12 @@
     },
     {
       "name": "TVL Reactive Import",
-      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (TRAIG-101; /api/v1/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
+      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (TRAIG-101; /api/v1beta/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
       "paths_file": "./production_requirements/tvl_reactive_import_endpoints.json"
     },
     {
       "name": "Project Production Requirement Writes",
-      "description": "Create, revise and retire of an Agent's production requirement (/api/v1/projects/{project_id}/production-requirements; flag-gated).",
+      "description": "Create, revise and retire of an Agent's production requirement (/api/v1beta/projects/{project_id}/production-requirements; flag-gated).",
       "paths_file": "./production_requirements/production_requirement_write_endpoints.json"
     },
     {
@@ -134,7 +134,7 @@
     },
     {
       "name": "Projects",
-      "description": "The projects of the caller's tenant (/api/v1beta/projects).",
+      "description": "The projects of the caller's tenant and their memberships (/api/v1beta/projects).",
       "paths_file": "./projects/projects_endpoints.json"
     },
     {

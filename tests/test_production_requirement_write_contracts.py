@@ -19,10 +19,9 @@ WRITES_FILE = json.loads(
 )
 WRITES = WRITES_FILE["paths"]
 COMPONENTS = WRITES_FILE["components"]["schemas"]
-REQ = P + "/production-requirements"
+REQ = "/api/v1beta/projects/{project_id}/production-requirements"
 WRITES_ID = SCHEMA_ID_BASE + "production_requirements/production_requirement_write_endpoints.json"
 RETIRED_V1BETA = [
-    "/api/v1beta/projects/{project_id}/production-requirements",
     "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
     "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire",
 ]

@@ -759,9 +759,9 @@ class TestProjectContracts:
     def analytics_validator(self):
         return AnalyticsValidator()
 
-    def test_project_create_request_validates_against_schema(self, validator):
-        errors = validator.validate_request(
-            "/api/v1/projects",
+    def test_project_create_request_validates_against_schema(self):
+        errors = SchemaValidator(contract="backend").validate_request(
+            "/api/v1beta/projects",
             "POST",
             {
                 "name": "Core Platform",
@@ -771,17 +771,17 @@ class TestProjectContracts:
         )
         assert errors == []
 
-    def test_project_update_request_uses_templated_path_normalization(self, validator):
-        errors = validator.validate_request(
-            "/api/v1/projects/proj_123",
+    def test_project_update_request_uses_templated_path_normalization(self):
+        errors = SchemaValidator(contract="backend").validate_request(
+            "/api/v1beta/projects/proj_123",
             "PATCH",
             {"name": "Updated Name"},
         )
         assert errors == []
 
-    def test_project_update_request_reports_validation_errors(self, validator):
-        errors = validator.validate_request(
-            "/api/v1/projects/proj_123",
+    def test_project_update_request_reports_validation_errors(self):
+        errors = SchemaValidator(contract="backend").validate_request(
+            "/api/v1beta/projects/proj_123",
             "PATCH",
             {"unexpected": True},
         )

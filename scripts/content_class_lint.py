@@ -194,6 +194,7 @@ _FIXED_REF_PATTERNS = frozenset(
         # server-minted project id: random, tenant-derived default or personal-workspace form
         PROJECT_ID_PATTERN,
         "^release_candidate_[0-9a-f]{32}$",  # server-minted release-candidate ref (bounded to 50 by the schema)
+        "^experiment_run_[0-9a-f]{32}$",  # server-minted experiment run ref (bounded to 47 by the schema)
         # Fleet Observe: the signed pagination cursor (see CURSOR_PATTERN: accepted only at
         # CURSOR_LOCATIONS, checked in _check_cursor_site) and the 16-hex id of the customer-held
         # digest key (derived by HMAC, so it carries no text).
@@ -411,6 +412,9 @@ EXTRA_ROOT_FILES = (
     "audit_evaluate/audit_evaluate_response_schema.json",
     "audit_evaluate/audit_evaluate_error_schema.json",
     "audit_evaluate/audit_evaluate_problem_schema.json",
+    # Run snapshot links: snapshot digests, closed status and reason codes, run ids, timestamps.
+    "execution/run_snapshot_link_schema.json",
+    "execution/run_snapshot_link_problem_schema.json",
 )
 # NOTE: agent_decision_endpoints.json is deliberately NOT a lint root: its {agent_id} path parameter
 # is the customer's own agent id (free text, request path only, never echoed), like every agent

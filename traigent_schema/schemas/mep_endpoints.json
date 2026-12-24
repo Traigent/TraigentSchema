@@ -43,6 +43,11 @@
       "paths_file": "./execution/execution_endpoints.json"
     },
     {
+      "name": "Run Snapshot Links",
+      "description": "Project-scoped, append-only links from a run to the snapshot IDs the client captured for it.",
+      "paths_file": "./execution/run_snapshot_link_endpoints.json"
+    },
+    {
       "name": "Best Configs",
       "description": "Current backend best-config publish/list/fetch/versions/rollback routes (/api/v1/best-configs).",
       "paths_file": "./execution/best_config_endpoints.json"

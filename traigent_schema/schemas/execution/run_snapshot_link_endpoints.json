@@ -1,0 +1,294 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Traigent Run Snapshot Link Routes",
+    "version": "1.0.0",
+    "description": "Which execution snapshots belong to a run, so that the inputs kept by the client can be found, verified and run again later. Only snapshot IDs and closed status codes cross; the snapshots stay with the client."
+  },
+  "paths": {
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/snapshot-links": {
+      "post": {
+        "operationId": "experiment_run.record_run_snapshot_link",
+        "summary": "Record one snapshot link of a run",
+        "description": "Links are client-declared: they say which snapshot the client captured, not proof of what ran. Append-only: there is one link per phase (start, end) per run and no update or delete. Sending the same body again succeeds and changes nothing; reasons is compared as a set, so the same codes in another order are the same body. A different body for an already recorded phase is a conflict (409). A caller lacking the project-level permission gets 403, decided before any run lookup, so it never depends on whether the run exists. Every run-level unknown or not-visible outcome is the same 404. Errors never echo client values. The 200 carries all links of the run.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:experiment_run_[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![\\s\\S])",
+              "minLength": 36,
+              "maxLength": 47,
+              "x-identifier": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./run_snapshot_link_schema.json#/definitions/RunSnapshotLinkV1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded now, or already recorded with the same body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_schema.json#/definitions/RunSnapshotLinksResponseV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid. Closed problem; nothing the client sent is echoed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/BadRequestProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/UnauthenticatedProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the project-level permission for this operation. Decided before any run lookup, so it never depends on whether the run exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Every run-level unknown or not-visible outcome; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A different body is already recorded for this phase; nothing is changed or echoed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/ConflictProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/RateLimitedProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/InternalErrorProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required dependency is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/ServiceUnavailableProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "experiment_run.get_run_snapshot_links",
+        "summary": "Get the snapshot links of a run",
+        "description": "The start link and the end link of one run, each null when nothing is recorded for that phase. Links are client-declared: they say which snapshot the client captured, not proof of what ran. No query parameters. A caller lacking the project-level permission gets 403, decided before any run lookup, so it never depends on whether the run exists. Every run-level unknown or not-visible outcome is the same 404. Errors never echo client values.",
+        "x-asserted-against-backend": false,
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:experiment_run_[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![\\s\\S])",
+              "minLength": 36,
+              "maxLength": 47,
+              "x-identifier": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The snapshot links of the run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_schema.json#/definitions/RunSnapshotLinksResponseV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid. Closed problem; nothing the client sent is echoed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/BadRequestProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/UnauthenticatedProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the project-level permission for this operation. Decided before any run lookup, so it never depends on whether the run exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Every run-level unknown or not-visible outcome; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/RateLimitedProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/InternalErrorProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required dependency is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./run_snapshot_link_problem_schema.json#/definitions/ServiceUnavailableProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

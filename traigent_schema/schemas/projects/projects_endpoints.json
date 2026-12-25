@@ -17,7 +17,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./project_list_response_schema.json"
+                  "$ref": "./project_list_success_response_schema.json"
                 }
               }
             }
@@ -28,6 +28,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body or a query parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -133,7 +153,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./project_schema.json"
+                  "$ref": "./project_read_response_schema.json"
                 }
               }
             }
@@ -144,6 +164,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -320,7 +360,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./project_membership_list_response_schema.json"
+                  "$ref": "./project_membership_list_success_response_schema.json"
                 }
               }
             }
@@ -331,6 +371,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body or a query parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -357,17 +437,24 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./project_membership_schema.json"
+                  "$ref": "./project_membership_create_response_schema.json"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request — malformed body or validation error.",
+            "description": "A body that is not JSON, or a refused request.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
                 }
               }
             }
@@ -411,6 +498,36 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body or a query parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -436,17 +553,24 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./project_membership_schema.json"
+                  "$ref": "./project_membership_update_response_schema.json"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request — malformed body or validation error.",
+            "description": "A body that is not JSON, or a refused request.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../error_envelope_schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
                 }
               }
             }
@@ -477,6 +601,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body or a query parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

@@ -211,6 +211,11 @@
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
                 }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../projects/project_policies_endpoints.json#/components/schemas/NotFoundProblem"
+                }
               }
             }
           },
@@ -226,6 +231,36 @@
           },
           "503": {
             "description": "The draft store or hosted content generation is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
             "content": {
               "application/json": {
                 "schema": {

@@ -635,7 +635,7 @@ def test_endpoints_catalog_shape() -> None:
                 ref = resp["content"]["application/json"]["schema"]["$ref"]
                 if status == "429":
                     assert ref == "./crew_rate_limit_schema.json"
-                elif status == "403":
+                elif status in ("401", "403"):
                     assert ref == "../error_envelope_schema.json"
                 elif status.startswith(("4", "5")):
                     assert ref == "./crew_error_schema.json"

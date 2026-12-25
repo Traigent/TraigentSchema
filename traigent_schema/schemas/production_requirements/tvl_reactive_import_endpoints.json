@@ -134,6 +134,36 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "The body is larger than the operation accepts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "error",
+                    "error_code"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "const": "tvl_import_too_large"
+                    },
+                    "error_code": {
+                      "type": "string",
+                      "const": "tvl_import_too_large"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

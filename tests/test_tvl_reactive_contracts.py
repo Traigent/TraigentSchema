@@ -778,7 +778,10 @@ def test_catalogs_are_registered_and_every_error_is_the_closed_envelope():
                 assert o["operationId"]
                 for status, resp in o["responses"].items():
                     ref_ = resp["content"]["application/json"]["schema"].get("$ref", "")
-                    if int(status) >= 400:
+                    # the import's size cap answers its own closed body, without a message
+                    if status == "413" and route.endswith("/tvl-import"):
+                        assert resp["content"]["application/json"]["schema"]["additionalProperties"] is False
+                    elif int(status) >= 400:
                         assert ref_.endswith(
                             "tvl_reactive_common_schema.json#/definitions/Refusal"
                         ), (route, status)

@@ -27,6 +27,7 @@ BETA = "/api/v1beta/projects/{project_id}"
 FEATURE_REFUSAL = "datasets/dataset_authoring_refusal_schema.json"
 WITH_FEATURE_REFUSAL = {
     ("POST", V1 + "/datasets"),
+    ("POST", BETA + "/evaluation-datasets/{evaluation_dataset_id}/examples"),
     ("PATCH", V1 + "/datasets/{dataset_id}"),
     ("POST", V1 + "/datasets/{dataset_id}/examples"),
     ("PATCH", V1 + "/datasets/{dataset_id}/examples/{example_id}"),
@@ -63,26 +64,15 @@ WITHOUT_403 = {
         "GET",
         V1 + "/agents/{agent_ref}/specification/runs/{configuration_run_ref}/verdicts",
     ): OUTSIDE,
-    ("GET", BETA + "/memberships"): OUTSIDE,
     ("POST", V1 + "/datasets/{dataset_id}/archive"): OUTSIDE,
     ("POST", V1 + "/datasets/{dataset_id}/unarchive"): OUTSIDE,
     ("GET", V1 + "/evaluators/{evaluator_id}/versions"): OUTSIDE,
     ("GET", V1 + "/evaluators/{evaluator_id}/versions/{version_id}"): OUTSIDE,
-    ("GET", V1 + "/experiment-runs"): OUTSIDE,
-    ("POST", V1 + "/experiment-runs"): OUTSIDE,
-    ("PATCH", V1 + "/experiment-runs/{experiment_run_ref}"): OUTSIDE,
-    ("GET", V1 + "/experiment-runs/{experiment_run_ref}/results"): OUTSIDE,
-    ("GET", V1 + "/experiment-runs/{experiment_run_ref}/traces"): OUTSIDE,
-    ("GET", V1 + "/generation-sessions/{session_id}/status"): OUTSIDE,
-    ("GET", V1 + "/workflow-traces/{trace_id}"): OUTSIDE,
     ("PATCH", BETA + "/annotation-queues/{queue_id}/items/{item_id}"): OUTSIDE,
     ("POST", BETA + "/annotation-queues/{queue_id}/items/{item_id}/complete"): OUTSIDE,
     ("POST", BETA + "/crews/memberships/search"): OUTSIDE,
-    ("POST", BETA + "/evaluation-datasets/{evaluation_dataset_id}/examples"): OUTSIDE,
-    ("GET", BETA + "/experiment-runs/{experiment_run_ref}/report-payload"): OUTSIDE,
     ("POST", BETA + "/observability/analysis/compare"): OUTSIDE,
     ("GET", BETA + "/planner/drafts/{draft_id}/status"): OUTSIDE,
-    ("POST", BETA + "/planner/drafts/generate"): OUTSIDE,
 }
 
 

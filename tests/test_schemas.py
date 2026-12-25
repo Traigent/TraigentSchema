@@ -573,9 +573,9 @@ class TestRequiredSchemas:
         data_schema = (
             execution_openapi["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces"][
                 "get"
-            ]["responses"]["200"]["content"]["application/json"]["schema"]["properties"][
-                "data"
-            ]
+            ]["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"][0][
+                "properties"
+            ]["data"]
         )
         required = data_schema["required"]
         assert "trials" in required

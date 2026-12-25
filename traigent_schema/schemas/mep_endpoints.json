@@ -94,7 +94,7 @@
     },
     {
       "name": "TVL Reactive Import",
-      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (TRAIG-101; /api/v1beta/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
+      "description": "Import of a compiled TVL runtime contract; zero-native contracts return a closed reactive import receipt (/api/v1beta/projects/{project_id}/production-requirements/tvl-import; flag-gated).",
       "paths_file": "./production_requirements/tvl_reactive_import_endpoints.json"
     },
     {
@@ -244,7 +244,7 @@
     },
     {
       "name": "Crews",
-      "description": "Crew catalog: a named set of agents that cooperate on one job; roles, immutable revisions with bindings, archive. The membership search operation is not served yet.",
+      "description": "Crew catalog: a named set of agents that cooperate on one job; roles, immutable revisions with bindings, archive, membership search.",
       "paths_file": "./crew/crew_endpoints.json"
     },
     {

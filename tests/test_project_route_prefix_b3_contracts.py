@@ -51,9 +51,10 @@ def test_from_trace_201_is_the_envelope_with_operation_id_and_role() -> None:
     assert "top-level" not in data["properties"]["source_trace_id"]["description"]
 
 
-def test_from_trace_lists_the_refusals_in_prose_without_a_403_body() -> None:
+def test_from_trace_lists_the_refusals_in_prose_and_declares_the_403() -> None:
     op = OBS[FROM_TRACE]["post"]
-    assert "403" not in op["responses"]
+    forbidden = op["responses"]["403"]["content"]["application/json"]["schema"]
+    assert len(forbidden["anyOf"]) == 2  # the error envelope and the disabled capability
     for text in ("optimization", "observability read grant"):
         assert text in op["description"], text
     assert (

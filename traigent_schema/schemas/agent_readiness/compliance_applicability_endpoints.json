@@ -223,6 +223,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }

@@ -2192,7 +2192,7 @@
       "get": {
         "operationId": "dataset.get_dataset_generation_session_status",
         "summary": "Get the status of a dataset generation session",
-        "description": "Status of one asynchronous example-generation session. Requires project viewer role and read access to the session's dataset. A session that does not resolve, or whose dataset the caller may not read, is answered 404. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the session belongs to that project. Not yet served by the backend.",
+        "description": "Status of one asynchronous example-generation session. Requires project viewer role and read access to the session's dataset. A session that does not resolve, or whose dataset the caller may not read, is answered 404. Declared at the project-scoped address only. The server binds project_id from the URL and checks that the session belongs to that project.",
         "parameters": [
           {
             "name": "project_id",
@@ -2241,6 +2241,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

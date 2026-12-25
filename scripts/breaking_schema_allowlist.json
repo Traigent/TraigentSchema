@@ -21735,6 +21735,23 @@
       "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "aa2de9a368135c0bc0a0e3c54484867009a65df4f918293d394220b1f4a60cad"
+        }
+      ],
+      "reason": "The 200 answer is one of three closed forms: the enveloped trace data, or one of the two answers of a run without trace data. Each form is closed; only the outer choice has no additionalProperties of its own.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

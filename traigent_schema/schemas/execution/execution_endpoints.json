@@ -10,7 +10,7 @@
       "get": {
         "operationId": "experiment_group.list_groups",
         "summary": "List the project's experiment groups",
-        "description": "Not served at this address yet. Two kinds of paging: page numbers (page, per_page), answered with data.pagination and its total; or a cursor (limit, cursor), answered with data.cursor. Sending neither means page numbers. Sending parameters of both kinds is refused with 400 validation.malformed_request. A project that does not exist and one the caller cannot see are the same closed 404.",
+        "description": "Two kinds of paging: page numbers (page, per_page), answered with data.pagination and its total; or a cursor (limit, cursor), answered with data.cursor. Sending neither means page numbers. Sending parameters of both kinds is refused with 400 validation.malformed_request. A project that does not exist and one the caller cannot see are the same closed 404.",
         "parameters": [
           {
             "name": "project_id",
@@ -1443,7 +1443,57 @@
         ],
         "responses": {
           "200": {
-            "description": "Trace retrieved successfully"
+            "description": "Trace retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "trace_id",
+                        "span_count",
+                        "spans",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "trace_id": {
+                          "type": "string"
+                        },
+                        "span_count": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "spans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "pagination": {
+                          "$ref": "../pagination_schema.json"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -1451,6 +1501,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A refused request. Fixed text only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../projects/project_policies_endpoints.json#/components/schemas/NotFoundProblem"
                 }
               }
             }
@@ -3806,6 +3901,36 @@
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {"application/json": {"schema": {"$ref": "../rate_limit_info_schema.json"}}}
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         },
         "description": "Changes the status of one experiment run. The body carries only the fields to change; today that is status alone. A status the run cannot move to from its current one is the closed 409. Requires project role editor and write access to the run; a run the caller may not write is the same 404 as a missing run."
@@ -3882,6 +4007,36 @@
           "404": {
             "description": "No such run visible to the caller (identical for missing and foreign).",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -4061,6 +4216,56 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "A refused request. Fixed text only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       },
@@ -4110,6 +4315,56 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "A refused request. Fixed text only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -4143,44 +4398,140 @@
         ],
         "responses": {
           "200": {
-            "description": "Traces retrieved successfully",
+            "description": "Traces retrieved successfully. A run without trace data answers without the envelope: with no workflow graph, or with a graph and no trials.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
+                  "oneOf": [
+                    {
                       "type": "object",
                       "properties": {
-                        "trials": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "./workflow_trace_trial_response_schema.json"
-                          }
+                        "success": {
+                          "type": "boolean"
                         },
-                        "trials_pagination": {
-                          "$ref": "../pagination_schema.json"
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "trials": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "./workflow_trace_trial_response_schema.json"
+                              }
+                            },
+                            "trials_pagination": {
+                              "$ref": "../pagination_schema.json"
+                            }
+                          },
+                          "required": [
+                            "trials",
+                            "trials_pagination"
+                          ],
+                          "additionalProperties": true
                         }
                       },
                       "required": [
-                        "trials",
-                        "trials_pagination"
+                        "success",
+                        "message",
+                        "data"
                       ],
-                      "additionalProperties": true
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "available",
+                        "message",
+                        "graph_too_large"
+                      ],
+                      "properties": {
+                        "available": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "message": {
+                          "type": "string",
+                          "const": "This experiment run does not have workflow trace data"
+                        },
+                        "graph_too_large": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "available",
+                        "message",
+                        "graph",
+                        "graph_too_large",
+                        "trials",
+                        "attribution",
+                        "recommendations",
+                        "pagination"
+                      ],
+                      "properties": {
+                        "available": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "message": {
+                          "type": "string",
+                          "const": "This experiment run does not have workflow trace data"
+                        },
+                        "graph": {
+                          "type": "object"
+                        },
+                        "graph_too_large": {
+                          "type": "boolean"
+                        },
+                        "trials": {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        "attribution": {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        "recommendations": {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "page",
+                            "per_page",
+                            "total_trials",
+                            "total_pages"
+                          ],
+                          "properties": {
+                            "page": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "per_page": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "total_trials": {
+                              "type": "integer",
+                              "const": 0
+                            },
+                            "total_pages": {
+                              "type": "integer",
+                              "const": 0
+                            }
+                          }
+                        }
+                      }
                     }
-                  },
-                  "required": [
-                    "success",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               }
             }
@@ -4191,6 +4542,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A refused request. Fixed text only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

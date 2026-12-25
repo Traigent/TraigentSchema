@@ -38,6 +38,12 @@ PLAIN = {
     "metadata": {},
     "name": None,
     "description": None,
+    "dataset": {
+        "dataset_id": "dataset-1",
+        "revision_at_start": 1,
+        "changed_since": False,
+        "version_id": None,
+    },
     "choice_check": {
         "reason": "margin_not_computed",
         "level": "attention",
@@ -161,7 +167,7 @@ def test_experiment_data_accepts_keys_the_client_stores() -> None:
 
 
 LIST_ROW = {
-    **PLAIN,
+    **{name: value for name, value in PLAIN.items() if name != "dataset"},
     "configuration_runs_count": 2,
     "total_examples": 0,
 }

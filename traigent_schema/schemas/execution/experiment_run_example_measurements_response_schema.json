@@ -1,0 +1,278 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/experiment_run_example_measurements_response_schema.json",
+  "title": "Experiment Run Example Measurements Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements: per dataset row, what each of up to 10 chosen configuration runs of one experiment run got. `columns` follow the order of the request. Only what a configuration run declared in its example_manifest is lined up: a column without one is not comparable (no_manifest), and when the columns that have one do not agree on the dataset row count, all of them are not comparable (row_count_differs) and there are no rows. `rows` is one cursor page, in ascending row order, of the rows declared by the comparable columns. The cursor is a sealed opaque string bound to the caller, project, experiment run, the ordered references and the page size; it is invalidated when the stored results or manifest of a column change. No example text, digest, key identifier or example identifier is returned.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Experiment run example measurements retrieved successfully."
+    },
+    "data": {
+      "$ref": "#/definitions/GridPage"
+    }
+  },
+  "definitions": {
+    "GridPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "rows",
+        "pagination"
+      ],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/Column"
+          },
+          "description": "One per requested configuration run, in request order; the same on every page."
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/definitions/Row"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/Pagination"
+        }
+      }
+    },
+    "Column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configuration_run_ref",
+        "comparable",
+        "reason",
+        "coverage"
+      ],
+      "properties": {
+        "configuration_run_ref": {
+          "$ref": "./configuration_run_measurement_response_schema.json#/definitions/ConfigurationRunRef"
+        },
+        "comparable": {
+          "x-content-class": "closed_enum",
+          "type": "boolean",
+          "description": "Whether this column's rows are lined up with the others."
+        },
+        "reason": {
+          "x-content-class": "closed_enum",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no_manifest",
+            "row_count_differs",
+            null
+          ],
+          "description": "Why the column is not comparable; null when it is."
+        },
+        "coverage": {
+          "$ref": "./configuration_run_measurement_response_schema.json#/definitions/Coverage"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "comparable": {
+                "const": true
+              }
+            },
+            "required": [
+              "comparable"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "content",
+        "cells"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The original 0-based row of the full dataset."
+        },
+        "content": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "same",
+            "differs",
+            "unknown"
+          ],
+          "description": "Whether the stored results of this row were measured on the same example. differs: two results under one key version carry different example identities. same: at least two results, all carrying one identity under one key version. unknown otherwise."
+        },
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/Cell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "In the order of columns; null when the column did not declare the row or is not comparable."
+        }
+      }
+    },
+    "Cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "metrics"
+      ],
+      "properties": {
+        "status": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "measured",
+            "failed",
+            "skipped",
+            "not_run",
+            "missing"
+          ],
+          "description": "The status the manifest reported; missing: declared measured but no result is stored."
+        },
+        "metrics": {
+          "$ref": "./configuration_run_measurement_response_schema.json#/definitions/MeasureMap"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "missing"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "metrics": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "next_cursor",
+        "has_more",
+        "total"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "$ref": "./configuration_run_measurement_response_schema.json#/definitions/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Opaque sealed cursor of the next page; null on the last page."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True if and only if next_cursor is non-null."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Number of rows across all pages."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "properties": {
+              "next_cursor": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "next_cursor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

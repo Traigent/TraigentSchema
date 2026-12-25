@@ -3936,6 +3936,609 @@
         "description": "Changes the status of one experiment run. The body carries only the fields to change; today that is status alone. A status the run cannot move to from its current one is the closed 409. Requires project role editor and write access to the run; a run the caller may not write is the same 404 as a missing run."
       }
     },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples": {
+      "get": {
+        "summary": "List the dataset rows no comparable configuration solved",
+        "operationId": "configuration_run.get_unsolved_examples",
+        "description": "Requires project role viewer and read access to the experiment run.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "description": "The measure judged.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "description": "Whether a higher or a lower value is better.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "maximize",
+                "minimize"
+              ]
+            }
+          },
+          {
+            "name": "pass_mark",
+            "in": "query",
+            "required": true,
+            "description": "A value passes when it reaches this finite number; asked every time.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Cursor of the next page.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,512}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiment run unsolved examples retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_run_unsolved_examples_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: a query parameter is missing, repeated, not declared or malformed. invalid_cursor: a well-formed cursor that cannot be used, because the stored results changed since it was issued or it belongs to another question. Echoes no client value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/InvalidCursorProblem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or any reference that does not name a configuration run of it; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples/{row}/diagnosis": {
+      "put": {
+        "summary": "Record why no configuration solved a row",
+        "operationId": "configuration_run.set_example_diagnosis",
+        "description": "Requires project role editor and write access to the experiment run. An API key may only suggest; confirmed needs a signed-in person. A suggestion never replaces a confirmed cause. The row must be declared by a usable configuration run.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "row",
+            "in": "path",
+            "required": true,
+            "description": "The original 0-based row of the full dataset.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./example_diagnosis_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Example diagnosis stored successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./example_diagnosis_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not exactly one listed cause and state; echoes nothing.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/BadRequestProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A confirmation by anything but a signed-in person.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or any reference that does not name a configuration run of it; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A person confirmed this row (diagnosis_confirmed), or its results were measured on different examples (row_content_differs).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/DiagnosisConfirmedProblem"
+                    },
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/RowContentDiffersProblem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove the diagnosis of a row",
+        "operationId": "configuration_run.delete_example_diagnosis",
+        "description": "A signed-in person only, with project role editor and write access to the experiment run.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "row",
+            "in": "path",
+            "required": true,
+            "description": "The original 0-based row of the full dataset.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Example diagnosis removed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./example_diagnosis_delete_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a signed-in person.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or any reference that does not name a configuration run of it; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-comparison": {
+      "get": {
+        "summary": "Compare two configuration runs on the dataset rows both measured",
+        "operationId": "configuration_run.get_example_comparison",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "query",
+            "required": true,
+            "description": "Configuration run A then B, the parameter repeated once per run: two distinct references of this experiment run.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(trial_[0-9a-f]{16}|configuration_run_[0-9a-f]{32})$"
+              }
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "description": "The measure to compare.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "description": "Whether a higher or a lower value is better.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "maximize",
+                "minimize"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiment run example comparison retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_run_example_comparison_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A query parameter fails its declared format (not exactly two distinct references, a metric that is not a bounded identifier, an unknown direction), is missing, repeated or not declared: bad_request; echoes no client value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/BadRequestProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or any reference that does not name a configuration run of it; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements": {
+      "get": {
+        "summary": "Get what chosen configuration runs got, per dataset row",
+        "operationId": "configuration_run.get_example_measurements",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "configuration_run_ref",
+            "in": "query",
+            "required": true,
+            "description": "The configuration runs to compare, repeated once per run: 1 to 10 distinct references of this experiment run. Their order is the order of the columns.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(trial_[0-9a-f]{16}|configuration_run_[0-9a-f]{32})$"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows per page; default 25, maximum 50. 0, 51, booleans and non-integers are rejected.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque sealed next_cursor of the previous page, bound to the caller, project, experiment run, references and limit; at most 512 characters of base64url. Never a raw index.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,512}$",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiment run example measurements retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_run_example_measurements_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A query parameter fails its declared format or range (no reference, more than 10, a repeated reference, limit out of range, a cursor that does not match the declared token format) or is not declared: bad_request; echoes no client value. A well-formed cursor that cannot be used (the stored results or manifest of a column changed, or it was issued for another caller, run, reference list or page size) is the closed invalid_cursor 400.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "./configuration_run_problem_schema.json#/definitions/InvalidCursorProblem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or any reference that does not name a configuration run of it; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results": {
       "get": {
         "summary": "Get the results of one experiment run",

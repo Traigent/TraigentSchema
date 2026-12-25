@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/example_diagnosis_delete_response_schema.json",
+  "title": "Example Diagnosis Delete Response",
+  "description": "Success envelope for DELETE /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples/{row}/diagnosis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Example diagnosis removed successfully."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The original 0-based row of the full dataset."
+        }
+      }
+    }
+  }
+}

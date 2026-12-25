@@ -840,7 +840,7 @@
       "delete": {
         "operationId": "dataset.delete_dataset",
         "summary": "Delete dataset",
-        "description": "Project-scoped. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant.",
+        "description": "Project-scoped. The server binds project_id from the URL. For ordinary project members the dataset must belong to that project; tenant owners, tenant admins and platform admins can also reach datasets of other projects in their own tenant. A dataset that runs refer to is archived instead of deleted; data.outcome says which.",
         "parameters": [
           {
             "name": "project_id",
@@ -863,8 +863,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Dataset deleted successfully"
+          "200": {
+            "description": "The dataset was deleted, or archived because runs refer to it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_delete_response_schema.json"
+                }
+              }
+            }
           },
           "403": {
             "description": "The caller may not use this operation.",
@@ -950,6 +957,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1075,6 +1092,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -1134,6 +1161,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1238,6 +1275,233 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/example-candidates": {
+      "get": {
+        "operationId": "dataset.get_dataset_example_candidates",
+        "summary": "List the generated examples that wait for approval",
+        "description": "One page, oldest first. A candidate is not an example of the dataset: it is in no example list, count, version, run, score or export. The right needed is the right to read the dataset's examples.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of candidates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_example_candidate_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid limit or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller, or the dataset is not found (missing, owned by someone else, or in another project).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/example-candidates/decisions": {
+      "post": {
+        "operationId": "dataset.decide_dataset_example_candidates",
+        "summary": "Approve or reject generated examples",
+        "description": "Requires project editor role and a signed-in person: an API key or service token is refused. All or nothing: if any id is not a candidate of this dataset the answer is 404 and nothing changes. An approved candidate becomes an example with a new id that keeps its generator_id; both approved and rejected candidates are removed.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./dataset_example_candidate_decision_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The decisions were applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_example_candidate_decision_response_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: between 1 and 100 decisions, no id twice. The answer carries no submitted value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller, or the dataset is not found (missing, owned by someone else, or in another project).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1405,6 +1669,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -2177,6 +2451,16 @@
           },
           "500": {
             "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
             "content": {
               "application/json": {
                 "schema": {

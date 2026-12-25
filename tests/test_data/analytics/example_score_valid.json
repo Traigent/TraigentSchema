@@ -12,7 +12,6 @@
   "error_sensitivity": 0.45,
   "predictive_value": 0.79,
   "ambiguity": 0.33,
-  "composite_score": 0.75,
   "sample_count": 10,
   "algorithm_version": "1.0.0",
   "score_metadata": {

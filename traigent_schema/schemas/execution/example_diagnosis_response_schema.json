@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/example_diagnosis_response_schema.json",
+  "title": "Example Diagnosis Response",
+  "description": "Success envelope for PUT /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples/{row}/diagnosis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Example diagnosis stored successfully."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "cause",
+        "state"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The original 0-based row of the full dataset."
+        },
+        "cause": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "expected_answer_wrong",
+            "evaluator_fault",
+            "run_broke",
+            "missing_variable_or_ability",
+            "truly_hard",
+            "unknown"
+          ]
+        },
+        "state": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "suggested",
+            "confirmed"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -21752,6 +21752,266 @@
       "reason": "The 200 answer is one of three closed forms: the enveloped trace data, or one of the two answers of a run without trace data. Each form is closed; only the outer choice has no additionalProperties of its own.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/configuration_run_measurement_response_schema.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "d948ff1b1878d7250d52826655530dbc0d154d2a58b4d96cbb0b82aa7a47a633"
+        }
+      ],
+      "reason": "The bare measure-map form of a per-example item is removed, so every item carries example_id, row, status and metrics.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/configuration_run_measurement_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/coverage",
+          "role": "response",
+          "subject": "coverage",
+          "old": false,
+          "new": true,
+          "fingerprint": "136af9fde38db2b8daea16cde01cd9d1f3cc10edf587930d13e7d93a16754c53"
+        }
+      ],
+      "reason": "The per-example page gains the coverage block, so a reader is told a row is failed, skipped, not run or missing only when the run declared it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/configuration_run_measurement_response_schema.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "object"
+            ]
+          },
+          "old": null,
+          "new": [
+            "object"
+          ],
+          "fingerprint": "6334d37c93b96ac36aa98f9a612fa9a452c2050fc87c792bcae3185d4319c9f3"
+        }
+      ],
+      "reason": "Page items are now one closed object shape, declared by a single reference instead of a choice between an object and a bare measure map.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_create_request_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/external_generation_allowed",
+          "role": "request",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "b3be8345d4f8a1e56846d188cab5a7fe1ddf108a5c9ce720a507105f3742426b"
+        }
+      ],
+      "reason": "Declares a field the create path already takes, so it is now typed: boolean or null.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/external_generation_allowed",
+          "role": "conservative",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "d841c92c99bf6814ec020912252a2476d57e4791688b93ad1f4bcede8bcfd047"
+        }
+      ],
+      "reason": "A dataset read now declares the field it returns.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_update_request_schema.json",
+      "rule": "minProperties",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "request",
+          "subject": "minProperties",
+          "old": null,
+          "new": 1,
+          "fingerprint": "67d96a4f7ad8de6166fa7bf6ee4681f279a0c48ba307664d673ce7fb3beea341"
+        }
+      ],
+      "reason": "An update carries only the fields that change, so the only rule left is that it changes something.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_update_request_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/external_generation_allowed",
+          "role": "request",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "f4185bc3be776dfbdc2c598832984b7f3c6b0ed9dbaae0513909472d7ad1a9c1"
+        }
+      ],
+      "reason": "An update may set the permission to send the dataset's data to an outside provider: boolean or null.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "analytics/example_score_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/composite_score",
+          "role": "conservative",
+          "subject": "composite_score",
+          "old": true,
+          "new": false,
+          "fingerprint": "89e3f26bce4b125eaa1383710deb1836043bec5310085ceccc13364da685c6d2"
+        }
+      ],
+      "reason": "The combined per-example score is removed and not replaced.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}/measurement/get/responses/200/content/application/json/schema/properties/data/properties/items/items/oneOf",
+          "role": "response",
+          "subject": "oneOf",
+          "old": 2,
+          "new": 0,
+          "fingerprint": "af349aade8ce4b4b611ed83063e5b76c7f285edf7c9751f8a0b23f9f0ba53308"
+        }
+      ],
+      "reason": "The same change as the one acknowledged on execution/configuration_run_measurement_response_schema.json, seen through the operation that serves it: the bare measure-map form of a per-example item is removed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "response_status_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/delete/responses/204",
+          "role": "response",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ec9a81e76cb6bdf552f621c333ab64546d7ee728a4c6b4c1be2f24f704bfa8ea"
+        }
+      ],
+      "reason": "Deleting a dataset answers 200 and says whether it was deleted or archived, so 204 is gone.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_record_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/dataset",
+          "role": "response",
+          "subject": "dataset",
+          "old": false,
+          "new": true,
+          "fingerprint": "8c67e3811a629d19d56371ec87410617b6ccf5bf363b2c6d2fde47305f059882"
+        }
+      ],
+      "reason": "The run record says which dataset, at which revision, the run started from.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "minProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/patch/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "minProperties",
+          "old": null,
+          "new": 1,
+          "fingerprint": "3f0b122411e2ebe5aecf39cdd5161a4c2ef2db65bd96fe5c9fa1e07279a90775"
+        }
+      ],
+      "reason": "A dataset update must name at least one field. Already acknowledged on the referenced schema; this is the same change seen through the operation that serves it.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/post/requestBody/content/application/json/schema/properties/external_generation_allowed",
+          "role": "request",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "9b877517096a16cfa20d57321370bb8b78fd2b2e0ebec562cec2d09654590c7b"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/external_generation_allowed",
+          "role": "response",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "94108b30b4d1f53f25efe0aee10308c408d738d603a8c9bd5a973a731188e212"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/patch/requestBody/content/application/json/schema/properties/external_generation_allowed",
+          "role": "request",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "2e417eae67f47e85ede22d9c8a0ea23cfb3141c193f3b82b8f6caf6bd7be7717"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/archive/post/responses/200/content/application/json/schema/properties/data/properties/external_generation_allowed",
+          "role": "response",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "9de72b459f9f2ed59c03d1b223545771ca9ea9013c85c63fdecde5e6fb06ce94"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive/post/responses/200/content/application/json/schema/properties/data/properties/external_generation_allowed",
+          "role": "response",
+          "subject": "external_generation_allowed",
+          "old": false,
+          "new": true,
+          "fingerprint": "0c99d74f515aa767c870a41d7dc8f13d1b78ee7d5212ec76819a883a032edabd"
+        }
+      ],
+      "reason": "A dataset declares whether it may be sent to an outside model. Already acknowledged on the referenced schema; this is the same change seen through the operation that serves it.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

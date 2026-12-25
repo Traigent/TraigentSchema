@@ -130,6 +130,43 @@ class TestExampleScoreSchema:
         errors = validator.validate_json(data, "example_score_schema")
         assert errors == [], f"Unexpected errors: {errors}"
 
+    def test_every_signal_may_be_null(self, validator):
+        """A signal that was not computed is null."""
+        data = {
+            "experiment_run_id": "exp_123",
+            "example_id": "ex_abc12345_0",
+            "algorithm_version": "1.0.0",
+            **{
+                name: None
+                for name in (
+                    "content_uniqueness",
+                    "content_novelty",
+                    "informativeness",
+                    "consistency",
+                    "difficulty",
+                    "discriminative_power",
+                    "cost_efficiency",
+                    "error_sensitivity",
+                    "predictive_value",
+                    "ambiguity",
+                )
+            },
+        }
+
+        assert validator.validate_json(data, "example_score_schema") == []
+
+    def test_combined_score_is_not_part_of_the_record(self, validator):
+        """No score combining the signals is declared."""
+        data = {
+            "experiment_run_id": "exp_123",
+            "example_id": "ex_abc12345_0",
+            "algorithm_version": "1.0.0",
+            "composite_score": 0.5,
+        }
+
+        errors = validator.validate_json(data, "example_score_schema")
+        assert any("composite_score" in error for error in errors)
+
     def test_additional_properties_rejected(self, validator):
         """Should reject unknown properties."""
         data = {

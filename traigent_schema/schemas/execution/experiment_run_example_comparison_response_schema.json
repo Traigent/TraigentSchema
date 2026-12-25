@@ -1,0 +1,340 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/experiment_run_example_comparison_response_schema.json",
+  "title": "Experiment Run Example Comparison Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-comparison: configuration run A compared with configuration run B on one metric, over the dataset rows both really measured. This is a description of those rows and makes no statistical claim. Columns follow the order of the request and are lined up as in the example measurements read. A row's value counts only when the row's status is measured and the metric is a finite number; an integer outside the double-precision range is not a finite number. Numbers are compared exactly, as the decimals reported and without any tolerance: sums, the leader, the per-row results and the removal of any single row are all decided on those decimals, so 0.2 and 0.1 tie 0.0 and 0.3. Only mean_a and mean_b are rounded to double precision, so two different means can print as the same number. No row, example identifier or digest is returned.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Experiment run example comparison retrieved successfully."
+    },
+    "data": {
+      "$ref": "#/definitions/Comparison"
+    }
+  },
+  "definitions": {
+    "Comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "metric",
+        "direction",
+        "status",
+        "counts",
+        "mean_a",
+        "mean_b",
+        "a_better",
+        "b_better",
+        "ties",
+        "leader",
+        "lead_holds_without_any_one"
+      ],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "./experiment_run_example_measurements_response_schema.json#/definitions/Column"
+          },
+          "description": "A then B, in request order."
+        },
+        "metric": {
+          "x-content-class": "opaque_ref",
+          "type": "string",
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+          "maxLength": 64,
+          "description": "The metric asked for."
+        },
+        "direction": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "maximize",
+            "minimize"
+          ]
+        },
+        "status": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "compared",
+            "not_comparable",
+            "not_enough"
+          ],
+          "description": "not_comparable: a column is not comparable. not_enough: fewer than 2 shared rows. Otherwise compared."
+        },
+        "counts": {
+          "$ref": "#/definitions/Counts"
+        },
+        "mean_a": {
+          "x-content-class": "number",
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean of A over the shared rows."
+        },
+        "mean_b": {
+          "x-content-class": "number",
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean of B over the shared rows."
+        },
+        "a_better": {
+          "x-content-class": "number",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Shared rows where A is better.",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "b_better": {
+          "x-content-class": "number",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Shared rows where B is better.",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "ties": {
+          "x-content-class": "number",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Shared rows with exactly equal values.",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "leader": {
+          "x-content-class": "closed_enum",
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The column with the strictly better mean in the asked direction; none when the means are exactly equal.",
+          "enum": [
+            "a",
+            "b",
+            "none",
+            null
+          ]
+        },
+        "lead_holds_without_any_one": {
+          "x-content-class": "closed_enum",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the leader keeps a strictly better mean after removing any single shared row; null when there is no leader."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "compared"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mean_a": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "mean_b": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "a_better": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "b_better": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "ties": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "leader": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "mean_a": {
+                "type": "null"
+              },
+              "mean_b": {
+                "type": "null"
+              },
+              "a_better": {
+                "type": "null"
+              },
+              "b_better": {
+                "type": "null"
+              },
+              "ties": {
+                "type": "null"
+              },
+              "leader": {
+                "type": "null"
+              },
+              "lead_holds_without_any_one": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "leader": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "leader"
+            ]
+          },
+          "then": {
+            "properties": {
+              "lead_holds_without_any_one": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "leader": {
+                "const": "a"
+              }
+            },
+            "required": [
+              "leader"
+            ]
+          },
+          "then": {
+            "properties": {
+              "lead_holds_without_any_one": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "leader": {
+                "const": "b"
+              }
+            },
+            "required": [
+              "leader"
+            ]
+          },
+          "then": {
+            "properties": {
+              "lead_holds_without_any_one": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shared",
+        "content_differs",
+        "only_a",
+        "only_b",
+        "neither",
+        "content_unknown"
+      ],
+      "properties": {
+        "shared": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Rows where both columns have a value of the metric."
+        },
+        "content_differs": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Rows where the two results were measured on different examples; excluded from every other count."
+        },
+        "only_a": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Rows with a value of the metric in A only."
+        },
+        "only_b": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Rows with a value of the metric in B only."
+        },
+        "neither": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "Declared rows with a value of the metric in neither column."
+        },
+        "content_unknown": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Shared rows that could not be proven to be the same example; part of shared."
+        }
+      },
+      "description": "Every row declared by a comparable column is in exactly one of shared, content_differs, only_a, only_b and neither."
+    }
+  }
+}

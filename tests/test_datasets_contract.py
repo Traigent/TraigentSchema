@@ -248,6 +248,12 @@ _SCOPED_OPS = [
         "/{dataset_id}/versions/{version_id}/snapshot",
         "dataset_version.get_dataset_version_snapshot",
     ),
+    ("get", "/{dataset_id}/example-candidates", "dataset.get_dataset_example_candidates"),
+    (
+        "post",
+        "/{dataset_id}/example-candidates/decisions",
+        "dataset.decide_dataset_example_candidates",
+    ),
 ]
 _CONTENT_IDENTITY_SUFFIXES = {
     "/{dataset_id}/versions/{version_id}/content-identity",
@@ -257,7 +263,7 @@ _CONTENT_IDENTITY_SUFFIXES = {
 # Declared at the project-scoped address only: the backend serves them at the unscoped address
 # today and the unscoped address was never declared here.
 _PROJECT_ONLY_OPS = [
-    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-6:]
+    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-8:]
 ]
 _PARAM_NAMES = {
     "/{dataset_id}/archive": ["project_id", "dataset_id"],
@@ -268,6 +274,8 @@ _PARAM_NAMES = {
     "/{dataset_id}/versions/{version_id}/content-identity": ["project_id", "dataset_id", "version_id"],
     "/{dataset_id}/public-benchmark": ["project_id", "dataset_id"],
     "/versions-by-root": ["project_id"],
+    "/{dataset_id}/example-candidates": ["project_id", "dataset_id"],
+    "/{dataset_id}/example-candidates/decisions": ["project_id", "dataset_id"],
 }
 _UNSCOPED_STAYS = [
     "/api/v1/content-identity/purpose-keys",
@@ -343,7 +351,7 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 21
+    assert len(actual) == 23
 
 
 def test_generation_session_status_is_declared_at_the_project_address_without_the_datasets_segment():

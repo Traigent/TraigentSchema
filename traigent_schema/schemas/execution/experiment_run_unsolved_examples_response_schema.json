@@ -1,0 +1,342 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/experiment_run_unsolved_examples_response_schema.json",
+  "title": "Experiment Run Unsolved Examples Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples: the dataset rows no comparable configuration solved, on one metric against the pass mark the caller gives (the server never guesses what passing means). Every configuration run of the experiment run is read; none is chosen. A configuration run is usable when it is completed, declared an example_manifest, and all such runs agree on the dataset row count; runs with equal parameters count as one configuration, and total minus usable is how many were left out. A value passes when it is at least the mark (maximize) or at most the mark (minimize), compared exactly as the decimals reported. Every row a usable run declared is counted exactly once. No value, example identifier, digest or text is returned. If the scorer changed during the run, check it first: rows are not compared by scorer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Experiment run unsolved examples retrieved successfully."
+    },
+    "data": {
+      "$ref": "#/definitions/UnsolvedPage"
+    }
+  },
+  "definitions": {
+    "UnsolvedPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "configurations",
+        "metric",
+        "direction",
+        "pass_mark",
+        "counts",
+        "rows",
+        "pagination"
+      ],
+      "properties": {
+        "status": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "listed",
+            "not_enough",
+            "too_many"
+          ],
+          "description": "not_enough: fewer than 3 distinct usable configurations. too_many: the run has more than 200 configuration runs; none is sampled. Otherwise listed."
+        },
+        "configurations": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Configurations"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null for too_many."
+        },
+        "metric": {
+          "x-content-class": "opaque_ref",
+          "type": "string",
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+          "maxLength": 64,
+          "description": "The metric asked for."
+        },
+        "direction": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "maximize",
+            "minimize"
+          ]
+        },
+        "pass_mark": {
+          "x-content-class": "number",
+          "type": "number",
+          "description": "The mark asked for."
+        },
+        "counts": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null unless listed."
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/Row"
+          },
+          "description": "One page of the unsolved rows, in ascending row order."
+        },
+        "pagination": {
+          "$ref": "#/definitions/Pagination"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "listed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "counts": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "counts": {
+                "type": "null"
+              },
+              "rows": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "too_many"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configurations": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "configurations": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Configurations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "usable",
+        "distinct"
+      ],
+      "properties": {
+        "total": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Configuration runs of the experiment run."
+        },
+        "usable": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Of those, completed with a manifest and one agreed dataset row count."
+        },
+        "distinct": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Distinct configurations among the usable runs."
+        }
+      }
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "solved_by_some",
+        "solved_by_all",
+        "unsolved",
+        "not_decided"
+      ],
+      "properties": {
+        "solved_by_some": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "At least one attempt passed, but not every usable run has a passing value."
+        },
+        "solved_by_all": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Every usable run has a value and every value passes."
+        },
+        "unsolved": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Every usable run has a measured finite value and none passes; these are the listed rows."
+        },
+        "not_decided": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Results measured on different examples, or no attempt passed and some usable run has no measured finite value (failed, skipped, not run, missing, not declared, or without the metric)."
+        }
+      },
+      "description": "Disjoint; they sum to the rows declared by usable runs."
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "content",
+        "diagnosis"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The original 0-based row of the full dataset."
+        },
+        "content": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "same",
+            "unknown"
+          ],
+          "description": "Whether the results were proven to be measured on one example."
+        },
+        "diagnosis": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Diagnosis"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Diagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cause",
+        "state"
+      ],
+      "properties": {
+        "cause": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "expected_answer_wrong",
+            "evaluator_fault",
+            "run_broke",
+            "missing_variable_or_ability",
+            "truly_hard",
+            "unknown"
+          ]
+        },
+        "state": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "suggested",
+            "confirmed"
+          ],
+          "description": "confirmed: by a signed-in person."
+        }
+      }
+    },
+    "Pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "next_cursor",
+        "has_more",
+        "total"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "$ref": "./configuration_run_measurement_response_schema.json#/definitions/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Opaque sealed cursor bound to the caller, run, question, page size and the usable runs' stored results; null on the last page."
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Number of rows across all pages."
+        }
+      }
+    }
+  }
+}

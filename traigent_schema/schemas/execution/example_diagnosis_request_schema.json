@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/example_diagnosis_request_schema.json",
+  "title": "Example Diagnosis Request",
+  "description": "Body of PUT /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples/{row}/diagnosis: one cause and one state from closed lists. There is no free text field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cause",
+    "state"
+  ],
+  "properties": {
+    "cause": {
+      "x-content-class": "closed_enum",
+      "type": "string",
+      "enum": [
+        "expected_answer_wrong",
+        "evaluator_fault",
+        "run_broke",
+        "missing_variable_or_ability",
+        "truly_hard",
+        "unknown"
+      ]
+    },
+    "state": {
+      "x-content-class": "closed_enum",
+      "type": "string",
+      "enum": [
+        "suggested",
+        "confirmed"
+      ]
+    }
+  }
+}

@@ -183,6 +183,8 @@ _FIXED_REF_PATTERNS = frozenset(
         "^exv1:k[0-9a-f]{16}:[0-9a-f]{64}(?![\\s\\S])",  # keyed example version
         "^msr1:k[0-9a-f]{16}:[0-9a-f]{64}(?![\\s\\S])",  # multiset root
         "^ex_[a-f0-9]{8,12}_[0-9]+$",  # hex digest prefix + row index
+        # the same, or the SDK's ordinary row-index id: a fixed literal and digits, no text
+        "^(ex_[a-f0-9]{8,12}|example)_[0-9]+$",
         "^[0-9a-f]{12}$",  # key-version tag (hex)
         # deploy idempotency key: a server attempt ref and two 64-hex digests, nothing else
         "^deploy:attemptref_[0-9a-f]{32}:[0-9a-f]{64}:[0-9a-f]{64}$",

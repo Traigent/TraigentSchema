@@ -11,6 +11,13 @@
   ],
   "additionalProperties": true,
   "properties": {
+    "external_generation_allowed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether this dataset's data may be sent to an outside AI provider to generate examples. true allows it, false marks the dataset private, null means not decided."
+    },
     "parent_dataset_id": {
       "type": "string",
       "description": "Optional identifier of the dataset instance this revision was derived from.",

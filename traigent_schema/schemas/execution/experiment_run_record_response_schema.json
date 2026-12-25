@@ -8,7 +8,8 @@
     "run_id",
     "experiment_id",
     "experiment_data",
-    "status"
+    "status",
+    "dataset"
   ],
   "additionalProperties": false,
   "properties": {
@@ -444,6 +445,50 @@
           "type": "null"
         }
       ]
+    },
+    "dataset": {
+      "description": "The dataset as stored with us when the run started. It is never a claim about what the client evaluated. Null when the run recorded none, the dataset is gone, or the caller may not read it.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "revision_at_start",
+        "changed_since",
+        "version_id"
+      ],
+      "properties": {
+        "dataset_id": {
+          "x-content-class": "opaque_ref",
+          "x-identifier": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "revision_at_start": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 1,
+          "description": "Content revision of the dataset when the run started."
+        },
+        "changed_since": {
+          "x-content-class": "closed_enum",
+          "type": "boolean",
+          "description": "Whether the dataset's content has changed since that revision."
+        },
+        "version_id": {
+          "x-content-class": "opaque_ref",
+          "x-identifier": true,
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "description": "A stored version with the content the run started from, or null: one is stored before a later change replaces that content."
+        }
+      }
     }
   }
 }

@@ -2644,6 +2644,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }

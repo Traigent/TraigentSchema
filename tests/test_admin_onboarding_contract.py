@@ -374,6 +374,7 @@ def _api_key_detail() -> dict:
                     "key_name": "automation",
                     "key_type": "user",
                     "created_at": "2026-08-04T00:00:00Z",
+                    "project_id": "project_123",
                     "resource_access_scope": None,
                 },
             },
@@ -564,7 +565,7 @@ def test_defaults_are_explicit_schema_metadata() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Create-key answer: the resource access map of the key
+# Create-key answer: the project of the key and its resource access map
 # ---------------------------------------------------------------------------
 
 CREATED_KEY = {
@@ -574,6 +575,7 @@ CREATED_KEY = {
     "key_name": "Demo key",
     "key_type": "user",
     "created_at": "2026-01-01T00:00:00Z",
+    "project_id": "project_demo",
     "resource_access_scope": {
         "agent": "project",
         "benchmark": "granted",
@@ -590,21 +592,23 @@ def _created_key_errors(body: dict) -> list[str]:
 
 @pytest.mark.parametrize(
     "change",
-    [{}, {"resource_access_scope": None}],
+    [{}, {"project_id": None}, {"resource_access_scope": None}],
 )
-def test_created_key_data_accepts_the_scope_values(change: dict) -> None:
+def test_created_key_data_accepts_the_project_and_scope_values(change: dict) -> None:
     assert _created_key_errors({**CREATED_KEY, **change}) == []
 
 
-def test_created_key_data_requires_the_scope() -> None:
-    body = {k: v for k, v in CREATED_KEY.items() if k != "resource_access_scope"}
+@pytest.mark.parametrize("field", ["project_id", "resource_access_scope"])
+def test_created_key_data_requires_the_field(field: str) -> None:
+    body = {name: value for name, value in CREATED_KEY.items() if name != field}
     assert _created_key_errors(body)
 
 
 @pytest.mark.parametrize(
     "change",
     [
-        {"resource_access_scope": "project"},
+        {"project_id": 7},
+        {"project_id": "p" * 129},
         {"resource_access_scope": {"agent": "project"}},
     ],
 )

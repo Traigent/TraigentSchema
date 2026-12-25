@@ -327,3 +327,46 @@ def test_listed_requirement_matches_the_written_one():
         "ProductionRequirement"
     ]
     assert listed == written
+
+
+CORRECTED = [
+    (PROJECTS, "get", "/api/v1beta/projects", "listProjects"),
+    (PROJECTS, "get", PROJECT, "getProject"),
+    (PROJECTS, "get", PROJECT + "/memberships", "listProjectMemberships"),
+    (PROJECTS, "post", PROJECT + "/memberships", "createProjectMembership"),
+    (PROJECTS, "patch", PROJECT + "/memberships/{membership_id}", "updateProjectMembership"),
+    (
+        "production_requirements/production_requirement_write_endpoints.json",
+        "post",
+        PROJECT + "/production-requirements",
+        "project_production_requirements.create_project_requirement",
+    ),
+    (
+        "production_requirements/tvl_reactive_import_endpoints.json",
+        "post",
+        PROJECT + "/production-requirements/tvl-import",
+        "importTvlReactiveContract",
+    ),
+]
+
+
+@pytest.mark.parametrize("document,method,path,operation_id", CORRECTED)
+def test_project_operation_is_declared_at_its_address(document, method, path, operation_id):
+    assert load_json(get_schemas_dir() / document)["paths"][path][method]["operationId"] == (
+        operation_id
+    )
+
+
+def test_no_second_address_is_declared_for_these_operations():
+    second = [path.replace("/api/v1beta/", "/api/v1/") for _, _, path, _ in CORRECTED]
+    second += [
+        "/api/v1/projects/{project_id}/core-metrics/overview",
+        "/api/v1/projects/{project_id}/experiments/{experiment_ref}/trend",
+    ]
+    declared = {
+        (method, path)
+        for catalog in get_schemas_dir().rglob("*_endpoints.json")
+        for path, item in load_json(catalog).get("paths", {}).items()
+        for method in item
+    }
+    assert not {(method, path) for method, path in declared if path in second}

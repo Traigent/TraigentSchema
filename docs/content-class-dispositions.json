@@ -552,6 +552,300 @@
    "to": "closed_enum",
    "reason": "now an inline closed_enum equal to optimization/session_lifecycle_status_schema.json (the lowercase lifecycle values the session routes serve; TraigentSchema#621); the field is no longer an unclassified free string.",
    "reference": "tests/test_session_lifecycle_status_contract.py:1"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyObjectObjectiveDefinition",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyObjectObjectiveDefinition [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyObjectObjectiveDefinition/properties/metric",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyObjectiveBand",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyObjectiveBand [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/LegacyStringObjectiveArray/items",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/ModelSpec",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/ModelSpec [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/ModelSpec/properties/model_name",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/definitions/ModelSpec/properties/provider",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/config_space/items",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/config_space/items [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/eval_dataset/items",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/eval_dataset/items [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/evaluation_criteria",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/metadata",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/metadata [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/optimization_config",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/optimization_config [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/optimization_strategy",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/optimization_strategy/anyOf/1",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/optimization_strategy/anyOf/1 [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/problem_statement",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/scored_examples/items",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/scored_examples/items [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/search_space",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/search_space/oneOf/0/items",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/search_space/oneOf/0/items [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/search_space/oneOf/1",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/search_space/oneOf/1 [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/hybrid_session_create_request_schema.json#/properties/task_description",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1results/post/requestBody/content/application~1json/schema",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1results/post/requestBody/content/application~1json/schema [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1results/post/requestBody/content/application~1json/schema/properties/scores",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1results/post/requestBody/content/application~1json/schema/properties/scores [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1status/get/responses/200/content/application~1json/schema",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1status/get/responses/200/content/application~1json/schema [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1status/get/responses/200/content/application~1json/schema/properties/metadata",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1status/get/responses/200/content/application~1json/schema/properties/metadata [keys]",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
+  },
+  {
+   "location": "optimization/optimization_endpoints.json#/paths/~1api~1v1~1hybrid~1sessions~1{session_id}~1status/get/responses/200/content/application~1json/schema/properties/session_id",
+   "from": "legacy_content",
+   "to": "removed",
+   "reason": "removed with the hybrid session operations, which the contract no longer declares.",
+   "reference": "tests/test_schemas.py:1468"
   }
  ]
 }

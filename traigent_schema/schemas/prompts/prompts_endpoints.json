@@ -770,7 +770,6 @@
       "post": {
         "operationId": "prompt_management.run_prompt_playground",
         "summary": "Render a version, and unless dry_run run it on a hosted model",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

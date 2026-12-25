@@ -66,7 +66,6 @@
         "operationId": "project_planner.generate_plan",
         "summary": "Generate a plan draft, or regenerate parts of an existing draft",
         "description": "Starts plan generation from a short description. Without draft_id a new draft is created and generation starts (202 with the draft id and status processing); with start_generation set to false only the draft is created (201, status created). With draft_id the named draft of the caller is regenerated, optionally only the listed sections and guided by feedback; regenerating an existing draft requires start_generation true. Requires project role editor and hosted content generation to be available.",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -212,6 +211,11 @@
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
                 }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../projects/project_policies_endpoints.json#/components/schemas/NotFoundProblem"
+                }
               }
             }
           },
@@ -227,6 +231,36 @@
           },
           "503": {
             "description": "The draft store or hosted content generation is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
             "content": {
               "application/json": {
                 "schema": {

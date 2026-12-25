@@ -357,10 +357,7 @@ def test_endpoints_are_registered_and_wired() -> None:
         for operation in item.values():
             assert operation["responses"]
             assert "404" in operation["responses"]
-            if path.endswith(("/withdraw", "/revoke")):
-                assert operation["x-asserted-against-backend"] is False
-            else:
-                assert "x-asserted-against-backend" not in operation
+            assert "x-asserted-against-backend" not in operation
             for key in ("signer", "signer_user_id", "recorded_at", "tenant_id", "project_id"):
                 body = operation.get("requestBody")
                 if body:
@@ -394,6 +391,10 @@ def test_a_grant_withdrawal_declares_an_empty_object_body() -> None:
     post = load_json(ENDPOINTS_PATH)["paths"][path]["post"]
     ref = post["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     assert ref.endswith("#/definitions/AttesterGrantWithdrawRequest")
+    # a body that is not empty is refused, with the body of the revoke operation
+    revoke = "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revoke"
+    refused = load_json(ENDPOINTS_PATH)["paths"][revoke]["post"]["responses"]["400"]
+    assert post["responses"]["400"] == refused
 
 
 def test_the_evidence_summary_carries_the_standing_attestation_id_and_can_revoke() -> None:

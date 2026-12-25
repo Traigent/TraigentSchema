@@ -19,7 +19,13 @@
     "key_name": {"type": ["string", "null"], "maxLength": 255},
     "key_type": {"type": "string", "enum": ["user", "service", "admin", "temporary", "readonly", "system"]},
     "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "project_id": {
+      "type": ["string", "null"],
+      "maxLength": 128,
+      "x-identifier": true,
+      "description": "The project the key belongs to; null when it belongs to none."
+    },
     "resource_access_scope": {"$ref": "./api_key_detail_schema.json#/properties/resource_access_scope"}
   },
-  "required": ["key", "key_id", "key_prefix", "key_name", "key_type", "created_at", "resource_access_scope"]
+  "required": ["key", "key_id", "key_prefix", "key_name", "key_type", "created_at", "project_id", "resource_access_scope"]
 }

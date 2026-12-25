@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Backend Crew Routes",
     "version": "1.0.0",
-    "description": "Crew catalog routes. The membership search operation is not served yet and is marked x-asserted-against-backend false. Tenant comes from the canonical auth context; project_id is the project path scope checked against it, never a header. Feature gate: crews; feature off answers the same closed 404 as a missing crew (outermost check). This version serves human principals only; API-key callers get the same closed 404. No PUT/DELETE on bindings: membership changes append a revision. The crew_run, crew_member_execution and crew_handoff schemas are contracts with no routes yet. Also: the membership proposal routes (list, accept, dismiss); viewers list; editors accept or dismiss; API keys get the closed 404 there (an API key may only declare membership through session create)."
+    "description": "Crew catalog routes. Tenant comes from the canonical auth context; project_id is the project path scope checked against it, never a header. Feature gate: crews; feature off answers the same closed 404 as a missing crew (outermost check). This version serves human principals only; API-key callers get the same closed 404. No PUT/DELETE on bindings: membership changes append a revision. The crew_run, crew_member_execution and crew_handoff schemas are contracts with no routes yet. Also: the membership proposal routes (list, accept, dismiss); viewers list; editors accept or dismiss; API keys get the closed 404 there (an API key may only declare membership through session create)."
   },
   "paths": {
     "/api/v1beta/projects/{project_id}/crews": {
@@ -1274,7 +1274,6 @@
     },
     "/api/v1beta/projects/{project_id}/crews/memberships/search": {
       "post": {
-        "x-asserted-against-backend": false,
         "summary": "Query crew memberships with an agent filter in the body (agent ids are content, never in the URL)",
         "operationId": "listCrewMembershipsQuery",
         "parameters": [
@@ -1354,6 +1353,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_rate_limit_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

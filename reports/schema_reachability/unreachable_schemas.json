@@ -10,11 +10,11 @@
     "reachableByRule": {
       "allowlist": 0,
       "consumerReference": 34,
-      "refOrEndpointGraph": 630
+      "refOrEndpointGraph": 632
     },
-    "reachableCount": 664,
-    "schemaFileCount": 744,
-    "unreachableCount": 80
+    "reachableCount": 666,
+    "schemaFileCount": 747,
+    "unreachableCount": 81
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -90,6 +90,7 @@
     "optimization/guarantee_certificate_v2_schema.json",
     "optimization/optimization_trace_signature_schema.json",
     "optimization/session_create_response_schema.json",
+    "optimization/session_lifecycle_status_schema.json",
     "optimization/tunable_schema.json",
     "results/comparison_schema.json",
     "results/report_request_schema.json",

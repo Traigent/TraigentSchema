@@ -2389,7 +2389,6 @@
       "post": {
         "summary": "Create evaluation dataset example from trace",
         "operationId": "project_trace_datasets.create_evaluation_dataset_example_from_trace",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -2410,7 +2409,7 @@
             }
           }
         ],
-        "description": "Requires the path-project role editor and write access to the evaluation dataset. Besides the usual authentication and role refusals, the route refuses a workspace limited to optimization, an API key without the observability read grant, and, when dataset authoring is disabled for the deployment, requests from a login session; the error bodies of these refusals are not declared here. Creates an example in an existing evaluation dataset using a stored trace and source_trace_id lineage. Operators may provide a corrected expected output before creation. The response includes a deterministic recommended evaluator plan for the created example.",
+        "description": "Requires the path-project role editor and write access to the evaluation dataset. Besides the usual authentication and role refusals, the route refuses a workspace limited to optimization, an API key without the observability read grant, and, when dataset authoring is disabled for the deployment, requests from a login session; each of these refusals is a 403. Creates an example in an existing evaluation dataset using a stored trace and source_trace_id lineage. Operators may provide a corrected expected output before creation. The response includes a deterministic recommended evaluator plan for the created example.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2590,6 +2589,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A refused request. Fixed text only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../projects/project_policies_endpoints.json#/components/schemas/NotFoundProblem"
                 }
               }
             }

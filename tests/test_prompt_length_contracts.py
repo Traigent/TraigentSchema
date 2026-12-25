@@ -75,19 +75,3 @@ def test_evaluator_execute_override_judge_config_enforces_prompt_caps():
     )
 
     assert errors
-
-
-def test_hybrid_session_create_enforces_prompt_caps():
-    validator = SchemaValidator(contract="sdk_tuning")
-
-    errors = validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        {
-            "problem_statement": "x" * (PROMPT_LIMIT + 1),
-            "search_space": {"temperature": [0.0, 1.0]},
-            "optimization_config": {"max_rounds": 10},
-        },
-    )
-
-    assert errors

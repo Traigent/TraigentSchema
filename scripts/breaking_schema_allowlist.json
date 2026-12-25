@@ -21439,6 +21439,319 @@
       "reason": "The service also sends this refusal body; the former body stays accepted.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "auth/api_key_resource_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/project_id",
+          "role": "conservative",
+          "subject": "project_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "a08c38aece7d491351070c96e7f89ebebda12faafd110df468cd2e6bcc683ad5"
+        }
+      ],
+      "reason": "The create-key answer now declares the project of the key, so that the closed object matches the answer.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "certification/process_records_endpoints.json",
+      "rule": "anyOf_branch_count_changed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/prepare/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 9,
+          "new": 10,
+          "fingerprint": "64a4580a2fdff064ca335d08365d7b5710c065953904c7df6f056eb2a8fe7c45"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/verify/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 5,
+          "new": 6,
+          "fingerprint": "6619b5d74f49586a5d0c0e91f5d9860464d708f233dd6c6bcf3724aa61c744fb"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/{process_record_ref}/get/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 7,
+          "new": 8,
+          "fingerprint": "1c115b079257204b1a28af2b538f9811f4c05fd4db1f208332462e948fc83cbd"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/{process_record_ref}/finalize/post/responses/403/content/application/json/schema/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 9,
+          "new": 10,
+          "fingerprint": "74f4dd1816093f1c23091ea8d417579f894f434683f4995dfa855688348aff85"
+        }
+      ],
+      "reason": "One refusal body is added for a project-bound key that asks for another project; the other bodies are unchanged.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/project_context_error_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/error_code",
+          "role": "conservative",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "\"API_KEY_PROJECT_MISMATCH\""
+            ]
+          },
+          "old": [
+            "\"PROJECT_ACCESS_DENIED\"",
+            "\"PROJECT_CONTEXT_REQUIRED\"",
+            "\"PROJECT_NOT_FOUND\""
+          ],
+          "new": [
+            "\"API_KEY_PROJECT_MISMATCH\"",
+            "\"PROJECT_ACCESS_DENIED\"",
+            "\"PROJECT_CONTEXT_REQUIRED\"",
+            "\"PROJECT_NOT_FOUND\""
+          ],
+          "fingerprint": "17e62705a4b44d6307fe78e17d93a7d48f5691812399c0a4c347122b54814f58"
+        }
+      ],
+      "reason": "A new code names the refusal of a project-bound key that asks for another project.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/hybrid_session_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ebf5f59eff8010fa3355ee2de5e6b6e5e48c9390e06e0b8644fbae25f6a8cfb4"
+        }
+      ],
+      "reason": "The file described only the hybrid session operations or their session record, which are no longer served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/hybrid_session_create_request_schema.json",
+      "rule": "file_removed",
+      "findings": [
+        {
+          "pointer": "#",
+          "role": "n/a",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "79b86d34d33791ee1c6e93e59eb17ebd07d01afd18465f2324e062df5962ef0f"
+        }
+      ],
+      "reason": "The file described only the hybrid session operations or their session record, which are no longer served.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "optimization/optimization_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f41afff2b5141ef75bbcc506ae2a0713874dad2429c1eed4c1604ae46eb5fe38"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/abort/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0cfb371d1598df14baeb69574fbc9672154f701ee2a2d0caa0bf5d0e80c5d539"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/results/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fc2ac6e5d234e9cf27dcb8b86f99741b0cfe4a044a8fc8d2ff000d9bcebf9f36"
+        },
+        {
+          "pointer": "#/paths//api/v1/hybrid/sessions/{session_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d89ced81b2a21e724ce59c402411dfdbfe34dd79ba3a5317f738e99303e3232"
+        }
+      ],
+      "reason": "The four hybrid session operations are no longer served, so the contract stops declaring them.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "certification/process_records_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/process-records/verify/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b22353936681d60c1455b116157d70c4f1c64a9159e75c560dbe142527fd986"
+        }
+      ],
+      "reason": "The operation that verifies a supplied process record is no longer served; the verifier function of the package remains.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "98777c7ac9c57a3797326249e479b2948dbe45fe4df281239105d190f657f2f1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "474d5ea3018f508a96b2b52803f19d9f6a9ed37acc0ee44f410c86b585b466a3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a42f1c2b873cf9cc42285a0481397fcc0deaad496b71b066257ad1e46e9cf75f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "876f43ed9ee9bec9bc36d91f0a96501e353c5bc8e38c1b3e8586a20da7e9db18"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bb0573c5e7dc105f0715a42d722669d621e0ec42aaa52436928dad795ec00133"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiments/{experiment_ref}/trend/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "822504376835a7f61b9ec1cf9aca6b18004032278a9ff7e3574662970fa9051d"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "fe3742f76493dc1ecb02d82061596dc2707dd829f77124142dbbedb301781b7a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "6ad46d930aac73a7c3142f40cbde6454dc3d9a5fec1e4a68fd9d57b0c7b216b6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/memberships/{membership_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d7a4b368ccadc228444ea62733e3e0e9ebdb667d33eb4fca86dc0ef2a0fed597"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ee8691f8461a4081ae79d20d01433b6327b138d8781e9e5fc2247708253eefe4"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/tvl_reactive_import_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/production-requirements/tvl-import/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a7214db2594e7b3bfab6ce3f8f81bd8fac371e501cf5148f61fc6955349ab749"
+        }
+      ],
+      "reason": "The contract declared these operations at an address that is not served. The served operation is declared under /api/v1beta/projects; the address in the contract is corrected and the design is not changed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces/get/responses/200/content/application/json/schema",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "aa2de9a368135c0bc0a0e3c54484867009a65df4f918293d394220b1f4a60cad"
+        }
+      ],
+      "reason": "The 200 answer is one of three closed forms: the enveloped trace data, or one of the two answers of a run without trace data. Each form is closed; only the outer choice has no additionalProperties of its own.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

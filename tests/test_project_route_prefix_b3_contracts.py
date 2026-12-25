@@ -18,10 +18,6 @@ def _paths(rel: str) -> dict:
 EXEC = _paths("execution/execution_endpoints.json")
 OBS = _paths("observability/observability_endpoints.json")
 RETIRED_V1BETA = [
-    "/api/v1beta/projects/{project_id}/production-requirements",
-    "/api/v1beta/projects/{project_id}/production-requirements/tvl-import",
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions",
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire",
     "/api/v1beta/projects/{project_id}/experiments/{experiment_id}/export",
     "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
     "/api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
@@ -55,9 +51,10 @@ def test_from_trace_201_is_the_envelope_with_operation_id_and_role() -> None:
     assert "top-level" not in data["properties"]["source_trace_id"]["description"]
 
 
-def test_from_trace_lists_the_refusals_in_prose_without_a_403_body() -> None:
+def test_from_trace_lists_the_refusals_in_prose_and_declares_the_403() -> None:
     op = OBS[FROM_TRACE]["post"]
-    assert "403" not in op["responses"]
+    forbidden = op["responses"]["403"]["content"]["application/json"]["schema"]
+    assert len(forbidden["anyOf"]) == 2  # the error envelope and the disabled capability
     for text in ("optimization", "observability read grant"):
         assert text in op["description"], text
     assert (

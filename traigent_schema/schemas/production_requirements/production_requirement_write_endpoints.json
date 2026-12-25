@@ -3,14 +3,13 @@
   "info": {
     "title": "Traigent Project Production Requirement Writes",
     "version": "1.0.0",
-    "description": "Project-scoped create, revise and retire of an Agent's production requirement, at /api/v1/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json. The requirement list read stays at /api/v1beta/projects/{project_id}/production-requirements and is not declared here."
+    "description": "Create, revise and retire of an Agent's production requirement, under /api/v1beta/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json and the requirement list, at the same address as the create, in production_requirement_list_endpoints.json."
   },
   "paths": {
-    "/api/v1/projects/{project_id}/production-requirements": {
+    "/api/v1beta/projects/{project_id}/production-requirements": {
       "post": {
         "summary": "Declare a production requirement for an agent",
         "operationId": "project_production_requirements.create_project_requirement",
-        "x-asserted-against-backend": false,
         "description": "Creates the first revision of the requirement head for one agent, one latency rate bound with its evidence profile; omitted profile fields take the defaults. 201 returns the created revision. 409 requirement_exists when a head already exists for the key (revise it instead). Dark behind PRODUCTION_REQUIREMENTS_ENABLED: while off the route answers the closed 404 production_requirements_disabled. Requires the path-project role editor and agent write access (an API key's agent grants narrow it); a platform admin without editor membership of the project is refused. Tenant and project come from the authenticated request context and the path only. Every error body is closed: a fixed code, never a client value.",
         "parameters": [
           {
@@ -105,6 +104,332 @@
           },
           "409": {
             "description": "A conflict: requirement_exists, revision_conflict, requirement_retired, evaluation_schedule_mismatch, requirement_weaker_than_floor or closure_unreachable. Closed code. Or the shared idempotency layer answers Idempotency conflict (key reused with a different body) or Request in progress (which may carry Retry-After).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionRequirementError409"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled failure. A closed error body, either the catch-all handler body {success, error, code} or the closed refusal envelope; nothing is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "../global_error_schema.json"
+                    },
+                    {
+                      "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Idempotency unavailable: the idempotency store cannot reserve the key; the write is not performed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions": {
+      "post": {
+        "summary": "Revise a production requirement",
+        "operationId": "project_production_requirements.revise_project_requirement",
+        "description": "Writes a new revision of an existing head. The key fields (kind, latency threshold, environment) never change; send only the evidence-profile fields to change. expected_current_revision_id must name the current revision, else 409 revision_conflict; Revising a retired requirement makes it active again. 201 returns the new revision. Dark behind PRODUCTION_REQUIREMENTS_ENABLED: while off the route answers the closed 404 production_requirements_disabled. Requires the path-project role editor and agent write access (an API key's agent grants narrow it); a platform admin without editor membership of the project is refused. Tenant and project come from the authenticated request context and the path only. Every error body is closed: a fixed code, never a client value.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project of the path; it is the only project of the request. A project the caller cannot use is refused.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "head_id",
+            "in": "path",
+            "required": true,
+            "description": "The requirement head id returned by create. A head outside the path project, or outside an API key's agent grants, is the same closed 404 as a missing one.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional replay key, at most 200 characters; a longer key is refused with 400. Reusing a key with a different body is 409, and a request still in progress for the key is 409 that may carry Retry-After (only while the remaining lease is positive).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseProductionRequirementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new requirement revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body is not a JSON object or is invalid (invalid_requirement), or the declared closure window is unreachable (closure_unreachable). Closed code; nothing is echoed. Or the Idempotency-Key is longer than 200 characters (Invalid Idempotency-Key, Key too long).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionRequirementError400"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated (authentication_required). Closed code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError401"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Denied, with one closed code: authorization_denied when the caller lacks the project role editor or agent write access, or is a platform admin without editor membership of the project; tenant_not_registered when the tenant is not registered; production_requirements_unavailable_in_shared_tenant when the tenant is the shared tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError403"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The feature is disabled (production_requirements_disabled), or the project, agent or requirement head is not visible (not_found, agent_not_found, requirement_not_found). Closed code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError404"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict: revision_conflict, evaluation_schedule_mismatch, requirement_weaker_than_floor or closure_unreachable. Closed code. Or the shared idempotency layer answers Idempotency conflict (key reused with a different body) or Request in progress (which may carry Retry-After).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionRequirementError409"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled failure. A closed error body, either the catch-all handler body {success, error, code} or the closed refusal envelope; nothing is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "../global_error_schema.json"
+                    },
+                    {
+                      "$ref": "../optimization/tvl_reactive_common_schema.json#/definitions/Refusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Idempotency unavailable: the idempotency store cannot reserve the key; the write is not performed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire": {
+      "post": {
+        "summary": "Retire a production requirement",
+        "operationId": "project_production_requirements.retire_project_requirement",
+        "description": "Retires the head by writing a retired revision. expected_current_revision_id must name the current revision, else 409 revision_conflict; 409 requirement_retired for a head that is already retired. 201 returns the retired revision (status retired). Dark behind PRODUCTION_REQUIREMENTS_ENABLED: while off the route answers the closed 404 production_requirements_disabled. Requires the path-project role editor and agent write access (an API key's agent grants narrow it); a platform admin without editor membership of the project is refused. Tenant and project come from the authenticated request context and the path only. Every error body is closed: a fixed code, never a client value.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project of the path; it is the only project of the request. A project the caller cannot use is refused.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "head_id",
+            "in": "path",
+            "required": true,
+            "description": "The requirement head id returned by create. A head outside the path project, or outside an API key's agent grants, is the same closed 404 as a missing one.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional replay key, at most 200 characters; a longer key is refused with 400. Reusing a key with a different body is 409, and a request still in progress for the key is 409 that may carry Retry-After (only while the remaining lease is positive).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireProductionRequirementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The retired requirement revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body is not a JSON object or is invalid (invalid_requirement). Closed code; nothing is echoed. Or the Idempotency-Key is longer than 200 characters (Invalid Idempotency-Key, Key too long).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionRequirementError400"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyMiddlewareError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated (authentication_required). Closed code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError401"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Denied, with one closed code: authorization_denied when the caller lacks the project role editor or agent write access, or is a platform admin without editor membership of the project; tenant_not_registered when the tenant is not registered; production_requirements_unavailable_in_shared_tenant when the tenant is the shared tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError403"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The feature is disabled (production_requirements_disabled), or the project or requirement head is not visible (not_found, requirement_not_found). Closed code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRequirementError404"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict: revision_conflict or requirement_retired (the head is already retired). Closed code. Or the shared idempotency layer answers Idempotency conflict (key reused with a different body) or Request in progress (which may carry Retry-After).",
             "content": {
               "application/json": {
                 "schema": {
@@ -255,6 +580,95 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 365
+          }
+        }
+      },
+      "ReviseProductionRequirementRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_current_revision_id"
+        ],
+        "properties": {
+          "expected_current_revision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "confidence": {
+            "type": "number",
+            "enum": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          "window_hours": {
+            "type": "integer",
+            "enum": [
+              1,
+              3,
+              6,
+              12,
+              24
+            ]
+          },
+          "grace_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "min_samples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "max_unresolved_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "closure_windows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "closure_max_age_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "false_alarm_budget": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "exclusiveMinimum": true
+          },
+          "horizon_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "max_violation_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "exclusiveMinimum": true,
+            "exclusiveMaximum": true
+          }
+        }
+      },
+      "RetireProductionRequirementRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_current_revision_id"
+        ],
+        "properties": {
+          "expected_current_revision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
           }
         }
       },

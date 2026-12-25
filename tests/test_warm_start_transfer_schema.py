@@ -168,20 +168,6 @@ def test_session_create_response_metadata_references_warm_start_transfer() -> No
     )
 
 
-def test_status_response_metadata_references_warm_start_transfer() -> None:
-    endpoints = _load(ENDPOINTS_FILE)
-    response_schema = endpoints["paths"]["/api/v1/hybrid/sessions/{session_id}/status"][
-        "get"
-    ]["responses"]["200"]["content"]["application/json"]["schema"]
-    metadata = response_schema["properties"]["metadata"]
-
-    assert metadata["additionalProperties"] is True
-    assert (
-        metadata["properties"]["warm_start_transfer"]["$ref"]
-        == "./warm_start_transfer_schema.json"
-    )
-
-
 def test_finalize_response_accepts_warm_start_transfer_metadata() -> None:
     validator = SchemaValidator()
 

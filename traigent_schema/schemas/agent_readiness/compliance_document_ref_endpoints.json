@@ -99,7 +99,6 @@
       "post": {
         "summary": "Withdraw a document reference (the member who recorded it, or a project admin)",
         "operationId": "project_compliance_document_refs.withdraw_compliance_document_reference",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -228,6 +227,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

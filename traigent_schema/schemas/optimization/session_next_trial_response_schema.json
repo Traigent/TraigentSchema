@@ -84,6 +84,39 @@
             }
           }
         },
+        "dataset_subset": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Typed handler: the dataset rows this trial evaluates. selection_strategy full_dataset with an empty indices means every row of the dataset; any other strategy, or none, carries a non-empty indices and means exactly those rows. Every other combination is an invalid reply: an empty list never means all or none by itself.",
+          "required": ["indices", "confidence_level", "estimated_representativeness"],
+          "properties": {
+            "indices": {
+              "type": "array",
+              "items": { "x-content-class": "number", "type": "integer", "minimum": 0 }
+            },
+            "selection_strategy": {
+              "x-content-class": "closed_enum",
+              "type": "string",
+              "enum": ["full_dataset", "diverse_sampling", "representative_sampling", "high_confidence_sampling"],
+              "description": "full_dataset for every row; otherwise how the listed rows were selected."
+            },
+            "confidence_level": { "x-content-class": "number", "type": "number", "minimum": 0, "maximum": 1 },
+            "estimated_representativeness": { "x-content-class": "number", "type": "number", "minimum": 0, "maximum": 1 },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "dataset_size": { "x-content-class": "number", "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "if": {
+            "required": ["selection_strategy"],
+            "properties": { "selection_strategy": { "const": "full_dataset" } }
+          },
+          "then": { "properties": { "indices": { "maxItems": 0 } } },
+          "else": { "properties": { "indices": { "minItems": 1 } } }
+        },
         "metadata": {
           "x-content-key-class": "legacy_content",
           "x-content-class": "legacy_content",

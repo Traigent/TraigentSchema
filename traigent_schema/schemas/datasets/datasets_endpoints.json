@@ -1509,6 +1509,118 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs": {
+      "get": {
+        "operationId": "dataset.get_dataset_experiment_runs",
+        "summary": "List the experiment runs linked to a dataset",
+        "description": "One page, newest start first, then by experiment_run_ref ascending, of the project's experiment runs linked to the dataset when they started; this is not a claim about which examples were evaluated. Only runs the caller may read are listed. A run that has not started yet is placed by when it was created and takes its start time when it starts, so it can move between pages read across that moment. A cursor continues the list it came from: it is valid for the same project and dataset only, and any other cursor is a 422.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of experiment runs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_experiment_run_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid limit or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller, or the dataset is not found (missing, owned by someone else, or in another project).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/files": {
       "get": {
         "operationId": "dataset.get_dataset_files",

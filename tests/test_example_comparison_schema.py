@@ -51,8 +51,14 @@ _COMPARED_FIELDS = (
     "b_better",
     "ties",
     "leader",
-    "lead_holds_without_any_one",
+    "rows_that_change_leader",
 )
+
+
+def _flip(row, leader_without):
+    return {"row": row, "leader_without": leader_without}
+
+
 _BODY = {
     "success": True,
     "message": "Experiment run example comparison retrieved successfully.",
@@ -75,7 +81,7 @@ _BODY = {
         "b_better": 0,
         "ties": 1,
         "leader": "a",
-        "lead_holds_without_any_one": False,
+        "rows_that_change_leader": [{"row": 3, "leader_without": "none"}],
     },
 }
 
@@ -88,7 +94,9 @@ def _changed(**data):
 
 def test_a_comparison_a_tie_and_a_refusal_to_compare_conform():
     assert _errors(_BODY) == []
-    assert _errors(_changed(leader="none", lead_holds_without_any_one=None)) == []
+    assert _errors(_changed(rows_that_change_leader=[])) == []
+    assert _errors(_changed(leader="b", rows_that_change_leader=[_flip(0, "a")])) == []
+    assert _errors(_changed(leader="none", rows_that_change_leader=None)) == []
     for status in ("not_comparable", "not_enough"):
         assert _errors(_changed(status=status, **dict.fromkeys(_COMPARED_FIELDS))) == []
 
@@ -97,9 +105,21 @@ def test_a_comparison_a_tie_and_a_refusal_to_compare_conform():
     "data",
     [
         {"status": "not_enough"},
+        {"status": "not_enough", **dict.fromkeys(_COMPARED_FIELDS), "rows_that_change_leader": []},
         {"mean_a": None},
         {"leader": "none"},
-        {"lead_holds_without_any_one": None},
+        {"leader": "none", "rows_that_change_leader": []},
+        {"rows_that_change_leader": None},
+        {"rows_that_change_leader": True},
+        {"rows_that_change_leader": [_flip(0, "a")]},
+        {"leader": "b", "rows_that_change_leader": [_flip(0, "b")]},
+        {"rows_that_change_leader": [_flip(0, "c")]},
+        {"rows_that_change_leader": [_flip(-1, "b")]},
+        {"rows_that_change_leader": [{"row": 0}]},
+        {"rows_that_change_leader": [{**_flip(0, "b"), "example_id": "x"}]},
+        {"rows_that_change_leader": [_flip(row, "b") for row in range(1001)]},
+        {"rows_that_change_leader": [_flip(0, "b"), _flip(0, "b")]},
+        {"lead_holds_without_any_one": True},
         {"leader": "c"},
         {"direction": "up"},
         {"metric": "a b"},

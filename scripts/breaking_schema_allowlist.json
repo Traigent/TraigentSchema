@@ -22012,6 +22012,40 @@
       "reason": "A dataset declares whether it may be sent to an outside model. Already acknowledged on the referenced schema; this is the same change seen through the operation that serves it.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_comparison_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/rows_that_change_leader",
+          "role": "response",
+          "subject": "rows_that_change_leader",
+          "old": false,
+          "new": true,
+          "fingerprint": "9883acee30c84c34f24bedabec6a80dbdfd609386ac218b9e2a7184b84b8d527"
+        }
+      ],
+      "reason": "The yes/no answer is replaced by the rows whose removal changes the leader, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_comparison_response_schema.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/properties/data",
+          "role": "response",
+          "subject": "lead_holds_without_any_one",
+          "old": true,
+          "new": false,
+          "fingerprint": "4b8302d445d5d2dedc626235a1008d02c2e8ccab054ed468bc50ad45a0fde0e4"
+        }
+      ],
+      "reason": "The yes/no answer is replaced by the rows whose removal changes the leader, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

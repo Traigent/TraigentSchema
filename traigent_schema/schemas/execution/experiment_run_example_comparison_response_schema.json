@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/experiment_run_example_comparison_response_schema.json",
   "title": "Experiment Run Example Comparison Response",
-  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-comparison: configuration run A compared with configuration run B on one metric, over the dataset rows both really measured. This is a description of those rows and makes no statistical claim. Columns follow the order of the request and are lined up as in the example measurements read. A row's value counts only when the row's status is measured and the metric is a finite number; an integer outside the double-precision range is not a finite number. Numbers are compared exactly, as the decimals reported and without any tolerance: sums, the leader, the per-row results and the removal of any single row are all decided on those decimals, so 0.2 and 0.1 tie 0.0 and 0.3. Only mean_a and mean_b are rounded to double precision, so two different means can print as the same number. No row, example identifier or digest is returned.",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-comparison: configuration run A compared with configuration run B on one metric, over the dataset rows both really measured. This is a description of those rows and makes no statistical claim. Columns follow the order of the request and are lined up as in the example measurements read. A row's value counts only when the row's status is measured and the metric is a finite number; an integer outside the double-precision range is not a finite number. Numbers are compared exactly, as the decimals reported and without any tolerance: sums, the leader, the per-row results and the removal of any single row are all decided on those decimals, so 0.2 and 0.1 tie 0.0 and 0.3. Only mean_a and mean_b are rounded to double precision, so two different means can print as the same number. Rows are named only where removing one changes the leader; no example identifier or digest is returned.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -39,7 +39,7 @@
         "b_better",
         "ties",
         "leader",
-        "lead_holds_without_any_one"
+        "rows_that_change_leader"
       ],
       "properties": {
         "columns": {
@@ -139,13 +139,18 @@
             null
           ]
         },
-        "lead_holds_without_any_one": {
-          "x-content-class": "closed_enum",
+        "rows_that_change_leader": {
+          "x-content-class": "number",
           "type": [
-            "boolean",
+            "array",
             "null"
           ],
-          "description": "Whether the leader keeps a strictly better mean after removing any single shared row; null when there is no leader."
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/LeaderChange"
+          },
+          "description": "The shared rows whose removal, one at a time, changes the leader, in ascending row order and each row at most once; empty when the lead holds whichever single row is removed, null when there is no leader."
         }
       },
       "allOf": [
@@ -214,7 +219,7 @@
               "leader": {
                 "type": "null"
               },
-              "lead_holds_without_any_one": {
+              "rows_that_change_leader": {
                 "type": "null"
               }
             }
@@ -233,7 +238,7 @@
           },
           "then": {
             "properties": {
-              "lead_holds_without_any_one": {
+              "rows_that_change_leader": {
                 "type": "null"
               }
             }
@@ -252,8 +257,18 @@
           },
           "then": {
             "properties": {
-              "lead_holds_without_any_one": {
-                "type": "boolean"
+              "rows_that_change_leader": {
+                "type": "array",
+                "items": {
+                  "properties": {
+                    "leader_without": {
+                      "enum": [
+                        "b",
+                        "none"
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -271,8 +286,18 @@
           },
           "then": {
             "properties": {
-              "lead_holds_without_any_one": {
-                "type": "boolean"
+              "rows_that_change_leader": {
+                "type": "array",
+                "items": {
+                  "properties": {
+                    "leader_without": {
+                      "enum": [
+                        "a",
+                        "none"
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -335,6 +360,33 @@
         }
       },
       "description": "Every row declared by a comparable column is in exactly one of shared, content_differs, only_a, only_b and neither."
+    },
+    "LeaderChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "leader_without"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The original 0-based row of the full dataset."
+        },
+        "leader_without": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "a",
+            "b",
+            "none"
+          ],
+          "description": "The leader once this row is removed."
+        }
+      }
     }
   }
 }

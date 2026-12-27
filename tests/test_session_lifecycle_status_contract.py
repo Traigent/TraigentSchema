@@ -230,3 +230,48 @@ def test_session_posts_list_413(path: str) -> None:
     # Same closed error envelope the neighbouring 400 uses; the Backend serves PAYLOAD_TOO_LARGE in it.
     assert responses["413"]["content"] == responses["400"]["content"]
     assert "PAYLOAD_TOO_LARGE" in responses["413"]["description"]
+
+
+NUMBERS = {"confidence_level": 1.0, "estimated_representativeness": 1.0}
+ALL_ROWS = {
+    "indices": [],
+    "selection_strategy": "full_dataset",
+    "metadata": {"dataset_size": 40},
+}
+
+
+@pytest.mark.parametrize(
+    "subset",
+    [
+        ALL_ROWS,
+        {"indices": [31, 4, 17, 0], "selection_strategy": "diverse_sampling"},
+        {"indices": list(range(40))},
+    ],
+    ids=["whole-dataset", "partial", "no-strategy"],
+)
+def test_typed_suggestion_says_which_rows_to_evaluate(subset):
+    trial = {"trial_id": "t", "dataset_subset": {**subset, **NUMBERS}}
+    assert _errors(NEXT_TRIAL, _next(trial=trial, suggestion=trial)) == []
+
+
+@pytest.mark.parametrize(
+    "subset",
+    [
+        {"indices": []},
+        {"indices": [], "selection_strategy": "diverse_sampling"},
+        {"indices": list(range(40)), "selection_strategy": "full_dataset"},
+        {"selection_strategy": "full_dataset"},
+    ],
+    ids=["empty-no-strategy", "empty-other-strategy", "listed-whole-dataset", "no-indices"],
+)
+def test_typed_suggestion_rows_are_never_ambiguous(subset):
+    trial = {"trial_id": "t", "dataset_subset": {**subset, **NUMBERS}}
+    assert _errors(NEXT_TRIAL, _next(suggestion=trial))
+    assert _errors(NEXT_TRIAL, _next(trial=trial))
+
+
+@pytest.mark.parametrize("missing", sorted(NUMBERS))
+def test_typed_suggestion_carries_both_numbers(missing):
+    subset = {**ALL_ROWS, **NUMBERS}
+    del subset[missing]
+    assert _errors(NEXT_TRIAL, _next(suggestion={"trial_id": "t", "dataset_subset": subset}))

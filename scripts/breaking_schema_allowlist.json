@@ -22046,6 +22046,23 @@
       "reason": "The yes/no answer is replaced by the rows whose removal changes the leader, changed in place.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_measurements_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/rows/items/properties/verdict",
+          "role": "response",
+          "subject": "verdict",
+          "old": false,
+          "new": true,
+          "fingerprint": "4762fe2ede44ce67e51564bff65701918ccf22d9fa43cc0452ec216989037345"
+        }
+      ],
+      "reason": "Every row of the result grid says its verdict against the pass mark the caller sent, or null when none was sent.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

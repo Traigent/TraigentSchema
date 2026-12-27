@@ -4454,6 +4454,39 @@
             }
           },
           {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "The measure judged for the row verdict. Sent together with direction and pass_mark, or not at all.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "description": "Whether a higher or a lower value is better. Sent together with metric and pass_mark, or not at all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "maximize",
+                "minimize"
+              ]
+            }
+          },
+          {
+            "name": "pass_mark",
+            "in": "query",
+            "required": false,
+            "description": "A value passes when it reaches this finite number. Sent together with metric and direction, or not at all.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -4469,7 +4502,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Opaque sealed next_cursor of the previous page, bound to the caller, project, experiment run, references and limit; at most 512 characters of base64url. Never a raw index.",
+            "description": "Opaque sealed next_cursor of the previous page, bound to the caller, project, experiment run, references, limit and, when sent, metric, direction and pass_mark; at most 512 characters of base64url. Never a raw index.",
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,512}$",
@@ -4490,7 +4523,7 @@
             }
           },
           "400": {
-            "description": "A query parameter fails its declared format or range (no reference, more than 10, a repeated reference, limit out of range, a cursor that does not match the declared token format) or is not declared: bad_request; echoes no client value. A well-formed cursor that cannot be used (the stored results or manifest of a column changed, or it was issued for another caller, run, reference list or page size) is the closed invalid_cursor 400.",
+            "description": "A query parameter fails its declared format or range (no reference, more than 10, a repeated reference, limit out of range, some but not all of metric, direction and pass_mark, a cursor that does not match the declared token format) or is not declared: bad_request; echoes no client value. A well-formed cursor that cannot be used (the stored results or manifest of a column changed, or it was issued for another caller, run, reference list, page size or pass mark question) is the closed invalid_cursor 400.",
             "content": {
               "application/problem+json": {
                 "schema": {

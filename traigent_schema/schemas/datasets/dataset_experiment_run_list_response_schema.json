@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_experiment_run_list_response_schema.json",
+  "title": "Dataset Experiment Run List Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs: one cursor page of the experiment runs linked to the dataset when they started (not a claim about which examples were evaluated), newest start first; runs with the same start are ordered by experiment_run_ref, ascending. A run that has not started yet is placed by when it was created and takes its start time when it starts, so it can move between pages read across that moment.",
+  "definitions": {
+    "DatasetExperimentRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_run_ref",
+        "dataset_version_id",
+        "started_at"
+      ],
+      "properties": {
+        "experiment_run_ref": {
+          "x-content-class": "opaque_ref",
+          "type": "string",
+          "pattern": "^experiment_run_[0-9a-f]{32}$"
+        },
+        "dataset_version_id": {
+          "x-content-class": "opaque_ref",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "The stored dataset version with the content the run started from; null when the dataset has not changed since."
+        },
+        "started_at": {
+          "x-content-class": "timestamp",
+          "type": "string",
+          "format": "date-time",
+          "description": "When the run started; for a run that has not started yet, when it was created."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "pagination"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/DatasetExperimentRun"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "limit",
+            "next_cursor",
+            "has_more"
+          ],
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_more": {
+              "type": "boolean"
+            }
+          },
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "next_cursor": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "next_cursor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "data"
+  ]
+}

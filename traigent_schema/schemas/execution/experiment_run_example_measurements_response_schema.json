@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/experiment_run_example_measurements_response_schema.json",
   "title": "Experiment Run Example Measurements Response",
-  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements: per dataset row, what each of up to 10 chosen configuration runs of one experiment run got. `columns` follow the order of the request. Only what a configuration run declared in its example_manifest is lined up: a column without one is not comparable (no_manifest), and when the columns that have one do not agree on the dataset row count, all of them are not comparable (row_count_differs) and there are no rows. `rows` is one cursor page, in ascending row order, of the rows declared by the comparable columns. The cursor is a sealed opaque string bound to the caller, project, experiment run, the ordered references and the page size; it is invalidated when the stored results or manifest of a column change. No example text, digest, key identifier or example identifier is returned.",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements: per dataset row, what each of up to 10 chosen configuration runs of one experiment run got. `columns` follow the order of the request. Only what a configuration run declared in its example_manifest is lined up: a column without one is not comparable (no_manifest), and when the columns that have one do not agree on the dataset row count, all of them are not comparable (row_count_differs) and there are no rows. `rows` is one cursor page of the rows declared by the comparable columns. Without metric, direction and pass_mark in the request the rows are in ascending row order and every verdict is null. With all three, every row has a verdict on that metric against that mark, and the rows come by verdict (differs, then all_fail, all_pass, unknown), then in ascending row order. The cursor is a sealed opaque string bound to the caller, project, experiment run, the ordered references, the page size and, when sent, the metric, direction and pass mark; it is invalidated when the stored results or manifest of a column change. No example text, digest, key identifier or example identifier is returned.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -124,6 +124,7 @@
       "required": [
         "row",
         "content",
+        "verdict",
         "cells"
       ],
       "properties": {
@@ -144,6 +145,21 @@
           ],
           "description": "Whether the stored results of this row were measured on the same example. differs: two results under one key version carry different example identities. same: at least two results, all carrying one identity under one key version. unknown otherwise."
         },
+        "verdict": {
+          "x-content-class": "closed_enum",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "differs",
+            "all_fail",
+            "all_pass",
+            "unknown",
+            null
+          ],
+          "description": "Null when no pass mark was sent. A value passes when it is at least the mark (maximize) or at most the mark (minimize). differs: some columns pass and some fail. all_fail: none passes. all_pass: every one passes. unknown: any column has no measured value of the judged metric for this row, whatever the reason (missing, failed, skipped, not run, not comparable, or measured without that metric)."
+        },
         "cells": {
           "type": "array",
           "minItems": 1,
@@ -160,7 +176,53 @@
           },
           "description": "In the order of columns; null when the column did not declare the row or is not comparable."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "cells": {
+                "contains": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "failed",
+                            "skipped",
+                            "not_run"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "cells"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "unknown",
+                  null
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "Cell": {
       "type": "object",

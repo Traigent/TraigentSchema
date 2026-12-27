@@ -52,6 +52,7 @@ _BODY = {
             {
                 "row": 0,
                 "content": "unknown",
+                "verdict": None,
                 "cells": [{"status": "measured", "metrics": {"score": 1}}],
             }
         ],
@@ -73,6 +74,7 @@ def test_an_answer_and_an_absent_cell_conform():
         (("columns", 0, "reason"), "no_manifest"),
         (("columns", 0, "comparable"), False),
         (("rows", 0, "content"), "probably"),
+        (("rows", 0, "verdict"), "passed"),
         (("rows", 0, "cells", 0, "example_digest"), "a" * 64),
         (("rows", 0, "cells", 0, "example_id"), "example_0"),
         (("rows", 0, "cells", 0, "status"), "missing"),
@@ -89,10 +91,60 @@ def test_what_is_outside_the_contract_is_refused(path, value):
     assert _errors(body)
 
 
+def _row(verdict, cells):
+    body = copy.deepcopy(_BODY)
+    body["data"]["rows"][0].update(verdict=verdict, cells=cells)
+    return body
+
+
+_MEASURED = {"status": "measured", "metrics": {"score": 1}}
+
+
+@pytest.mark.parametrize("verdict", ["differs", "all_fail", "all_pass", "unknown", None])
+def test_every_verdict_conforms_on_measured_cells(verdict):
+    assert _errors(_row(verdict, [_MEASURED, _MEASURED])) == []
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [None] + [{"status": s, "metrics": {}} for s in ("missing", "failed", "skipped", "not_run")],
+)
+def test_a_cell_without_a_measurement_decides_nothing(cell):
+    for verdict in ("unknown", None):
+        assert _errors(_row(verdict, [_MEASURED, cell])) == []
+    for verdict in ("differs", "all_fail", "all_pass"):
+        assert _errors(_row(verdict, [_MEASURED, cell]))
+
+
+def test_a_row_always_says_its_verdict():
+    body = copy.deepcopy(_BODY)
+    del body["data"]["rows"][0]["verdict"]
+    assert _errors(body)
+
+
 def test_the_query_is_declared_closed_and_bounded():
     operation = _load("execution_endpoints.json")["paths"][PATH]["get"]
-    params = {p["name"]: p["schema"] for p in operation["parameters"] if p["in"] == "query"}
-    assert sorted(params) == ["configuration_run_ref", "cursor", "limit"]
-    refs = params["configuration_run_ref"]
+    params = {p["name"]: p for p in operation["parameters"] if p["in"] == "query"}
+    assert sorted(params) == [
+        "configuration_run_ref",
+        "cursor",
+        "direction",
+        "limit",
+        "metric",
+        "pass_mark",
+    ]
+    refs = params["configuration_run_ref"]["schema"]
     assert (refs["minItems"], refs["maxItems"], refs["uniqueItems"]) == (1, 10, True)
-    assert (params["limit"]["maximum"], params["limit"]["default"]) == (50, 25)
+    limit = params["limit"]["schema"]
+    assert (limit["maximum"], limit["default"]) == (50, 25)
+
+
+def test_the_pass_mark_question_is_asked_as_the_unsolved_read_asks_it():
+    paths = _load("execution_endpoints.json")["paths"]
+    unsolved = paths[PATH.replace("example-measurements", "unsolved-examples")]["get"]
+    theirs = {p["name"]: p["schema"] for p in unsolved["parameters"]}
+    ours = {p["name"]: p for p in paths[PATH]["get"]["parameters"]}
+    for name in ("metric", "direction", "pass_mark"):
+        assert ours[name]["schema"] == theirs[name]
+        assert ours[name]["required"] is False
+        assert "together" in ours[name]["description"]

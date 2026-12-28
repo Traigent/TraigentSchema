@@ -29,8 +29,8 @@ checklist for the removal phase (P3). The manifest (below) pins every location.
 ## What each class must prove
 
 A class name alone proves nothing, so the lint checks the node's own keywords
-(`semantic_problem` in `scripts/content_class_lint.py`; negative tests for each in
-`tests/test_content_class_lint.py`). A value that cannot meet its class is `legacy_content`, never
+(`semantic_problem` in `traigent_schema/content_classes.py`; negative tests for each in
+`tests/test_content_class_lint.py` and `tests/test_content_classes.py`). A value that cannot meet its class is `legacy_content`, never
 a looser class.
 
 | Class | Required |
@@ -40,13 +40,27 @@ a looser class.
 | `digest` | a pattern that accepts a 64-hex digest (bare or `sha256:`) and nothing of other lengths or free text |
 | `key_material` | the base64url pattern `^[A-Za-z0-9_-]+$` and a `maxLength` |
 | `timestamp` | `format: date-time`/`date`, or a timestamp pattern |
-| `opaque_ref` | an approved ref pattern: UUID, `<kind>ref_<32 lowercase hex>` (a Backend-issued opaque reference resolved within tenant/project, distinct from the Backend primary key), key id, or one of the fixed derived-token patterns listed in the lint |
+| `opaque_ref` | an approved ref pattern: UUID, `<kind>ref_<32 lowercase hex>` (a server-issued opaque reference resolved within tenant/project, distinct from the database primary key), key id, or one of the fixed derived-token patterns listed in `traigent_schema/content_classes.py` |
 | `code_identifier` | a dotted `module:qualname` or repo-relative path pattern that rejects free text |
 | `version` | an anchored pattern of digit groups joined by dots (`^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(?![\s\S])`, an absolute end that a trailing newline cannot pass) that accepts `1.2.3` and rejects text, and a `maxLength` |
 | `server_text` | a `maxLength` and an `x-content-note` naming the fixed-template source. Keywords cannot prove it (prose is prose), so it is an assertion by the contract owner, accepted only at the exact (file, JSON pointer) locations in the lint's `SERVER_TEXT_LOCATIONS` allow-list (today one response field); never in a request, a parameter, a map key (it is not a key class) or through a `$ref` from elsewhere |
 | `encrypted_blob` | only inside `labels/` (base64url + `maxLength`); elsewhere a node must `$ref` the label envelope |
 
 Map-key classes are checked against `propertyNames` the same way.
+
+## Using the rules from another repository
+
+A repository that keeps its own contract walks its own schemas and checks each value node:
+
+```python
+from traigent_schema.content_classes import value_class_problem
+
+problem = value_class_problem(node, extra_ref_patterns=frozenset({"^job_[0-9a-f]{32}$"}))
+assert problem is None, problem
+```
+
+It judges one node's own keywords: no `$ref` or composition is followed, and the location
+allow-lists of the lint (`server_text`, the signed cursor) are the caller's to apply.
 
 ## Where the annotation goes
 

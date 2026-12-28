@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_record_schema.json",
+  "title": "Dataset Record",
+  "description": "A dataset as the list and the single read answer it, with its summary. Further fields may be present.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "name",
+    "label",
+    "type",
+    "examples_count",
+    "summary"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The same value as id."
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "type": {
+      "type": "string"
+    },
+    "use_case": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "examples_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Stored examples of the dataset; null when not counted."
+    },
+    "has_examples": {
+      "type": "boolean"
+    },
+    "external_generation_allowed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the data may be sent to an outside AI provider to generate examples; null when not decided."
+    },
+    "examples": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Examples kept on the dataset itself; null when there are none."
+    },
+    "metadata": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "agent_types": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "generator_config": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "evaluator_config": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "archived_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the dataset was archived; null while it is active."
+    },
+    "summary": {
+      "$ref": "./dataset_summary_schema.json"
+    }
+  }
+}

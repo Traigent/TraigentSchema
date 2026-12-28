@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/experiment_run_example_measurements_response_schema.json",
   "title": "Experiment Run Example Measurements Response",
-  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements: per dataset row, what each of up to 10 chosen configuration runs of one experiment run got. `columns` follow the order of the request. Only what a configuration run declared in its example_manifest is lined up: a column without one is not comparable (no_manifest), and when the columns that have one do not agree on the dataset row count, all of them are not comparable (row_count_differs) and there are no rows. `rows` is one cursor page of the rows declared by the comparable columns. Without metric, direction and pass_mark in the request the rows are in ascending row order and every verdict is null. With all three, every row has a verdict on that metric against that mark, and the rows come by verdict (differs, then all_fail, all_pass, unknown), then in ascending row order. The cursor is a sealed opaque string bound to the caller, project, experiment run, the ordered references, the page size and, when sent, the metric, direction and pass mark; it is invalidated when the stored results or manifest of a column change. No example text, digest, key identifier or example identifier is returned.",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements: per dataset row, what each of up to 10 chosen configuration runs of one experiment run got. `columns` follow the order of the request. Only what a configuration run declared in its example_manifest is lined up: a column without one is not comparable (no_manifest), and when the columns that have one do not agree on the dataset row count, all of them are not comparable (row_count_differs) and there are no rows. `rows` is one cursor page of the rows declared by the comparable columns. Without metric, direction and pass_mark in the request the rows are in ascending row order and every verdict is null. With all three, every row has a verdict on that metric against that mark, and the rows come by verdict (differs, then all_fail, all_pass, unknown), then in ascending row order. The cursor is a sealed opaque string bound to the caller, project, experiment run, the ordered references, the page size and, when sent, the metric, direction and pass mark; it is invalidated when the stored results or manifest of a column change. A row also carries `example` (the server's example identifier with its input and expected output) only when the run stored its examples with the server, the columns declare that dataset's size, and the caller may read the dataset's content: reading the run alone is not enough. The text is the one the run stored, also after the dataset changed. Otherwise no example text or identifier is returned. No digest or key identifier is ever returned.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -175,6 +175,9 @@
             ]
           },
           "description": "In the order of columns; null when the column did not declare the row or is not comparable."
+        },
+        "example": {
+          "$ref": "#/definitions/Example"
         }
       },
       "allOf": [
@@ -223,6 +226,33 @@
           }
         }
       ]
+    },
+    "Example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "example_id",
+        "input",
+        "expected_output"
+      ],
+      "properties": {
+        "example_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 36,
+          "description": "Server-issued identifier of the example the run stored for this row."
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50000
+        },
+        "expected_output": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "Empty when the run stored none."
+        }
+      }
     },
     "Cell": {
       "type": "object",

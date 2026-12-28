@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/session_evaluation_examples_schema.json",
+  "title": "SessionEvaluationExamples",
+  "description": "The optional `evaluation_examples` member of a typed session create (POST /api/v1/sessions): the examples the client chooses to store with the run. CUSTOMER CONTENT: a client sends this member only when the user turned that on; absent means these examples are not uploaded. It says nothing about other content a run sends. Beyond this schema the server requires `rows` to number exactly `row_count`, their `row` values to be 0..row_count-1 each once, and every string to be storable (no unpaired surrogate). It is allowed only with an explicit declared `dataset_id` (see definitions/SessionCreateRequirement). A refusal never echoes a value. The whole session-create body is limited to 1,048,576 bytes (1 MiB): a larger one is refused (413, `PAYLOAD_TOO_LARGE`) with nothing written, so the row and text limits here cannot all be used at once. The server confirms storage with `evaluation_examples_stored` in the create answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["row_count", "rows"],
+  "properties": {
+    "row_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/definitions/Row"
+      }
+    }
+  },
+  "definitions": {
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "input"],
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999,
+          "description": "0-based position in the dataset."
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50000,
+          "pattern": "^[^\\u0000]*$",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "expected_output": {
+          "type": "string",
+          "maxLength": 50000,
+          "pattern": "^[^\\u0000]*$",
+          "description": "Absent means none.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        }
+      }
+    },
+    "SessionCreateRequirement": {
+      "description": "Applied to the whole session-create body: the block is allowed only with an explicit declared dataset_id.",
+      "type": "object",
+      "if": {
+        "required": ["evaluation_examples"]
+      },
+      "then": {
+        "required": ["dataset_id", "dataset_id_source"],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "dataset_id_source": {
+            "const": "declared"
+          }
+        }
+      }
+    }
+  }
+}

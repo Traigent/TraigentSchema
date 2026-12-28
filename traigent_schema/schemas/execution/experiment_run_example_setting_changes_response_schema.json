@@ -1,0 +1,254 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/experiment_run_example_setting_changes_response_schema.json",
+  "title": "Experiment Run Example Setting Changes Response",
+  "description": "Success envelope for GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-setting-changes: for one dataset row, which settings its result was seen to change with, on one metric against the pass mark the caller gives. These are observed counts about the settings each configuration run recorded: a setting nobody recorded cannot be seen, so two configurations that look the same or differ in one setting may also have differed in another. A count is not a cause and ranks nothing, and a setting with no opposite pair is one where no change was seen, not one with no effect. Nothing is stored. The configuration runs of the experiment run are grouped by their recorded settings. A pair is two configurations, each solved or not solved on the row, whose recorded settings have the same names and differ in exactly one value, compared by type. Rows are matched by their number: with content unknown, the counts may compare different examples stored under the same row number. No setting value, example identifier, digest or text is returned. Runs are not compared by scorer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Experiment run example setting changes retrieved successfully."
+    },
+    "data": {
+      "$ref": "#/definitions/SettingChanges"
+    }
+  },
+  "definitions": {
+    "SettingChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "data_split",
+        "configurations",
+        "settings",
+        "left_out",
+        "settings_status",
+        "content"
+      ],
+      "properties": {
+        "row": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "description": "The row asked for: the original 0-based row of the full dataset."
+        },
+        "data_split": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "train",
+            "selection",
+            "unknown"
+          ],
+          "description": "The split the runs declared for their rows; unknown when they declared none or do not agree."
+        },
+        "configurations": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Configurations"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Distinct configurations by their result on the row. null for too_many and settings_incomplete, where configurations cannot be told apart."
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Setting"
+          },
+          "description": "One entry per setting with at least one eligible pair, ordered by setting name."
+        },
+        "left_out": {
+          "anyOf": [
+            {
+              "x-content-class": "number",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200,
+              "description": "Configurations that are in no eligible pair."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null exactly when configurations is null."
+        },
+        "content": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "same",
+            "differs",
+            "unknown"
+          ],
+          "description": "Whether the stored results of this row were measured on the same example. differs: two results under one key version carry different example identities; every configuration is then not_measured. same: at least two results, all carrying one identity under one key version. unknown otherwise, and for too_many and settings_incomplete, where nothing is compared; with unknown, the counts may compare different examples stored under the same row number."
+        },
+        "settings_status": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "compared",
+            "no_pairs",
+            "settings_incomplete",
+            "too_many"
+          ],
+          "description": "compared: at least one pair. no_pairs: no two configurations differ in exactly one setting. settings_incomplete: the recorded settings cannot be compared. Some configuration run recorded none or not in a form kept as it ran, the runs recorded different setting names, a setting value is one the configuration-run reads mask (credential-like settings), or one setting was recorded as values whose sameness cannot be told (a whole number and the equal decimal, or a boolean and a number). too_many: the run has more than 200 configuration runs; none is sampled."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "settings_status": {
+                "enum": [
+                  "compared"
+                ]
+              }
+            },
+            "required": [
+              "settings_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "settings": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "settings": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "settings_status": {
+                "enum": [
+                  "compared",
+                  "no_pairs"
+                ]
+              }
+            },
+            "required": [
+              "settings_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configurations": {
+                "type": "object"
+              },
+              "left_out": {
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "configurations": {
+                "type": "null"
+              },
+              "left_out": {
+                "type": "null"
+              },
+              "content": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Configurations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "solved",
+        "not_solved",
+        "mixed",
+        "not_measured"
+      ],
+      "properties": {
+        "solved": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Every run of the configuration passed the mark on the row."
+        },
+        "not_solved": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Every run of the configuration was measured on the row and none passed."
+        },
+        "mixed": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Runs of the configuration disagree."
+        },
+        "not_measured": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Some run of the configuration has no result for the row (failed, pruned, missing or without the metric) and the others do not disagree. When the row's results were measured on different examples, every configuration is here."
+        }
+      },
+      "description": "Disjoint; they sum to the distinct configurations."
+    },
+    "Setting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setting",
+        "pairs",
+        "opposite"
+      ],
+      "properties": {
+        "setting": {
+          "x-content-class": "code_identifier",
+          "type": "string",
+          "minLength": 1,
+          "description": "The setting's name, as the configuration runs of the experiment run carry it."
+        },
+        "pairs": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 19900,
+          "description": "Eligible pairs that differ only in this setting."
+        },
+        "opposite": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19900,
+          "description": "Of those, pairs with one side solved and the other not solved."
+        }
+      }
+    }
+  }
+}

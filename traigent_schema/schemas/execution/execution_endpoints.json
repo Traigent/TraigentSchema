@@ -4284,6 +4284,133 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-setting-changes": {
+      "get": {
+        "summary": "Count the settings one dataset row's result was seen to change with",
+        "operationId": "configuration_run.get_example_setting_changes",
+        "description": "Requires project role viewer and read access to the experiment run.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "The project id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "experiment_run_ref",
+            "in": "path",
+            "required": true,
+            "description": "Experiment run reference or experiment run id.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "row",
+            "in": "query",
+            "required": true,
+            "description": "The original 0-based dataset row.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "description": "The measure judged.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "description": "Whether a higher or a lower value is better.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "maximize",
+                "minimize"
+              ]
+            }
+          },
+          {
+            "name": "pass_mark",
+            "in": "query",
+            "required": true,
+            "description": "A value passes when it reaches this finite number; asked every time.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiment run example setting changes retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./experiment_run_example_setting_changes_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: a query parameter is missing, repeated, not declared or malformed. Echoes no client value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/BadRequestProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed 404: a missing, foreign, ungranted or wrong-project experiment run, or a row none of its comparable configuration runs declared; identical bytes in every case.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-comparison": {
       "get": {
         "summary": "Compare two configuration runs on the dataset rows both measured",

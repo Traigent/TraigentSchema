@@ -9,6 +9,7 @@
     "/api/v1/sessions": {
       "post": {
         "summary": "Create optimization session",
+        "description": "A typed create may also carry the optional member `evaluation_examples`, shaped by `datasets/session_evaluation_examples_schema.json`: customer content that the client sends only when the user turned it on, allowed only with an explicit declared `dataset_id`. It is described there and is not one of the classed properties of this request body.",
         "requestBody": {
           "required": true,
           "content": {
@@ -634,6 +635,13 @@
                       "x-content-class": "legacy_content",
                       "x-content-note": "INV-GAP: was closed_enum; contract has no enum/const, so the value is not provably content-free",
                       "type": "string"
+                    },
+                    "evaluation_examples_stored": {
+                      "x-content-class": "number",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000,
+                      "description": "Number of examples stored with the run. Present if and only if the request carried `evaluation_examples` and they were stored; it then equals the block's `row_count`, also on an idempotent replay. A server that ignores the block sends no such member, so its absence means nothing was stored."
                     },
                     "project_id": {
                       "x-content-class": "legacy_content",

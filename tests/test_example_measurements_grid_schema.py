@@ -148,3 +148,28 @@ def test_the_pass_mark_question_is_asked_as_the_unsolved_read_asks_it():
         assert ours[name]["schema"] == theirs[name]
         assert ours[name]["required"] is False
         assert "together" in ours[name]["description"]
+
+
+_EXAMPLE = {"example_id": "example-1", "input": "a question", "expected_output": ""}
+
+
+def test_a_row_may_carry_the_stored_example():
+    body = copy.deepcopy(_BODY)
+    body["data"]["rows"][0]["example"] = _EXAMPLE
+    assert _errors(body) == []
+
+
+@pytest.mark.parametrize(
+    "example",
+    [
+        {**_EXAMPLE, "input": ""},
+        {**_EXAMPLE, "input": "x" * 50001},
+        {**_EXAMPLE, "expected_output": None},
+        {**_EXAMPLE, "tags": []},
+        {key: value for key, value in _EXAMPLE.items() if key != "example_id"},
+    ],
+)
+def test_the_stored_example_is_closed(example):
+    body = copy.deepcopy(_BODY)
+    body["data"]["rows"][0]["example"] = example
+    assert _errors(body) != []

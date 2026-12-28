@@ -29,6 +29,10 @@ _ITEM = {
     "experiment_run_ref": "experiment_run_" + "a" * 32,
     "dataset_version_id": "version-1",
     "started_at": "2026-01-01T00:00:00Z",
+    "name": "a run name",
+    "configuration_count": 3,
+    "example_results": {"measured": 7, "failed": 2, "not_run": 1},
+    "changed_examples": 1,
 }
 _BODY = {
     "success": True,
@@ -51,6 +55,11 @@ def test_a_page_and_an_unchanged_dataset_conform():
     assert _errors(_with_item(dataset_version_id=None)) == []
 
 
+@pytest.mark.parametrize("field", ["name", "example_results", "changed_examples"])
+def test_unknown_is_null(field):
+    assert _errors(_with_item(**{field: None})) == []
+
+
 @pytest.mark.parametrize(
     "item",
     [
@@ -58,7 +67,9 @@ def test_a_page_and_an_unchanged_dataset_conform():
         {"experiment_run_ref": "run-1"},
         {"started_at": None},
         {"agent_id": "agent-1"},
-        {"name": "a run name"},
+        {"configuration_count": None},
+        {"changed_examples": -1},
+        {"example_results": {"measured": 1, "failed": 0}},
     ],
 )
 def test_an_item_outside_the_contract_is_refused(item):

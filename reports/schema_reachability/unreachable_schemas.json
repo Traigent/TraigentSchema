@@ -10,11 +10,11 @@
     "reachableByRule": {
       "allowlist": 0,
       "consumerReference": 34,
-      "refOrEndpointGraph": 643
+      "refOrEndpointGraph": 649
     },
-    "reachableCount": 677,
-    "schemaFileCount": 758,
-    "unreachableCount": 81
+    "reachableCount": 683,
+    "schemaFileCount": 765,
+    "unreachableCount": 82
   },
   "unreachableSchemas": [
     "agent_lifecycle_record/agent_lifecycle_agent_revision_register_request_schema.json",
@@ -64,6 +64,7 @@
     "crew/crew_run_schema.json",
     "crew/crew_trial_allocation_schema.json",
     "datasets/example_set_create_request_schema.json",
+    "datasets/session_evaluation_examples_schema.json",
     "evaluation/evaluation_request_schema.json",
     "evaluation/evaluation_results_schema.json",
     "evaluation/evaluation_schema.json",

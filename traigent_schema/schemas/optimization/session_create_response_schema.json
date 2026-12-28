@@ -30,6 +30,13 @@
       "type": "string",
       "description": "Legacy human-readable message; not part of the typed contract and not to be parsed."
     },
+    "evaluation_examples_stored": {
+      "x-content-class": "number",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "Number of examples stored with the run. Present if and only if the request carried `evaluation_examples` and they were stored; it then equals the block's `row_count`, also on an idempotent replay. A server that ignores the block sends no such member, so its absence means nothing was stored."
+    },
     "project_id": {
       "x-content-class": "legacy_content",
       "x-content-note": "INV-GAP: was opaque_ref; contract has no ref pattern, so the value is not provably content-free",

@@ -10,7 +10,11 @@
       "required": [
         "experiment_run_ref",
         "dataset_version_id",
-        "started_at"
+        "started_at",
+        "name",
+        "configuration_count",
+        "example_results",
+        "changed_examples"
       ],
       "properties": {
         "experiment_run_ref": {
@@ -33,6 +37,58 @@
           "type": "string",
           "format": "date-time",
           "description": "When the run started; for a run that has not started yet, when it was created."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name shown for the run; null when it has none."
+        },
+        "configuration_count": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 0,
+          "description": "Configuration runs of the run."
+        },
+        "example_results": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Dataset rows the run reported, over its configurations; null means not known: the run did not report it for every configuration, or there is too much to read for one page. A row is failed when any configuration failed it, else not_run when any did not run it, else measured when every one measured it; a skipped or missing row is in none of the three.",
+          "additionalProperties": false,
+          "required": [
+            "measured",
+            "failed",
+            "not_run"
+          ],
+          "properties": {
+            "measured": {
+              "x-content-class": "number",
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "x-content-class": "number",
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_run": {
+              "x-content-class": "number",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "changed_examples": {
+          "x-content-class": "number",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Stored examples removed, or with another input or expected answer, since the version the run used; added examples do not count; null means not known: there is no stored version, or too much to compare for one page."
         }
       }
     }

@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_summary_schema.json",
+  "title": "Dataset Summary",
+  "description": "What of a dataset needs a person, and its newest experiment run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "waiting_count",
+    "missing_answer_count",
+    "last_run"
+  ],
+  "properties": {
+    "waiting_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Generated examples that wait to be approved or rejected."
+    },
+    "missing_answer_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Stored examples without an expected answer in a dataset whose type needs one; 0 when its type needs none."
+    },
+    "last_run": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The newest run linked to the dataset when it started that the caller may read; null when there is no such run.",
+      "additionalProperties": false,
+      "required": [
+        "experiment_run_ref",
+        "name",
+        "started_at"
+      ],
+      "properties": {
+        "experiment_run_ref": {
+          "type": "string",
+          "pattern": "^experiment_run_[0-9a-f]{32}$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name shown for the run; null when it has none."
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the run started; for a run that has not started yet, when it was created."
+        }
+      }
+    }
+  }
+}

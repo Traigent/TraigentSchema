@@ -22063,6 +22063,540 @@
       "reason": "Every row of the result grid says its verdict against the pass mark the caller sent, or null when none was sent.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_measurements_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/rows/items/properties/example",
+          "role": "response",
+          "subject": "example",
+          "old": false,
+          "new": true,
+          "fingerprint": "0fc56e8771233e8d018052a692be7c4037cdb3873286e6f8b6f8eeca4e1adef5"
+        }
+      ],
+      "reason": "A row of the result grid may carry the stored example, for a run that stored its examples and a caller who may read the dataset's content.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/changed_examples",
+          "role": "response",
+          "subject": "changed_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "82997888f28b6151ec86a7f53841f42523ba0b544191ea99f8de83135b8fcbff"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/configuration_count",
+          "role": "response",
+          "subject": "configuration_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "9983fcad48fb4c003ece1f8b3cd2024da2045599f9c81159bb0764837eac2fba"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/example_results",
+          "role": "response",
+          "subject": "example_results",
+          "old": false,
+          "new": true,
+          "fingerprint": "d5c7b946fe4665652bb5082a30de1be05696f605ecbf238251b6d8e64b49e826"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/name",
+          "role": "response",
+          "subject": "name",
+          "old": false,
+          "new": true,
+          "fingerprint": "d301ed1794c3ff63b3123027288dc8161750d90ad55b7bc73228c38482b3ace3"
+        }
+      ],
+      "reason": "Every run of a dataset now also answers its name, configuration count, example results and changed examples, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "294ce2673acea5623c24846438457d3ebce4f1128add518c6158099e048d6802"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "8faf67e4f406f6e0f349f8f452897d2007a2fc5024c173a042f4d88c5bc69eb4"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "additionalProperties",
+          "old": "closed (false)",
+          "new": "open (true/absent)",
+          "fingerprint": "f22c71c7950fcdafdf16bacc1d9ebb875d81170212a0f70b3c450744954c681d"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "anyOf_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 4,
+          "new": 0,
+          "fingerprint": "dfca2edfd65cd1c86bc14c8f27803cec534e8000df6a6e31d0df6144cfd62ea5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config/anyOf",
+          "role": "response",
+          "subject": "anyOf",
+          "old": 4,
+          "new": 0,
+          "fingerprint": "67b12b6e2b5f20b975f284ffaca3b09be8b8e07fa6070edf497f3d43e33b2f01"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "items",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/examples/items",
+          "role": "response",
+          "subject": "items",
+          "old": {
+            "$ref": "./evaluation_set_schema.json#/definitions/EvaluationSetExample"
+          },
+          "new": null,
+          "fingerprint": "d1144c9914e6989de06d1887f80f8b5475460339bd612cd21022fe8cf84ef05f"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "maxItems",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/examples",
+          "role": "response",
+          "subject": "maxItems",
+          "old": 10000,
+          "new": null,
+          "fingerprint": "e16581c409fcea0fbdcbcaafabee1b742a9410217094d28b30c71e2203df8b87"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "pattern",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/name",
+          "role": "response",
+          "subject": "pattern",
+          "old": "^[a-zA-Z0-9_-]+$",
+          "new": null,
+          "fingerprint": "c73e48320e2448b3ea3aa10690769522e7697b6d74ce69f9fe24493ce3db8c81"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/agent_types",
+          "role": "response",
+          "subject": "agent_types",
+          "old": false,
+          "new": true,
+          "fingerprint": "bcf0eec2aeccd56f5661099ba6121d9c6509eb366d4e01fad4ae3c4cc009df40"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/archived_at",
+          "role": "response",
+          "subject": "archived_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "5814874992e73a0636725abab57bb6014ae30ef8b274db473334ced55e172e1f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/dataset_id",
+          "role": "response",
+          "subject": "dataset_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "c5e7e9f92ecf750588c43a1c769da116dbb615135ec4e6cb19c6dd9586539f09"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/has_examples",
+          "role": "response",
+          "subject": "has_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "d25e7a3d2fc862c620c0f1848341c25f350e69c8040431c1d2e0178e3bc48064"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/project_id",
+          "role": "response",
+          "subject": "project_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "b51b719fdca81e03dcc60f0b706c6792cc7b7dc0fc80764f9c971e7b9aec3fb6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/summary",
+          "role": "response",
+          "subject": "summary",
+          "old": false,
+          "new": true,
+          "fingerprint": "9234ba5b0d1432e51be2869fc47c82020a33bdc2fa3697878d55ac43194f2a81"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/tenant_id",
+          "role": "response",
+          "subject": "tenant_id",
+          "old": false,
+          "new": true,
+          "fingerprint": "fb19b45eb50fd7feba4e3702528a584a8db23d40800cd6a2dbea70cc1b644843"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/changed_examples",
+          "role": "response",
+          "subject": "changed_examples",
+          "old": false,
+          "new": true,
+          "fingerprint": "29aa398eef3569d6830d1d321e9f5bd29699685e18933c20731d9f8e019ad476"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/configuration_count",
+          "role": "response",
+          "subject": "configuration_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "c13058667bb8d1bd3a152bd1a48bbf80f3c0102a5dbca0f08e7f46014d6df114"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/example_results",
+          "role": "response",
+          "subject": "example_results",
+          "old": false,
+          "new": true,
+          "fingerprint": "ea56ae2392a77c8a05f6917502112c789153e0ff57576269676ea255fccf9df5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/name",
+          "role": "response",
+          "subject": "name",
+          "old": false,
+          "new": true,
+          "fingerprint": "6cbd2e40e05fa134288230c874689c80584a7dbdfbc35365ac7249a4afb2a3ad"
+        }
+      ],
+      "reason": "Every run of a dataset now also answers its name, configuration count, example results and changed examples, changed in place.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "required",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data",
+          "role": "response",
+          "subject": "description",
+          "old": true,
+          "new": false,
+          "fingerprint": "7537c20d365bd6dab3e3ce4e5591d4dff8f68c82e40582be1ed65f3c5dbdc943"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "context_source",
+          "old": true,
+          "new": false,
+          "fingerprint": "e784184b5757f0d6a207f4b0c5270c7875f7c2d4bf3e04774bec86bdf977f540"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "context_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "6eb01c20be715c96f5fb603e2bb7bb2512eb62ce0a5d3169d116204619912368"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "88aea8ec48413e18c5da7fecd99d89607c24c484fe34d56376aa87fac143fb1c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "instructions",
+          "old": true,
+          "new": false,
+          "fingerprint": "6591040240119853a893010c17cf7d853e601117cc743c3d1f401323b3ca4ad6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": "model_parameters_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "946ce2985c66a66cb669ccc9ad9d38553bb67e9e45b64691114daf9ea554b1a4"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "context_source",
+          "old": true,
+          "new": false,
+          "fingerprint": "d5edb197bb463b4a400b1e9f75106f895fef461c5511ca02d3b26c234f571c87"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "context_type",
+          "old": true,
+          "new": false,
+          "fingerprint": "95af1b6b1855a4eaa51b6b6de74942f58a25a07d39e6956efd7e40d7578f2b9a"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "id",
+          "old": true,
+          "new": false,
+          "fingerprint": "9d5dd65adfbee86d439e79ec41db91dfd2ed594e4c3861401b63ec6addf5d073"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "instructions",
+          "old": true,
+          "new": false,
+          "fingerprint": "084ddf76f6ae59c713a79c8e62db5ed851b8da0e5b7150adf3acc08388cafa57"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": "model_parameters_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "df6afd361d2ebd1485de3280d9442e323e8c434b0de7a1ac7864dea54706d901"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "type",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/created_at",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "3c138648c0737dca51169f1e02dcd1bccc8c355ae5cbd193051a8f0ae519069f"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/description",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "389a2f52f95a3343b827e09df46f12d3b577b728819c0ce136c59f92ff2871e9"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/evaluator_config",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": [
+            "null",
+            "object"
+          ],
+          "fingerprint": "db5024543d7481c79be02219848d906c635f226079080704d9151cdf1d3ede11"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/examples",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "array"
+          ],
+          "new": [
+            "array",
+            "null"
+          ],
+          "fingerprint": "2d623835f7638cc244d0dcb17552596cb8bb019f23c73b82aa648b48dc72e89c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/examples_count",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "integer"
+          ],
+          "new": [
+            "integer",
+            "null"
+          ],
+          "fingerprint": "2a91e397c547e859c1740c4968b42cb6ccda2a2209154a7cd3f34f0187c22df1"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/generator_config",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": [
+            "null",
+            "object"
+          ],
+          "fingerprint": "2a30969b51c3d2dca2972550439212814114bba55ca8f84192f940e8d86ab41c"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/metadata",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "object"
+          ],
+          "new": [
+            "null",
+            "object"
+          ],
+          "fingerprint": "22a632f3f873dc41be9b16de46edebfe0caa193933437a026279ff5c8df2abc4"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/updated_at",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "531f1d2eb08312e8646eeb8ff748649d8fc375dacd5b0b59cec5b2cc4e308ca3"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/get/responses/200/content/application/json/schema/properties/data/properties/use_case",
+          "role": "response",
+          "subject": {
+            "direction": "added",
+            "values": [
+              "null"
+            ]
+          },
+          "old": [
+            "string"
+          ],
+          "new": [
+            "null",
+            "string"
+          ],
+          "fingerprint": "6ea8fd90f6445ebb1d294f7cf1ef327196ccdecacf712bd9bd4f6902b3600245"
+        }
+      ],
+      "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

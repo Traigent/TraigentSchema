@@ -44,7 +44,7 @@
         },
         "expected_output": {
           "type": "string",
-          "description": "Absent for a dataset without expected outputs.",
+          "description": "Absent for an example that has no expected output.",
           "x-content": true,
           "x-privacy-classification": "user_content"
         },

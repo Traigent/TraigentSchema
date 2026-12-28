@@ -1075,7 +1075,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Dataset examples retrieved successfully"
+            "description": "Dataset examples retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_example_list_response_schema.json"
+                }
+              }
+            }
           },
           "403": {
             "description": "The caller may not use this operation.",

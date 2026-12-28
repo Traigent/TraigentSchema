@@ -85,4 +85,4 @@ def test_the_list_read_answers_this_schema_and_says_what_the_mark_means():
     response = _load("datasets", "datasets_endpoints.json")["paths"][PATH]["get"]["responses"]
     assert response["200"]["content"]["application/json"]["schema"] == {"$ref": f"./{NAME}"}
     mark = _load("datasets", NAME)["definitions"]["StoredExample"]["properties"]["from_upload"]
-    assert "replaces" in mark["description"]
+    assert "replaced" in mark["description"] and "removed" in mark["description"]

@@ -87,7 +87,7 @@
         },
         "from_upload": {
           "type": "boolean",
-          "description": "True when the example's text is managed by the upload of evaluation examples with a run. It can be edited, but the next upload to this dataset replaces the edit with the uploaded text. Absent or false for every other example."
+          "description": "True when the example's text is managed by the upload of evaluation examples with a run. It can be edited, but the next upload to this dataset makes these examples equal to what it carries: an edited one is replaced by the uploaded text, or removed when the upload no longer has it. Absent or false for every other example."
         }
       }
     }

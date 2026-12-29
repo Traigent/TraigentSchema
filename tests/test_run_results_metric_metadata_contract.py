@@ -41,6 +41,8 @@ def _payload(**overrides: Any) -> dict[str, Any]:
         "run_id": "run_1",
         "experiment_id": "experiment_1",
         "configurations": [],
+        "content_state": "present",
+        "content_erased_at": None,
         "metrics": {"accuracy": 0.91, "total_cost": 0.0042, "latency_ms": 820.0},
     }
     payload.update(overrides)

@@ -140,6 +140,12 @@
           "type": ["object", "null"],
           "description": "Numeric metrics of that best trial (same compaction as metrics); null when no trial succeeded",
           "additionalProperties": { "type": "number" }
+        },
+        "hidden": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden"
+        },
+        "content_state": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/ContentState"
         }
       },
       "required": [
@@ -340,6 +346,14 @@
         }
       },
       "additionalProperties": true
+    },
+    "hidden": {
+      "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden",
+      "readOnly": true
+    },
+    "hidden_at": {
+      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenAt",
+      "readOnly": true
     }
   },
   "required": [
@@ -365,5 +379,10 @@
       "required": ["benchmark_id"]
     }
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenPair"
+    }
+  ]
 }

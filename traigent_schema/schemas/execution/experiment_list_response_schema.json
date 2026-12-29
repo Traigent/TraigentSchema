@@ -28,7 +28,9 @@
         "measures",
         "configuration_runs_count",
         "total_examples",
-        "optimization_runs_count"
+        "optimization_runs_count",
+        "hidden",
+        "hidden_at"
       ],
       "properties": {
         "id": {
@@ -143,8 +145,36 @@
         },
         "experiment_run": {
           "$ref": "../evaluation/experiment_schema.json#/definitions/ExperimentListRunSummary"
+        },
+        "hidden": {
+          "$ref": "./run_visibility_schema.json#/definitions/Hidden"
+        },
+        "hidden_at": {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+        },
+        {
+          "properties": {
+            "experiment_run": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "required": [
+                    "hidden",
+                    "content_state"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "ExperimentListMeasure": {
       "type": "object",
@@ -369,7 +399,8 @@
       "additionalProperties": false,
       "required": [
         "items",
-        "pagination"
+        "pagination",
+        "hidden_count"
       ],
       "properties": {
         "items": {
@@ -380,6 +411,9 @@
         },
         "pagination": {
           "$ref": "../pagination_schema.json"
+        },
+        "hidden_count": {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenCount"
         }
       }
     }

@@ -74,6 +74,8 @@ def _source_experiment(**overrides: Any) -> dict[str, Any]:
         "configuration_run_count": 7,
         "created_at": "2026-06-30T08:00:00Z",
         "updated_at": "2026-06-30T09:00:00Z",
+        "hidden": False,
+        "hidden_at": None,
     }
     payload.update(overrides)
     return payload
@@ -94,6 +96,9 @@ def _configuration_run(**overrides: Any) -> dict[str, Any]:
         "updated_at": "2026-06-30T08:20:00Z",
         "configuration": {"model": "bedrock/nova", "temperature": 0.2},
         "parameters": {"model": "bedrock/nova", "temperature": 0.2},
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
     payload.update(overrides)
     return payload
@@ -312,6 +317,9 @@ def test_grouped_configuration_rows_keep_source_identity_and_parameters() -> Non
             "model": "bedrock/nova",
             "temperature": 0.2,
         },
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
 
     assert _errors("GroupedConfigurationRun", row) == []
@@ -334,6 +342,9 @@ def test_grouped_configuration_run_trial_number_is_optional_nullable_positive() 
         "updated_at": "2026-06-30T08:20:00Z",
         "configuration": {},
         "parameters": {},
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
     schema = _load_schema("execution/experiment_group_schema.json")
     run = schema["definitions"]["GroupedConfigurationRun"]
@@ -364,6 +375,9 @@ def test_grouped_configuration_run_list_is_paginated() -> None:
                 "updated_at": "2026-06-30T08:20:00Z",
                 "configuration": {},
                 "parameters": {},
+                "hidden": False,
+                "content_state": "present",
+                "content_erased_at": None,
             }
         ],
         "pagination": _pagination(),
@@ -966,12 +980,13 @@ def _operation_validator(schema: dict[str, Any]) -> Draft7Validator:
     )
 
 
-def test_paged_get_routes_take_limit_and_cursor_only() -> None:
+def test_paged_get_routes_take_paging_and_include_hidden_only() -> None:
     spec = _load_schema("execution/execution_endpoints.json")
     for suffix in ("configuration-runs", "experiments"):
         operation = spec["paths"][f"{PROJECT_GROUPS}/{{group_ref}}/{suffix}"]["get"]
         by_name = {p["name"]: p for p in operation["parameters"]}
-        assert set(by_name) == {"project_id", "group_ref", "limit", "cursor"}, suffix
+        expected = {"project_id", "group_ref", "limit", "cursor", "include_hidden"}
+        assert set(by_name) == expected, suffix
         assert by_name["limit"]["schema"]["maximum"] == 100
         assert by_name["limit"]["schema"]["default"] == 20
         assert by_name["cursor"]["schema"]["maxLength"] == 4096
@@ -1194,6 +1209,7 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
         "experiment_group.get_group": {"group": _group(), "column_manifest": _manifest()},
         "experiment_group.list_group_runs": {
             "items": [_browse_row()],
+            "hidden_count": 0,
             "column_manifest": _manifest(),
             "pagination": page,
         },
@@ -1204,6 +1220,7 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
         },
         "experiment_group.list_group_experiments": {
             "items": [_source_experiment()],
+            "hidden_count": 0,
             "pagination": page,
         },
     }

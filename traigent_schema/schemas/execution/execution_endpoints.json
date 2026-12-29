@@ -292,6 +292,15 @@
               "type": "string",
               "maxLength": 4096
             }
+          },
+          {
+            "name": "include_hidden",
+            "in": "query",
+            "required": false,
+            "description": "Also list the trials of hidden runs. A trial follows its run: the trials of a run that is not hidden are listed even when its experiment is hidden.",
+            "schema": {
+              "$ref": "./run_visibility_schema.json#/definitions/IncludeHidden"
+            }
           }
         ],
         "responses": {
@@ -379,6 +388,15 @@
             "schema": {
               "type": "string",
               "maxLength": 4096
+            }
+          },
+          {
+            "name": "include_hidden",
+            "in": "query",
+            "required": false,
+            "description": "Also list the hidden items the caller may read.",
+            "schema": {
+              "$ref": "./run_visibility_schema.json#/definitions/IncludeHidden"
             }
           }
         ],
@@ -2572,7 +2590,7 @@
       "get": {
         "operationId": "search.power_search",
         "summary": "Search the project's resources",
-        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The server binds project_id from the URL.",
+        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The project is the one in the URL. Hidden experiments are never in it; the experiment list finds them.",
         "parameters": [
           {
             "name": "project_id",
@@ -3305,6 +3323,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "include_hidden",
+            "in": "query",
+            "required": false,
+            "description": "Also list the hidden items the caller may read.",
+            "schema": {
+              "$ref": "./run_visibility_schema.json#/definitions/IncludeHidden"
+            }
           }
         ],
         "responses": {
@@ -3446,8 +3473,8 @@
       },
       "patch": {
         "operationId": "project_experiments.rename_experiment",
-        "summary": "Rename experiment",
-        "description": "Renames the experiment. The experiment must belong to the project named in the path.",
+        "summary": "Rename, hide or show an experiment",
+        "description": "Renames the experiment, or hides or shows it. The body is one of two: the name, or hidden. Both require project role editor and write access to the experiment. Hiding or showing is further for the maker of the experiment or an administrator, and for an administrator alone when it holds a run made by somebody else. An experiment is hidden only when its runs and their trials have finished; a new run shows it again. The experiment must belong to the project named in the path.",
         "parameters": [
           {
             "name": "project_id",
@@ -3475,26 +3502,53 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "name"
-                ],
-                "description": "Closed rename body. Only name is writable; any other key is a 400.",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 512
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name"
+                    ],
+                    "description": "Closed rename body. Only name is writable; any other key is a 400.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "./run_visibility_schema.json#/definitions/VisibilityRequest"
                   }
-                }
+                ]
               }
             }
           }
         },
         "responses": {
+          "400": {
+            "description": "The body with hidden is not exactly that one boolean field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such experiment that the caller may read. A hidden experiment is still found by its id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "200": {
-            "description": "Experiment renamed successfully"
+            "description": "The experiment was renamed, hidden or shown."
           },
           "403": {
             "description": "The caller may not use this operation.",
@@ -3512,6 +3566,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The experiment was to be hidden while a run of it has not finished or has a trial still going (error_code RUN_NOT_FINISHED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "required": [
+                        "error_code"
+                      ],
+                      "properties": {
+                        "error_code": {
+                          "$ref": "./run_visibility_schema.json#/definitions/RunNotFinishedCode"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -3836,7 +3914,7 @@
       },
       "patch": {
         "operationId": "project_experiment_runs.change_run_status",
-        "summary": "Change the status of an experiment run",
+        "summary": "Change the status of an experiment run, or hide or show it",
         "parameters": [
           {
             "name": "project_id",
@@ -3857,20 +3935,30 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": ["status"],
-                "additionalProperties": false,
-                "properties": {
-                  "status": {"$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ExperimentRunStatus"}
-                },
-                "minProperties": 1
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "status"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ExperimentRunStatus"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "./run_visibility_schema.json#/definitions/VisibilityRequest"
+                  }
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Experiment run status updated successfully",
+            "description": "The status was changed, or the run hidden or shown. The answer to a body of hidden carries hidden and hidden_at.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3880,14 +3968,33 @@
                   "properties": {
                     "run_id": {"type": "string"},
                     "status": {"type": "string"},
-                    "updated_at": {"type": ["string", "null"], "format": "date-time"}
-                  }
+                    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+                    "hidden": {
+                      "$ref": "./run_visibility_schema.json#/definitions/Hidden"
+                    },
+                    "hidden_at": {
+                      "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
+                    }
+                  },
+                  "dependencies": {
+                    "hidden": [
+                      "hidden_at"
+                    ],
+                    "hidden_at": [
+                      "hidden"
+                    ]
+                  },
+                  "allOf": [
+                    {
+                      "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "The status is missing or not a known status.",
+            "description": "The status is missing or not a known status, or the body with hidden is not exactly that one boolean field.",
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           },
           "404": {
@@ -3895,8 +4002,29 @@
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           },
           "409": {
-            "description": "The run cannot move to this status from its current one.",
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "description": "The run cannot move to this status from its current one (error_code INVALID_STATUS_TRANSITION); or the run was to be hidden while it has not finished or one of its trials is still going (error_code RUN_NOT_FINISHED).",
+            "content": {"application/json": {"schema": {
+              "allOf": [
+                {
+                  "$ref": "../error_envelope_schema.json"
+                },
+                {
+                  "required": [
+                    "error_code"
+                  ],
+                  "properties": {
+                    "error_code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_STATUS_TRANSITION",
+                        "RUN_NOT_FINISHED"
+                      ],
+                      "x-content-class": "closed_enum"
+                    }
+                  }
+                }
+              ]
+            }}}
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -3933,7 +4061,7 @@
             }
           }
         },
-        "description": "Changes the status of one experiment run. The body carries only the fields to change; today that is status alone. A status the run cannot move to from its current one is the closed 409. Requires project role editor and write access to the run; a run the caller may not write is the same 404 as a missing run."
+        "description": "Changes the status of one experiment run, or hides or shows it. The body is one of two: the status, or hidden. A status the run cannot move to from its current one is the closed 409. Both require project role editor and write access to the run. Hiding or showing is further for the maker of the run or an administrator, and a run is hidden only when it and its trials have finished. A new attempt on a failed run shows the run and its experiment again. A run the caller may not write is the same 404 as a missing run."
       }
     },
     "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/unsolved-examples": {
@@ -5055,6 +5183,15 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "include_hidden",
+            "in": "query",
+            "required": false,
+            "description": "Also list the hidden items the caller may read.",
+            "schema": {
+              "$ref": "./run_visibility_schema.json#/definitions/IncludeHidden"
             }
           }
         ],

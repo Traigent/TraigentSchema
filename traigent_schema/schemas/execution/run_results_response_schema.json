@@ -145,6 +145,9 @@
             "type": "string"
           },
           "description": "Names of the fields that were replaced by summaries."
+        },
+        "content_state": {
+          "$ref": "./run_visibility_schema.json#/definitions/ContentState"
         }
       }
     }
@@ -164,7 +167,10 @@
       "type": "array",
       "description": "Page of configuration runs of this experiment run.",
       "items": {
-        "$ref": "#/definitions/ConfigurationRunRow"
+        "$ref": "#/definitions/ConfigurationRunRow",
+        "required": [
+          "content_state"
+        ]
       }
     },
     "results": {
@@ -297,12 +303,25 @@
         "null"
       ],
       "description": "Failure message when the run failed; otherwise null."
+    },
+    "content_state": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentState"
+    },
+    "content_erased_at": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
     }
   },
   "required": [
     "run_id",
     "experiment_id",
-    "configurations"
+    "configurations",
+    "content_state",
+    "content_erased_at"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentPair"
+    }
+  ]
 }

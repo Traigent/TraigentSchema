@@ -14,7 +14,8 @@
         "name",
         "configuration_count",
         "example_results",
-        "changed_examples"
+        "changed_examples",
+        "hidden"
       ],
       "properties": {
         "experiment_run_ref": {
@@ -89,6 +90,9 @@
           ],
           "minimum": 0,
           "description": "Stored examples removed, or with another input or expected answer, since the version the run used; added examples do not count; null means not known: there is no stored version, or too much to compare for one page."
+        },
+        "hidden": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden"
         }
       }
     }

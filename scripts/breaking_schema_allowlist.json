@@ -22597,6 +22597,312 @@
       "reason": "The single dataset read answers the dataset record as served with its summary, replacing a closed schema that refused fields the read sends.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/hidden_count",
+          "role": "response",
+          "subject": "hidden_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "77cafa78709efca10ad02cfa49a95d9164e5d46df1ea4f520285f81808a9c0d0"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/content_erased_at",
+          "role": "response",
+          "subject": "content_erased_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "5ff0bda4f79b2084a7c65d43da91d0a1a206e13ccd850704b5481e423a82a243"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/content_state",
+          "role": "response",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "9bd45ae737833da0a380b5f9df6e4ee86e053a1c6394f34c878d1371e6ea4697"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "3a15576703fb9efe811eb1ab5158bdf66792fca8f081113d7bd7b11d409e6bda"
+        },
+        {
+          "pointer": "#/properties/runs/items/properties/hidden_at",
+          "role": "response",
+          "subject": "hidden_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "79f4404cd5cafc6d490dd77068d6091426e1266877f5b1d6e3a177b299e5577e"
+        }
+      ],
+      "reason": "Runs can be hidden: the run list states which rows are hidden and whether their content is present, and counts the hidden rows it leaves out.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/experiment_run/oneOf/0/properties/content_state",
+          "role": "conservative",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "903bcc446cdd75d6b6e14147b84ade2a7d037c6bc023617f672dd014db0e73a4"
+        },
+        {
+          "pointer": "#/properties/experiment_run/oneOf/0/properties/hidden",
+          "role": "conservative",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "8fe59a619d85da9f364bc203c6a2e533e92c7825948859fbf4e9ee1957796672"
+        },
+        {
+          "pointer": "#/properties/hidden",
+          "role": "conservative",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "126e2c0b4daf5cf32b410c0001310bf90666beee5006947b04d280a262327f7f"
+        },
+        {
+          "pointer": "#/properties/hidden_at",
+          "role": "conservative",
+          "subject": "hidden_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "84d7ae9bd2db9c03d67f24d58d36ecb34ccfeeeac9e53b0b562f0c272c02266a"
+        }
+      ],
+      "reason": "Experiments and their newest run state whether they are hidden, and the newest run whether its content is present.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "oneOf_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/patch/requestBody/content/application/json/schema/oneOf",
+          "role": "request",
+          "subject": "oneOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "b8294eb75287ae5c1eab6d39564cf3534f478cec362ea6f509d704e9b1cba52b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/patch/requestBody/content/application/json/schema/oneOf",
+          "role": "request",
+          "subject": "oneOf",
+          "old": 0,
+          "new": 2,
+          "fingerprint": "0aa81b8b7a21f3c2afbd35204602956089a66b3aa074a49d7b1c27ce3f20253d"
+        }
+      ],
+      "reason": "The run and experiment updates accept either the body they took before or a body of hidden alone.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/hidden_count",
+          "role": "response",
+          "subject": "hidden_count",
+          "old": false,
+          "new": true,
+          "fingerprint": "f2627649e0f56b76b485b0abdd9edfac7ff6a02e3136b2fe0821f2ed75eb1f9f"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/experiment_run/properties/content_state",
+          "role": "response",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "a641a8a2eb708807d98a6bcda58a6ae64d94fbabee0f797b8ab6bf2a1cb5dddf"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/experiment_run/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "706ca798c90b6fb5aecb58e9e465fa95973f6ceee865403311851a3fd5c8d7c5"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "0b9dfefde48f5c28b16012b99d6514a706d45cc0bdc43e717efb21302bd8739a"
+        },
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/hidden_at",
+          "role": "response",
+          "subject": "hidden_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "2708cdf1ff5e32f97f0e80b34e57cf9486fdc2758b2f35fd7f678d3eee953a14"
+        }
+      ],
+      "reason": "The experiment list states which items are hidden and counts the hidden experiments it leaves out.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_record_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/content_erased_at",
+          "role": "response",
+          "subject": "content_erased_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "cc2eecc1745486d997fdb011ba8dda6b3c2735b42bc09a3cbc04db3b47ccc216"
+        },
+        {
+          "pointer": "#/properties/content_state",
+          "role": "response",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "d0c4f05df39801501f6550e6319449358cb5270469fc3e740a2607d54dbcf443"
+        },
+        {
+          "pointer": "#/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "37fdfed75dc3e1dadcd659cf820973fec92f348035cf495fec13521db4bc338e"
+        },
+        {
+          "pointer": "#/properties/hidden_at",
+          "role": "response",
+          "subject": "hidden_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "81adb70ff6492991d8ccafe489e6b64e5ae0257df1314ce36718fb06e2c6363a"
+        }
+      ],
+      "reason": "A run read states whether the run is hidden and whether its content is present.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/run_results_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/configurations/items/properties/content_state",
+          "role": "response",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "6792df589b4e124632f74189c4d5c9802d2338f5d9eef76a4724d5f6e4a9b6fb"
+        },
+        {
+          "pointer": "#/properties/content_erased_at",
+          "role": "response",
+          "subject": "content_erased_at",
+          "old": false,
+          "new": true,
+          "fingerprint": "666dbe5e62bd821c63aa5f30e6cc14f4d8e633f72187d5b807e4a69a1ac776b0"
+        },
+        {
+          "pointer": "#/properties/content_state",
+          "role": "response",
+          "subject": "content_state",
+          "old": false,
+          "new": true,
+          "fingerprint": "d4e8f683cdb3b22d75fe449bcd02518e29eeae412b1d594458e5412a9931a905"
+        }
+      ],
+      "reason": "The results of a run state whether the content of the run and of each trial is present.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "cb00775d9c2aa409a63602d2497d855bcad48386aac8d33444a5d7b3d264f4f3"
+        }
+      ],
+      "reason": "Each run of a dataset says whether it is hidden.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "3bf63a9c25f1df8fc028ff2a29cb4ea48e5b1eb5ebde62d418e14ebc49c81641"
+        }
+      ],
+      "reason": "Each run of a dataset says whether it is hidden.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_schema.json",
+      "rule": "allOf_added",
+      "findings": [
+        {
+          "pointer": "#/allOf",
+          "role": "conservative",
+          "subject": "allOf",
+          "old": 0,
+          "new": 1,
+          "fingerprint": "0358225a9a27de1b11d18c5c36fd5ed73065fad97ceb57c42a9d6ff4f7467c48"
+        }
+      ],
+      "reason": "hidden_at is a time exactly when hidden is true. Both members are new, so no body that was valid before is refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "allOf_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/put/requestBody/content/application/json/schema/allOf",
+          "role": "request",
+          "subject": "allOf",
+          "old": 0,
+          "new": 1,
+          "fingerprint": "39eca70499699d8d6d315ae9c6d2184a4996281f15030563cd27d32dfa0f190b"
+        }
+      ],
+      "reason": "hidden_at is a time exactly when hidden is true. Both members are new, so no body that was valid before is refused.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

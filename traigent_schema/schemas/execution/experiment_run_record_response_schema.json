@@ -9,7 +9,11 @@
     "experiment_id",
     "experiment_data",
     "status",
-    "dataset"
+    "dataset",
+    "hidden",
+    "hidden_at",
+    "content_state",
+    "content_erased_at"
   ],
   "additionalProperties": false,
   "properties": {
@@ -489,6 +493,26 @@
           "description": "A stored version with the content the run started from, or null: one is stored before a later change replaces that content."
         }
       }
+    },
+    "hidden": {
+      "$ref": "./run_visibility_schema.json#/definitions/Hidden"
+    },
+    "hidden_at": {
+      "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
+    },
+    "content_state": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentState"
+    },
+    "content_erased_at": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+    },
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentPair"
+    }
+  ]
 }

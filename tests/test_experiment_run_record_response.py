@@ -33,6 +33,10 @@ PLAIN = {
     "error_message": None,
     "results": {"a_key_the_client_chose": {"nested": [1, "two"]}},
     "created_at": NOW,
+    "hidden": False,
+    "hidden_at": None,
+    "content_state": "present",
+    "content_erased_at": None,
     "started_at": NOW,
     "completed_at": None,
     "metadata": {},
@@ -175,6 +179,7 @@ LIST_ROW = {
 RESULT_ROW = {
     "id": "configuration-run-1",
     "experiment_run_id": "run-1",
+    "content_state": "present",
     "experiment_parameters": {"a_name_the_client_chose": 0.1},
     "measures": {"accuracy": 0.5},
     "summary_stats": {"metrics": {"accuracy": 0.5}},
@@ -191,12 +196,15 @@ RESULT_ROW = {
 
 def _list_errors(row: dict) -> list:
     return SchemaValidator(contract="backend").validate_json(
-        {"runs": [row]}, "experiment_run_list_response_schema"
+        {"runs": [row], "hidden_count": 0}, "experiment_run_list_response_schema"
     )
 
 
+STORED = {"content_state": "present", "content_erased_at": None}
+
+
 def _result_errors(row: dict) -> list:
-    body = {"run_id": "run-1", "experiment_id": "experiment-1", "configurations": [row]}
+    body = {"run_id": "run-1", "experiment_id": "experiment-1", "configurations": [row], **STORED}
     return SchemaValidator(contract="backend").validate_json(body, "run_results_response_schema")
 
 
@@ -239,6 +247,7 @@ def test_the_results_body_accepts_its_fields_and_no_other() -> None:
         "run_id": "run-1",
         "experiment_id": "experiment-1",
         "configurations": [RESULT_ROW],
+        **STORED,
         "status": "COMPLETED",
         "is_complete": True,
         "error": None,

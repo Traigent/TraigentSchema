@@ -2590,7 +2590,7 @@
       "get": {
         "operationId": "search.power_search",
         "summary": "Search the project's resources",
-        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The server binds project_id from the URL. Hidden experiments are never in it; the experiment list finds them.",
+        "description": "Unified search across agents, experiments, benchmarks and measures of the project. The search text is required. Results are grouped by resource type and each group is one page (limit items, page number) of that resource. Requires project viewer role. The project is the one in the URL. Hidden experiments are never in it; the experiment list finds them.",
         "parameters": [
           {
             "name": "project_id",
@@ -3538,7 +3538,7 @@
             }
           },
           "404": {
-            "description": "No such experiment visible to the caller.",
+            "description": "No such experiment that the caller may read. A hidden experiment is still found by its id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3548,7 +3548,7 @@
             }
           },
           "200": {
-            "description": "Experiment renamed successfully"
+            "description": "The experiment was renamed, hidden or shown."
           },
           "403": {
             "description": "The caller may not use this operation.",
@@ -3571,7 +3571,7 @@
             }
           },
           "409": {
-            "description": "The experiment was to be hidden while a run of it, or a trial of one, is still going (error_code RUN_NOT_FINISHED).",
+            "description": "The experiment was to be hidden while a run of it has not finished or has a trial still going (error_code RUN_NOT_FINISHED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3958,7 +3958,7 @@
         },
         "responses": {
           "200": {
-            "description": "Experiment run status updated successfully",
+            "description": "The status was changed, or the run hidden or shown. The answer to a body of hidden carries hidden and hidden_at.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3975,7 +3975,20 @@
                     "hidden_at": {
                       "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
                     }
-                  }
+                  },
+                  "dependencies": {
+                    "hidden": [
+                      "hidden_at"
+                    ],
+                    "hidden_at": [
+                      "hidden"
+                    ]
+                  },
+                  "allOf": [
+                    {
+                      "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+                    }
+                  ]
                 }
               }
             }
@@ -3989,8 +4002,29 @@
             "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
           },
           "409": {
-            "description": "The run cannot move to this status from its current one; or the run was to be hidden while it or one of its trials is still going (error_code RUN_NOT_FINISHED).",
-            "content": {"application/json": {"schema": {"$ref": "../error_envelope_schema.json"}}}
+            "description": "The run cannot move to this status from its current one (error_code INVALID_STATUS_TRANSITION); or the run was to be hidden while it has not finished or one of its trials is still going (error_code RUN_NOT_FINISHED).",
+            "content": {"application/json": {"schema": {
+              "allOf": [
+                {
+                  "$ref": "../error_envelope_schema.json"
+                },
+                {
+                  "required": [
+                    "error_code"
+                  ],
+                  "properties": {
+                    "error_code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_STATUS_TRANSITION",
+                        "RUN_NOT_FINISHED"
+                      ],
+                      "x-content-class": "closed_enum"
+                    }
+                  }
+                }
+              ]
+            }}}
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",

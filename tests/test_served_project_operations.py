@@ -98,6 +98,8 @@ EXPERIMENT_ROW = {
     "measures": [],
     "configuration_runs_count": 0,
     "total_examples": 0,
+    "hidden": False,
+    "hidden_at": None,
     "optimization_runs_count": 0,
 }
 RUN_RECORD = {
@@ -190,13 +192,13 @@ def test_entry_is_declared(registry, catalog, method, path, operation_id):
             "200",
             _envelope(
                 "Experiments retrieved successfully",
-                {"items": [EXPERIMENT_ROW], "pagination": PAGINATION},
+                {"items": [EXPERIMENT_ROW], "pagination": PAGINATION, "hidden_count": 0},
             ),
             [
-                _envelope("Experiments retrieved successfully", {"items": [EXPERIMENT_ROW]}),
+                _envelope("Experiments retrieved successfully", {"items": [EXPERIMENT_ROW], "hidden_count": 0}),
                 _envelope(
                     "Experiments retrieved successfully",
-                    {"items": [{**EXPERIMENT_ROW, "extra": 1}], "pagination": PAGINATION},
+                    {"items": [{**EXPERIMENT_ROW, "extra": 1}], "pagination": PAGINATION, "hidden_count": 0},
                 ),
             ],
         ),

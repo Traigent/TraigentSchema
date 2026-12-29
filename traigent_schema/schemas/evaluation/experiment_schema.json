@@ -348,10 +348,12 @@
       "additionalProperties": true
     },
     "hidden": {
-      "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden"
+      "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden",
+      "readOnly": true
     },
     "hidden_at": {
-      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenAt"
+      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenAt",
+      "readOnly": true
     }
   },
   "required": [
@@ -377,5 +379,10 @@
       "required": ["benchmark_id"]
     }
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenPair"
+    }
+  ]
 }

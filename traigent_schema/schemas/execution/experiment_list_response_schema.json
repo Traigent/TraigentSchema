@@ -28,7 +28,9 @@
         "measures",
         "configuration_runs_count",
         "total_examples",
-        "optimization_runs_count"
+        "optimization_runs_count",
+        "hidden",
+        "hidden_at"
       ],
       "properties": {
         "id": {
@@ -150,7 +152,29 @@
         "hidden_at": {
           "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+        },
+        {
+          "properties": {
+            "experiment_run": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "required": [
+                    "hidden",
+                    "content_state"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "ExperimentListMeasure": {
       "type": "object",
@@ -375,7 +399,8 @@
       "additionalProperties": false,
       "required": [
         "items",
-        "pagination"
+        "pagination",
+        "hidden_count"
       ],
       "properties": {
         "items": {

@@ -167,7 +167,10 @@
       "type": "array",
       "description": "Page of configuration runs of this experiment run.",
       "items": {
-        "$ref": "#/definitions/ConfigurationRunRow"
+        "$ref": "#/definitions/ConfigurationRunRow",
+        "required": [
+          "content_state"
+        ]
       }
     },
     "results": {
@@ -311,7 +314,14 @@
   "required": [
     "run_id",
     "experiment_id",
-    "configurations"
+    "configurations",
+    "content_state",
+    "content_erased_at"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentPair"
+    }
+  ]
 }

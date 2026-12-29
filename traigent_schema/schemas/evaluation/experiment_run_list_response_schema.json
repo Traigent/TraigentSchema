@@ -17,7 +17,8 @@
     }
   },
   "required": [
-    "runs"
+    "runs",
+    "hidden_count"
   ],
   "additionalProperties": false,
   "definitions": {
@@ -26,7 +27,11 @@
       "required": [
         "run_id",
         "experiment_data",
-        "status"
+        "status",
+        "hidden",
+        "hidden_at",
+        "content_state",
+        "content_erased_at"
       ],
       "additionalProperties": false,
       "properties": {
@@ -98,7 +103,15 @@
         "content_erased_at": {
           "$ref": "../execution/run_visibility_schema.json#/definitions/ContentErasedAt"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenPair"
+        },
+        {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/ContentPair"
+        }
+      ]
     }
   }
 }

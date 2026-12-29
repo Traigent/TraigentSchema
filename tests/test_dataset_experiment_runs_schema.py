@@ -18,10 +18,13 @@ def _load(folder, name):
 
 
 def _errors(body):
-    envelope = json.loads(
-        (get_schemas_dir() / "success_envelope_schema.json").read_text(encoding="utf-8")
+    referenced = [
+        json.loads((get_schemas_dir() / name).read_text(encoding="utf-8"))
+        for name in ("success_envelope_schema.json", "execution/run_visibility_schema.json")
+    ]
+    registry = Registry().with_resources(
+        [(schema["$id"], Resource.from_contents(schema)) for schema in referenced]
     )
-    registry = Registry().with_resources([(envelope["$id"], Resource.from_contents(envelope))])
     return list(Draft7Validator(_load("datasets", NAME), registry=registry).iter_errors(body))
 
 
@@ -33,6 +36,7 @@ _ITEM = {
     "configuration_count": 3,
     "example_results": {"measured": 7, "failed": 2, "not_run": 1},
     "changed_examples": 1,
+    "hidden": False,
 }
 _BODY = {
     "success": True,

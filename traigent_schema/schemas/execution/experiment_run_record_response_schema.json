@@ -9,7 +9,11 @@
     "experiment_id",
     "experiment_data",
     "status",
-    "dataset"
+    "dataset",
+    "hidden",
+    "hidden_at",
+    "content_state",
+    "content_erased_at"
   ],
   "additionalProperties": false,
   "properties": {
@@ -502,5 +506,13 @@
     "content_erased_at": {
       "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+    },
+    {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentPair"
+    }
+  ]
 }

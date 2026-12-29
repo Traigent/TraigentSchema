@@ -22835,6 +22835,74 @@
       "reason": "The results of a run state whether the content of the run and of each trial is present.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_experiment_run_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "cb00775d9c2aa409a63602d2497d855bcad48386aac8d33444a5d7b3d264f4f3"
+        }
+      ],
+      "reason": "Each run of a dataset says whether it is hidden.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/experiment-runs/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/hidden",
+          "role": "response",
+          "subject": "hidden",
+          "old": false,
+          "new": true,
+          "fingerprint": "3bf63a9c25f1df8fc028ff2a29cb4ea48e5b1eb5ebde62d418e14ebc49c81641"
+        }
+      ],
+      "reason": "Each run of a dataset says whether it is hidden.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "evaluation/experiment_schema.json",
+      "rule": "allOf_added",
+      "findings": [
+        {
+          "pointer": "#/allOf",
+          "role": "conservative",
+          "subject": "allOf",
+          "old": 0,
+          "new": 1,
+          "fingerprint": "0358225a9a27de1b11d18c5c36fd5ed73065fad97ceb57c42a9d6ff4f7467c48"
+        }
+      ],
+      "reason": "hidden_at is a time exactly when hidden is true. Both members are new, so no body that was valid before is refused.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "allOf_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/put/requestBody/content/application/json/schema/allOf",
+          "role": "request",
+          "subject": "allOf",
+          "old": 0,
+          "new": 1,
+          "fingerprint": "39eca70499699d8d6d315ae9c6d2184a4996281f15030563cd27d32dfa0f190b"
+        }
+      ],
+      "reason": "hidden_at is a time exactly when hidden is true. Both members are new, so no body that was valid before is refused.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

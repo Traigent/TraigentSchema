@@ -378,7 +378,9 @@
         "experiment_run_count",
         "configuration_run_count",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "hidden",
+        "hidden_at"
       ],
       "properties": {
         "experiment_id": {
@@ -416,7 +418,12 @@
           "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenPair"
+        }
+      ]
     },
     "ColumnKind": {
       "type": "string",
@@ -738,7 +745,10 @@
         "completed_at",
         "updated_at",
         "configuration",
-        "parameters"
+        "parameters",
+        "hidden",
+        "content_state",
+        "content_erased_at"
       ],
       "properties": {
         "configuration_run_id": {
@@ -857,7 +867,12 @@
           "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "./run_visibility_schema.json#/definitions/ContentPair"
+        }
+      ]
     },
     "GroupedConfigurationRunBrowseRow": {
       "description": "A GroupedConfigurationRun that is complete for browsing: the additive measures, summary_stats, error_state, provenance, and comparison_state fields are all required rather than optional. The plain GroupedConfigurationRun keeps those fields optional so existing page/per_page GET producers stay valid; this stricter variant is what the query surface returns, so a browse row is never partially populated. comparison_state is required but may be null or 'unknown' - completeness of the row does not depend on comparison semantics being known.",
@@ -1301,7 +1316,7 @@
     },
     "ExperimentGroupErrorEnvelope": {
       "type": "object",
-      "description": "Strict, redacted error response for every experiment-group 400/401/404/500. Shape-compatible with the canonical generic error envelope (success:false + message + error, plus optional error_code) so existing generic-error consumers keep working, but tightened structurally for this browse surface. Three structural guarantees are added on top of the generic shape: (1) 'details' is forbidden outright - it is not a declared property and additionalProperties is false, so the generic envelope's free-form diagnostic sink cannot exist here; (2) 'message' is a finite, fixed enum of display-safe server-controlled strings, so no caller-supplied value - raw query text, SQL fragments, secrets, markup, or a benign-looking opaque token such as a lowercase group id - can be smuggled through it; (3) 'error' and 'error_code' are BOTH closed, fixed server-controlled enums, so no caller-supplied query/group/input value can validate in any public field. A prior draft bounded these three fields by character-set/token grammar instead of by enum, which still admitted a benign-looking opaque token (e.g. grp_secretvalue) as a message and as an error_code; closing each public field to a finite enum is the only structurally safe redaction. Together these mean no raw query text, group id, tuned-variable value, column value, SQL, stack trace, exception string, internal identifier, or secret can be echoed through this envelope. The single 'not_found' condition is used for the indistinguishable not-readable-or-not-found case; there is deliberately no 'forbidden' token and no group-scoped 403.",
+      "description": "Error response of every experiment group 400, 401, 404 and 500: the generic error envelope with fixed values only. It has no details; message, error and error_code each come from a closed list. not_found covers both a group that does not exist and one the caller may not read; no 403 is specific to a group.",
       "additionalProperties": false,
       "required": [
         "success",
@@ -1333,7 +1348,7 @@
             "not_found",
             "internal_error"
           ],
-          "description": "Closed, server-controlled error vocabulary the client branches on. Because it is a closed enum, no caller-supplied query/group/input value can ever validate here. 'not_found' is the single indistinguishable not-readable-or-not-found token; there is no 'forbidden' token because this surface exposes no group-scoped 403.",
+          "description": "Closed error vocabulary the client branches on. not_found covers both a group that does not exist and one the caller may not read; no 403 is specific to a group.",
           "x-privacy-classification": "aggregate_safe"
         },
         "error_code": {
@@ -1353,7 +1368,7 @@
     },
     "ExperimentGroupServiceUnavailableErrorEnvelope": {
       "type": "object",
-      "description": "HTTP 503 answer when authentication is unavailable, before an experiment-group operation executes. It has two fixed forms: the error AUTH_BACKEND_UNAVAILABLE with the message 'Authentication temporarily unavailable', or the message 'Internal server error' with error_code AUTH_BACKEND_UNAVAILABLE. This schema admits exactly those two finite server-controlled shapes and no others. It forbids details and additional properties, so database errors, exception text, credentials, request values, group identifiers, tenant/project scope, and hidden-versus-missing existence signals cannot be returned. This is infrastructure unavailability, not an authentication denial: existing 401 behavior remains unchanged, and retry semantics are conveyed by HTTP 503 rather than by any request-derived text.",
+      "description": "HTTP 503 answer when authentication is unavailable, before an experiment group operation runs. It has two fixed forms: the error AUTH_BACKEND_UNAVAILABLE with the message 'Authentication temporarily unavailable', or the message 'Internal server error' with error_code AUTH_BACKEND_UNAVAILABLE. It carries nothing else. It is not a refusal of the credential: a client may retry.",
       "additionalProperties": false,
       "required": [
         "success",
@@ -1576,7 +1591,8 @@
           "required": [
             "items",
             "column_manifest",
-            "pagination"
+            "pagination",
+            "hidden_count"
           ],
           "additionalProperties": false,
           "properties": {
@@ -1620,7 +1636,8 @@
           "type": "object",
           "required": [
             "items",
-            "pagination"
+            "pagination",
+            "hidden_count"
           ],
           "additionalProperties": false,
           "properties": {

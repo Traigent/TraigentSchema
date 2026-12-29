@@ -6,7 +6,7 @@
   "definitions": {
     "Hidden": {
       "type": "boolean",
-      "description": "True when the item is left out of lists unless include_hidden is true. Its detail and every figure are unchanged."
+      "description": "True when the item is hidden. The run list, the experiment list, the two experiment group lists, the recent experiments of the optimization overview and the project search leave hidden items out; the first four list them when include_hidden is true. The run list of a dataset keeps them. Asked for by its id, a hidden item is still found, and its own figures are unchanged. The totals and pages of the run, experiment and group lists count the listed items only."
     },
     "HiddenAt": {
       "type": [
@@ -22,7 +22,7 @@
         "present",
         "erased"
       ],
-      "description": "Whether the content of the item is present or erased."
+      "description": "Whether the content of the item is present or erased. A client handles both values."
     },
     "ContentErasedAt": {
       "type": [
@@ -30,7 +30,7 @@
         "null"
       ],
       "format": "date-time",
-      "description": "When the content was erased; null while it is present."
+      "description": "When the content was erased; null when content_state is present."
     },
     "IncludeHidden": {
       "type": "boolean",
@@ -40,7 +40,7 @@
     "HiddenCount": {
       "type": "integer",
       "minimum": 0,
-      "description": "How many hidden items this list leaves out, among those the caller may read that match the filters, across all pages. 0 when there are none and when include_hidden is true. Totals of the list count the listed items only."
+      "description": "The number of hidden items left out of the list in this answer: those the caller may read that match its filters, across all its pages. It is 0 when include_hidden is true, and it is not the number of hidden items there are."
     },
     "VisibilityRequest": {
       "type": "object",
@@ -58,7 +58,93 @@
     "RunNotFinishedCode": {
       "type": "string",
       "const": "RUN_NOT_FINISHED",
-      "description": "error_code of a 409: the item cannot be hidden while a run of it, or a trial of one, is still going."
+      "description": "error_code of a 409: a run is hidden only when it has finished and none of its trials is still going; an experiment only when that holds for every run of it."
+    },
+    "HiddenPair": {
+      "description": "hidden_at is a time exactly when hidden is true.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "hidden"
+            ],
+            "properties": {
+              "hidden": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hidden_at": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "hidden"
+            ],
+            "properties": {
+              "hidden": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hidden_at": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ContentPair": {
+      "description": "content_erased_at is a time exactly when content_state is erased.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "content_state"
+            ],
+            "properties": {
+              "content_state": {
+                "const": "erased"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content_erased_at": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "content_state"
+            ],
+            "properties": {
+              "content_state": {
+                "const": "present"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content_erased_at": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,1 @@
+- Older descriptions reworded to say only what the interface does.

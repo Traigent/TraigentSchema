@@ -408,6 +408,12 @@
         "updated_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "hidden": {
+          "$ref": "./run_visibility_schema.json#/definitions/Hidden"
+        },
+        "hidden_at": {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
         }
       },
       "additionalProperties": false
@@ -839,6 +845,16 @@
         },
         "comparison_state": {
           "$ref": "#/definitions/ComparisonState"
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "True when the run that this trial belongs to is hidden. A trial cannot be hidden on its own."
+        },
+        "content_state": {
+          "$ref": "./run_visibility_schema.json#/definitions/ContentState"
+        },
+        "content_erased_at": {
+          "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
         }
       },
       "additionalProperties": false
@@ -1285,7 +1301,7 @@
     },
     "ExperimentGroupErrorEnvelope": {
       "type": "object",
-      "description": "Strict, redacted error response for every experiment-group 400/401/404/500. Shape-compatible with the canonical generic error envelope (success:false + message + error, plus optional error_code) so existing generic-error consumers keep working, but tightened structurally for this browse surface. Three structural guarantees are added on top of the generic shape: (1) 'details' is forbidden outright - it is not a declared property and additionalProperties is false, so the generic envelope's free-form diagnostic sink cannot exist here; (2) 'message' is a finite, fixed enum of display-safe server-controlled strings, so no caller-supplied value - raw query text, SQL fragments, secrets, markup, or a benign-looking opaque token such as a lowercase group id - can be smuggled through it; (3) 'error' and 'error_code' are BOTH closed, fixed server-controlled enums, so no caller-supplied query/group/input value can validate in any public field. A prior draft bounded these three fields by character-set/token grammar instead of by enum, which still admitted a benign-looking opaque token (e.g. grp_secretvalue) as a message and as an error_code; closing each public field to a finite enum is the only structurally safe redaction. Together these mean no raw query text, group id, tuned-variable value, column value, SQL, stack trace, exception string, internal identifier, or secret can be echoed through this envelope. The single 'not_found' condition is used for the indistinguishable hidden-or-not-found case; there is deliberately no 'forbidden' token and no group-scoped 403.",
+      "description": "Strict, redacted error response for every experiment-group 400/401/404/500. Shape-compatible with the canonical generic error envelope (success:false + message + error, plus optional error_code) so existing generic-error consumers keep working, but tightened structurally for this browse surface. Three structural guarantees are added on top of the generic shape: (1) 'details' is forbidden outright - it is not a declared property and additionalProperties is false, so the generic envelope's free-form diagnostic sink cannot exist here; (2) 'message' is a finite, fixed enum of display-safe server-controlled strings, so no caller-supplied value - raw query text, SQL fragments, secrets, markup, or a benign-looking opaque token such as a lowercase group id - can be smuggled through it; (3) 'error' and 'error_code' are BOTH closed, fixed server-controlled enums, so no caller-supplied query/group/input value can validate in any public field. A prior draft bounded these three fields by character-set/token grammar instead of by enum, which still admitted a benign-looking opaque token (e.g. grp_secretvalue) as a message and as an error_code; closing each public field to a finite enum is the only structurally safe redaction. Together these mean no raw query text, group id, tuned-variable value, column value, SQL, stack trace, exception string, internal identifier, or secret can be echoed through this envelope. The single 'not_found' condition is used for the indistinguishable not-readable-or-not-found case; there is deliberately no 'forbidden' token and no group-scoped 403.",
       "additionalProperties": false,
       "required": [
         "success",
@@ -1317,7 +1333,7 @@
             "not_found",
             "internal_error"
           ],
-          "description": "Closed, server-controlled error vocabulary the client branches on. Because it is a closed enum, no caller-supplied query/group/input value can ever validate here. 'not_found' is the single indistinguishable hidden-or-not-found token; there is no 'forbidden' token because this surface exposes no group-scoped 403.",
+          "description": "Closed, server-controlled error vocabulary the client branches on. Because it is a closed enum, no caller-supplied query/group/input value can ever validate here. 'not_found' is the single indistinguishable not-readable-or-not-found token; there is no 'forbidden' token because this surface exposes no group-scoped 403.",
           "x-privacy-classification": "aggregate_safe"
         },
         "error_code": {
@@ -1575,6 +1591,9 @@
             },
             "pagination": {
               "$ref": "#/definitions/GroupPageBlock"
+            },
+            "hidden_count": {
+              "$ref": "./run_visibility_schema.json#/definitions/HiddenCount"
             }
           }
         }
@@ -1613,6 +1632,9 @@
             },
             "pagination": {
               "$ref": "#/definitions/GroupPageBlock"
+            },
+            "hidden_count": {
+              "$ref": "./run_visibility_schema.json#/definitions/HiddenCount"
             }
           }
         }

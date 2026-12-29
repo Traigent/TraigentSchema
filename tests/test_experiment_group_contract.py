@@ -966,12 +966,13 @@ def _operation_validator(schema: dict[str, Any]) -> Draft7Validator:
     )
 
 
-def test_paged_get_routes_take_limit_and_cursor_only() -> None:
+def test_paged_get_routes_take_paging_and_include_hidden_only() -> None:
     spec = _load_schema("execution/execution_endpoints.json")
     for suffix in ("configuration-runs", "experiments"):
         operation = spec["paths"][f"{PROJECT_GROUPS}/{{group_ref}}/{suffix}"]["get"]
         by_name = {p["name"]: p for p in operation["parameters"]}
-        assert set(by_name) == {"project_id", "group_ref", "limit", "cursor"}, suffix
+        expected = {"project_id", "group_ref", "limit", "cursor", "include_hidden"}
+        assert set(by_name) == expected, suffix
         assert by_name["limit"]["schema"]["maximum"] == 100
         assert by_name["limit"]["schema"]["default"] == 20
         assert by_name["cursor"]["schema"]["maxLength"] == 4096

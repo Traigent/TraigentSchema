@@ -102,6 +102,7 @@
     },
     "recent_experiments": {
       "type": "array",
+      "description": "Experiments with activity in the range. Hidden experiments are left out of this list; summary_cards.experiments_in_range still counts them.",
       "x-privacy-classification": "aggregate_safe",
       "items": {
         "type": "object",

@@ -1593,7 +1593,7 @@
       "get": {
         "operationId": "dataset.get_dataset_experiment_runs",
         "summary": "List the experiment runs linked to a dataset",
-        "description": "One page, newest start first, then by experiment_run_ref ascending, of the project's experiment runs linked to the dataset when they started; this is not a claim about which examples were evaluated. Only runs the caller may read are listed. A run that has not started yet is placed by when it was created and takes its start time when it starts, so it can move between pages read across that moment. A cursor continues the list it came from: it is valid for the same project and dataset only, and any other cursor is a 422.",
+        "description": "One page, newest start first, then by experiment_run_ref ascending, of the project's experiment runs linked to the dataset when they started; this is not a claim about which examples were evaluated. Only runs the caller may read are listed, hidden ones included. A run that has not started yet is placed by when it was created and takes its start time when it starts, so it can move between pages read across that moment. A cursor continues the list it came from: it is valid for the same project and dataset only, and any other cursor is a 422.",
         "parameters": [
           {
             "name": "project_id",

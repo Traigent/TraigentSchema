@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/evaluation/experiment_run_list_response_schema.json",
   "title": "Experiment Run List Response Schema",
-  "description": "Response of GET /api/v1/projects/{project_id}/experiment-runs: every run of the requested experiment, without pagination.",
+  "description": "Response of GET /api/v1/projects/{project_id}/experiment-runs: the runs of the requested experiment, without pagination. Hidden runs are left out unless include_hidden is true.",
   "type": "object",
   "properties": {
     "runs": {
@@ -10,7 +10,10 @@
       "items": {
         "$ref": "#/definitions/ExperimentRunRow"
       },
-      "description": "Runs of the requested experiment. All of them are returned; the list is not paginated."
+      "description": "Runs of the requested experiment, hidden ones only with include_hidden. The list is not paginated."
+    },
+    "hidden_count": {
+      "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenCount"
     }
   },
   "required": [
@@ -82,6 +85,18 @@
           "type": "integer",
           "minimum": 0,
           "description": "Number of examples in the evaluation dataset of this run."
+        },
+        "hidden": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/Hidden"
+        },
+        "hidden_at": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/HiddenAt"
+        },
+        "content_state": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/ContentState"
+        },
+        "content_erased_at": {
+          "$ref": "../execution/run_visibility_schema.json#/definitions/ContentErasedAt"
         }
       }
     }

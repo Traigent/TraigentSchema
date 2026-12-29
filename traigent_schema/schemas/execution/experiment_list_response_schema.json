@@ -143,6 +143,12 @@
         },
         "experiment_run": {
           "$ref": "../evaluation/experiment_schema.json#/definitions/ExperimentListRunSummary"
+        },
+        "hidden": {
+          "$ref": "./run_visibility_schema.json#/definitions/Hidden"
+        },
+        "hidden_at": {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenAt"
         }
       }
     },
@@ -380,6 +386,9 @@
         },
         "pagination": {
           "$ref": "../pagination_schema.json"
+        },
+        "hidden_count": {
+          "$ref": "./run_visibility_schema.json#/definitions/HiddenCount"
         }
       }
     }

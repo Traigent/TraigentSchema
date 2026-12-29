@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/run_visibility_schema.json",
+  "title": "Hidden state of runs and experiments, content state of runs and trials",
+  "description": "Shared definitions for leaving runs and experiments out of lists.",
+  "definitions": {
+    "Hidden": {
+      "type": "boolean",
+      "description": "True when the item is left out of lists unless include_hidden is true. Its detail and every figure are unchanged."
+    },
+    "HiddenAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the item was hidden; null when it is not hidden."
+    },
+    "ContentState": {
+      "type": "string",
+      "enum": [
+        "present",
+        "erased"
+      ],
+      "description": "Whether the content of the item is present or erased."
+    },
+    "ContentErasedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the content was erased; null while it is present."
+    },
+    "IncludeHidden": {
+      "type": "boolean",
+      "default": false,
+      "description": "Also list the hidden items the caller may read."
+    },
+    "HiddenCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many hidden items this list leaves out, among those the caller may read that match the filters, across all pages. 0 when there are none and when include_hidden is true. Totals of the list count the listed items only."
+    },
+    "VisibilityRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hidden"
+      ],
+      "properties": {
+        "hidden": {
+          "type": "boolean",
+          "description": "True hides the item from lists; false shows it again. Repeating a value changes nothing."
+        }
+      }
+    },
+    "RunNotFinishedCode": {
+      "type": "string",
+      "const": "RUN_NOT_FINISHED",
+      "description": "error_code of a 409: the item cannot be hidden while a run of it, or a trial of one, is still going."
+    }
+  }
+}

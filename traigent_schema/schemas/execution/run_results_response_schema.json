@@ -145,6 +145,9 @@
             "type": "string"
           },
           "description": "Names of the fields that were replaced by summaries."
+        },
+        "content_state": {
+          "$ref": "./run_visibility_schema.json#/definitions/ContentState"
         }
       }
     }
@@ -297,6 +300,12 @@
         "null"
       ],
       "description": "Failure message when the run failed; otherwise null."
+    },
+    "content_state": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentState"
+    },
+    "content_erased_at": {
+      "$ref": "./run_visibility_schema.json#/definitions/ContentErasedAt"
     }
   },
   "required": [

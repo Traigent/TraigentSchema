@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/dataset_example_candidate_list_response_schema.json",
   "title": "Dataset Example Candidate List Response",
-  "description": "Success envelope whose data is one cursor page of generated examples waiting for approval.",
+  "description": "Success envelope whose data is one cursor page of what waits for a person: generated examples to approve, and corrections that an upload replaced.",
   "definitions": {
     "DatasetExampleCandidateV1": {
       "type": "object",
@@ -14,6 +14,7 @@
         "generator_id",
         "generation_job_id",
         "tags",
+        "replaced_correction",
         "created_at"
       ],
       "properties": {
@@ -48,6 +49,10 @@
             "array",
             "null"
           ]
+        },
+        "replaced_correction": {
+          "type": "boolean",
+          "description": "False: a generated example that can be approved. True: the text a stored example had after somebody changed it, kept because a run's upload then replaced or removed that example. It can only be rejected, which dismisses it; approving it is refused."
         },
         "created_at": {
           "type": "string",

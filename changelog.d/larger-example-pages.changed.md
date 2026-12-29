@@ -1,0 +1,1 @@
+- **A page of `GET .../experiment-runs/{experiment_run_ref}/example-measurements` holds up to 500 rows** (was 50), so a run's 1,000 rows are read in two requests. The default stays 25.

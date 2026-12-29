@@ -1375,7 +1375,7 @@
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/example-candidates": {
       "get": {
         "operationId": "dataset.get_dataset_example_candidates",
-        "summary": "List the generated examples that wait for approval",
+        "summary": "List what waits for a person: generated examples and replaced corrections",
         "description": "One page, oldest first. A candidate is not an example of the dataset: it is in no example list, count, version, run, score or export. The right needed is the right to read the dataset's examples.",
         "parameters": [
           {
@@ -1487,8 +1487,8 @@
     "/api/v1/projects/{project_id}/datasets/{dataset_id}/example-candidates/decisions": {
       "post": {
         "operationId": "dataset.decide_dataset_example_candidates",
-        "summary": "Approve or reject generated examples",
-        "description": "Requires project editor role and a signed-in person: an API key or service token is refused. All or nothing: if any id is not a candidate of this dataset the answer is 404 and nothing changes. An approved candidate becomes an example with a new id that keeps its generator_id; both approved and rejected candidates are removed.",
+        "summary": "Approve or reject waiting examples",
+        "description": "Requires project editor role and a signed-in person: an API key or service token is refused. All or nothing: if any id is not a candidate of this dataset the answer is 404 and nothing changes. An approved candidate becomes an example with a new id that keeps its generator_id; both approved and rejected candidates are removed. A replaced correction (`replaced_correction` true) can only be rejected: approving one is refused with 409 and nothing changes.",
         "parameters": [
           {
             "name": "project_id",
@@ -1577,7 +1577,7 @@
             }
           },
           "409": {
-            "description": "The dataset is archived: its content cannot be changed until it is unarchived.",
+            "description": "The dataset is archived: its content cannot be changed until it is unarchived. Or a replaced correction was sent for approval: it can only be rejected.",
             "content": {
               "application/json": {
                 "schema": {

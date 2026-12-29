@@ -17,6 +17,7 @@ CANDIDATE = {
     "generator_id": None,
     "generation_job_id": None,
     "tags": None,
+    "replaced_correction": False,
     "created_at": "2026-01-01T00:00:00Z",
 }
 
@@ -93,3 +94,15 @@ def test_the_decision_answer_counts() -> None:
     assert _errors(body, name)
     body["data"]["waiting_total"] = 0
     assert _errors(body, name) == []
+
+
+def test_a_waiting_row_says_whether_it_is_a_replaced_correction() -> None:
+    schema = json.loads(
+        get_schemas_dir()
+        .joinpath("datasets", "dataset_example_candidate_list_response_schema.json")
+        .read_text("utf-8")
+    )["definitions"]["DatasetExampleCandidateV1"]
+    assert "replaced_correction" in schema["required"]
+    assert schema["properties"]["replaced_correction"]["type"] == "boolean"
+    decide = _paths()[CANDIDATES + "/decisions"]["post"]
+    assert "can only be rejected" in decide["responses"]["409"]["description"]

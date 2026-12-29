@@ -44,7 +44,7 @@
         },
         "rows": {
           "type": "array",
-          "maxItems": 50,
+          "maxItems": 500,
           "items": {
             "$ref": "#/definitions/Row"
           }
@@ -313,7 +313,7 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 50
+          "maximum": 500
         },
         "next_cursor": {
           "anyOf": [

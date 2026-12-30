@@ -4745,11 +4745,11 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Rows per page; default 25, maximum 50. 0, 51, booleans and non-integers are rejected.",
+            "description": "Rows per page; default 25, maximum 500. 0, 501, booleans and non-integers are rejected.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 500,
               "default": 25
             }
           },

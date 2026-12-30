@@ -78,7 +78,7 @@ def test_an_answer_and_an_absent_cell_conform():
         (("rows", 0, "cells", 0, "example_digest"), "a" * 64),
         (("rows", 0, "cells", 0, "example_id"), "example_0"),
         (("rows", 0, "cells", 0, "status"), "missing"),
-        (("pagination", "limit"), 51),
+        (("pagination", "limit"), 501),
         (("pagination", "has_more"), True),
     ],
 )
@@ -136,7 +136,7 @@ def test_the_query_is_declared_closed_and_bounded():
     refs = params["configuration_run_ref"]["schema"]
     assert (refs["minItems"], refs["maxItems"], refs["uniqueItems"]) == (1, 10, True)
     limit = params["limit"]["schema"]
-    assert (limit["maximum"], limit["default"]) == (50, 25)
+    assert (limit["maximum"], limit["default"]) == (500, 25)
 
 
 def test_the_pass_mark_question_is_asked_as_the_unsolved_read_asks_it():

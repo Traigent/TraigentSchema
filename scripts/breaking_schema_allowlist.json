@@ -22903,6 +22903,108 @@
       "reason": "hidden_at is a time exactly when hidden is true. Both members are new, so no body that was valid before is refused.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "datasets/dataset_example_candidate_list_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/items/items/properties/replaced_correction",
+          "role": "response",
+          "subject": "replaced_correction",
+          "old": false,
+          "new": true,
+          "fingerprint": "462e4fbfd285c8ec0e05d11be7dc83ba60d45201de79e86569fb88e112ed6585"
+        }
+      ],
+      "reason": "Waiting rows gain a required flag that tells a generated example from a correction an upload replaced; the server and portal that use it change together, before a release.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "datasets/datasets_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/datasets/{dataset_id}/example-candidates/get/responses/200/content/application/json/schema/properties/data/properties/items/items/properties/replaced_correction",
+          "role": "response",
+          "subject": "replaced_correction",
+          "old": false,
+          "new": true,
+          "fingerprint": "b26df2bcce9468c1516a4c4a0aed4ff36f1804a989e7989d72097b0c3ceb4652"
+        }
+      ],
+      "reason": "Waiting rows gain a required flag that tells a generated example from a correction an upload replaced; the server and portal that use it change together, before a release.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "maxItems",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements/get/responses/200/content/application/json/schema/properties/data/properties/rows",
+          "role": "response",
+          "subject": "maxItems",
+          "old": 50,
+          "new": 500,
+          "fingerprint": "77ffbebf38639584c459b602836a570f72a644bbc39594c335987f86c9cc6f52"
+        }
+      ],
+      "reason": "A page may hold up to 500 rows, only when a caller asks for that many; the default page stays 25, so a caller that sends no larger limit gets the same pages.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "maximum",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/example-measurements/get/responses/200/content/application/json/schema/properties/data/properties/pagination/properties/limit",
+          "role": "response",
+          "subject": "maximum",
+          "old": 50,
+          "new": 500,
+          "fingerprint": "0db9c88e1bff3c334ed882fd268051f11b28c8df5f350435427ef9ee8d32e859"
+        }
+      ],
+      "reason": "A page may hold up to 500 rows, only when a caller asks for that many; the default page stays 25, so a caller that sends no larger limit gets the same pages.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_measurements_response_schema.json",
+      "rule": "maxItems",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/rows",
+          "role": "response",
+          "subject": "maxItems",
+          "old": 50,
+          "new": 500,
+          "fingerprint": "252f4132142615794f03c926386dd34617c49060d51a908c4b1cbb3d3e75fcd8"
+        }
+      ],
+      "reason": "A page may hold up to 500 rows, only when a caller asks for that many; the default page stays 25, so a caller that sends no larger limit gets the same pages.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/experiment_run_example_measurements_response_schema.json",
+      "rule": "maximum",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/pagination/properties/limit",
+          "role": "response",
+          "subject": "maximum",
+          "old": 50,
+          "new": 500,
+          "fingerprint": "267b17f3865df58dd232f723db3ceee20f6384b89776acf8b80c5e645fa7911e"
+        }
+      ],
+      "reason": "A page may hold up to 500 rows, only when a caller asks for that many; the default page stays 25, so a caller that sends no larger limit gets the same pages.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

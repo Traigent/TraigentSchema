@@ -1,0 +1,1 @@
+- **A page of `GET .../experiment-runs/{experiment_run_ref}/example-measurements` may hold up to 500 rows** (was 50) when the request asks for that `limit`. The default stays 25.

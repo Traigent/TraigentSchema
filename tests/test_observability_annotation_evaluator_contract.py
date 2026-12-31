@@ -89,7 +89,11 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
 @pytest.mark.parametrize(
     ("file_name", "route", "method"),
     [
-        ("annotation_queue_create_request_schema.json", "/api/v1beta/projects/{project_id}/annotation-queues", "POST"),
+        (
+            "annotation_queue_create_request_schema.json",
+            "/api/v1beta/projects/{project_id}/annotation-queues",
+            "POST",
+        ),
         (
             "annotation_queue_update_request_schema.json",
             "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}",
@@ -271,7 +275,15 @@ def test_evaluator_update_request_all_optional_shares_judge_config_contract(v):
 
 @pytest.mark.parametrize(
     "field",
-    ["name", "description", "measure_id", "target_type", "judge_config", "sampling_rate", "is_active"],
+    [
+        "name",
+        "description",
+        "measure_id",
+        "target_type",
+        "judge_config",
+        "sampling_rate",
+        "is_active",
+    ],
 )
 def test_evaluator_update_request_accepts_one_field_alone(v, field):
     body = {**_CREATE_BODY, "description": "d", "sampling_rate": 0.5, "is_active": False}
@@ -427,7 +439,11 @@ _CREATE_BODY = {
 
 
 def _filters_errors(v, filters):
-    return v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**_CREATE_BODY, "target_filters": filters})
+    return v.validate_request(
+        "/api/v1/projects/{project_id}/evaluators",
+        "POST",
+        {**_CREATE_BODY, "target_filters": filters},
+    )
 
 
 @pytest.mark.parametrize("filters", [
@@ -474,9 +490,13 @@ def test_target_filters_update_and_response_share_contract(v):
             assert v.validate_request(route, m, {"target_filters": {"status": ["x"]}})
     upd = _load("evaluator_update_request_schema.json")["properties"]["target_filters"]
     resp = _load("evaluator_definition_schema.json")["properties"]["target_filters"]
-    create = _load("evaluator_definition_create_request_schema.json")["properties"]["target_filters"]
+    create = _load("evaluator_definition_create_request_schema.json")["properties"][
+        "target_filters"
+    ]
     assert resp == {"$ref": "#/definitions/TargetFilters"}
-    assert upd == create == {"$ref": "./evaluator_definition_schema.json#/definitions/TargetFilters"}
+    assert (
+        upd == create == {"$ref": "./evaluator_definition_schema.json#/definitions/TargetFilters"}
+    )
     tf = _load("evaluator_definition_schema.json")["definitions"]["TargetFilters"]
     assert tf["additionalProperties"] is False
     assert set(tf["properties"]) == {"environment", "release", "name", "tags"}
@@ -496,7 +516,9 @@ def test_evaluator_definition_response_carries_target_filters(v):
         "target_filters": {"environment": ["prod"], "tags": ["a", "b"]},
     }
     assert v.validate_json(resp, "evaluator_definition_schema") == []
-    assert v.validate_json({**resp, "target_filters": {"status": ["x"]}}, "evaluator_definition_schema")
+    assert v.validate_json(
+        {**resp, "target_filters": {"status": ["x"]}}, "evaluator_definition_schema"
+    )
     assert v.validate_json({**resp, "target_filters": {"tags": []}}, "evaluator_definition_schema")
 
 
@@ -635,7 +657,11 @@ def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, m
 @pytest.mark.parametrize(
     ("route", "method", "body"),
     [
-        ("/api/v1/projects/{project_id}/evaluators/{evaluator_id}", "PATCH", {"primary_measure_id": "accuracy"}),
+        (
+            "/api/v1/projects/{project_id}/evaluators/{evaluator_id}",
+            "PATCH",
+            {"primary_measure_id": "accuracy"},
+        ),
         (
             "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
             "POST",
@@ -690,9 +716,9 @@ def test_evaluator_backfill_accepts_null_target_type(v):
 
 
 # #723: the update bodies must refuse what the service refuses. A body whose only field is a
-# null description is a 422 on both routes (annotation queue: blank strings
-# become None and an empty result is rejected; evaluator: null values are dropped first). Each update schema carries a root anyOf
-# that requires one usable field.
+# null description is a 422 on both routes (annotation queue: blank strings become None and
+# an empty result is rejected; evaluator: null values are dropped first). Each update schema
+# carries a root anyOf that requires one usable field.
 def test_annotation_queue_update_rejects_null_or_blank_only_bodies(v):
     schema = _load("annotation_queue_update_request_schema.json")
     assert schema["minProperties"] == 1
@@ -722,8 +748,9 @@ def test_evaluator_update_rejects_null_description_only_body(v):
     assert v.validate_request(route, "PATCH", {"description": "  "}) == []
 
 
-# In the service a null target_type means "unchanged". So a null target_type alongside another field is accepted,
-# and a body whose only field is a null target_type is refused (422 "at least one field").
+# In the service a null target_type means "unchanged". So a null target_type alongside another
+# field is accepted, and a body whose only field is a null target_type is refused (422 "at
+# least one field").
 def test_evaluator_update_null_target_type_means_unchanged(v):
     route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"target_type": None, "is_active": True}) == []

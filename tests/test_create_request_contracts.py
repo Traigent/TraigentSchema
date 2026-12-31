@@ -111,13 +111,15 @@ def test_example_set_create_enums_and_tag_cap_match_backend():
 @pytest.mark.parametrize("selection_method", sorted(EXAMPLE_SET_SELECTION_METHODS))
 def test_example_set_create_accepts_every_backend_selection_method(selection_method):
     v = SchemaValidator(contract="backend")
-    assert v.validate_json({"name": "set", "selection_method": selection_method}, EXAMPLE_SET_SCHEMA) == []
+    body = {"name": "set", "selection_method": selection_method}
+    assert v.validate_json(body, EXAMPLE_SET_SCHEMA) == []
 
 
 @pytest.mark.parametrize("example_type", sorted(EXAMPLE_SET_TYPES))
 def test_example_set_create_accepts_every_backend_type(example_type):
     v = SchemaValidator(contract="backend")
-    assert v.validate_json({"name": "set", "selection_method": "all", "type": example_type}, EXAMPLE_SET_SCHEMA) == []
+    body = {"name": "set", "selection_method": "all", "type": example_type}
+    assert v.validate_json(body, EXAMPLE_SET_SCHEMA) == []
 
 
 def test_example_set_create_rejects_unknown_selection_method_type_and_too_many_tags():
@@ -134,9 +136,13 @@ def test_shared_create_schemas_keep_their_strict_shape():
     unchanged; the project-scoped relaxed shapes live in project_* files."""
     assert _load("agents/retriever_create_request_schema.json")["required"] == [
         "name", "vector_store", "k", "retrieval_k", "chunk_size", "overlap"]
-    assert "model_id" not in _load("agents/model_parameters_create_request_schema.json")["properties"]
+    assert "model_id" not in _load("agents/model_parameters_create_request_schema.json")[
+        "properties"
+    ]
     assert _load("agents/project_retriever_create_request_schema.json")["required"] == ["name"]
-    assert "model_id" in _load("agents/project_model_parameters_create_request_schema.json")["properties"]
+    assert "model_id" in _load("agents/project_model_parameters_create_request_schema.json")[
+        "properties"
+    ]
 
 
 def test_shared_create_schemas_validate_through_their_own_files():
@@ -145,12 +151,23 @@ def test_shared_create_schemas_validate_through_their_own_files():
 
     schemas_dir = S
     retriever = json.loads(
-        (schemas_dir / "agents" / "retriever_create_request_schema.json").read_text(encoding="utf-8")
+        (schemas_dir / "agents" / "retriever_create_request_schema.json").read_text(
+            encoding="utf-8"
+        )
     )
     params = json.loads(
-        (schemas_dir / "agents" / "model_parameters_create_request_schema.json").read_text(encoding="utf-8")
+        (schemas_dir / "agents" / "model_parameters_create_request_schema.json").read_text(
+            encoding="utf-8"
+        )
     )
-    ok = {"name": "r", "vector_store": {"type": "faiss"}, "k": 1, "retrieval_k": 1, "chunk_size": 10, "overlap": 0}
+    ok = {
+        "name": "r",
+        "vector_store": {"type": "faiss"},
+        "k": 1,
+        "retrieval_k": 1,
+        "chunk_size": 10,
+        "overlap": 0,
+    }
     rv = Draft202012Validator(retriever)
     assert not list(rv.iter_errors(ok))
     assert list(rv.iter_errors({"name": "r"}))  # strict: missing required fields

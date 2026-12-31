@@ -149,7 +149,11 @@ class TestTvlGovernance:
         """P8: no open field can carry calibrated values or evidence."""
         for poisoned in (
             {"cvars": [{"name": "theta", "value": 0.42}]},
-            {"certificates": [{"cvar_name": "theta", "decision": "NO_DECISION", "evidence": "raw"}]},
+            {
+                "certificates": [
+                    {"cvar_name": "theta", "decision": "NO_DECISION", "evidence": "raw"}
+                ]
+            },
             {"policies": [{"name": "p", "parameters": {"x": 1}}]},
             {"signal_values": [1, 2, 3]},
         ):

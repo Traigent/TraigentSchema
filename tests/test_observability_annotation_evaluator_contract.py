@@ -85,8 +85,7 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
     assert v.validate_request(route, "PATCH", {"status": "bogus-status"})
 
 
-# Backend: AnnotationQueueCreateRequest / AnnotationQueueUpdateRequest, description
-# max_length=2000.
+# The service allows a description of at most 2000 characters on both routes.
 @pytest.mark.parametrize(
     ("file_name", "route", "method"),
     [
@@ -106,8 +105,7 @@ def test_annotation_queue_description_cap_matches_backend(v, file_name, route, m
     assert v.validate_request(route, method, {**body, "description": "d" * 2001})
 
 
-# Backend: AnnotationQueueUpdateRequest has extra="forbid" and
-# rejects an update with no fields.
+# The service refuses unknown keys and an update with no fields.
 def test_annotation_queue_update_rejects_empty_body_and_unknown_keys(v):
     schema = _load("annotation_queue_update_request_schema.json")
     assert schema["additionalProperties"] is False
@@ -190,10 +188,8 @@ def test_evaluator_execute_request_requires_target_and_accepts_judge_override(v)
     )
 
 
-# #584: the fields the backend request models accept (extra="forbid") in
-# the backend's evaluation request models:
-# EvaluatorDefinitionUpdateRequest, EvaluatorExecuteRequest (via
-# EvaluationTargetRef), EvaluatorBackfillRequest.
+# #584: the fields the service accepts on evaluator update, execute and backfill; it
+# refuses any other.
 BACKEND_UPDATE_FIELDS = {
     "name", "description", "measure_id", "target_type", "judge_config",
     "sampling_rate", "target_filters", "is_active",
@@ -245,6 +241,8 @@ def test_evaluator_backfill_request_is_a_closed_ref_matching_the_backend_model(v
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"target_ids": ["tr_1"]})
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"force": True})
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"limit": 501})
+    for wrong_type in ({"filters": []}, {"skip_existing_scores": "no"}, {"limit": "5"}):
+        assert v.validate_request(BACKFILL_ROUTE, "POST", wrong_type)
 
 
 def test_evaluator_definition_create_request_extra_forbid_and_required(v):
@@ -632,10 +630,8 @@ def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, m
 
 
 # #584: the reproduction bodies from the issue, validated through the backend contract.
-# Backend EvaluatorDefinitionUpdateRequest and EvaluatorExecuteRequest (via EvaluationTargetRef)
-# are extra="forbid" (the backend's evaluation request models), and
-# EvaluatorDefinitionUpdateRequest rejects an empty body. The request schemas must
-# reject the same bodies.
+# The service refuses unknown keys on update and execute, and an empty update. The request
+# schemas must refuse the same bodies.
 @pytest.mark.parametrize(
     ("route", "method", "body"),
     [
@@ -675,9 +671,7 @@ def test_evaluator_update_and_execute_valid_bodies_still_pass(v):
     ) == []
 
 
-# #640: AnnotationQueueCreateRequest is extra="forbid" (the backend's
-# annotation queue request model) and the route validates the raw body
-# against it, so unknown keys get a 422.
+# #640: the service answers unknown keys with a 422.
 def test_annotation_queue_create_rejects_unknown_keys(v):
     schema = _load("annotation_queue_create_request_schema.json")
     assert schema["additionalProperties"] is False
@@ -689,9 +683,7 @@ def test_annotation_queue_create_rejects_unknown_keys(v):
     assert v.validate_request(route, "POST", {**body, "measure_id": "m1"})
 
 
-# Backend EvaluatorBackfillRequest.target_type is EvaluationTargetType | None
-# and the service falls back to the evaluator's own target_type when it is None.
-# The route accepts an explicit null.
+# The service accepts an explicit null and falls back to the evaluator's own target_type.
 def test_evaluator_backfill_accepts_null_target_type(v):
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"target_type": None}) == []
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"target_type": "bogus"})
@@ -730,9 +722,7 @@ def test_evaluator_update_rejects_null_description_only_body(v):
     assert v.validate_request(route, "PATCH", {"description": "  "}) == []
 
 
-# Parity with EvaluatorDefinitionUpdateRequest :
-# target_type is `EvaluationTargetType | None` and a null target_type means "unchanged"
-# (dumped with exclude_none). So a null target_type alongside another field is accepted,
+# In the service a null target_type means "unchanged". So a null target_type alongside another field is accepted,
 # and a body whose only field is a null target_type is refused (422 "at least one field").
 def test_evaluator_update_null_target_type_means_unchanged(v):
     route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"

@@ -537,7 +537,8 @@ def compute_agent_build_digest(manifest: Mapping[str, Any], *, certifiable: bool
     enforces the rules without which the digest would not identify a build:
 
     * at least one of ``code_revision`` / ``source_digest``, and
-      ``source_digest`` whenever ``code_revision.dirty`` is true;
+      ``source_digest`` whenever ``code_revision.dirty`` is true; a present
+      ``source_digest`` is ``sha256:`` and 64 lowercase hex digits;
     * ``asset_digests`` with all three categories (``helper_modules``,
       ``prompts``, ``tool_definitions``; an empty map asserts "none");
     * ``applied_config_digest`` (the candidate configuration);

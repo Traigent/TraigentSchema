@@ -73,8 +73,7 @@ def test_comparison_run_ids_bounded_2_to_10():
     )
 
 
-# Backend AddExampleSetRequest (selection_method, type,
-# tags max_length=MAX_AGENT_LIST_ITEMS=100).
+# The service's example-set rules: selection_method, type, at most 100 tags.
 EXAMPLE_SET_SELECTION_METHODS = {
     "all",
     "random",

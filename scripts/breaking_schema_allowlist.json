@@ -23019,7 +23019,7 @@
         }
       ],
       "pr": "Traigent/TraigentSchema#727",
-      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). On /api/v1/hybrid/sessions HybridSessionCreate (extra=\"forbid\", hybrid_schemas.py) refuses any promotion_policy key. TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
       "rule": "maximum",
       "version": "unreleased (next schema release)"
     },
@@ -23044,7 +23044,7 @@
         }
       ],
       "pr": "Traigent/TraigentSchema#727",
-      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). On /api/v1/hybrid/sessions HybridSessionCreate (extra=\"forbid\", hybrid_schemas.py) refuses any promotion_policy key. TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
       "rule": "minimum",
       "version": "unreleased (next schema release)"
     },
@@ -23077,7 +23077,7 @@
         }
       ],
       "pr": "Traigent/TraigentSchema#727",
-      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). On /api/v1/hybrid/sessions HybridSessionCreate (extra=\"forbid\", hybrid_schemas.py) refuses any promotion_policy key. TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
       "rule": "maximum",
       "version": "unreleased (next schema release)"
     },
@@ -23118,7 +23118,7 @@
         }
       ],
       "pr": "Traigent/TraigentSchema#727",
-      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). On /api/v1/hybrid/sessions HybridSessionCreate (extra=\"forbid\", hybrid_schemas.py) refuses any promotion_policy key. TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the interactive_session_service.py normalizers refuse them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
       "rule": "minimum",
       "version": "unreleased (next schema release)"
     },
@@ -23203,7 +23203,7 @@
         }
       ],
       "pr": "Traigent/TraigentSchema#727",
-      "reason": "Annotation-queue update requires at least one property. The backend rejects an update with no fields, so an empty PATCH body was a false pass on the contract (issue #645). A body whose only field is null or blank is refused (description and target_type by the #723 anyOf, other fields by their non-null types) (see the anyOf entries below); this entry covers the empty body.",
+      "reason": "Annotation-queue update requires at least one property. The backend rejects an update with no fields, so an empty PATCH body was a false pass on the contract (issue #645). This entry covers the empty body; the anyOf entries below cover a body whose only field is a null description, a blank name or a blank description (#723).",
       "rule": "minProperties",
       "version": "unreleased (next schema release)"
     },
@@ -23498,7 +23498,7 @@
           "fingerprint": "519bb55ab67e6b06f1b038212fa2fc7bf2475922511076028f0f03c7e8dc31b7"
         }
       ],
-      "reason": "#640: the annotation-queue create request body in the endpoint catalog is closed, matching annotation_queue_create_request_schema.json and the backend model AnnotationQueueCreateRequest (backend annotation_queue.py, extra=\"forbid\"). The service already rejects unknown keys with 422 on this route.",
+      "reason": "#584, #640, #645: five request bodies in the endpoint catalog are closed: evaluator update, execute and backfill, and annotation-queue create and update. They match the backend request models (evaluation_ops.py and annotation_queue.py, extra=\"forbid\"), so the service already rejects unknown keys with 422 on these routes.",
       "version": "unreleased (next schema release)",
       "pr": "Traigent/TraigentSchema#727"
     },
@@ -23573,7 +23573,7 @@
           "fingerprint": "100ef68970fee16706cf274061113f0137f05628eb111ca0cab226e95cccef73"
         }
       ],
-      "reason": "#584: the PATCH evaluator request body in the endpoint catalog ($ref to evaluator_update_request_schema.json) requires at least one property, matching evaluator_update_request_schema.json and EvaluatorDefinitionUpdateRequest.ensure_update_has_fields (backend evaluation_ops.py). An empty PATCH already got a 422. A body whose only fields are null is refused (description and target_type by the #723 anyOf, other fields by their non-null types) (see the anyOf entries below); this entry covers the empty body.",
+      "reason": "#584, #645: the PATCH evaluator and PATCH annotation-queue request bodies in the endpoint catalog require at least one property, matching their request schema files and the backend models EvaluatorDefinitionUpdateRequest (evaluation_ops.py) and AnnotationQueueUpdateRequest (annotation_queue.py). An empty PATCH already got a 422. This entry covers the empty body; the anyOf entries below cover null-only and blank-only bodies (#723).",
       "version": "unreleased (next schema release)",
       "pr": "Traigent/TraigentSchema#727"
     },
@@ -23663,7 +23663,7 @@
           "fingerprint": "3206c687fd61cf442c913436c068effa99b0e446574e21e4ce0fe16e5e0e2667"
         }
       ],
-      "reason": "#584: primary_measure_id is removed from the PATCH evaluator body and source from the POST execute body in the endpoint catalog, matching the schema files above. The backend models have neither field (backend evaluation_ops.py) and forbid extra keys, so both already got a 422 from the service.",
+      "reason": "#584: primary_measure_id is removed from the PATCH evaluator body, source from the POST execute body, and target_ids and force from the POST backfill body in the endpoint catalog. The backend models (evaluation_ops.py) have none of these fields and forbid extra keys, so all four already got a 422 from the service.",
       "version": "unreleased (next schema release)",
       "pr": "Traigent/TraigentSchema#727"
     }

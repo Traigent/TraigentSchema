@@ -29,9 +29,8 @@ def _errors(schema_name: str, instance: dict) -> list:
 
 class TestPromotionPolicyBoundsMatchTvl:
     """#580: the bounds TVL's validator (python/tvl/lints.py: invalid_alpha,
-    invalid_chance_threshold, invalid_chance_confidence) and the backend
-    normalizers (interactive_session_service.py: _normalize_policy_alpha,
-    _normalize_policy_min_effect, _normalize_chance_constraint) enforce."""
+    invalid_chance_threshold, invalid_chance_confidence) and the
+    service enforce."""
 
     @staticmethod
     def _policy(**fields) -> dict:

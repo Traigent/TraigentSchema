@@ -131,3 +131,30 @@ def test_creation_endpoints_wire_objective_contracts() -> None:
         session_objectives["oneOf"][0]["$ref"]
         == "./session_create_request_definitions_schema.json#/definitions/TypedObjectiveArray"
     )
+
+
+def test_band_alpha_is_an_open_interval_on_session_create() -> None:
+    """#580: the service refuses a band alpha of exactly 0 or 1."""
+    validator = SchemaValidator()
+    band = {"target": [0.2, 0.4], "test": "TOST"}
+    base = {"name": "accuracy", "orientation": "band", "weight": 1.0}
+
+    def errors(objective: dict[str, object]) -> list[str]:
+        payload = _session_create_payload([{**base, **objective}])
+        return validator.validate_request("/api/v1/sessions", "POST", payload)
+
+    assert errors({"band": {**band, "alpha": 0.05}}) == []
+    assert errors({"band": band, "band_alpha": 0.05}) == []
+    for alpha in (0, 1, 5):
+        assert errors({"band": {**band, "alpha": alpha}})
+        assert errors({"band": band, "band_alpha": alpha})
+
+
+def test_band_alpha_keeps_plain_bounds_for_openapi_3_0() -> None:
+    """The endpoint catalog is OpenAPI 3.0, where a numeric exclusiveMinimum has no effect."""
+    path = get_schemas_dir() / "optimization" / "objective_definition_schema.json"
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    band = schema["definitions"]["BandTarget"]["properties"]["alpha"]
+    for node in (band, schema["properties"]["band_alpha"]):
+        assert (node["minimum"], node["maximum"]) == (0, 1)
+        assert (node["exclusiveMinimum"], node["exclusiveMaximum"]) == (0, 1)

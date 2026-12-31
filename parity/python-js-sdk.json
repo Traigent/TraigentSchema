@@ -399,7 +399,7 @@
     "sdk032Surface": "requirement (traigent.runtime.decorator), the runtime latency requirement decorator, is exported by both SDKs and required. SnapshotBindingError (traigent.utils.exceptions) is Python only for now; classified deferred-backlog."
   },
   "schemaRefresh": {
-    "lastSchemaFileSha": "2d927ed9a54fe238922e8634d0c166dcdff307f461a4164bc32b6a730e74533e",
+    "lastSchemaFileSha": "12b8c9cc729a213e7f12b10c3e20733af28befc97e0fe5d0ae26579dbde03762",
     "schemaFileCount": 767,
     "note": "Auto-stamped by scripts/refresh_parity.py. Do not hand-edit this block."
   }

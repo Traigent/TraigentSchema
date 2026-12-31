@@ -8,8 +8,7 @@ from traigent_schema.utils import get_schemas_dir
 
 SCHEMAS_DIR = get_schemas_dir()
 
-# Backend MAX_AGENT_LIST_ITEMS = 100 (src/shared_infrastructure/input_limits.py:33) is
-# applied to every agent list field (src/shared_infrastructure/schemas/agent.py).
+# The service allows at most 100 items in every agent list field.
 AGENT_ARRAY_LIMITS = {
     "custom_validations": 100,
     "custom_tools": 100,
@@ -95,8 +94,7 @@ def test_prompt_text_bound_matches_backend_and_is_enforced(
     schema_name: str,
     payload: dict[str, Any],
 ) -> None:
-    # Backend PROMPT_TEXT_MAX_LENGTH = 10_000 (src/utils/prompt_validation.py:6), applied
-    # to prompt_create / prompt_version_create / prompt_playground (hybrid/prompt schemas).
+    # The service allows at most 10,000 characters of prompt text in all three requests.
     schema = _load_schema(relative_path)
     assert schema["properties"]["prompt_text"]["maxLength"] == PROMPT_TEXT_LIMIT
 

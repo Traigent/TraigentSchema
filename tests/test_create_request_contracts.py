@@ -73,7 +73,7 @@ def test_comparison_run_ids_bounded_2_to_10():
     )
 
 
-# Backend AddExampleSetRequest (agent.py enums, selection_method, type,
+# Backend AddExampleSetRequest (selection_method, type,
 # tags max_length=MAX_AGENT_LIST_ITEMS=100).
 EXAMPLE_SET_SELECTION_METHODS = {
     "all",

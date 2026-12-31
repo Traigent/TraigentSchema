@@ -86,7 +86,7 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
 
 
 # Backend: AnnotationQueueCreateRequest / AnnotationQueueUpdateRequest, description
-# max_length=2000 (annotation_queue.py).
+# max_length=2000.
 @pytest.mark.parametrize(
     ("file_name", "route", "method"),
     [
@@ -106,8 +106,8 @@ def test_annotation_queue_description_cap_matches_backend(v, file_name, route, m
     assert v.validate_request(route, method, {**body, "description": "d" * 2001})
 
 
-# Backend: AnnotationQueueUpdateRequest has extra="forbid" (annotation_queue.py) and
-# ensure_update_has_fields rejects an update with no fields (annotation_queue.py).
+# Backend: AnnotationQueueUpdateRequest has extra="forbid" and
+# rejects an update with no fields.
 def test_annotation_queue_update_rejects_empty_body_and_unknown_keys(v):
     schema = _load("annotation_queue_update_request_schema.json")
     assert schema["additionalProperties"] is False
@@ -269,6 +269,16 @@ def test_evaluator_update_request_all_optional_shares_judge_config_contract(v):
     assert v.validate_request(route, "PATCH", {"is_active": False}) == []
     incomplete_judge = {"instructions": "x"}  # missing model_id/context_type
     assert v.validate_request(route, "PATCH", {"judge_config": incomplete_judge})
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["name", "description", "measure_id", "target_type", "judge_config", "sampling_rate", "is_active"],
+)
+def test_evaluator_update_request_accepts_one_field_alone(v, field):
+    body = {**_CREATE_BODY, "description": "d", "sampling_rate": 0.5, "is_active": False}
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+    assert v.validate_request(route, "PATCH", {field: body[field]}) == []
 
 
 def test_evaluator_backfill_result_required_fields():
@@ -624,7 +634,8 @@ def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, m
 # #584: the reproduction bodies from the issue, validated through the backend contract.
 # Backend EvaluatorDefinitionUpdateRequest and EvaluatorExecuteRequest (via EvaluationTargetRef)
 # are extra="forbid" (the backend's evaluation request models), and
-# EvaluatorDefinitionUpdateRequest.ensure_update_has_fields rejects an empty body. The request schemas must reject the same bodies.
+# EvaluatorDefinitionUpdateRequest rejects an empty body. The request schemas must
+# reject the same bodies.
 @pytest.mark.parametrize(
     ("route", "method", "body"),
     [
@@ -666,7 +677,7 @@ def test_evaluator_update_and_execute_valid_bodies_still_pass(v):
 
 # #640: AnnotationQueueCreateRequest is extra="forbid" (the backend's
 # annotation queue request model) and the route validates the raw body
-# with model_validate (annotation_queue_routes.py), so unknown keys get a 422.
+# against it, so unknown keys get a 422.
 def test_annotation_queue_create_rejects_unknown_keys(v):
     schema = _load("annotation_queue_create_request_schema.json")
     assert schema["additionalProperties"] is False
@@ -679,18 +690,16 @@ def test_annotation_queue_create_rejects_unknown_keys(v):
 
 
 # Backend EvaluatorBackfillRequest.target_type is EvaluationTargetType | None
-# (evaluation_ops.py)
-# and the service falls back to the evaluator's own target_type when it is None
-# (evaluation_ops_service.py). The route accepts an explicit null.
+# and the service falls back to the evaluator's own target_type when it is None.
+# The route accepts an explicit null.
 def test_evaluator_backfill_accepts_null_target_type(v):
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"target_type": None}) == []
     assert v.validate_request(BACKFILL_ROUTE, "POST", {"target_type": "bogus"})
 
 
 # #723: the update bodies must refuse what the service refuses. A body whose only field is a
-# null description is a 422 on both routes (annotation queue: annotation_queue.py strips
-# blank strings to None and ensure_update_has_fields rejects an empty result; evaluator:
-# evaluation_ops.py dumps with exclude_none). Each update schema carries a root anyOf
+# null description is a 422 on both routes (annotation queue: blank strings
+# become None and an empty result is rejected; evaluator: null values are dropped first). Each update schema carries a root anyOf
 # that requires one usable field.
 def test_annotation_queue_update_rejects_null_or_blank_only_bodies(v):
     schema = _load("annotation_queue_update_request_schema.json")
@@ -721,7 +730,7 @@ def test_evaluator_update_rejects_null_description_only_body(v):
     assert v.validate_request(route, "PATCH", {"description": "  "}) == []
 
 
-# Parity with EvaluatorDefinitionUpdateRequest (backend evaluation_ops.py):
+# Parity with EvaluatorDefinitionUpdateRequest :
 # target_type is `EvaluationTargetType | None` and a null target_type means "unchanged"
 # (dumped with exclude_none). So a null target_type alongside another field is accepted,
 # and a body whose only field is a null target_type is refused (422 "at least one field").

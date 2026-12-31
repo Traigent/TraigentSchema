@@ -124,8 +124,7 @@ def test_finalize_request_rejects_unknown_optimization_outcome(bad: object) -> N
 
 
 # optimization_outcome: null is accepted by the backend and means the same as absent.
-# validate_optimization_outcome(None) returns None in the backend;
-# the finalize route passes the raw value through; absent and None both resolve to "completed".
+# Absent and None both resolve to "completed".
 def test_finalize_request_accepts_null_optimization_outcome_like_absent() -> None:
     v = SchemaValidator(contract="sdk_tuning")
     assert v.validate_request(FINALIZE_PATH, "POST", {"optimization_outcome": None}) == []

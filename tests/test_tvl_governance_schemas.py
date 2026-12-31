@@ -73,6 +73,15 @@ class TestPromotionPolicyBoundsMatchTvl:
         assert _errors(POLICY, cc(1))
         assert not _errors(POLICY, cc(0.95))
 
+    def test_open_intervals_are_also_bounded_for_openapi_3_0(self) -> None:
+        """The endpoint catalog is OpenAPI 3.0, where a numeric exclusiveMinimum has no effect."""
+        path = get_schemas_dir() / "optimization" / "promotion_policy_schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        confidence = schema["definitions"]["ChanceConstraint"]["properties"]["confidence"]
+        for node in (schema["properties"]["alpha"], confidence):
+            assert (node["minimum"], node["maximum"]) == (0, 1)
+            assert (node["exclusiveMinimum"], node["exclusiveMaximum"]) == (0, 1)
+
     def test_threshold_is_described_as_violation_rate(self) -> None:
         path = get_schemas_dir() / "optimization" / "promotion_policy_schema.json"
         schema = json.loads(path.read_text(encoding="utf-8"))

@@ -23052,22 +23052,6 @@
       "file": "optimization/promotion_policy_schema.json",
       "findings": [
         {
-          "fingerprint": "7b7a968a08bfb7d2c90e1c85ac6554857fd816599427ffd18355a1595ead2cb5",
-          "new": null,
-          "old": 1,
-          "pointer": "#/properties/alpha",
-          "role": "conservative",
-          "subject": "maximum"
-        },
-        {
-          "fingerprint": "569e1f8821d7ceab7e52a669e85a83826b368ddee60a8caf8bc22f3e29dc0e10",
-          "new": null,
-          "old": 1,
-          "pointer": "#/properties/chance_constraints/items/properties/confidence",
-          "role": "conservative",
-          "subject": "maximum"
-        },
-        {
           "fingerprint": "8bb9a5db98e8c5850b579072f86e62595e9952c84a8d782594c2b5c0b790b57d",
           "new": 1,
           "old": null,
@@ -23084,22 +23068,6 @@
     {
       "file": "optimization/promotion_policy_schema.json",
       "findings": [
-        {
-          "fingerprint": "4a15d9da9ab623e0900f8d074d3de6dcec719f86c41c622d902664f72ee13553",
-          "new": null,
-          "old": 0,
-          "pointer": "#/properties/alpha",
-          "role": "conservative",
-          "subject": "minimum"
-        },
-        {
-          "fingerprint": "292ab0d36caa9b6996d6424924d68bf6b4abf99a80f15a8bf4649aaee8a3b92b",
-          "new": null,
-          "old": 0,
-          "pointer": "#/properties/chance_constraints/items/properties/confidence",
-          "role": "conservative",
-          "subject": "minimum"
-        },
         {
           "fingerprint": "047911f3d4a24c5df793bd174a4a2e8750ae60a696f9f0447d9a7b28aba552c7",
           "new": 0,
@@ -23622,7 +23590,7 @@
           "fingerprint": "ab7d2f120aa36b55f11baf4e71fed8b534da200656a7b3a347f8275aa261c140"
         }
       ],
-      "reason": "Intentional declaration of the supported request DTO fields where the endpoint object previously allowed arbitrary values. EvaluatorBackfillRequest in evaluation_ops.py is extra=forbid and defines nullable target_type, object filters, limit 1..500 with default 16, and boolean skip_existing_scores. The schema now mirrors those accepted fields; unknown fields were already refused by the service.",
+      "reason": "Intentional declaration of the supported request DTO fields where the endpoint object previously allowed arbitrary values. EvaluatorBackfillRequest in evaluation_ops.py is extra=forbid and defines nullable target_type, object filters, limit 1..500 with default 16, and boolean skip_existing_scores. The schema now declares those fields with their JSON types. It is stricter than the service for values the service converts, such as limit \"5\" or skip_existing_scores \"no\". Unknown fields were already refused by the service.",
       "version": "Unreleased",
       "pr": "Traigent/TraigentSchema#727"
     },

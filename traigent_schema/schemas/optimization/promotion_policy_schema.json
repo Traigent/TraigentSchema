@@ -32,6 +32,8 @@
           "x-content-class": "number",
           "type": "number",
           "description": "Required probability of meeting the threshold (0 to 1, exclusive)",
+          "minimum": 0,
+          "maximum": 1,
           "exclusiveMinimum": 0,
           "exclusiveMaximum": 1
         }
@@ -53,6 +55,8 @@
       "x-content-class": "number",
       "type": "number",
       "description": "Significance level for statistical tests",
+      "minimum": 0,
+      "maximum": 1,
       "exclusiveMinimum": 0,
       "exclusiveMaximum": 1,
       "default": 0.05

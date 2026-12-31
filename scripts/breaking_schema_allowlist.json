@@ -23010,14 +23010,6 @@
       "file": "optimization/optimization_endpoints.json",
       "findings": [
         {
-          "fingerprint": "1dad7b5c2943a26f07679535ed5b7f21f5a55f6f69da40121cbc606fa3e55178",
-          "new": 1,
-          "old": null,
-          "pointer": "#/paths//api/v1/hybrid/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/chance_constraints/items/properties/threshold",
-          "role": "request",
-          "subject": "maximum"
-        },
-        {
           "fingerprint": "05f85c26787980e2fa3d5115f99949d29ff9625fea10055f2be5ba89a990aee2",
           "new": 1,
           "old": null,
@@ -23034,22 +23026,6 @@
     {
       "file": "optimization/optimization_endpoints.json",
       "findings": [
-        {
-          "fingerprint": "e3fefb2f4bb20e45f6eb363befb4ff2ecb7efa932a43f818561838490e4499ce",
-          "new": 0,
-          "old": null,
-          "pointer": "#/paths//api/v1/hybrid/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/chance_constraints/items/properties/threshold",
-          "role": "request",
-          "subject": "minimum"
-        },
-        {
-          "fingerprint": "985336213c3c6a34e12ab50369fa92e648708df11f5a74a1999c206951d01122",
-          "new": 0,
-          "old": null,
-          "pointer": "#/paths//api/v1/hybrid/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/min_effect/patternProperties/^[a-zA-Z_][a-zA-Z0-9_.-]*$",
-          "role": "request",
-          "subject": "minimum"
-        },
         {
           "fingerprint": "c8e5bb3eff73a939f730522f62bba7e102a3cb46f3dfb0800f6d15ae5093a149",
           "new": 0,

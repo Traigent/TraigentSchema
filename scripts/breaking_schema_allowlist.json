@@ -23027,7 +23027,7 @@
           "fingerprint": "10b5c2379783c16d0324ff359f9dcc52c16ced293333519e181815c3bdcd0852"
         }
       ],
-      "reason": "The agent archive address the template named is not served and the service sends neither field, so the declaration promised an action that does not exist. No shipped client reads them.",
+      "reason": "The agent archive address the template named is not served and the service sends neither field, so the declaration promised an action that does not exist. A text search of the service and its clients found no reader; one client carries the names in generated types only.",
       "version": "Unreleased",
       "pr": "pending"
     }

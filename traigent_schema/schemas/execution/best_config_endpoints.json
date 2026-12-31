@@ -6,10 +6,24 @@
     "description": "Backend routes for publishing, fetching, listing, and rolling back promoted runtime best configs."
   },
   "paths": {
-    "/api/v1/best-configs": {
+    "/api/v1/projects/{project_id}/best-configs": {
       "get": {
+        "operationId": "best_configs.list_best_configs",
         "summary": "List current cloud best configs",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          },
           {
             "name": "environment",
             "in": "query",
@@ -23,6 +37,16 @@
           "200": {
             "description": "Best configs retrieved successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -34,7 +58,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1/best-configs": {
       "post": {
         "summary": "Publish current cloud best config",
         "parameters": [
@@ -332,6 +358,16 @@
           "304": {
             "description": "Cached best config is current"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Best config not found"
           },
@@ -348,12 +384,38 @@
         }
       }
     },
-    "/api/v1/best-configs/{config_id}/versions": {
+    "/api/v1/projects/{project_id}/best-configs/{config_id}/versions": {
       "get": {
+        "operationId": "best_configs.list_best_config_versions",
         "summary": "List immutable cloud best-config versions",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Best config versions retrieved successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
@@ -368,10 +430,24 @@
         }
       }
     },
-    "/api/v1/best-configs/{config_id}/rollback": {
+    "/api/v1/projects/{project_id}/best-configs/{config_id}/rollback": {
       "post": {
+        "operationId": "best_configs.rollback_best_config",
         "summary": "Rollback current best config to a previous immutable version",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "x-content-class": "key_material",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Server-issued project id."
+            }
+          },
           {
             "name": "If-Match",
             "in": "header",
@@ -396,6 +472,16 @@
         "responses": {
           "200": {
             "description": "Best config rollback published successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "409": {
             "description": "Rollback precondition failed"

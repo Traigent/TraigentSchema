@@ -74,6 +74,8 @@ def _source_experiment(**overrides: Any) -> dict[str, Any]:
         "configuration_run_count": 7,
         "created_at": "2026-06-30T08:00:00Z",
         "updated_at": "2026-06-30T09:00:00Z",
+        "hidden": False,
+        "hidden_at": None,
     }
     payload.update(overrides)
     return payload
@@ -94,6 +96,9 @@ def _configuration_run(**overrides: Any) -> dict[str, Any]:
         "updated_at": "2026-06-30T08:20:00Z",
         "configuration": {"model": "bedrock/nova", "temperature": 0.2},
         "parameters": {"model": "bedrock/nova", "temperature": 0.2},
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
     payload.update(overrides)
     return payload
@@ -312,6 +317,9 @@ def test_grouped_configuration_rows_keep_source_identity_and_parameters() -> Non
             "model": "bedrock/nova",
             "temperature": 0.2,
         },
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
 
     assert _errors("GroupedConfigurationRun", row) == []
@@ -334,6 +342,9 @@ def test_grouped_configuration_run_trial_number_is_optional_nullable_positive() 
         "updated_at": "2026-06-30T08:20:00Z",
         "configuration": {},
         "parameters": {},
+        "hidden": False,
+        "content_state": "present",
+        "content_erased_at": None,
     }
     schema = _load_schema("execution/experiment_group_schema.json")
     run = schema["definitions"]["GroupedConfigurationRun"]
@@ -364,6 +375,9 @@ def test_grouped_configuration_run_list_is_paginated() -> None:
                 "updated_at": "2026-06-30T08:20:00Z",
                 "configuration": {},
                 "parameters": {},
+                "hidden": False,
+                "content_state": "present",
+                "content_erased_at": None,
             }
         ],
         "pagination": _pagination(),
@@ -376,20 +390,12 @@ def test_grouped_configuration_run_list_is_paginated() -> None:
 
 PROJECT_GROUPS = "/api/v1/projects/{project_id}/experiment-groups"
 GROUP_OPERATIONS = {
-    ("post", f"{PROJECT_GROUPS}/search"): (
-        "experiment_group.list_groups",
-        "ExperimentGroupsPageEnvelope",
-    ),
     ("get", f"{PROJECT_GROUPS}/{{group_ref}}"): (
         "experiment_group.get_group",
         "ExperimentGroupDetailEnvelope",
     ),
     ("get", f"{PROJECT_GROUPS}/{{group_ref}}/configuration-runs"): (
         "experiment_group.list_group_runs",
-        "GroupConfigurationRunsPageEnvelope",
-    ),
-    ("post", f"{PROJECT_GROUPS}/{{group_ref}}/configuration-runs/query"): (
-        "experiment_group.query_group_runs",
         "GroupConfigurationRunsPageEnvelope",
     ),
     ("get", f"{PROJECT_GROUPS}/{{group_ref}}/experiments"): (
@@ -903,51 +909,6 @@ def test_predicate_operator_and_operand_are_exclusive_variants() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": None}), op
 
 
-def test_predicate_operator_operand_coupling_is_enforced_on_the_validator_path() -> None:
-    """The same op/operand coupling holds through the authoritative request
-    validator, not only against the bare ColumnPredicate definition."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    def _predicate(**over: Any) -> dict[str, Any]:
-        pred = {"kind": "parameter", "key": "temperature", "op": "eq", "value": 0.2}
-        pred.update(over)
-        return pred
-
-    # Well-formed predicates pass the route validator.
-    assert validator.validate_request(path, "POST", {"predicates": [_predicate()]}) == []
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [_predicate(op="in", value=["a", "b"])]}
-        )
-        == []
-    )
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [{"kind": "measure", "key": "acc", "op": "is_null"}]}
-        )
-        == []
-    )
-    # Scalar operator with an array operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_predicate(value=[0.2, 0.3])]}
-    )
-    # Null-check operator carrying a value is rejected on the validator path.
-    assert validator.validate_request(
-        path,
-        "POST",
-        {"predicates": [{"kind": "measure", "key": "acc", "op": "is_null", "value": 1}]},
-    )
-    # Value-required operator with no operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [{"kind": "parameter", "key": "temperature", "op": "eq"}]}
-    )
-    # in with a scalar (non-array) operand is rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_predicate(op="in", value="a")]}
-    )
-
-
 def test_query_payload_returns_complete_rows_manifest_and_cursor() -> None:
     data = {
         "items": [_browse_row()],
@@ -981,44 +942,6 @@ def test_query_payload_stays_complete_when_comparison_semantics_are_unknown() ->
         "cursor": _cursor_page(next_cursor=None, has_more=False),
     }
     assert _errors("GroupedConfigurationRunQueryPayload", data) == []
-
-
-def test_openapi_wires_the_read_only_query_route() -> None:
-    spec = _load_schema("execution/execution_endpoints.json")
-    path = f"{PROJECT_GROUPS}/{{group_ref}}/configuration-runs/query"
-    operation = spec["paths"][path]["post"]
-
-    assert operation["operationId"] == "experiment_group.query_group_runs"
-    ref = operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref == (
-        "./experiment_group_schema.json#/definitions/GroupConfigurationRunsPageEnvelope"
-    )
-    body_ref = operation["requestBody"]["content"]["application/json"]["schema"]["allOf"][0]["$ref"]
-    assert body_ref.endswith("experiment_group_schema.json#/definitions/GroupConfigurationRunQuery")
-    # POST is a read carrier: the route must say so.
-    description = operation["description"].lower()
-    assert "a read, served as post" in description
-    assert "query" in operation["summary"].lower()
-
-
-def test_query_route_binds_its_request_schema_through_the_validator() -> None:
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    # An empty body is a valid unfiltered first window...
-    assert validator.validate_request(path, "POST", {}) == []
-    assert validator.validate_request(path, "POST", {"cursor": "c1", "limit": 25}) == []
-    # ...and the route no longer fails open on malformed queries.
-    assert validator.validate_request(path, "POST", {"limit": 500})
-    assert validator.validate_request(path, "POST", {"statuses": ["succeeded"]})
-    assert validator.validate_request(path, "POST", {"page": 2})
-    # Date bounds are enforced as RFC-3339 date-times on the authoritative
-    # validator path (SchemaValidator installs the repo's format checker).
-    assert validator.validate_request(path, "POST", {"created_at_from": "yesterday"})
-    assert validator.validate_request(path, "POST", {"updated_at_to": "2026-06-01 00:00:00"})
-    assert validator.validate_request(
-        path, "POST", {"created_at_from": "2026-06-01T00:00:00Z"}
-    ) == []
 
 
 def _resolve_pointer(document: dict[str, Any], pointer: str) -> Any:
@@ -1057,64 +980,13 @@ def _operation_validator(schema: dict[str, Any]) -> Draft7Validator:
     )
 
 
-def test_group_search_route_is_a_cursor_only_post_with_the_filters_in_the_body() -> None:
-    """Asserted against the OPERATION: POST .../search must carry the request body."""
-    spec = _load_schema("execution/execution_endpoints.json")
-    path = f"{PROJECT_GROUPS}/search"
-    operation = spec["paths"][path]["post"]
-
-    # Filters and search text are in the body, never query parameters.
-    assert [p["name"] for p in operation["parameters"]] == ["project_id"]
-    request = _request_schema(spec, "post", path)
-    assert request["additionalProperties"] is False
-    assert set(request["properties"]) == {
-        "search",
-        "agent_id",
-        "dataset_id",
-        "dataset_scope",
-        "sort_by",
-        "sort_order",
-        "limit",
-        "cursor",
-    }
-    assert request["properties"]["search"]["maxLength"] == 200
-    assert request["properties"]["dataset_scope"]["enum"] == [
-        "all",
-        "with_dataset",
-        "without_dataset",
-    ]
-    assert request["properties"]["sort_by"]["enum"] == (
-        _load_schema("execution/experiment_group_schema.json")["definitions"][
-            "ExperimentGroupSortField"
-        ]["enum"]
-    )
-    assert request["properties"]["limit"]["maximum"] == 100
-    assert request["properties"]["limit"]["default"] == 20
-    assert request["properties"]["cursor"]["maxLength"] == 4096
-
-    validator = _operation_validator(request)
-    assert list(validator.iter_errors({})) == []
-    assert list(validator.iter_errors({"search": "x" * 200, "limit": 100})) == []
-    for bad in (
-        {"search": "x" * 201},
-        {"limit": 101},
-        {"limit": 0},
-        {"cursor": "c" * 4097},
-        {"dataset_scope": "none"},
-        {"sort_by": "group_id"},
-        {"page": 1},
-        {"per_page": 10},
-        {"offset": 0},
-    ):
-        assert list(validator.iter_errors(bad)), bad
-
-
-def test_paged_get_routes_take_limit_and_cursor_only() -> None:
+def test_paged_get_routes_take_paging_and_include_hidden_only() -> None:
     spec = _load_schema("execution/execution_endpoints.json")
     for suffix in ("configuration-runs", "experiments"):
         operation = spec["paths"][f"{PROJECT_GROUPS}/{{group_ref}}/{suffix}"]["get"]
         by_name = {p["name"]: p for p in operation["parameters"]}
-        assert set(by_name) == {"project_id", "group_ref", "limit", "cursor"}, suffix
+        expected = {"project_id", "group_ref", "limit", "cursor", "include_hidden"}
+        assert set(by_name) == expected, suffix
         assert by_name["limit"]["schema"]["maximum"] == 100
         assert by_name["limit"]["schema"]["default"] == 20
         assert by_name["cursor"]["schema"]["maxLength"] == 4096
@@ -1334,10 +1206,10 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
     spec = _load_schema("execution/execution_endpoints.json")
     page = {"limit": 20, "next_cursor": None, "has_more": False}
     samples = {
-        "experiment_group.list_groups": {"items": [_group()], "pagination": page},
         "experiment_group.get_group": {"group": _group(), "column_manifest": _manifest()},
         "experiment_group.list_group_runs": {
             "items": [_browse_row()],
+            "hidden_count": 0,
             "column_manifest": _manifest(),
             "pagination": page,
         },
@@ -1348,6 +1220,7 @@ def test_active_success_envelopes_are_closed_over_success_message_and_data() -> 
         },
         "experiment_group.list_group_experiments": {
             "items": [_source_experiment()],
+            "hidden_count": 0,
             "pagination": page,
         },
     }
@@ -1667,12 +1540,10 @@ def test_group_routes_are_cursor_only_and_project_scoped() -> None:
         assert not names & {"page", "per_page", "offset"}, (path, method)
         project = next(p for p in operation["parameters"] if p["name"] == "project_id")
         assert project["schema"] == {"type": "string", "minLength": 1, "maxLength": 128}
-    for body in ("ExperimentGroupSearchRequest", "GroupConfigurationRunQuery"):
-        properties = schema[body]["properties"]
-        assert schema[body]["additionalProperties"] is False
-        assert not set(properties) & {"page", "per_page", "offset"}, body
+    body = schema["GroupConfigurationRunQuery"]
+    assert body["additionalProperties"] is False
+    assert not set(body["properties"]) & {"page", "per_page", "offset"}
     for envelope in (
-        "ExperimentGroupsPageEnvelope",
         "GroupConfigurationRunsPageEnvelope",
         "GroupExperimentsPageEnvelope",
     ):
@@ -1729,12 +1600,6 @@ def test_group_list_tie_break_is_canonical_identity_not_opaque_group_id() -> Non
     # (6) The old mandate 'group_id ascending' as the tie-break must be gone.
     assert "group_id ascending" not in sort_field_desc
     assert "group_id ascending for groups" not in top_desc
-
-    # (6b) The search request's sort_by carries exactly the authoritative field enum.
-    search_request = schema["definitions"]["ExperimentGroupSearchRequest"]
-    assert search_request["properties"]["sort_by"]["enum"] == (
-        schema["definitions"]["ExperimentGroupSortField"]["enum"]
-    )
 
     # (7) The row-level configuration-run tie-break is untouched: still
     #     configuration_run_id ascending, and the group amendment did not bleed
@@ -1815,35 +1680,6 @@ def test_predicate_string_operands_are_consistently_bounded() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": [over_cap]}), op
 
 
-def test_predicate_string_operand_cap_is_enforced_on_the_validator_path() -> None:
-    """The authoritative request validator rejects over-cap scalar and set strings."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-    base = {"kind": "parameter", "key": "prompt"}
-    at_cap = "x" * PREDICATE_STRING_MAX_LENGTH
-    over_cap = "x" * (PREDICATE_STRING_MAX_LENGTH + 1)
-
-    assert (
-        validator.validate_request(
-            path, "POST", {"predicates": [{**base, "op": "eq", "value": at_cap}]}
-        )
-        == []
-    )
-    assert validator.validate_request(
-        path, "POST", {"predicates": [{**base, "op": "eq", "value": over_cap}]}
-    )
-    for op in ("in", "not_in"):
-        assert (
-            validator.validate_request(
-                path, "POST", {"predicates": [{**base, "op": op, "value": [at_cap]}]}
-            )
-            == []
-        )
-        assert validator.validate_request(
-            path, "POST", {"predicates": [{**base, "op": op, "value": [over_cap]}]}
-        )
-
-
 def test_predicate_operands_exclude_null_for_scalar_and_set_operators() -> None:
     """Null is not a scalar operand and not a set member. Absent-or-null matching
     is reserved for is_null/is_not_null, so eq/gt/in/not_in with null are rejected."""
@@ -1877,34 +1713,6 @@ def test_predicate_set_operands_must_be_unique_nonempty_and_bounded() -> None:
         assert _errors("ColumnPredicate", {**base, "op": op, "value": list(range(101))}), op
         # A bounded, unique, non-empty set validates.
         assert _errors("ColumnPredicate", {**base, "op": op, "value": ["a", "b", "c"]}) == [], op
-
-
-def test_predicate_null_operand_is_rejected_on_the_validator_path() -> None:
-    """The null-operand exclusion holds through the authoritative request
-    validator, not only against the bare ColumnPredicate definition."""
-    validator = SchemaValidator(contract="backend")
-    path = "/api/v1/projects/proj_123/experiment-groups/group_123/configuration-runs/query"
-
-    def _pred(**over: Any) -> dict[str, Any]:
-        pred = {"kind": "parameter", "key": "temperature", "op": "eq", "value": 0.2}
-        pred.update(over)
-        return pred
-
-    # Scalar eq/gt with a null operand are rejected on the validator path.
-    assert validator.validate_request(path, "POST", {"predicates": [_pred(op="eq", value=None)]})
-    assert validator.validate_request(path, "POST", {"predicates": [_pred(op="gt", value=None)]})
-    # in/not_in carrying null in the set are rejected on the validator path.
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_pred(op="in", value=["a", None])]}
-    )
-    assert validator.validate_request(
-        path, "POST", {"predicates": [_pred(op="not_in", value=[None])]}
-    )
-    # A well-formed non-null predicate still passes.
-    assert (
-        validator.validate_request(path, "POST", {"predicates": [_pred(op="in", value=["a", "b"])]})
-        == []
-    )
 
 
 # ---- Fix 5: error-state has_error / error_code coupling ----

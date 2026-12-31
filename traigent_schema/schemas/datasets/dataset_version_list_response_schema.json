@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_version_list_response_schema.json",
+  "title": "Dataset Version List Response",
+  "description": "Success envelope {success, message, data, meta} for one page of a dataset's versions, newest first. data is an array of DatasetVersionV1 without content_snapshot. The pagination block is carried in the top-level meta object and holds the page, the page size and whether neighbouring pages exist; it carries no total.",
+  "definitions": {
+    "DatasetVersionPageMetaV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pagination"
+      ],
+      "properties": {
+        "pagination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "page",
+            "per_page",
+            "has_next",
+            "has_prev"
+          ],
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "per_page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "has_next": {
+              "type": "boolean"
+            },
+            "has_prev": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "$ref": "./dataset_version_schema.json#/definitions/DatasetVersionV1"
+      }
+    },
+    "meta": {
+      "$ref": "#/definitions/DatasetVersionPageMetaV1"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ]
+}

@@ -10,7 +10,7 @@ from traigent_schema.utils import get_schemas_dir
 SCHEMAS = get_schemas_dir()
 READINESS = SCHEMAS / "agent_readiness"
 SCHEMA_PATH = READINESS / "compliance_export_manifest_schema.json"
-ENDPOINTS_PATH = READINESS / "compliance_export_endpoints.json"
+JOBS_PATH = SCHEMAS / "analytics" / "analytics_endpoints.json"
 ERROR_PATH = READINESS / "compliance_export_error_schema.json"
 _REGISTRY = build_registry(SCHEMAS)
 _ID = load_json(SCHEMA_PATH)["$id"]
@@ -121,9 +121,9 @@ _REAL_413 = {
 
 
 def test_413_declares_the_export_specific_error_and_accepts_the_real_body() -> None:
-    operation = next(iter(load_json(ENDPOINTS_PATH)["paths"].values()))["post"]
-    ref = operation["responses"]["413"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref == "./compliance_export_error_schema.json"
+    operation = load_json(JOBS_PATH)["paths"]["/api/v1/projects/{project_id}/analytics/export-jobs"]["post"]
+    refs = [x["$ref"] for x in operation["responses"]["413"]["content"]["application/json"]["schema"]["oneOf"]]
+    assert "../agent_readiness/compliance_export_error_schema.json" in refs
     assert _error_errors(_REAL_413) == []
 
 
@@ -139,23 +139,21 @@ def test_request_is_the_empty_object() -> None:
     assert _errors("ExportRequest", {"format": "pdf"}) != []
 
 
-def test_endpoint_returns_zip_and_declares_413_and_429() -> None:
-    paths = load_json(ENDPOINTS_PATH)["paths"]
-    assert len(paths) == 1
-    operation = next(iter(paths.values()))["post"]
-    assert operation["x-asserted-against-backend"] is False
-    responses = operation["responses"]
-    assert "application/zip" in responses["200"]["content"]
-    assert responses["200"]["headers"]["Cache-Control"]["schema"]["enum"] == ["no-store"]
-    assert {"400", "401", "403", "404", "413", "429"} <= set(responses)
-    assert [p["name"] for p in operation["parameters"]] == ["project_id", "agent_ref"]
+def test_evidence_pack_is_an_export_job_kind_not_a_path() -> None:
+    doc = load_json(JOBS_PATH)
+    assert not (READINESS / "compliance_export_endpoints.json").exists()
+    assert not [p for p in doc["paths"] if "compliance-evidence-exports" in p]
+    request = load_json(SCHEMAS / "analytics" / "project_export_job_create_request_schema.json")
+    branch = request["definitions"]["ComplianceEvidence"]
+    assert branch["properties"]["kind"]["enum"] == ["compliance_evidence"]
+    assert branch["required"] == ["kind", "agent_ref"]
+    assert "human project members" in doc["paths"][
+        "/api/v1/projects/{project_id}/analytics/export-jobs"
+    ]["post"]["description"]
 
 
-def test_registered_and_free_of_determination_wording() -> None:
-    assert "./agent_readiness/compliance_export_endpoints.json" in (
-        SCHEMAS / "mep_endpoints.json"
-    ).read_text(encoding="utf-8")
-    for path in (SCHEMA_PATH, ENDPOINTS_PATH, ERROR_PATH):
+def test_free_of_determination_wording() -> None:
+    for path in (SCHEMA_PATH, ERROR_PATH):
         text = path.read_text(encoding="utf-8").lower()
         for word in ("compliant", "certified", "satisfies", "signed"):
             assert word not in text, (path.name, word)

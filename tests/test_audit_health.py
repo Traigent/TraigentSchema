@@ -77,10 +77,9 @@ def test_audit_endpoints_references_health_schema() -> None:
         spec = json.load(handle)
 
     responses = spec["paths"]["/api/v1/audit/health"]["get"]["responses"]
-    assert "200" in responses
-    ok_ref = responses["200"]["content"]["application/json"]["schema"]["$ref"]
+    ok = responses["200"]["content"]["application/json"]["schema"]["$ref"]
+    assert ok.endswith("health_response_schema.json")
     err_ref = responses["500"]["content"]["application/json"]["schema"]["$ref"]
-    assert ok_ref.endswith("health_response_schema.json")
     assert err_ref.endswith("health_response_schema.json")
 
 

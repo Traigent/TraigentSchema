@@ -16,6 +16,103 @@
         }
       }
     },
+    "/api/v1/auth/context": {
+      "get": {
+        "operationId": "auth.get_auth_context",
+        "summary": "Get the tenant and project the calling credential is bound to",
+        "description": "Open to every authenticated caller. No project is needed and none is resolved.",
+        "responses": {
+          "200": {
+            "description": "The calling principal, tenant and credential binding.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./auth_context_response_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The caller belongs to no tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Auth context lookup failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "summary": "Get the currently authenticated user's profile",
@@ -32,6 +129,16 @@
           },
           "401": {
             "description": "Not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -90,6 +197,16 @@
           },
           "401": {
             "description": "Unauthorized — invalid credentials/token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -165,6 +282,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Authenticated principal could not be resolved to a user profile.",
             "content": {
@@ -213,6 +340,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Membership listing failed; no data is returned.",
             "content": {
@@ -232,6 +369,16 @@
         "responses": {
           "default": {
             "description": "Response shape pending — see Flask handler in TraigentBackend/src/routes/ for actual return shape; full request/response schemas tracked as follow-up."
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -1255,7 +1402,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./verify_email_mfa_response_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "./verify_email_mfa_response_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
                 }
               }
             }

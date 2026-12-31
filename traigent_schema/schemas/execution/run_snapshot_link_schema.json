@@ -1,0 +1,359 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/run_snapshot_link_schema.json",
+  "title": "Run Snapshot Link",
+  "description": "Which execution snapshots belong to a run. The client keeps each snapshot in its own storage; only the snapshot ID, its phase, a closed completeness status with closed reason codes and, for a restored run, the reference of the run it was restored from are sent. No content, storage location, file name, count or free text is part of this contract. Links are client-declared: they say which snapshot the client captured, not proof of what ran. Request and response bodies of /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/snapshot-links. A trailing newline is refused: the digest by the portable end anchor (?![\\s\\S]), the run reference by its fixed length.",
+  "version": "1.0.0",
+  "definitions": {
+    "SnapshotId": {
+      "x-content-class": "digest",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "description": "sha256: followed by the digest of the snapshot manifest. The manifest contains a random nonce, so the ID does not let anyone confirm guessed content."
+    },
+    "RunRef": {
+      "x-content-class": "opaque_ref",
+      "type": "string",
+      "pattern": "^experiment_run_[0-9a-f]{32}$",
+      "minLength": 47,
+      "maxLength": 47,
+      "description": "Server-issued experiment run reference. The fixed length refuses a trailing newline."
+    },
+    "SnapshotStatus": {
+      "x-content-class": "closed_enum",
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "SnapshotReason": {
+      "x-content-class": "closed_enum",
+      "type": "string",
+      "enum": [
+        "AGENT_SOURCE_UNAVAILABLE",
+        "AGENT_STATE_UNAVAILABLE",
+        "PROMPTS_NOT_CAPTURED",
+        "TOOLS_NOT_CAPTURED",
+        "DATASET_NOT_CAPTURED",
+        "EVALUATOR_NOT_CAPTURED",
+        "CONFIG_SPACE_NOT_CAPTURED",
+        "TRIALS_NOT_CAPTURED",
+        "SETTINGS_NOT_CAPTURED",
+        "NO_LOCKFILE",
+        "NO_SEED",
+        "GIT_UNAVAILABLE",
+        "UNCOMMITTED_CODE_NOT_CAPTURED",
+        "UNTRACKED_FILES_NOT_CAPTURED",
+        "SECRET_DETECTED",
+        "INPUT_CHANGED_DURING_RUN"
+      ]
+    },
+    "SnapshotReasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/definitions/SnapshotReason"
+      },
+      "description": "Why the snapshot is partial. Empty if and only if status is complete."
+    },
+    "RunSnapshotLinkV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "snapshot_id",
+        "status",
+        "reasons"
+      ],
+      "x-privacy-classification": "manifest_safe",
+      "description": "Request body: link one snapshot to one phase of a run.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "const": "end"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "parent_run_ref"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "phase": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "snapshot_id": {
+          "$ref": "#/definitions/SnapshotId"
+        },
+        "status": {
+          "$ref": "#/definitions/SnapshotStatus"
+        },
+        "reasons": {
+          "$ref": "#/definitions/SnapshotReasons"
+        },
+        "parent_run_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/RunRef"
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ],
+          "description": "The run this one was restored from, or null. Allowed only when phase is start. Omitting it and sending null are the same body."
+        }
+      }
+    },
+    "RecordedStartSnapshotLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "snapshot_id",
+        "status",
+        "reasons",
+        "parent_run_ref",
+        "recorded_at"
+      ],
+      "x-privacy-classification": "manifest_safe",
+      "description": "The recorded start link. Client-declared: which snapshot the client captured, not proof of what ran.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "phase": {
+          "const": "start",
+          "x-content-class": "closed_enum"
+        },
+        "snapshot_id": {
+          "$ref": "#/definitions/SnapshotId"
+        },
+        "status": {
+          "$ref": "#/definitions/SnapshotStatus"
+        },
+        "reasons": {
+          "$ref": "#/definitions/SnapshotReasons"
+        },
+        "parent_run_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/RunRef"
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ]
+        },
+        "recorded_at": {
+          "x-content-class": "timestamp",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+          "maxLength": 40,
+          "description": "Set by the server when the link was first recorded. A repeat of the same body does not change it."
+        }
+      }
+    },
+    "RecordedEndSnapshotLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "snapshot_id",
+        "status",
+        "reasons",
+        "recorded_at"
+      ],
+      "x-privacy-classification": "manifest_safe",
+      "description": "The recorded end link. Client-declared: which snapshot the client captured, not proof of what ran.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "phase": {
+          "const": "end",
+          "x-content-class": "closed_enum"
+        },
+        "snapshot_id": {
+          "$ref": "#/definitions/SnapshotId"
+        },
+        "status": {
+          "$ref": "#/definitions/SnapshotStatus"
+        },
+        "reasons": {
+          "$ref": "#/definitions/SnapshotReasons"
+        },
+        "recorded_at": {
+          "x-content-class": "timestamp",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+          "maxLength": 40,
+          "description": "Set by the server when the link was first recorded. A repeat of the same body does not change it."
+        }
+      }
+    },
+    "RunSnapshotLinksV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_run_ref",
+        "start",
+        "end"
+      ],
+      "x-privacy-classification": "manifest_safe",
+      "description": "The snapshot links of one run; a phase with nothing recorded is null. Links are client-declared: they say which snapshot the client captured, not proof of what ran.",
+      "properties": {
+        "experiment_run_ref": {
+          "$ref": "#/definitions/RunRef"
+        },
+        "start": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/RecordedStartSnapshotLink"
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ]
+        },
+        "end": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/RecordedEndSnapshotLink"
+            },
+            {
+              "type": "null",
+              "x-content-class": "closed_enum"
+            }
+          ]
+        }
+      }
+    },
+    "RunSnapshotLinksResponseV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "message",
+        "data"
+      ],
+      "x-privacy-classification": "manifest_safe",
+      "description": "Success envelope of the write and the read.",
+      "properties": {
+        "success": {
+          "const": true,
+          "x-content-class": "closed_enum"
+        },
+        "message": {
+          "const": "Run snapshot links",
+          "x-content-class": "closed_enum"
+        },
+        "data": {
+          "$ref": "#/definitions/RunSnapshotLinksV1"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/definitions/RunSnapshotLinkV1"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+- **`429` (`rate_limit_info_schema.json`) is declared on `list_agent_readiness`, `get_agent_lifecycle_history`, `create_agent_posture_revision`, `get_agent_readiness` and `create_agent_readiness_target` (additive, contract only).** It matches what the backend already returns; no other operation, status code or body changes.

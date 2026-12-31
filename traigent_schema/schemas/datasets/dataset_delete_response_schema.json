@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_delete_response_schema.json",
+  "title": "Dataset Delete Response",
+  "description": "Success envelope of DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "x-content-class": "closed_enum",
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "x-content-class": "closed_enum",
+      "type": "string",
+      "enum": [
+        "Benchmark archived successfully",
+        "Benchmark deleted successfully"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "archived",
+            "deleted"
+          ],
+          "description": "archived: runs refer to the dataset, so it is kept, frozen, and can be unarchived. deleted: it is gone."
+        }
+      }
+    }
+  }
+}

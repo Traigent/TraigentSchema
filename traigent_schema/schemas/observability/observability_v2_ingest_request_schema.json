@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/observability/observability_v2_ingest_request_schema.json",
   "title": "Observability Ingest v2 Request",
-  "description": "Request envelope for POST /api/v2/observability/events (14-observability-ingest-v2 §2.1). At most 100 events and 5 MiB of HTTP JSON per request. Tenant/project scope is derived from the authenticated credential and is NEVER a client field — additionalProperties:false rejects any attempt to select scope in the body. The SDK generates ingest_id once per request and event_id once per event; both survive local-outbox retry.",
+  "description": "Request envelope for POST /api/v1/observability/events (14-observability-ingest-v2 §2.1). At most 100 events and 5 MiB of HTTP JSON per request. Tenant/project scope is derived from the authenticated credential and is NEVER a client field — additionalProperties:false rejects any attempt to select scope in the body. The SDK generates ingest_id once per request and event_id once per event; both survive local-outbox retry.",
   "type": "object",
   "additionalProperties": false,
   "x-max-request-bytes": 5242880,

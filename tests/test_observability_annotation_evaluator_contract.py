@@ -52,7 +52,7 @@ def test_annotation_queue_item_create_request_shape(v):
     assert item["required"] == ["target_id"]
     assert set(item["properties"]["target_type"]["enum"]) == TARGET_TYPES
 
-    route = "/api/v1beta/annotation-queues/{queue_id}/items"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items"
     assert v.validate_request(route, "POST", {"items": [{"target_id": "t1"}]}) == []
     assert v.validate_request(route, "POST", {"items": []})  # minItems 1
     assert v.validate_request(
@@ -66,7 +66,7 @@ def test_annotation_queue_create_request_requires_name_target_type_measure_ids(v
     assert set(schema["properties"]["target_type"]["enum"]) == TARGET_TYPES
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/annotation-queues"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues"
     body = {"name": "Q1", "target_type": "observability_trace", "measure_ids": ["m1"]}
     assert v.validate_request(route, "POST", body) == []
     assert v.validate_request(
@@ -80,7 +80,7 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
     assert "required" not in schema
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/annotation-queues/{queue_id}"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}"
     assert v.validate_request(route, "PATCH", {"status": "paused"}) == []
     assert v.validate_request(route, "PATCH", {"status": "bogus-status"})
 
@@ -90,10 +90,10 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
 @pytest.mark.parametrize(
     ("file_name", "route", "method"),
     [
-        ("annotation_queue_create_request_schema.json", "/api/v1beta/annotation-queues", "POST"),
+        ("annotation_queue_create_request_schema.json", "/api/v1beta/projects/{project_id}/annotation-queues", "POST"),
         (
             "annotation_queue_update_request_schema.json",
-            "/api/v1beta/annotation-queues/{queue_id}",
+            "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}",
             "PATCH",
         ),
     ],
@@ -113,7 +113,7 @@ def test_annotation_queue_update_rejects_empty_body_and_unknown_keys(v):
     assert schema["additionalProperties"] is False
     assert schema["minProperties"] == 1
 
-    route = "/api/v1beta/annotation-queues/{queue_id}"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}"
     assert v.validate_request(route, "PATCH", {})
     assert v.validate_request(route, "PATCH", {"stauts": "paused"})
     assert v.validate_request(route, "PATCH", {"status": "paused", "bogus": 1})
@@ -169,7 +169,7 @@ def test_evaluator_run_list_response_paginated():
 def test_evaluator_run_retry_request_optional_judge_config_override(v):
     schema = _load("evaluator_run_retry_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/evaluator-runs/{run_id}/retry"
+    route = "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry"
     assert v.validate_request(route, "POST", {}) == []
     assert v.validate_request(route, "POST", {"override_judge_config": None}) == []
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}
@@ -180,7 +180,7 @@ def test_evaluator_run_retry_request_optional_judge_config_override(v):
 def test_evaluator_execute_request_requires_target_and_accepts_judge_override(v):
     schema = _load("evaluator_execute_request_schema.json")
     assert set(schema["required"]) == {"target_type", "target_id"}
-    route = "/api/v1beta/evaluators/{evaluator_id}/execute"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute"
     assert v.validate_request(
         route, "POST", {"target_type": "observability_trace", "target_id": "t1"}
     ) == []
@@ -199,7 +199,7 @@ BACKEND_UPDATE_FIELDS = {
     "sampling_rate", "target_filters", "is_active",
 }
 BACKEND_EXECUTE_FIELDS = {"target_type", "target_id", "override_judge_config"}
-BACKFILL_ROUTE = "/api/v1beta/evaluators/{evaluator_id}/backfill"
+BACKFILL_ROUTE = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill"
 
 
 def test_evaluator_update_request_declares_no_field_the_backend_forbids(v):
@@ -207,7 +207,7 @@ def test_evaluator_update_request_declares_no_field_the_backend_forbids(v):
     assert set(schema["properties"]) <= BACKEND_UPDATE_FIELDS
     assert "primary_measure_id" not in schema["properties"]
     assert set(schema["properties"]["target_type"]["enum"]) == TARGET_TYPES | {None}
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"target_type": "observability_trace"}) == []
     assert v.validate_request(route, "PATCH", {"measure_id": "accuracy"}) == []
 
@@ -216,7 +216,7 @@ def test_evaluator_execute_request_declares_no_field_the_backend_forbids(v):
     schema = _load("evaluator_execute_request_schema.json")
     assert set(schema["properties"]) <= BACKEND_EXECUTE_FIELDS
     assert "source" not in schema["properties"]
-    route = "/api/v1beta/evaluators/{evaluator_id}/execute"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute"
     assert v.validate_request(
         route, "POST", {"target_type": "observability_trace", "target_id": "tr_1"}
     ) == []
@@ -251,7 +251,7 @@ def test_evaluator_definition_create_request_extra_forbid_and_required(v):
     schema = _load("evaluator_definition_create_request_schema.json")
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == {"name", "measure_id", "target_type", "judge_config"}
-    route = "/api/v1beta/evaluators"
+    route = "/api/v1/projects/{project_id}/evaluators"
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}
     body = {
         "name": "e", "measure_id": "m", "target_type": "observability_trace",
@@ -265,7 +265,7 @@ def test_evaluator_definition_create_request_extra_forbid_and_required(v):
 def test_evaluator_update_request_all_optional_shares_judge_config_contract(v):
     schema = _load("evaluator_update_request_schema.json")
     assert "required" not in schema
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"is_active": False}) == []
     incomplete_judge = {"instructions": "x"}  # missing model_id/context_type
     assert v.validate_request(route, "PATCH", {"judge_config": incomplete_judge})
@@ -320,7 +320,7 @@ def test_trace_feedback_upsert_request_requires_rating_only(v):
     schema = _load("trace_feedback_upsert_request_schema.json")
     assert schema["additionalProperties"] is False
     assert schema["required"] == ["rating"]
-    route = "/api/v1beta/observability/traces/{trace_id}/feedback"
+    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback"
     assert v.validate_request(route, "PUT", {"rating": "up"}) == []
     assert v.validate_request(route, "PUT", {"rating": "sideways"})
     assert v.validate_request(route, "PUT", {})  # rating required
@@ -334,13 +334,14 @@ def test_trace_feedback_response_wraps_trace_feedback_schema():
 
 def test_trace_collaboration_state_required_fields():
     schema = _load("trace_collaboration_state_schema.json")
-    assert set(schema["required"]) == {"trace_id", "is_bookmarked", "is_published"}
+    # the server sends neither the trace read nor the update answer a trace_id here
+    assert set(schema["required"]) == {"is_bookmarked", "is_published"}
 
 
 def test_trace_collaboration_update_request_needs_at_least_one_field(v):
     schema = _load("trace_collaboration_update_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/observability/traces/{trace_id}/collaboration"
+    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration"
     assert v.validate_request(route, "PATCH", {"is_bookmarked": True}) == []
     assert v.validate_request(route, "PATCH", {"is_published": False}) == []
     assert v.validate_request(route, "PATCH", {})  # anyOf: at least one of the two
@@ -377,7 +378,7 @@ def test_review_score_create_request_requires_measure_and_target(v):
     score_input = schema["definitions"]["ScoreInput"]
     assert set(score_input["properties"]["source"]["enum"]) == SCORE_SOURCES
 
-    route = "/api/v1beta/scores"
+    route = "/api/v1/projects/{project_id}/scores"
     assert v.validate_request(
         route, "POST", {"measure_id": "m1", "trace_id": "t1", "numeric_value": 0.8}
     ) == []
@@ -418,7 +419,7 @@ _CREATE_BODY = {
 
 
 def _filters_errors(v, filters):
-    return v.validate_request("/api/v1beta/evaluators", "POST", {**_CREATE_BODY, "target_filters": filters})
+    return v.validate_request("/api/v1/projects/{project_id}/evaluators", "POST", {**_CREATE_BODY, "target_filters": filters})
 
 
 @pytest.mark.parametrize("filters", [
@@ -458,7 +459,7 @@ def test_target_filters_invalid(v, filters):
 
 
 def test_target_filters_update_and_response_share_contract(v):
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     for m in ("PATCH", "PUT"):
         if f"{m}:{route}" in v._endpoint_schemas:
             assert v.validate_request(route, m, {"target_filters": {"tags": ["a"]}}) == []
@@ -474,7 +475,7 @@ def test_target_filters_update_and_response_share_contract(v):
 
 
 def test_target_filters_update_nullability_regressions(v):
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"name": "renamed"}) == []  # omitted
     assert v.validate_request(route, "PATCH", {"target_filters": {}}) == []
     assert v.validate_request(route, "PATCH", {"target_filters": None})  # not nullable
@@ -491,6 +492,135 @@ def test_evaluator_definition_response_carries_target_filters(v):
     assert v.validate_json({**resp, "target_filters": {"tags": []}}, "evaluator_definition_schema")
 
 
+
+
+def test_evaluator_definition_versions_and_one_version_have_their_own_addresses():
+    paths = _load("observability_endpoints.json")["paths"]
+    definition = paths[_EVALUATOR_GET]["get"]
+    assert {p["name"] for p in definition["parameters"]} == {"project_id", "evaluator_id"}
+    listing = paths[_EVALUATOR_GET + "/versions"]["get"]
+    assert {p["name"] for p in listing["parameters"]} == {"project_id", "evaluator_id"}
+    one = paths[_EVALUATOR_GET + "/versions/{version_id}"]["get"]
+    params = {p["name"]: p for p in one["parameters"]}
+    assert set(params) == {"project_id", "evaluator_id", "version_id", "include"}
+    assert params["version_id"]["in"] == "path"
+    assert params["version_id"]["schema"] == {"type": "string", "format": "uuid"}
+    assert params["include"]["schema"]["enum"] == ["snapshot"]
+
+
+_EVALUATOR_GET = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+_VERSION = {
+    "id": "0b7e4c1e-6f0a-4d6e-9a53-0d2f8b0c9a11",
+    "evaluator_id": "ev1",
+    "version": 2,
+    "judge_config_digest": "sha256:" + "a" * 64,
+    "created_at": "2026-12-01T10:00:00Z",
+}
+_SNAPSHOT = {
+    **_VERSION,
+    "judge_config_snapshot": _CREATE_BODY["judge_config"],
+    "judge_config_digest_domain": "traigent.evaluator.judge_config.v1",
+}
+_DEFINITION = {
+    "id": "ev1", "name": "e", "measure_id": "m", "target_type": "observability_trace",
+    "judge_config": _CREATE_BODY["judge_config"],
+}
+
+
+_ADDRESS_SUFFIX = {"definition": "", "list": "/versions", "one": "/versions/{version_id}"}
+
+
+def _ok(v, address, payload):
+    doc = _load("observability_endpoints.json")
+    path = _EVALUATOR_GET + _ADDRESS_SUFFIX[address]
+    schema = doc["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    payload = {"success": True, "message": "ok", "data": payload}
+    return v._run_validator(
+        payload,
+        {"$id": "https://schemas.traigent.ai/observability/_evaluator_read_200.json", **schema},
+    )
+
+
+@pytest.mark.parametrize(("address", "payload"), [
+    ("definition", _DEFINITION),
+    ("list", [_VERSION, {**_VERSION, "version": 1}]),
+    ("list", []),
+    ("one", _VERSION),
+    ("one", _SNAPSHOT),
+])
+def test_evaluator_read_accepts_its_real_shape(v, address, payload):
+    assert _ok(v, address, payload) == []
+
+
+@pytest.mark.parametrize(("address", "payload"), [
+    ("definition", _VERSION),
+    ("definition", {}),
+    ("list", [_SNAPSHOT]),
+    ("list", [_DEFINITION]),
+    ("list", [{}]),
+    ("one", {}),
+    ("one", _DEFINITION),
+    ("one", {**_VERSION, "name": "e"}),
+    ("one", {**_SNAPSHOT, "name": "e"}),
+    ("one", {k: _SNAPSHOT[k] for k in ("id", "evaluator_id", "version", "judge_config_snapshot")}),
+    ("one", {**_VERSION, "judge_config_digest_domain": "traigent.evaluator.judge_config.v1"}),
+    ("one", {**_SNAPSHOT, "judge_config_digest_domain": "other"}),
+])
+def test_evaluator_read_rejects_empty_and_mixed_shapes(v, address, payload):
+    assert _ok(v, address, payload)
+
+
+_STORED_SNAPSHOT = {"instructions": "score it", "context_source": None}
+
+
+def test_evaluator_snapshot_accepts_the_stored_judge_config_shape(v):
+    body = {**_SNAPSHOT, "judge_config_snapshot": _STORED_SNAPSHOT}
+    assert _ok(v, "one", body) == []
+    assert _ok(v, "one", {**_SNAPSHOT, "judge_config_snapshot": {"instructions": "x"}}) == []
+
+
+@pytest.mark.parametrize("snapshot", [
+    {},
+    {"context_source": None},
+    {"instructions": "x", "extra": "free text"},
+    {"instructions": 1},
+    {"instructions": "x", "context_source": 3},
+])
+def test_evaluator_snapshot_stays_closed_and_typed(v, snapshot):
+    assert _ok(v, "one", {**_SNAPSHOT, "judge_config_snapshot": snapshot})
+
+
+def test_evaluator_get_422_uses_the_closed_error_schemas(v):
+    doc = _load("observability_endpoints.json")
+    r422 = doc["paths"][_EVALUATOR_GET + _ADDRESS_SUFFIX["one"]]["get"]["responses"]["422"]
+    refs = [branch["$ref"] for branch in r422["content"]["application/json"]["schema"]["anyOf"]]
+    assert refs == [
+        "../validation_error_schema.json",
+        "../closed_request_error_schema.json#/definitions/Unprocessable",
+    ]
+    body = {"success": False, "error": "Unprocessable Entity", "code": "UNPROCESSABLE_ENTITY"}
+    schema = {"$id": "https://schemas.traigent.ai/observability/_evaluator_get_422.json",
+              "anyOf": [{"$ref": ref} for ref in refs]}
+    assert v._run_validator(body, schema) == []
+    assert v._run_validator({**body, "echo": "view=nope"}, schema)
+
+
+@pytest.mark.parametrize(("path", "method", "status"), [
+    ("/api/v1/projects/{project_id}/scores", "post", "201"),
+    ("/api/v1/projects/{project_id}/evaluators", "post", "201"),
+    (_EVALUATOR_GET, "get", "200"),
+    (_EVALUATOR_GET, "patch", "200"),
+    (_EVALUATOR_GET + "/execute", "post", "202"),
+    (_EVALUATOR_GET + "/backfill", "post", "202"),
+])
+def test_project_evaluation_answers_are_declared_in_the_success_envelope(path, method, status):
+    operation = _load("observability_endpoints.json")["paths"][path][method]
+    schema = operation["responses"][status]["content"]["application/json"]["schema"]
+    envelope, payload = schema["allOf"]
+    assert envelope == {"$ref": "../success_envelope_schema.json"}
+    assert list(payload["properties"]) == ["data"]
+
+
 # #584: the reproduction bodies from the issue, validated through the backend contract.
 # Backend EvaluatorDefinitionUpdateRequest and EvaluatorExecuteRequest (via EvaluationTargetRef)
 # are extra="forbid" (the backend's evaluation request models), and
@@ -498,13 +628,13 @@ def test_evaluator_definition_response_carries_target_filters(v):
 @pytest.mark.parametrize(
     ("route", "method", "body"),
     [
-        ("/api/v1beta/evaluators/{evaluator_id}", "PATCH", {"primary_measure_id": "accuracy"}),
+        ("/api/v1/projects/{project_id}/evaluators/{evaluator_id}", "PATCH", {"primary_measure_id": "accuracy"}),
         (
-            "/api/v1beta/evaluators/{evaluator_id}/execute",
+            "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
             "POST",
             {"target_type": "observability_trace", "target_id": "tr_1", "source": "manual"},
         ),
-        ("/api/v1beta/evaluators/{evaluator_id}", "PATCH", {}),
+        ("/api/v1/projects/{project_id}/evaluators/{evaluator_id}", "PATCH", {}),
     ],
 )
 def test_evaluator_bodies_the_backend_rejects_fail_schema(v, route, method, body):
@@ -519,8 +649,8 @@ def test_evaluator_update_and_execute_schemas_are_closed():
 
 
 def test_evaluator_update_and_execute_valid_bodies_still_pass(v):
-    update = "/api/v1beta/evaluators/{evaluator_id}"
-    execute = "/api/v1beta/evaluators/{evaluator_id}/execute"
+    update = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
+    execute = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute"
     assert v.validate_request(update, "PATCH", {"measure_id": "accuracy"}) == []
     assert v.validate_request(update, "PATCH", {"target_type": "observability_trace"}) == []
     assert v.validate_request(update, "PATCH", {"is_active": False}) == []
@@ -541,7 +671,7 @@ def test_annotation_queue_create_rejects_unknown_keys(v):
     schema = _load("annotation_queue_create_request_schema.json")
     assert schema["additionalProperties"] is False
 
-    route = "/api/v1beta/annotation-queues"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues"
     body = {"name": "Q1", "target_type": "observability_trace", "measure_ids": ["m1"]}
     assert v.validate_request(route, "POST", body) == []
     assert v.validate_request(route, "POST", {**body, "bogus": 1})
@@ -567,7 +697,7 @@ def test_annotation_queue_update_rejects_null_or_blank_only_bodies(v):
     assert schema["minProperties"] == 1
     assert "anyOf" in schema
 
-    route = "/api/v1beta/annotation-queues/{queue_id}"
+    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}"
     assert v.validate_request(route, "PATCH", {"description": None})
     assert v.validate_request(route, "PATCH", {"name": "   "})
     assert v.validate_request(route, "PATCH", {"description": "  "})
@@ -583,7 +713,7 @@ def test_evaluator_update_rejects_null_description_only_body(v):
     assert schema["minProperties"] == 1
     assert "anyOf" in schema
 
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"description": None})
     assert v.validate_request(route, "PATCH", {})
 
@@ -596,7 +726,7 @@ def test_evaluator_update_rejects_null_description_only_body(v):
 # (dumped with exclude_none). So a null target_type alongside another field is accepted,
 # and a body whose only field is a null target_type is refused (422 "at least one field").
 def test_evaluator_update_null_target_type_means_unchanged(v):
-    route = "/api/v1beta/evaluators/{evaluator_id}"
+    route = "/api/v1/projects/{project_id}/evaluators/{evaluator_id}"
     assert v.validate_request(route, "PATCH", {"target_type": None, "is_active": True}) == []
     assert v.validate_request(route, "PATCH", {"target_type": None})
     assert v.validate_request(route, "PATCH", {"target_type": "observability_trace"}) == []
@@ -607,3 +737,5 @@ def test_evaluator_update_anyof_target_type_enum_matches_the_property_enum() -> 
     schema = _load("evaluator_update_request_schema.json")
     branch = next(b for b in schema["anyOf"] if b.get("required") == ["target_type"])
     assert set(branch["properties"]["target_type"]["enum"]) == TARGET_TYPES
+
+

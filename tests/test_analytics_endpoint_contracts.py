@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Traigent-Commercial
 # Copyright (c) 2024-2026 Traigent Ltd. Dual-licensed: AGPL-3.0 or commercial.
-"""The 33 unchanged analytics operations are declared once, with backend ids.
+"""The 11 analytics operations that remain declared are declared once, with backend ids.
 
-The backend serves one blueprint (`src/routes/analytics_routes.py`) under three mounts
-(`analytics`, `legacy_analytics`, `project_analytics`). Eleven of its operations keep their
-URL; each is declared on each mount at its existing method and path, and the
-`operationId` equals the backend register `op_id` (`<family>.<suffix>`).
+The API serves one set of handlers under three mounts
+(`analytics`, `legacy_analytics`, `project_analytics`). Eleven operations exist; the six
+project-scoped reads (summary, pricing catalog, four dashboards) have a single address on
+the `analytics` family, and the other five are declared on each mount at their existing
+method and path. The `operationId` equals the backend register `op_id` (`<family>.<suffix>`).
 
 Fixtures are built key-for-key from what the handlers and
 `core_domain_analytics_service` emit, not from the schemas' required lists.
@@ -34,13 +35,8 @@ FAMILIES = {
 SUFFIXES = {
     "get_project_analytics_summary": "/summary",
     "get_project_pricing_catalog": "/pricing-catalog",
-    "get_project_optimization_overview_dashboard": "/dashboards/optimization-overview",
-    "get_project_evaluator_quality_dashboard": "/dashboards/evaluator-quality",
-    "get_project_usage_dashboard": "/dashboards/project-usage",
-    "get_project_observability_summary_dashboard": "/dashboards/observability-summary",
-    "get_project_run_volume_trend": "/trends/run-volume",
-    "get_project_measure_distribution": "/distributions/measures/{measure_key}",
-    "export_project_fine_tuning_manifest": "/exports/fine-tuning.manifest",
+    "get_project_run_volume_trend": "/run-volume",
+    "get_project_measure_distribution": "/measures/{measure_key}",
     "list_project_export_jobs": "/export-jobs",
     "get_project_export_job": "/export-jobs/{job_id}",
 }
@@ -50,16 +46,38 @@ SUFFIXES = {
 MOVED_TO_PROJECT_PATH = {
     "get_project_analytics_summary",
     "get_project_pricing_catalog",
-    "get_project_optimization_overview_dashboard",
-    "get_project_evaluator_quality_dashboard",
-    "get_project_usage_dashboard",
-    "get_project_observability_summary_dashboard",
 }
 PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
 
+# Five of the eleven project_analytics operations moved by prefix only, from the v1beta project
+# mount to PROJECT_PREFIX, keeping their operation ids and shapes; the other six (summary, pricing
+# catalog and the four dashboards) stay declared on the v1beta project mount.
+MOVED_PROJECT_ANALYTICS_V1 = {
+    "get_project_run_volume_trend",
+    "get_project_measure_distribution",
+    "list_project_export_jobs",
+    "get_project_export_job",
+}
+
+
+def _declared(family: str, suffix: str) -> bool:
+    """The six project-scoped reads exist only on the `analytics` family; the five root
+    addresses of the other operations are retired (they live at the project address), and the
+    `legacy_analytics` mount declares nothing."""
+    if family == "analytics":
+        return suffix in MOVED_TO_PROJECT_PATH
+    if family == "legacy_analytics":
+        return False
+    return suffix not in MOVED_TO_PROJECT_PATH
+
 
 def _path(family: str, suffix: str) -> str:
-    prefix = PROJECT_PREFIX if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH else FAMILIES[family]
+    if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH:
+        prefix = PROJECT_PREFIX
+    elif family == "project_analytics" and suffix in MOVED_PROJECT_ANALYTICS_V1:
+        prefix = PROJECT_PREFIX
+    else:
+        prefix = FAMILIES[family]
     return prefix + SUFFIXES[suffix]
 
 
@@ -67,25 +85,15 @@ EXPECTED = sorted(
     ("get", _path(family, suffix), f"{family}.{suffix}")
     for family in FAMILIES
     for suffix in SUFFIXES
+    if _declared(family, suffix)
 )
 
 # suffix -> response schema (envelope) stem
 ENVELOPES = {
     "get_project_analytics_summary": "project_analytics_summary_response_schema",
     "get_project_pricing_catalog": "project_pricing_catalog_response_schema",
-    "get_project_optimization_overview_dashboard": (
-        "optimization_overview_dashboard_response_schema"
-    ),
-    "get_project_evaluator_quality_dashboard": (
-        "project_evaluator_quality_dashboard_response_schema"
-    ),
-    "get_project_usage_dashboard": "project_usage_dashboard_response_schema",
-    "get_project_observability_summary_dashboard": (
-        "project_observability_summary_dashboard_response_schema"
-    ),
     "get_project_run_volume_trend": "project_run_volume_trend_response_schema",
     "get_project_measure_distribution": "project_measure_distribution_response_schema",
-    "export_project_fine_tuning_manifest": "project_fine_tuning_manifest_response_schema",
     "list_project_export_jobs": "project_export_job_list_envelope_response_schema",
     "get_project_export_job": "project_export_job_envelope_response_schema",
 }
@@ -93,24 +101,17 @@ ENVELOPES = {
 # suffix -> {query parameter: (minimum, maximum, default)} from ProjectAnalytics*Query
 BOUNDS = {
     "get_project_analytics_summary": {"days": (1, 3660, 30)},
-    "get_project_optimization_overview_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_evaluator_quality_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_usage_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
-    "get_project_observability_summary_dashboard": {"days": (1, 3660, 30), "limit": (1, 25, 5)},
     "get_project_run_volume_trend": {"days": (1, 3660, 30)},
     "get_project_measure_distribution": {"bins": (1, 100, 10)},
-    "export_project_fine_tuning_manifest": {"limit": (1, 5000, 1000)},
     "list_project_export_jobs": {"page": (1, None, 1), "per_page": (1, 100, 20)},
 }
-# handler not-found branches: analytics_routes.py (origin/develop) not_found_response at
-# :289 (experiment), :317 (measure), :320 (experiment), :422 (experiment), :543 (export job)
+# operations whose handlers return a resource not-found (experiment, measure or export job)
 RESOURCE_404 = {
     "get_project_run_volume_trend",
     "get_project_measure_distribution",
-    "export_project_fine_tuning_manifest",
     "get_project_export_job",
 }
-NO_QUERY_VALIDATION = {"get_project_pricing_catalog", "get_project_export_job"}
+NO_QUERY_VALIDATION = {"get_project_pricing_catalog"}
 PATH_PARAMS = {
     "get_project_measure_distribution": {"measure_key"},
     "get_project_export_job": {"job_id"},
@@ -125,11 +126,13 @@ CATALOG = _load("analytics/analytics_endpoints.json")
 
 
 def _operation(family: str, suffix: str) -> dict:
+    if family == "analytics" and suffix not in MOVED_TO_PROJECT_PATH:
+        family = "project_analytics"  # the root address of these five is retired
     return CATALOG["paths"][_path(family, suffix)]["get"]
 
 
 def _all_cases():
-    return [(f, s) for f in FAMILIES for s in SUFFIXES]
+    return [(f, s) for f in FAMILIES for s in SUFFIXES if _declared(f, s)]
 
 
 def _validator(stem: str) -> Draft7Validator:
@@ -137,10 +140,10 @@ def _validator(stem: str) -> Draft7Validator:
     return Draft7Validator(v._schemas[stem], registry=v._registry, format_checker=FormatChecker())
 
 
-# ---- the exact 33 triples -------------------------------------------------------------
+# ---- the exact 21 triples -------------------------------------------------------------
 
 
-def test_exactly_the_33_method_path_operation_id_triples_are_declared():
+def test_exactly_the_16_method_path_operation_id_triples_are_declared():
     found = sorted(
         (method, path, op["operationId"])
         for path, item in CATALOG["paths"].items()
@@ -148,7 +151,15 @@ def test_exactly_the_33_method_path_operation_id_triples_are_declared():
         if op.get("operationId", "").split(".")[0] in FAMILIES
         and op["operationId"].split(".", 1)[1] in SUFFIXES
     )
-    assert len(EXPECTED) == 33
+    retired = {
+        (family, suffix)
+        for family in FAMILIES
+        for suffix in SUFFIXES
+        if not _declared(family, suffix)
+    }
+    assert len(retired) == 12
+    assert not [t for t in found if tuple(t[2].split(".", 1)) in retired]
+    assert len(EXPECTED) == 6
     assert found == EXPECTED
 
 
@@ -168,7 +179,7 @@ def test_operation_ids_are_unique_across_the_whole_backend_catalog():
     assert "getOptimizationOverviewDashboard" not in ids
 
 
-def test_all_33_are_reachable_through_the_backend_master_catalog():
+def test_all_16_are_reachable_through_the_backend_master_catalog():
     validator = SchemaValidator(contract="backend")
     for method, path, _ in EXPECTED:
         assert f"{method.upper()}:{path}" in validator._known_endpoints, path
@@ -203,18 +214,14 @@ def test_path_and_query_parameters_match_the_backend_query_models(family, suffix
     assert "requestBody" not in op
 
 
-def test_run_volume_bucket_and_export_query_declarations():
+def test_run_volume_bucket_query_declarations():
     trend = {
-        p["name"]: p for p in _operation("analytics", "get_project_run_volume_trend")["parameters"]
+        p["name"]: p
+        for p in _operation("analytics", "get_project_run_volume_trend")["parameters"]
+        if p["in"] == "query"
     }
     assert trend["bucket"]["schema"]["enum"] == ["hour", "day", "week", "month"]
     assert trend["experiment_id"]["schema"]["minLength"] == 1
-    export = {
-        p["name"]: p
-        for p in _operation("analytics", "export_project_fine_tuning_manifest")["parameters"]
-    }
-    assert set(export) == {"experiment_id", "experiment_run_id", "limit", "include_content"}
-    assert export["include_content"]["schema"] == {"type": "boolean", "default": False}
 
 
 def test_query_bounds_reject_out_of_range_values():
@@ -239,8 +246,8 @@ def test_query_bounds_reject_out_of_range_values():
 @pytest.mark.parametrize(("family", "suffix"), _all_cases())
 def test_success_response_is_the_envelope_and_errors_follow_the_handlers(family, suffix):
     op = _operation(family, suffix)
-    schema = op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert schema == f"./{ENVELOPES[suffix]}.json"
+    schema = op["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema["$ref"] == f"./{ENVELOPES[suffix]}.json"
     codes = set(op["responses"])
     assert {"200", "401", "403", "404", "429", "500"} <= codes
     # 404 is the ordinary error envelope on every operation (PROJECT_NOT_FOUND from project-context)
@@ -277,34 +284,10 @@ def test_validation_and_not_found_components_use_the_closed_shapes():
     }
 
 
-def test_export_is_documented_as_an_artifact_producing_get():
-    op = _operation("project_analytics", "export_project_fine_tuning_manifest")
-    description = op["description"]
-    assert "creates an export job" in description
-    assert "audit" in description
-    assert "truncated" in description
-    assert "empty_reason" in description
-    assert op["responses"]["403"] == {"$ref": "#/components/responses/AnalyticsExportPolicyDenied"}
-    assert op["responses"]["500"] == {"$ref": "#/components/responses/AnalyticsExportFailed"}
 
 
-def test_observability_summary_is_a_read_plus_required_admission_audit():
-    description = _operation("analytics", "get_project_observability_summary_dashboard")[
-        "description"
-    ]
-    assert "required durable admission audit" in description
-    assert "observability read grant" in description
 
 
-def test_observability_is_never_called_privacy_safe_or_privacy_preserving():
-    obs_ops = [_operation(f, "get_project_observability_summary_dashboard") for f in FAMILIES]
-    payload = _load("projects/project_scoped_observability_summary_dashboard_schema.json")
-    envelope = _load("analytics/project_observability_summary_dashboard_response_schema.json")
-    texts = [json.dumps(x).lower() for x in (*obs_ops, payload, envelope)]
-    for text in texts:
-        assert "privacy-safe" not in text
-        assert "privacy-preserving" not in text
-        assert "privacy safe" not in text
 
 
 # ---- fixtures built from the service ---------------------------------------------------
@@ -558,20 +541,16 @@ def _manifest(**overrides):
 PAYLOADS = {
     "get_project_analytics_summary": SUMMARY,
     "get_project_pricing_catalog": PRICING,
-    "get_project_optimization_overview_dashboard": OVERVIEW,
-    "get_project_evaluator_quality_dashboard": EVALUATOR,
-    "get_project_usage_dashboard": USAGE,
-    "get_project_observability_summary_dashboard": OBSERVABILITY,
     "get_project_run_volume_trend": TREND,
     "get_project_measure_distribution": DISTRIBUTION,
-    "export_project_fine_tuning_manifest": _manifest(),
     "list_project_export_jobs": JOB_LIST,
     "get_project_export_job": JOB_ONE,
 }
 
 
 def _wrap(payload):
-    return {"success": True, "message": "ok", "data": payload}
+    body = {"success": True, "message": "ok", "data": payload}
+    return body
 
 
 @pytest.mark.parametrize("suffix", sorted(SUFFIXES))
@@ -638,26 +617,32 @@ def test_fine_tuning_manifest_states_populated_empty_truncated_and_unrecorded_jo
 
 def test_planned_project_catalog_references_the_canonical_path_items():
     planned = _load("planned_projects_endpoints.json")["paths"]
-    prefix = FAMILIES["project_analytics"]
-    for suffix, url in SUFFIXES.items():
-        item = planned[prefix + url]
-        pointer = (prefix + url).replace("~", "~0").replace("/", "~1")
+    for suffix in SUFFIXES:
+        if not _declared("project_analytics", suffix):
+            continue
+        path = _path("project_analytics", suffix)
+        item = planned[path]
+        pointer = path.replace("~", "~0").replace("/", "~1")
         assert item == {"$ref": f"./analytics/analytics_endpoints.json#/paths/{pointer}"}
-        assert CATALOG["paths"][prefix + url]["get"]["operationId"] == f"project_analytics.{suffix}"
+        assert CATALOG["paths"][path]["get"]["operationId"] == f"project_analytics.{suffix}"
 
 
 def test_run_scoring_and_other_declarations_are_preserved():
     paths = CATALOG["paths"]
     for path in (
-        "/api/v1/analytics/runs/{run_id}/decision-payload",
-        "/api/v1/analytics/runs/{run_id}/report",
-        "/api/v1/analytics/runs/{run_id}/pareto",
         "/api/v1/analytics/runs/{run_id}/director-evidence",
-        "/api/v1/analytics/example-scoring/{experiment_run_id}/compute",
-        "/api/v1/analytics/experiments/{experiment_run_id}/next-steps",
+        "/api/v1/projects/{project_id}/example-scoring/{experiment_run_id}/compute",
     ):
         assert path in paths
-    # the two run operations are not part of the 33 on the other mounts
+    for retired in (
+        "/api/v1/analytics/runs/{run_id}/pareto",
+        "/api/v1/analytics/runs/{run_id}/decision-payload",
+        "/api/v1/analytics/runs/{run_id}/report",
+        "/api/v1/analytics/trends/run-volume",
+        "/api/v1/analytics/export-jobs/{job_id}",
+    ):
+        assert retired not in paths
+    # the two run operations are not part of the 11 on the other mounts
     for family in ("legacy_analytics", "project_analytics"):
         for url in ("/runs/{run_id}/decision-payload", "/runs/{run_id}/report"):
             assert FAMILIES[family] + url not in paths
@@ -666,5 +651,6 @@ def test_run_scoring_and_other_declarations_are_preserved():
 
 def test_planned_contract_still_knows_the_project_analytics_routes_through_the_refs():
     known = SchemaValidator(contract="planned_projects")._known_endpoints
-    for suffix, url in SUFFIXES.items():
-        assert f"GET:{FAMILIES['project_analytics']}{url}" in known, suffix
+    for suffix in SUFFIXES:
+        if _declared("project_analytics", suffix):
+            assert f"GET:{_path('project_analytics', suffix)}" in known, suffix

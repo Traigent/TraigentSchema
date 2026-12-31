@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/projects/project_list_success_response_schema.json",
+  "title": "Project List Success Response",
+  "description": "Success envelope {success, message, data} of the operation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Projects retrieved successfully"
+    },
+    "data": {
+      "$ref": "./project_list_response_schema.json"
+    }
+  }
+}

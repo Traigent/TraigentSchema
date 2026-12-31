@@ -34,7 +34,7 @@
     },
     "description": {
       "type": ["string", "null"],
-      "maxLength": 2000
+      "maxLength": 4000
     },
     "is_default": {
       "type": "boolean"

@@ -135,9 +135,4 @@ def test_cost_endpoint_module_is_registered():
     assert users_response["content"]["application/json"]["schema"]["$ref"].endswith(
         "cost_users_response_schema.json"
     )
-    user_response = endpoints["paths"]["/api/v1/costs/usage/user/{user_id}"]["get"]["responses"][
-        "200"
-    ]
-    assert user_response["content"]["application/json"]["schema"]["$ref"].endswith(
-        "cost_user_usage_response_schema.json"
-    )
+    assert "/api/v1/costs/usage/user/{user_id}" not in endpoints["paths"]

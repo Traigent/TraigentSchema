@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_sso_config_update_response_schema.json",
+  "title": "Tenant Single Sign-On Update Response",
+  "description": "The saved configuration.",
+  "x-privacy-classification": "auth_sensitive",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Tenant SSO config updated successfully"
+    },
+    "data": {
+      "$ref": "./tenant_sso_config_schema.json"
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

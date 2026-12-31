@@ -230,17 +230,17 @@ def test_endpoints_file_is_registered_in_the_catalog() -> None:
 def test_endpoint_inventory_declares_the_six_routes() -> None:
     inventory = json.loads(ENDPOINTS_PATH.read_text(encoding="utf-8"))
     assert set(inventory["paths"]) == {
-        "/api/v1beta/projects/{project_id}/evaluation-system-validations",
-        "/api/v1beta/projects/{project_id}/evaluation-system-validations/{validation_id}",
-        "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants",
-        "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants/me",
+        "/api/v1/projects/{project_id}/evaluation-system-validations",
+        "/api/v1/projects/{project_id}/evaluation-system-validations/{validation_id}",
+        "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants",
+        "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants/me",
     }
     validations = inventory["paths"][
-        "/api/v1beta/projects/{project_id}/evaluation-system-validations"
+        "/api/v1/projects/{project_id}/evaluation-system-validations"
     ]
     assert set(validations) == {"post", "get"}
     grants = inventory["paths"][
-        "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants"
+        "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants"
     ]
     assert set(grants) == {"post", "get"}
     # TraigentBackend implements all six (#3497 grants, #3503 validations),
@@ -507,7 +507,7 @@ def test_validation_record_discloses_self_granted_signing() -> None:
 def test_validation_post_409_is_a_const_body_not_the_shared_error_envelope() -> None:
     inventory = json.loads(ENDPOINTS_PATH.read_text(encoding="utf-8"))
     schema = inventory["paths"][
-        "/api/v1beta/projects/{project_id}/evaluation-system-validations"
+        "/api/v1/projects/{project_id}/evaluation-system-validations"
     ]["post"]["responses"]["409"]["content"]["application/json"]["schema"]
     assert schema["properties"]["error_code"]["const"] == "already_revoked"
 
@@ -515,7 +515,7 @@ def test_validation_post_409_is_a_const_body_not_the_shared_error_envelope() -> 
 def test_grant_post_409_offers_already_granted_and_already_revoked() -> None:
     inventory = json.loads(ENDPOINTS_PATH.read_text(encoding="utf-8"))
     schema = inventory["paths"][
-        "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants"
+        "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants"
     ]["post"]["responses"]["409"]["content"]["application/json"]["schema"]
     codes = {branch["properties"]["error_code"]["const"] for branch in schema["oneOf"]}
     assert codes == {"already_granted", "already_revoked"}

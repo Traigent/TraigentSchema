@@ -1,0 +1,1 @@
+- Removed the platform-admin quota-overrides contract (`GET`/`PATCH` `/api/v1/admin/tenants/{tenant_id}/quota-overrides`) added in #793 before any release. It will return once verified against the server's real responses.

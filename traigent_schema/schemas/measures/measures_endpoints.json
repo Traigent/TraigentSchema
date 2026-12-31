@@ -6,45 +6,22 @@
     "description": "Canonical backend routes for measures."
   },
   "paths": {
-    "/api/v1/measures/default": {
-      "post": {
-        "summary": "Create a default measure",
-        "deprecated": true,
-        "x-deprecated": "Retired; there is no public replacement. Removal is unscheduled.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Default measure created successfully"
-          },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/measures": {
+    "/api/v1/projects/{project_id}/measures": {
       "get": {
         "summary": "List measures",
         "deprecated": true,
         "x-deprecated": "Use GET /api/v1/projects/{project_id}/metrics or GET /api/v1/metrics. Removal is unscheduled.",
         "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
           {
             "name": "has_evaluator",
             "in": "query",
@@ -58,6 +35,16 @@
         "responses": {
           "200": {
             "description": "Measures retrieved successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
@@ -87,6 +74,23 @@
           "201": {
             "description": "Measure created successfully"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -97,10 +101,77 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
-    "/api/v1/measures/{measure_id}": {
+    "/api/v1/projects/{project_id}/measures/default": {
+      "post": {
+        "summary": "Create a default measure",
+        "deprecated": true,
+        "x-deprecated": "Retired; there is no public replacement. Removal is unscheduled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default measure created successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/measures/{measure_id}": {
       "get": {
         "summary": "Get measure",
         "deprecated": true,
@@ -116,6 +187,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
             "content": {
@@ -126,7 +207,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       },
       "put": {
         "summary": "Update measure",
@@ -144,25 +237,22 @@
           "200": {
             "description": "Measure updated successfully"
           },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
+          "403": {
+            "description": "The caller may not use this operation.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
                 }
               }
             }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete measure",
-        "deprecated": true,
-        "x-deprecated": "Use DELETE /api/v1/metrics/{metric_ref}. Removal is unscheduled.",
-        "responses": {
-          "204": {
-            "description": "Measure deleted successfully"
           },
           "429": {
             "description": "Too many requests \u2014 rate limit exceeded.",
@@ -174,7 +264,61 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete measure",
+        "deprecated": true,
+        "x-deprecated": "Use DELETE /api/v1/metrics/{metric_ref}. Removal is unscheduled.",
+        "responses": {
+          "204": {
+            "description": "Measure deleted successfully"
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
       }
     },
     "/api/v1/projects/{project_id}/metrics": {

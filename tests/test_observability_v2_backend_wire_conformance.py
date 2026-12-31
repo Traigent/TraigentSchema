@@ -130,7 +130,7 @@ def test_schema_is_valid_draft_07(name):
 
 
 def test_admitted_only_status_body_validates():
-    """POST /api/v2/observability/events 202 right after admission: every
+    """POST /api/v1/observability/events 202 right after admission: every
     receipt is ADMITTED with a RESERVED capacity/quota disposition and zero
     delivery attempts."""
     body = _status(events=[_record(), _record(event_id=EVENT_ID_B)])

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/observability/observability_v2_ingest_status_response_schema.json",
   "title": "Observability Ingest v2 Status Response",
-  "description": "Response for GET /api/v2/observability/ingests/{ingest_id} (14-observability-ingest-v2 §3.2). Returns the manifest state plus one record per event. Polling is authoritative; a webhook is optional. Reusing the same ingest_id returns the persisted manifest, so a client that times out without a response treats the outcome as UNKNOWN and reads status by ingest_id rather than minting a replacement.",
+  "description": "Response for GET /api/v1/observability/ingests/{ingest_id} (14-observability-ingest-v2 §3.2). Returns the manifest state plus one record per event. Polling is authoritative; a webhook is optional. Reusing the same ingest_id returns the persisted manifest, so a client that times out without a response treats the outcome as UNKNOWN and reads status by ingest_id rather than minting a replacement.",
   "type": "object",
   "additionalProperties": false,
   "x-privacy-classification": "manifest_safe",

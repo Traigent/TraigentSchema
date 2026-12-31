@@ -1,0 +1,1 @@
+- Runtime validators (AnalyticsValidator example/job ids and algorithm version; fleet-observe timestamp and remote parsing) now refuse a value with a trailing newline.

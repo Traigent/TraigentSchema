@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/audit/soc2_compliance_report_response_schema.json",
   "title": "SOC2 Compliance Report Response",
-  "description": "Response shape for GET /api/v1/audit/soc2/compliance-report. Mirrors TraigentBackend audit_routes.get_soc2_compliance_report.",
+  "description": "Response shape for GET /api/v1/audit/compliance-report. Carries the SOC 2 compliance report for the caller's organization.",
   "type": "object",
   "required": [
     "success",

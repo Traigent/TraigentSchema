@@ -581,11 +581,12 @@ def test_membership_contract() -> None:
     )
     doc = json.loads((CREW_DIR / "crew_endpoints.json").read_text(encoding="utf-8"))
     base = "/api/v1beta/projects/{project_id}/crews/memberships"
-    op = doc["paths"][base]["get"]
-    # agent ids are CONTENT: never a query parameter (traced as http.target/http.url)
-    assert not any(p["name"] == "agent_id" for p in op["parameters"])
-    assert any(p["name"] == "include_archived" for p in op["parameters"])
-    q = doc["paths"][base + "/query"]["post"]
+    # the list GET is retired: the catalog holds the POST read only
+    assert base not in doc["paths"]
+    operation_ids = {o["operationId"] for item in doc["paths"].values() for o in item.values()}
+    assert "listCrewMemberships" not in operation_ids
+    assert "get" not in doc["paths"][base + "/search"]
+    q = doc["paths"][base + "/search"]["post"]
     assert q["operationId"] == "listCrewMembershipsQuery"
     assert not any(p["in"] == "query" and p["name"] == "agent_ids" for p in q["parameters"])
     _ok(
@@ -607,8 +608,7 @@ def test_endpoints_catalog_shape() -> None:
     assert ops == {
         ("post", ""),
         ("get", ""),
-        ("get", "/memberships"),
-        ("post", "/memberships/query"),
+        ("post", "/memberships/search"),
         ("get", "/{crew_id}"),
         ("put", "/{crew_id}"),
         ("post", "/{crew_id}/archive"),
@@ -626,12 +626,17 @@ def test_endpoints_catalog_shape() -> None:
     for item in doc["paths"].values():
         for op in item.values():
             assert "429" in op["responses"] and "404" in op["responses"]
-            assert "403" not in op["responses"]
+            declared_403 = op["responses"].get("403")
+            assert declared_403 is None or declared_403["description"] == (
+                "The caller may not use this operation."
+            )
             assert any(p["name"] == "project_id" for p in op["parameters"])
             for status, resp in op["responses"].items():
                 ref = resp["content"]["application/json"]["schema"]["$ref"]
                 if status == "429":
                     assert ref == "./crew_rate_limit_schema.json"
+                elif status in ("401", "403"):
+                    assert ref == "../error_envelope_schema.json"
                 elif status.startswith(("4", "5")):
                     assert ref == "./crew_error_schema.json"
 

@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_example_list_response_schema.json",
+  "title": "Dataset Example List Response",
+  "description": "Success envelope whose data is one page of the examples stored in a dataset.",
+  "definitions": {
+    "StoredExample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "example_id",
+        "input_text"
+      ],
+      "properties": {
+        "example_id": {
+          "type": "string"
+        },
+        "tenant_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "benchmark_id": {
+          "type": "string",
+          "description": "The dataset the example belongs to."
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generator_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_text": {
+          "type": "string",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "expected_output": {
+          "type": "string",
+          "description": "Absent for an example that has no expected output.",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "tags": {
+          "type": [
+            "object",
+            "array",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from_upload": {
+          "type": "boolean",
+          "description": "True when the example's text is managed by the upload of evaluation examples with a run. It can be edited, but the next upload to this dataset makes these examples equal to what it carries: an edited one is replaced by the uploaded text, or removed when the upload no longer has it. Absent or false for every other example."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "pagination"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/StoredExample"
+          }
+        },
+        "pagination": {
+          "$ref": "https://schemas.traigent.ai/pagination_schema.json"
+        }
+      }
+    }
+  },
+  "required": [
+    "data"
+  ]
+}

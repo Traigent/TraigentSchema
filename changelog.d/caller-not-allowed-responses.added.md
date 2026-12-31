@@ -1,0 +1,1 @@
+- Operations that can refuse a caller declare a 403 response.

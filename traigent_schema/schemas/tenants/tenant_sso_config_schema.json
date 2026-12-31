@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_sso_config_schema.json",
+  "title": "Tenant Single Sign-On Configuration",
+  "description": "A tenant's single sign-on configuration as it is read back. The identity provider client secret is never returned: the marker __REDACTED__ stands in its place, and may also stand in place of other sensitive settings.",
+  "x-privacy-classification": "auth_sensitive",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider_type": {
+      "type": "string",
+      "enum": [
+        "oidc",
+        "saml"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "enforce_sso": {
+      "type": "boolean"
+    },
+    "require_idp_mfa": {
+      "type": "boolean"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Provider settings. Keys sent by the caller are stored, so the object is open. The properties listed here are those with a fixed meaning.",
+      "properties": {
+        "client_secret": {
+          "type": "string",
+          "const": "__REDACTED__"
+        },
+        "token_endpoint": {
+          "type": "string",
+          "const": "__REDACTED__"
+        },
+        "signing_certs": {
+          "type": "string",
+          "const": "__REDACTED__"
+        },
+        "redirect_uri": {
+          "type": "string",
+          "description": "OIDC only: the callback address to register with the identity provider."
+        },
+        "idp_fingerprints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "SAML only: fingerprints of the pinned signing certificates."
+        },
+        "login_url": {
+          "type": "string",
+          "description": "SAML only: the sign-in address for this tenant."
+        },
+        "sp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entity_id": {
+              "type": "string"
+            },
+            "acs_url": {
+              "type": "string"
+            },
+            "metadata_url": {
+              "type": "string"
+            },
+            "login_url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "entity_id",
+            "acs_url",
+            "metadata_url",
+            "login_url"
+          ],
+          "description": "SAML only: the service provider values to enter at the identity provider. Present when the deployment has a public address configured."
+        }
+      }
+    },
+    "allowed_domains": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string"
+      }
+    },
+    "created_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "updated_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "redirect_uri": {
+      "type": "string",
+      "description": "OIDC only: the callback address to register with the identity provider."
+    }
+  },
+  "required": [
+    "id",
+    "tenant_id",
+    "provider_type",
+    "enabled",
+    "enforce_sso",
+    "require_idp_mfa",
+    "settings",
+    "allowed_domains",
+    "created_by",
+    "updated_by",
+    "created_at",
+    "updated_at"
+  ]
+}

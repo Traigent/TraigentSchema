@@ -1,0 +1,1 @@
+- **Decision payload read declares the optional `intent` query parameter.** `GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/decision-payload` now declares `intent` (`iterate`, `deploy`, `debug` or `report`, default `iterate`), which says what the payload is for. Omitting it behaves as before.

@@ -28,7 +28,7 @@ would reject. Fix what it reports, then push.
 | auth-taxonomy parity detector | `auth-taxonomy-parity.yml` | **Non-blocking** (Schema#219 DETECT phase). |
 | `python3 scripts/breaking_schema_check.py --check` | `breaking-schema-check` job (`ci.yml`, fanned into `ci-required`) | Diffs changed `traigent_schema/schemas/**/*.json` against `$base_ref` and fails on un-acknowledged BREAKING contract changes, using request/response mirror-image rules — see the script's module docstring. The failure output names each finding and prints a ready-to-paste `scripts/breaking_schema_allowlist.json` entry for an intentional, reviewed break (placeholder reasons like "TODO"/"see PR" are rejected). Runs only on PRs that touch schema-relevant paths (a `changes` classifier job decides that; `scripts/check_required_gate.py` verifies its skip is legitimate before `ci-required` accepts it — TraigentSchema#392). |
 | spine preflight (reminder) | `spine-trail present` (`spine-trail-gate.yml`) | **Reminder only** — see below. |
-| SonarQube quality gate | approximates the `SonarCloud Code Analysis` required check (`sonarqube-local.yml` itself is a post-merge `main` scan) | **Only for `release/*` / `hotfix/*` branches** (or `LOCAL_GATE_SONAR=1`). Runs `sonar-scanner -Dsonar.qualitygate.wait=true`. |
+| SonarQube quality gate | approximates the `SonarCloud Code Analysis` required check | **Only for `release/*` / `hotfix/*` branches** (or `LOCAL_GATE_SONAR=1`). Runs `sonar-scanner -Dsonar.qualitygate.wait=true`. |
 
 ### Why no `ruff format --check`?
 
@@ -68,10 +68,7 @@ wire it into `scripts/local_gate.sh` in place of this reminder.
 ## SonarQube locally before a main PR
 
 There is **no `SonarQube Quality Gate` check on a pull request.**
-`sonarqube-local.yml` runs only on `push` to `main` and on
-`workflow_dispatch` (which carries no ref restriction), and its own header
-states that this privileged self-hosted workflow "must never execute
-pull-request code" — so it is a scan of trusted `main` commits, not a PR gate.
+The self-hosted SonarQube workflow has been removed; SonarCloud remains.
 
 Static analysis on a PR into `main` is enforced by the
 **`SonarCloud Code Analysis`** required check. **A PR into `develop` has no

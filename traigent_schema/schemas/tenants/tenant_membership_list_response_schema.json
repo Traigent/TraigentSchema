@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_membership_list_response_schema.json",
+  "title": "Tenant Membership List Response",
+  "description": "One page of memberships.",
+  "x-privacy-classification": "user_content",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Tenant memberships retrieved successfully"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "./tenant_membership_schema.json"
+          }
+        },
+        "pagination": {
+          "$ref": "../pagination_schema.json"
+        }
+      },
+      "required": [
+        "items",
+        "pagination"
+      ]
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

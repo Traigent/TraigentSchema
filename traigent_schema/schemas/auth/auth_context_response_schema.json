@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/auth_context_response_schema.json",
+  "title": "Auth Context Response",
+  "description": "200 body for GET /api/v1/auth/context: the calling principal, its tenant and the project its credential is bound to. Carries identifiers and scopes only, never key material, emails or names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal",
+        "tenant_id",
+        "credential"
+      ],
+      "properties": {
+        "principal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "api_key",
+                "service",
+                "user"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The key id for an API key, the service name for a service token, the user id for a login."
+            }
+          }
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key_id",
+            "key_type",
+            "bound_project_id",
+            "scopes",
+            "expires_at"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "api_key",
+                "service_token",
+                "session",
+                "jwt"
+              ]
+            },
+            "key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Id of the API key; null for every other credential."
+            },
+            "key_type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "user",
+                "service",
+                "admin",
+                "temporary",
+                "readonly",
+                "system",
+                null
+              ],
+              "description": "Type of the API key; null for every other credential."
+            },
+            "bound_project_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Project the credential is bound to. Null means it is bound to no project (an API key or service token without a project, and every user login); the tenant's default project is never reported here."
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Scopes of the credential, sorted."
+            },
+            "expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "When the credential expires; null when no expiry is known."
+            }
+          }
+        }
+      }
+    }
+  }
+}

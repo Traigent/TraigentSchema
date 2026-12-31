@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/execution/configuration_run_record_response_schema.json",
+  "title": "Configuration Run Record",
+  "description": "Success body of the configuration run status, measurement and summary-stats writes: the run after the write, without an envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "experiment_run_id",
+    "experiment_parameters",
+    "measures",
+    "summary_stats",
+    "metadata",
+    "workflow_metadata",
+    "status",
+    "error_message",
+    "started_at",
+    "completed_at",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "experiment_run_id": {
+      "type": "string"
+    },
+    "experiment_parameters": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The stored parameters, returned with the client's own keys."
+    },
+    "measures": {
+      "type": [
+        "object",
+        "array",
+        "null"
+      ],
+      "description": "The stored results: one map of measure names to values, or a list of per-example results."
+    },
+    "summary_stats": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The stored summary, returned with the client's own keys."
+    },
+    "metadata": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "workflow_metadata": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "status": {
+      "$ref": "https://schemas.traigent.ai/status_schema.json#/definitions/ConfigurationRunStatus"
+    },
+    "error_message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  }
+}

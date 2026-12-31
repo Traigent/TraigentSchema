@@ -52,9 +52,9 @@ def test_audit_endpoints_references_retention_policies_schema() -> None:
     with open(path, encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    response = spec["paths"]["/api/v1/audit/retention-policies"]["get"]["responses"]["200"]
-    schema_ref = response["content"]["application/json"]["schema"]["$ref"]
-    assert schema_ref.endswith("retention_policies_response_schema.json")
+    responses = spec["paths"]["/api/v1/audit/retention-policies"]["get"]["responses"]
+    ok = responses["200"]["content"]["application/json"]["schema"]["$ref"]
+    assert ok.endswith("retention_policies_response_schema.json")
 
 
 def test_backend_payload_validates() -> None:

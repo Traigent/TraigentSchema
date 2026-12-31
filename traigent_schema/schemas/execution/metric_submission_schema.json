@@ -51,8 +51,7 @@
     },
     "session_id": {
       "type": "string",
-      "description": "Hybrid session identifier",
-      "x-reference": "./hybrid_session_schema.json#/properties/session_id"
+      "description": "Hybrid session identifier"
     },
     "configuration_run_id": {
       "$ref": "../common_types_schema.json#/definitions/ForeignKeyId",

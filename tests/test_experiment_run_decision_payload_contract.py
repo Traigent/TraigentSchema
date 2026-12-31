@@ -78,7 +78,11 @@ def test_parameters_and_ref_pattern():
     assert [(p["name"], p["in"], p["required"]) for p in OP["parameters"]] == [
         ("project_id", "path", True),
         ("experiment_run_ref", "path", True),
+        ("intent", "query", False),
     ]
+    intent = OP["parameters"][2]["schema"]
+    assert intent["enum"] == ["iterate", "deploy", "debug", "report"]
+    assert intent["default"] == "iterate"
     ref = Draft7Validator(OP["parameters"][1]["schema"])
     assert ref.is_valid("experiment_run_" + "a1b2c3d4" * 4)
     assert not ref.is_valid("12345")  # raw integer id
@@ -92,7 +96,9 @@ def test_declared_statuses_and_media_types():
     assert set(OP["responses"]) == {"200", *PROBLEMS}
     for status, resp in OP["responses"].items():
         media = "application/json" if status == "200" else "application/problem+json"
-        assert set(resp["content"]) == {media}, status
+        # a caller can also be refused before the operation, with the usual error body
+        extra = {"application/json"} if status == "403" else set()
+        assert set(resp["content"]) == {media} | extra, status
     for status in ("429", "503"):
         assert "Retry-After" in OP["responses"][status]["headers"]
     assert "never a partial success" in OP["responses"]["503"]["description"]
@@ -217,12 +223,8 @@ def test_response_data_field_set_is_unchanged_and_enveloped():
     assert list(v.iter_errors({**ok, "data": {**body, "evidence": [{"type": "t", "summary": "s"}] * 51}}))
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics.get_run_decision_payload"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/decision-payload" in old["description"]
+def test_retired_root_path_is_not_declared():
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
 
 

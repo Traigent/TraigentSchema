@@ -560,11 +560,6 @@
         "src/schemas/harness_schemas.py:5"
       ]
     },
-    "hybrid_session_schema.json": {
-      "traigent-js": [
-        "docs/SCHEMA_ALIGNMENT_AUDIT.md:63"
-      ]
-    },
     "intermediate_report_schema.json": {
       "Traigent": [
         "reports/sdk-smart-pruning-result.md:14"
@@ -1344,11 +1339,6 @@
         "docs/SCHEMA_ALIGNMENT_AUDIT.md:89"
       ]
     },
-    "usage_check_response_schema.json": {
-      "traigent-js": [
-        "src/generated/schema-types/index.ts:129"
-      ]
-    },
     "usage_history_response_schema.json": {
       "traigent-js": [
         "src/generated/schema-types/index.ts:130"
@@ -1380,11 +1370,6 @@
     "wallet_insufficient_balance_error_schema.json": {
       "traigent-js": [
         "src/generated/schema-types/index.ts:134"
-      ]
-    },
-    "wallet_ledger_response_schema.json": {
-      "traigent-js": [
-        "src/generated/schema-types/index.ts:135"
       ]
     },
     "wallet_response_schema.json": {
@@ -1503,7 +1488,6 @@
     "guaranteed_selection_request_schema.json",
     "guaranteed_selection_result_schema.json",
     "harness_session_record.json",
-    "hybrid_session_schema.json",
     "intermediate_report_schema.json",
     "issue_detail_response_schema.json",
     "issue_evidence_ref_schema.json",
@@ -1632,14 +1616,12 @@
     "tvar_value_recommendation_schema.json",
     "tvl_governance_schema.json",
     "typed_constraints_schema.json",
-    "usage_check_response_schema.json",
     "usage_history_response_schema.json",
     "usage_response_schema.json",
     "usage_summary_response_schema.json",
     "user_summary_schema.json",
     "wallet_admin_adjustment_request_schema.json",
     "wallet_insufficient_balance_error_schema.json",
-    "wallet_ledger_response_schema.json",
     "wallet_response_schema.json",
     "wallet_top_up_pack_schema.json",
     "wallet_top_up_packs_response_schema.json",

@@ -53,7 +53,7 @@ FULLY_COVERED = (
 DELIBERATE_EXCEPTIONS = {
     # Pre-release v1beta ingest pins its response set to exactly {202, 410}
     # (test_observability_v2_contract.py).
-    ("observability/observability_endpoints.json", "post", "/api/v1beta/observability/ingest"),
+    ("observability/observability_endpoints.json", "post", "/api/v1beta/projects/{project_id}/observability/ingest"),
     (
         "observability/observability_endpoints.json",
         "post",
@@ -64,22 +64,17 @@ DELIBERATE_EXCEPTIONS = {
     # owner decision (widen rate_limit_info, a oneOf, or align the backend bodies).
     # A per-route limiter adds details.remaining and an integer details.limit, which the
     # closed rate_limit_info details block rejects:
-    ("execution/execution_endpoints.json", "post", "/api/v1/experiments"),
-    ("execution/execution_endpoints.json", "post", "/api/v1/experiment-runs/{experiment_id}/runs"),
+    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-runs"),
     ("execution/execution_endpoints.json", "post", "/api/v1/traces/ingest"),
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/annotation-queues/{queue_id}/items",
+        "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items",
     ),
-    # A subscription quota breach answers 429 with billing/quota_exceeded_error_schema.json
-    # (and generate-examples also has a legacy limiter body with a top-level rate_limit):
-    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets"),
-    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets/{dataset_id}/generate-examples"),
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/evaluators/{evaluator_id}/execute",
+        "/api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute",
     ),
 }
 
@@ -87,7 +82,7 @@ DELIBERATE_EXCEPTIONS = {
 # application/problem+json body (the GroupsRateLimited response component), not the
 # application/json rate_limit_info envelope.
 PROBLEM_JSON_429 = {
-    ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/search"),
+    ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}"),
     ("execution/execution_endpoints.json", "get", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs"),
     ("execution/execution_endpoints.json", "post", "/api/v1/projects/{project_id}/experiment-groups/{group_ref}/configuration-runs/query"),
@@ -99,11 +94,17 @@ PROBLEM_JSON_429 = {
 _RL = "../rate_limit_info_schema.json"
 _QUOTA = "../billing/quota_exceeded_error_schema.json"
 ANYOF_429 = {
+    ("datasets/datasets_endpoints.json", "post", "/api/v1/datasets/generate"): [
+        "../rate_limit_info_schema.json",
+        "../billing/quota_exceeded_error_schema.json",
+        "../auth/auth_rate_limit_response_schema.json",
+    ],
     ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets"): [_RL, _QUOTA],
+    ("datasets/datasets_endpoints.json", "post", "/api/v1/projects/{project_id}/datasets/{dataset_id}/unarchive"): [_RL, _QUOTA],
     (
         "datasets/datasets_endpoints.json",
         "post",
-        "/api/v1/projects/{project_id}/datasets/{dataset_id}/generate-examples",
+        "/api/v1/projects/{project_id}/dataset-generations",
     ): [
         _RL,
         _QUOTA,
@@ -113,7 +114,7 @@ ANYOF_429 = {
 }
 
 # The v1 envelope, plus the v2 observability API's own error envelope (pre-existing on
-# POST /api/v2/observability/events; that API family uses one error schema for every 4xx).
+# POST /api/v1/observability/events; that API family uses one error schema for every 4xx).
 CANONICAL_429_ENVELOPES = {
     "rate_limit_info_schema.json",
     "observability/observability_v2_error_schema.json",
@@ -122,17 +123,17 @@ CANONICAL_429_ENVELOPES = {
 # Operations still missing a 429, per catalog. Shrink-only: lower a count when you add
 # 429s, never raise it. (Catalogs not listed here and not in FULLY_COVERED have 0.)
 KNOWN_UNCOVERED = {
-    "agent_readiness/agent_posture_endpoints.json": 1,
-    "agent_readiness/agent_readiness_endpoints.json": 4,
-    "agents/agents_endpoints.json": 1,
-    "analytics/analytics_endpoints.json": 9,
+    "agent_readiness/agent_posture_endpoints.json": 0,
+    "agent_readiness/agent_readiness_endpoints.json": 0,
+    "agents/agents_endpoints.json": 0,
+    "analytics/analytics_endpoints.json": 6,
     "auth/auth_endpoints.json": 8,
-    "auth/keys_endpoints.json": 7,
+    "auth/keys_endpoints.json": 5,
     "billing/marketplace_endpoints.json": 3,
-    "datasets/content_identity_endpoints.json": 3,
+    "datasets/content_identity_endpoints.json": 0,
     "economics/economics_endpoints.json": 2,
     "evaluation_system_validation/evaluation_system_validation_endpoints.json": 6,
-    "smartops_v2/smartops_v2_endpoints.json": 8,
+    "smartops_v2/smartops_v2_endpoints.json": 1,
 }
 
 

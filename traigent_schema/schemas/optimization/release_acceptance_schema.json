@@ -125,6 +125,118 @@
       },
       "description": "Body of POST /api/v1/projects/{project_id}/agents/{agent_ref}/release-acceptances. A person's decision to release one exact candidate; person only (an API key is refused). The server binds these fields immutably, stamps the decider from the authenticated person and sets the expiry from its own clock. Every field is required; there is no free text. The portal copies the shared fields from the selected release candidate and supplies the head generation it showed to the person, omitting candidate_ref."
     },
+    "ReleaseAcceptanceBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "agent_id",
+        "environment",
+        "best_config_id",
+        "best_config_version",
+        "candidate_fingerprint",
+        "gate_result_digest",
+        "configuration_space_digest",
+        "agent_code_version",
+        "expected_head_generation",
+        "decided_by_user_id",
+        "decided_at",
+        "expires_at",
+        "state",
+        "consumed_at",
+        "consumed_generation",
+        "revoked_at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "./release_acceptance_schema.json#/definitions/AcceptanceId"
+        },
+        "agent_id": {
+          "$ref": "../labels/label_common_schema.json#/definitions/AgentRef",
+          "description": "The agent ref of the path, returned unchanged."
+        },
+        "environment": {
+          "$ref": "./session_capabilities_schema.json#/definitions/SessionEnvironment"
+        },
+        "best_config_id": {
+          "x-content-class": "key_material",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Server-issued id of the best config the person accepts."
+        },
+        "best_config_version": {
+          "x-content-class": "number",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Exact best-config version accepted."
+        },
+        "candidate_fingerprint": {
+          "$ref": "./tvl_reactive_common_schema.json#/definitions/Digest",
+          "description": "Fingerprint of the candidate configuration (lowercase-hex sha256 of the TVL canonical JSON, the convention of the reactive grant)."
+        },
+        "gate_result_digest": {
+          "$ref": "./release_acceptance_schema.json#/definitions/GateResultDigest"
+        },
+        "configuration_space_digest": {
+          "$ref": "./tvl_reactive_common_schema.json#/definitions/Digest",
+          "description": "Digest of the configuration space the candidate was chosen from."
+        },
+        "agent_code_version": {
+          "$ref": "./release_acceptance_schema.json#/definitions/AgentCodeVersion"
+        },
+        "expected_head_generation": {
+          "$ref": "./tvl_reactive_common_schema.json#/definitions/Generation",
+          "description": "Head generation the person saw when accepting. A release is refused as head_generation_stale if the head has moved."
+        },
+        "decided_by_user_id": {
+          "$ref": "./release_acceptance_schema.json#/definitions/ErasableUserRef"
+        },
+        "decided_at": {
+          "$ref": "./tvl_reactive_common_schema.json#/definitions/Timestamp",
+          "description": "Server time of the decision."
+        },
+        "expires_at": {
+          "$ref": "./tvl_reactive_common_schema.json#/definitions/Timestamp",
+          "description": "Server-set expiry; a release after it is refused as acceptance_expired."
+        },
+        "state": {
+          "$ref": "./release_acceptance_schema.json#/definitions/AcceptanceState"
+        },
+        "consumed_at": {
+          "x-content-class": "timestamp",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "maxLength": 40,
+          "description": "When the acceptance was consumed by a release; null unless state is consumed."
+        },
+        "consumed_generation": {
+          "x-content-class": "number",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Head generation the consuming release produced; null unless state is consumed."
+        },
+        "revoked_at": {
+          "x-content-class": "timestamp",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "maxLength": 40,
+          "description": "When the acceptance was revoked; null unless state is revoked."
+        }
+      }
+    },
     "ReleaseAcceptance": {
       "type": "object",
       "additionalProperties": false,
@@ -239,66 +351,87 @@
       "description": "Stored acceptance record: the receipt of POST .../release-acceptances and the read model of GET. Only the lifecycle members (state, consumed_at, consumed_generation, revoked_at) change after creation. Lifecycle consistency: accepted has all three null; consumed has consumed_at and consumed_generation and no revoked_at; revoked has revoked_at and neither consumed member.",
       "oneOf": [
         {
-          "properties": {
-            "state": {
-              "x-content-class": "closed_enum",
-              "const": "accepted"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseAcceptanceBase"
             },
-            "consumed_at": {
-              "x-content-class": "timestamp",
-              "type": "null"
-            },
-            "consumed_generation": {
-              "x-content-class": "number",
-              "type": "null"
-            },
-            "revoked_at": {
-              "x-content-class": "timestamp",
-              "type": "null"
+            {
+              "properties": {
+                "state": {
+                  "x-content-class": "closed_enum",
+                  "const": "accepted"
+                },
+                "consumed_at": {
+                  "x-content-class": "timestamp",
+                  "type": "null"
+                },
+                "consumed_generation": {
+                  "x-content-class": "number",
+                  "type": "null"
+                },
+                "revoked_at": {
+                  "x-content-class": "timestamp",
+                  "type": "null"
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "state": {
-              "x-content-class": "closed_enum",
-              "const": "consumed"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseAcceptanceBase"
             },
-            "consumed_at": {
-              "x-content-class": "timestamp",
-              "type": "string",
-              "format": "date-time"
-            },
-            "consumed_generation": {
-              "x-content-class": "number",
-              "type": "integer"
-            },
-            "revoked_at": {
-              "x-content-class": "timestamp",
-              "type": "null"
+            {
+              "properties": {
+                "state": {
+                  "x-content-class": "closed_enum",
+                  "const": "consumed"
+                },
+                "consumed_at": {
+                  "x-content-class": "timestamp",
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "consumed_generation": {
+                  "x-content-class": "number",
+                  "type": "integer"
+                },
+                "revoked_at": {
+                  "x-content-class": "timestamp",
+                  "type": "null"
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "state": {
-              "x-content-class": "closed_enum",
-              "const": "revoked"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseAcceptanceBase"
             },
-            "consumed_at": {
-              "x-content-class": "timestamp",
-              "type": "null"
-            },
-            "consumed_generation": {
-              "x-content-class": "number",
-              "type": "null"
-            },
-            "revoked_at": {
-              "x-content-class": "timestamp",
-              "type": "string",
-              "format": "date-time"
+            {
+              "properties": {
+                "state": {
+                  "x-content-class": "closed_enum",
+                  "const": "revoked"
+                },
+                "consumed_at": {
+                  "x-content-class": "timestamp",
+                  "type": "null"
+                },
+                "consumed_generation": {
+                  "x-content-class": "number",
+                  "type": "null"
+                },
+                "revoked_at": {
+                  "x-content-class": "timestamp",
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
             }
-          }
+          ]
         }
       ]
     },
@@ -672,6 +805,74 @@
       },
       "description": "Head history of an agent in an environment, newest generation first, at most 100 entries."
     },
+    "ReleaseRefusalBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "error",
+        "error_code",
+        "message"
+      ],
+      "properties": {
+        "success": {
+          "x-content-class": "closed_enum",
+          "type": "boolean",
+          "const": false
+        },
+        "error": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "invalid_request",
+            "unauthenticated",
+            "forbidden",
+            "reference_not_found",
+            "release_precondition_refused",
+            "internal_error"
+          ],
+          "description": "Fixed broad error name for the code."
+        },
+        "error_code": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "invalid_request",
+            "unauthenticated",
+            "forbidden",
+            "reference_not_found",
+            "acceptance_required",
+            "acceptance_expired",
+            "acceptance_consumed",
+            "acceptance_revoked",
+            "acceptance_binding_mismatch",
+            "head_generation_stale",
+            "rollback_target_not_accepted",
+            "internal_error"
+          ],
+          "description": "Closed refusal code. invalid_request (400); unauthenticated (401); forbidden (403: includes an API key or service token calling the person-only acceptance route or the person-only head rollback route); reference_not_found (404: project, agent or acceptance unknown, foreign or not visible, indistinguishable); acceptance_required (409: no acceptance supplied or none for this scope); acceptance_expired (409); acceptance_consumed (409: second use); acceptance_revoked (409); acceptance_binding_mismatch (409: the candidate, gate result, configuration space, agent code version, best-config version or environment differs from what was accepted); head_generation_stale (409: the head moved; the caller MUST NOT refresh and resubmit the same acceptance, a new decision is needed); rollback_target_not_accepted (409: the target generation was never accepted or released, or does not exist in the history, for every caller); internal_error (500). Responses never echo a request value, id, digest or generation."
+        },
+        "message": {
+          "x-content-class": "closed_enum",
+          "type": "string",
+          "enum": [
+            "Request is invalid.",
+            "Authentication required.",
+            "Forbidden.",
+            "Reference not found.",
+            "A release acceptance is required.",
+            "The release acceptance has expired.",
+            "The release acceptance was already used.",
+            "The release acceptance was revoked.",
+            "The release does not match the acceptance.",
+            "Agent head moved since the acceptance.",
+            "The rollback target was not accepted.",
+            "Internal error."
+          ],
+          "description": "Fixed text per code, in the order of error_code."
+        }
+      }
+    },
     "ReleaseRefusal": {
       "type": "object",
       "additionalProperties": false,
@@ -741,196 +942,280 @@
       },
       "oneOf": [
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "invalid_request"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "invalid_request"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Request is invalid."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "invalid_request"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "invalid_request"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Request is invalid."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "unauthenticated"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "unauthenticated"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Authentication required."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "unauthenticated"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "unauthenticated"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Authentication required."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "forbidden"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "forbidden"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Forbidden."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "forbidden"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "forbidden"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Forbidden."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "reference_not_found"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "reference_not_found"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Reference not found."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "reference_not_found"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "reference_not_found"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Reference not found."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "acceptance_required"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "A release acceptance is required."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "acceptance_required"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "A release acceptance is required."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "acceptance_expired"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "The release acceptance has expired."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "acceptance_expired"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "The release acceptance has expired."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "acceptance_consumed"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "The release acceptance was already used."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "acceptance_consumed"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "The release acceptance was already used."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "acceptance_revoked"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "The release acceptance was revoked."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "acceptance_revoked"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "The release acceptance was revoked."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "acceptance_binding_mismatch"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "The release does not match the acceptance."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "acceptance_binding_mismatch"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "The release does not match the acceptance."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "head_generation_stale"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Agent head moved since the acceptance."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "head_generation_stale"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Agent head moved since the acceptance."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "release_precondition_refused"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "rollback_target_not_accepted"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "The rollback target was not accepted."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "release_precondition_refused"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "rollback_target_not_accepted"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "The rollback target was not accepted."
+                }
+              }
             }
-          }
+          ]
         },
         {
-          "properties": {
-            "error": {
-              "x-content-class": "closed_enum",
-              "const": "internal_error"
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReleaseRefusalBase"
             },
-            "error_code": {
-              "x-content-class": "closed_enum",
-              "const": "internal_error"
-            },
-            "message": {
-              "x-content-class": "closed_enum",
-              "const": "Internal error."
+            {
+              "properties": {
+                "error": {
+                  "x-content-class": "closed_enum",
+                  "const": "internal_error"
+                },
+                "error_code": {
+                  "x-content-class": "closed_enum",
+                  "const": "internal_error"
+                },
+                "message": {
+                  "x-content-class": "closed_enum",
+                  "const": "Internal error."
+                }
+              }
             }
-          }
+          ]
         }
       ],
       "description": "Closed refusal envelope of the release-acceptance, release and head-rollback routes (every 4xx/5xx except 429). `error_code` is one of a fixed set and `message` is the fixed text for that code; nothing of the request is echoed (no id, digest, version, generation, header or key). A refused call writes no acceptance state change and moves no head. Precedence when several apply: authentication, permission, malformed body (invalid_request), unknown reference, acceptance_required, acceptance_revoked, acceptance_expired, acceptance_consumed, acceptance_binding_mismatch, head_generation_stale, rollback_target_not_accepted."

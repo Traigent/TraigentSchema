@@ -10,7 +10,6 @@
       "post": {
         "summary": "Grant one attestation statement to a project member (project admin, human session)",
         "operationId": "project_compliance_attester_grants.create_compliance_attester_grant",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -138,7 +137,6 @@
       "get": {
         "summary": "List attester grant records",
         "operationId": "project_compliance_attester_grants.list_compliance_attester_grants",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -241,11 +239,10 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/compliance-attester-grants/{grant_id}/withdrawals": {
+    "/api/v1/projects/{project_id}/compliance-attester-grants/{grant_id}/withdraw": {
       "post": {
         "summary": "Withdraw a grant: blocks future signing, leaves history intact (project admin, human session)",
         "operationId": "project_compliance_attester_grants.withdraw_compliance_attester_grant",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -284,6 +281,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./compliance_attestation_schema.json#/definitions/AttesterGrantRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Closed-request violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./agent_readiness_error_schema.json"
                 }
               }
             }
@@ -367,6 +374,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -375,7 +392,6 @@
       "post": {
         "summary": "Record an authenticated attestation (needs an active grant for the statement)",
         "operationId": "project_compliance_attestations.sign_compliance_attestation",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -523,81 +539,10 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/compliance-attestations/capabilities": {
-      "get": {
-        "summary": "Which statements the caller may sign right now",
-        "operationId": "project_compliance_attestations.get_compliance_attestation_capabilities",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Closed can-sign booleans",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./compliance_attestation_schema.json#/definitions/AttestationCapabilitiesResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./agent_readiness_error_schema.json"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Denied",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./agent_readiness_error_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found, or the feature is off",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./agent_readiness_error_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revocations": {
+    "/api/v1/projects/{project_id}/compliance-attestations/{attestation_id}/revoke": {
       "post": {
         "summary": "Revoke an attestation (the signer while holding a current grant for the statement, or a project admin)",
         "operationId": "project_compliance_attestations.revoke_compliance_attestation",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -729,6 +674,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "An unexpected failure; no detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
           }
         }
       }
@@ -737,7 +692,6 @@
       "get": {
         "summary": "List an Agent's attestations",
         "operationId": "project_compliance_attestations.list_compliance_attestations",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

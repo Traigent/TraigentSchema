@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_get_response_schema.json",
+  "title": "Dataset Get Response",
+  "description": "GET /api/v1/projects/{project_id}/datasets/{dataset_id}. Success envelope whose data is the dataset with its summary.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "$ref": "./dataset_record_schema.json"
+    }
+  },
+  "required": [
+    "data"
+  ]
+}

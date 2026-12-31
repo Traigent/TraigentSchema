@@ -91,16 +91,6 @@ def test_session_and_run_metadata_without_strategy_preset_still_valid() -> None:
         },
     ) == []
     assert validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        {
-            "problem_statement": "Optimize tone and retrieval quality",
-            "search_space": {"temperature": [0.0, 1.0]},
-            "optimization_config": {"max_trials": 10},
-            "metadata": {"sdk_version": "2.0.0"},
-        },
-    ) == []
-    assert validator.validate_request(
         "/api/v1/sessions/sess_abc/results",
         "POST",
         {
@@ -125,16 +115,6 @@ def test_strategy_preset_attaches_to_session_and_trial_metadata() -> None:
             "function_name": "support_router",
             "configuration_space": {"temperature": [0.1, 0.9]},
             "objectives": ["accuracy"],
-            "metadata": {"strategy_preset": strategy_preset},
-        },
-    ) == []
-    assert validator.validate_request(
-        "/api/v1/hybrid/sessions",
-        "POST",
-        {
-            "problem_statement": "Optimize tone and retrieval quality",
-            "search_space": {"temperature": [0.0, 1.0]},
-            "optimization_config": {"max_trials": 10},
             "metadata": {"strategy_preset": strategy_preset},
         },
     ) == []

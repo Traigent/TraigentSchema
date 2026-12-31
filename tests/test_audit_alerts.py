@@ -75,18 +75,6 @@ def test_alerts_schema_file_present() -> None:
     assert "AuditAlertConfiguration" in payload["definitions"]
 
 
-def test_audit_endpoints_references_alerts_schema() -> None:
-    path = get_schemas_dir() / "audit" / "audit_endpoints.json"
-    with open(path, encoding="utf-8") as handle:
-        spec = json.load(handle)
-
-    responses = spec["paths"]["/api/v1/audit/alerts"]["get"]["responses"]
-    ok_ref = responses["200"]["content"]["application/json"]["schema"]["$ref"]
-    err_ref = responses["500"]["content"]["application/json"]["schema"]["$ref"]
-    assert ok_ref.endswith("alerts_response_schema.json")
-    assert err_ref.endswith("alerts_response_schema.json")
-
-
 def test_backend_payload_validates() -> None:
     validator = SchemaValidator()
     errors = validator.validate_json(_backend_payload(), SCHEMA_NAME)

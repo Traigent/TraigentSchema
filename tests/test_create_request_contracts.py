@@ -26,24 +26,11 @@ CREATE_REQUESTS = [
 # (path, valid backend body, invalid backend body) — required fields mirror the BE create DTOs.
 CASES = [
     ("/api/v1/projects/{project_id}/agents", {"name": "a", "agent_type_id": "qa"}, {"name": "a"}),
-    ("/api/v1/projects/{project_id}/agents/import", {"name": "a", "agent_type_id": "qa"}, None),
-    # export wrapper: the runtime accepts it (name lives inside `agent`)
-    ("/api/v1/projects/{project_id}/agents/import",
-     {"schema_version": "1.0", "agent": {"name": "a"}}, None),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-     {"name": "s", "selection_method": "all"}, {"name": "s"}),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs",
-     {"name": "r", "vector_store": {}, "k": 1, "retrieval_k": 1, "chunk_size": 100, "overlap": 0},
-     {"vector_store": {}}),
-    # only the name is required: the route defaults k, retrieval_k, chunk_size and overlap
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs",
-     {"name": "r"}, {"name": "r", "k": "five"}),
-    ("/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters", {}, None),
-    ("/api/v1/experiments",
+    ("/api/v1beta/projects/{project_id}/experiments",
      {"name": "e", "dataset_id": "d", "agent_id": "a"}, {"name": "e"}),
     ("/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/configuration-runs",
      {"experiment_parameters": {}}, {}),
-    ("/api/v1/measures",
+    ("/api/v1/projects/{project_id}/measures",
      {"label": "L", "measure_type": "numeric"}, {"label": "L"}),
     ("/api/v1/optimization-comparisons",
      {"run_ids": ["r1", "r2"]}, {"run_ids": ["r1"]}),
@@ -86,37 +73,6 @@ def test_comparison_run_ids_bounded_2_to_10():
     )
 
 
-def test_example_set_similarity_threshold_matches_backend_bounds():
-    v = SchemaValidator(contract="backend")
-    base = {"name": "set", "selection_method": "all"}
-
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 0.7},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 0},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 1},
-    ) == []
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": -0.01},
-    )
-    assert v.validate_request(
-        "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets",
-        "POST",
-        {**base, "similarity_threshold": 1.01},
-    )
-
-
 # Backend AddExampleSetRequest (agent.py enums, selection_method, type,
 # tags max_length=MAX_AGENT_LIST_ITEMS=100).
 EXAMPLE_SET_SELECTION_METHODS = {
@@ -141,7 +97,7 @@ EXAMPLE_SET_TYPES = {
     "evaluation",
     "other",
 }
-EXAMPLE_SET_ROUTE = "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets"
+EXAMPLE_SET_SCHEMA = "example_set_create_request_schema"
 
 
 def test_example_set_create_enums_and_tag_cap_match_backend():
@@ -156,30 +112,24 @@ def test_example_set_create_enums_and_tag_cap_match_backend():
 @pytest.mark.parametrize("selection_method", sorted(EXAMPLE_SET_SELECTION_METHODS))
 def test_example_set_create_accepts_every_backend_selection_method(selection_method):
     v = SchemaValidator(contract="backend")
-    assert v.validate_request(
-        EXAMPLE_SET_ROUTE,
-        "POST",
-        {"name": "set", "selection_method": selection_method},
-    ) == []
+    assert v.validate_json({"name": "set", "selection_method": selection_method}, EXAMPLE_SET_SCHEMA) == []
 
 
 @pytest.mark.parametrize("example_type", sorted(EXAMPLE_SET_TYPES))
 def test_example_set_create_accepts_every_backend_type(example_type):
     v = SchemaValidator(contract="backend")
-    assert v.validate_request(
-        EXAMPLE_SET_ROUTE,
-        "POST",
-        {"name": "set", "selection_method": "all", "type": example_type},
-    ) == []
+    assert v.validate_json({"name": "set", "selection_method": "all", "type": example_type}, EXAMPLE_SET_SCHEMA) == []
 
 
 def test_example_set_create_rejects_unknown_selection_method_type_and_too_many_tags():
     v = SchemaValidator(contract="backend")
     base = {"name": "set", "selection_method": "all"}
-    assert v.validate_request(EXAMPLE_SET_ROUTE, "POST", {**base, "selection_method": "bogus"})
-    assert v.validate_request(EXAMPLE_SET_ROUTE, "POST", {**base, "type": "bogus"})
-    assert v.validate_request(EXAMPLE_SET_ROUTE, "POST", {**base, "tags": ["t"] * 101})
-    assert v.validate_request(EXAMPLE_SET_ROUTE, "POST", {**base, "tags": ["t"] * 100}) == []
+    assert v.validate_json({**base, "selection_method": "bogus"}, EXAMPLE_SET_SCHEMA)
+    assert v.validate_json({**base, "type": "bogus"}, EXAMPLE_SET_SCHEMA)
+    assert v.validate_json({**base, "tags": ["t"] * 101}, EXAMPLE_SET_SCHEMA)
+    assert v.validate_json({**base, "tags": ["t"] * 100}, EXAMPLE_SET_SCHEMA) == []
+
+
 def test_shared_create_schemas_keep_their_strict_shape():
     """The JS SDK generates RetrieverCreateRequestSchema from these two files: they stay
     unchanged; the project-scoped relaxed shapes live in project_* files."""

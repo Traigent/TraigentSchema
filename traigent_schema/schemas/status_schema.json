@@ -108,7 +108,7 @@
         "failed",
         "rejected"
       ],
-      "description": "Execution status for observability traces and observations (lowercase arm). Canonical lowercase vocabulary: 'running' (default/in-progress), 'completed' (success), 'failed' (error exit), 'rejected' (policy or validation rejection). Served verbatim by /api/v1beta/observability/* (traces, observations, prompt_links). See TraigentSchema#175."
+      "description": "Execution status for observability traces and observations (lowercase arm). Canonical lowercase vocabulary: 'running' (default/in-progress), 'completed' (success), 'failed' (error exit), 'rejected' (policy or validation rejection). Served verbatim by /api/v1beta/projects/{project_id}/observability/* (traces, observations, prompt_links). See TraigentSchema#175."
     },
     "ObservabilitySpanStatus": {
       "type": "string",

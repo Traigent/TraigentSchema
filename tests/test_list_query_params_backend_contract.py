@@ -132,10 +132,10 @@ def test_list_and_search_declare_422_rather_than_leaving_it_to_the_envelope() ->
 
 
 def test_backend_contract_declares_measures_has_evaluator() -> None:
-    operation = _root_operations("backend")[("/api/v1/measures", "get")]
+    operation = _root_operations("backend")[("/api/v1/projects/{project_id}/measures", "get")]
     assert _params(operation)["has_evaluator"]["schema"]["type"] == "boolean"
 
 
 def test_measures_list_leaves_422_to_the_backend_error_envelope() -> None:
-    operation = _root_operations("backend")[("/api/v1/measures", "get")]
+    operation = _root_operations("backend")[("/api/v1/projects/{project_id}/measures", "get")]
     assert "422" not in operation["responses"]

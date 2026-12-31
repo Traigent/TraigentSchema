@@ -275,18 +275,6 @@ class TestValidateRequest:
         )
         assert errors == []
 
-    def test_sdk_hybrid_session_request_uses_inline_contract_schema(self, sdk_validator):
-        errors = sdk_validator.validate_request(
-            "/api/v1/hybrid/sessions",
-            "POST",
-            {
-                "problem_statement": "Optimize tone and retrieval quality",
-                "search_space": {"temperature": [0.0, 1.0]},
-                "optimization_config": {"max_trials": 10},
-            },
-        )
-        assert errors == []
-
     def test_sdk_session_path_parameters_normalize_for_inline_request_schemas(self, sdk_validator):
         errors = sdk_validator.validate_request(
             "/api/v1/sessions/sess_abc/results",
@@ -386,7 +374,7 @@ class TestValidateRequest:
         unregistered endpoint rather than silently passing.
         """
         errors = validator.validate_request(
-            "/api/v1beta/projects/project_abc/memberships",
+            "/api/v1beta/projects/project_abc/membership-candidates",
             "GET",
             {},
         )
@@ -396,15 +384,7 @@ class TestValidateRequest:
     def test_default_backend_contract_knows_the_project_analytics_routes(self, validator):
         """the project analytics reads are declared in the backend contract itself."""
         errors = validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/summary",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_default_backend_contract_validates_trace_score_summary_route(self, validator):
-        errors = validator.validate_request(
-            "/api/v1beta/observability/traces/trace_abc/score-summary",
+            "/api/v1/projects/project_abc/analytics/summary",
             "GET",
             {},
         )
@@ -412,7 +392,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_score_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/scores",
+            "/api/v1/projects/proj_abc/scores",
             "POST",
             {
                 "measure_id": "helpfulness",
@@ -426,7 +406,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_evaluator_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/evaluators",
+            "/api/v1/projects/proj_abc/evaluators",
             "POST",
             {
                 "name": "Trace Accuracy Judge",
@@ -443,7 +423,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_evaluator_partial_update_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/evaluators/eval_abc",
+            "/api/v1/projects/proj_abc/evaluators/eval_abc",
             "PATCH",
             {
                 "is_active": False,
@@ -454,7 +434,7 @@ class TestValidateRequest:
 
     def test_default_backend_contract_validates_annotation_queue_create_request(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/annotation-queues",
+            "/api/v1beta/projects/proj_abc/annotation-queues",
             "POST",
             {
                 "name": "Runtime Trace Review",
@@ -468,7 +448,7 @@ class TestValidateRequest:
         self, validator
     ):
         errors = validator.validate_request(
-            "/api/v1beta/annotation-queues/queue_abc",
+            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "status": "paused",
@@ -480,7 +460,7 @@ class TestValidateRequest:
         """An update with measure_ids: [] must be rejected (minItems parity with
         create) so a PATCH can never silently empty a queue's measures."""
         errors = validator.validate_request(
-            "/api/v1beta/annotation-queues/queue_abc",
+            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "measure_ids": [],
@@ -492,7 +472,7 @@ class TestValidateRequest:
     def test_annotation_queue_update_accepts_non_empty_measure_ids(self, validator):
         """A non-empty measure_ids list is a valid update payload."""
         errors = validator.validate_request(
-            "/api/v1beta/annotation-queues/queue_abc",
+            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "measure_ids": ["m1"],
@@ -503,7 +483,7 @@ class TestValidateRequest:
     def test_annotation_queue_update_allows_omitted_measure_ids(self, validator):
         """measure_ids stays optional on update: omitting it validates."""
         errors = validator.validate_request(
-            "/api/v1beta/annotation-queues/queue_abc",
+            "/api/v1beta/projects/proj_abc/annotation-queues/queue_abc",
             "PATCH",
             {
                 "name": "Renamed Review Queue",
@@ -529,7 +509,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_analytics_route(self, planned_validator):
         """Concrete project analytics paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/summary",
+            "/api/v1/projects/project_abc/analytics/summary",
             "GET",
             {},
         )
@@ -538,47 +518,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_pricing_catalog_route(self, planned_validator):
         """Concrete pricing catalog paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/pricing-catalog",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_optimization_dashboard_route(self, planned_validator):
-        """Concrete optimization dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/optimization-overview",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_evaluator_quality_dashboard_route(
-        self, planned_validator
-    ):
-        """Concrete evaluator dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/evaluator-quality",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_project_usage_dashboard_route(self, planned_validator):
-        """Concrete project usage dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/project-usage",
-            "GET",
-            {},
-        )
-        assert errors == []
-
-    def test_project_path_normalization_for_observability_summary_dashboard_route(
-        self, planned_validator
-    ):
-        """Concrete observability dashboard paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/dashboards/observability-summary",
+            "/api/v1/projects/project_abc/analytics/pricing-catalog",
             "GET",
             {},
         )
@@ -587,7 +527,7 @@ class TestValidateRequest:
     def test_project_path_normalization_for_export_jobs_route(self, planned_validator):
         """Concrete export job list paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/export-jobs",
+            "/api/v1/projects/project_abc/analytics/export-jobs",
             "GET",
             {},
         )
@@ -596,48 +536,48 @@ class TestValidateRequest:
     def test_project_path_normalization_for_export_job_detail_route(self, planned_validator):
         """Concrete export job detail paths should normalize to the OpenAPI template."""
         errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/analytics/export-jobs/export_job_123",
+            "/api/v1/projects/project_abc/analytics/export-jobs/export_job_123",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_rate_limit_policy_route(self, planned_validator):
+    def test_project_path_normalization_for_rate_limit_policy_route(self, validator):
         """Concrete project policy paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/policies/rate-limits",
+        errors = validator.validate_request(
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_retention_policy_route(self, planned_validator):
+    def test_project_path_normalization_for_retention_policy_route(self, validator):
         """Concrete retention policy paths should normalize to the OpenAPI template."""
-        errors = planned_validator.validate_request(
-            "/api/v1beta/projects/project_abc/policies/retention",
+        errors = validator.validate_request(
+            "/api/v1/projects/project_abc/policies",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_list_route(self, planned_validator):
-        errors = planned_validator.validate_request(
+    def test_project_path_normalization_for_membership_list_route(self, validator):
+        errors = validator.validate_request(
             "/api/v1beta/projects/project_abc/memberships",
             "GET",
             {},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_create_route(self, planned_validator):
-        errors = planned_validator.validate_request(
+    def test_project_path_normalization_for_membership_create_route(self, validator):
+        errors = validator.validate_request(
             "/api/v1beta/projects/project_abc/memberships",
             "POST",
             {"user_id": "user_123", "role": "editor", "status": "active"},
         )
         assert errors == []
 
-    def test_project_path_normalization_for_membership_update_route(self, planned_validator):
-        errors = planned_validator.validate_request(
+    def test_project_path_normalization_for_membership_update_route(self, validator):
+        errors = validator.validate_request(
             "/api/v1beta/projects/project_abc/memberships/project_membership_123",
             "PATCH",
             {"role": "viewer"},

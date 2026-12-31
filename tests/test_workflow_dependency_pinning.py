@@ -9,7 +9,6 @@ _WORKFLOWS = (
     "auth-taxonomy-parity.yml",
     "parity-check.yml",
     "publish.yml",
-    "sonarqube-local.yml",
     "spine-trail-gate.yml",
 )
 
@@ -30,7 +29,6 @@ def test_schema_workflows_install_locked_dependencies() -> None:
         "auth-taxonomy-parity.yml",
         "parity-check.yml",
         "publish.yml",
-        "sonarqube-local.yml",
     ):
         workflow = (_REPO_ROOT / ".github" / "workflows" / workflow_name).read_text(
             encoding="utf-8"
@@ -66,15 +64,11 @@ def test_release_only_tools_are_exactly_versioned() -> None:
     publish = (_REPO_ROOT / ".github" / "workflows" / "publish.yml").read_text(
         encoding="utf-8"
     )
-    sonar = (_REPO_ROOT / ".github" / "workflows" / "sonarqube-local.yml").read_text(
-        encoding="utf-8"
-    )
     spine = (_REPO_ROOT / ".github" / "workflows" / "spine-trail-gate.yml").read_text(
         encoding="utf-8"
     )
 
     assert "build==1.5.0 twine==7.0.0" in publish
-    assert "pytest-timeout==2.4.0" in sonar
     assert "uv==0.12.4" in spine
     assert "uv sync --frozen --no-dev" in spine
     assert "--no-build --no-install-project" in spine

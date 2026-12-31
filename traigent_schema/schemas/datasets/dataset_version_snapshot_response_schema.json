@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_version_snapshot_response_schema.json",
+  "title": "Dataset Version Snapshot Response",
+  "description": "Success envelope {success, message, data} whose data is a version's content snapshot returned verbatim with its digest and digest domain, so a reader can recompute the digest offline. content_snapshot, content_digest and content_digest_domain are null for a version created before snapshots were stored.",
+  "definitions": {
+    "DatasetVersionSnapshotV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dataset_id",
+        "content_snapshot",
+        "content_digest",
+        "content_digest_domain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset version id."
+        },
+        "dataset_id": {
+          "type": "string",
+          "description": "The parent dataset id."
+        },
+        "content_snapshot": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "./dataset_version_schema.json#/definitions/DatasetVersionSnapshotRowV1"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_digest": {
+          "$ref": "./dataset_version_schema.json#/definitions/DatasetVersionV1/properties/content_digest"
+        },
+        "content_digest_domain": {
+          "$ref": "./dataset_version_schema.json#/definitions/DatasetVersionV1/properties/content_digest_domain"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "$ref": "#/definitions/DatasetVersionSnapshotV1"
+    }
+  },
+  "required": [
+    "data"
+  ]
+}

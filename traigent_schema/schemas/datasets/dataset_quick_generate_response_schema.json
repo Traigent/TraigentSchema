@@ -1,0 +1,389 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_quick_generate_response_schema.json",
+  "title": "Dataset Quick Generate Response",
+  "description": "202 body of POST /api/v1/datasets/generate: the new dataset and its generation job.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "success",
+    "message",
+    "data"
+  ],
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "benchmark",
+        "generation"
+      ],
+      "properties": {
+        "status": {
+          "const": "queued"
+        },
+        "benchmark": {
+          "$ref": "#/definitions/CreatedDataset"
+        },
+        "generation": {
+          "$ref": "#/definitions/GenerationJob"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "CreatedDataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dataset_id",
+        "benchmark_id",
+        "tenant_id",
+        "project_id",
+        "name",
+        "dataset_name",
+        "benchmark_name",
+        "label",
+        "description",
+        "type",
+        "use_case",
+        "examples_count",
+        "has_examples",
+        "external_generation_allowed",
+        "examples",
+        "metadata",
+        "agent_types",
+        "generator_config",
+        "evaluator_config",
+        "created_at",
+        "updated_at",
+        "archived_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "dataset_id": {
+          "type": "string",
+          "description": "Same value as `id`."
+        },
+        "benchmark_id": {
+          "type": "string",
+          "description": "Same value as `id`."
+        },
+        "tenant_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "dataset_name": {
+          "type": "string",
+          "description": "Same value as `name`."
+        },
+        "benchmark_name": {
+          "type": "string",
+          "description": "Same value as `name`."
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "const": "input-output"
+        },
+        "use_case": {
+          "type": "string"
+        },
+        "examples_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "has_examples": {
+          "type": "boolean"
+        },
+        "external_generation_allowed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "examples": {
+          "type": "null",
+          "description": "A new dataset has no inline examples."
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "agent_types": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "generator_config": {
+          "$ref": "#/definitions/GeneratorConfig"
+        },
+        "evaluator_config": {
+          "type": "null"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "archived_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "GeneratorConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "config_id",
+        "benchmark_id",
+        "model_id",
+        "instructions",
+        "context_type",
+        "context_source",
+        "parameters",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "config_id": {
+          "type": "string"
+        },
+        "benchmark_id": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "context_type": {
+          "const": "description"
+        },
+        "context_source": {
+          "type": "string"
+        },
+        "parameters": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parameters_id",
+                "config_id",
+                "temperature",
+                "max_tokens",
+                "top_p",
+                "frequency_penalty",
+                "presence_penalty",
+                "top_k",
+                "repetition_penalty",
+                "stop_sequences",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "parameters_id": {
+                  "type": "string"
+                },
+                "config_id": {
+                  "type": "string"
+                },
+                "temperature": {
+                  "type": "number"
+                },
+                "max_tokens": {
+                  "type": "integer"
+                },
+                "top_p": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "frequency_penalty": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "presence_penalty": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "top_k": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "repetition_penalty": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "stop_sequences": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "GenerationJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "session_id",
+        "task_id",
+        "tenant_id",
+        "project_id",
+        "benchmark_id",
+        "status",
+        "progress",
+        "result",
+        "error",
+        "retry_count",
+        "created_at",
+        "updated_at",
+        "started_at",
+        "completed_at"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tenant_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "benchmark_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "For example queued, completed, partial, failed or cancelled."
+        },
+        "progress": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "result": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO 8601, without a zone."
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO 8601, without a zone."
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO 8601, without a zone."
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO 8601, without a zone."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "_note": "Declarations of the operations moved to /api/v1/projects/{project_id}/... as they were before the move, with unresolved refs; added_path_parameters holds the complete path-parameter declarations each move prepends.",
+  "operations": {
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/compute": {
+      "post": {
+        "summary": "Start example scoring computation",
+        "operationId": "example_scoring.compute_example_scores",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Example scoring computation accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/features": {
+      "post": {
+        "summary": "Upload example-scoring features",
+        "operationId": "example_scoring.upload_example_features",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Features accepted successfully"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/jobs/{job_id}": {
+      "get": {
+        "summary": "Get scoring job status",
+        "operationId": "example_scoring.get_job_status",
+        "responses": {
+          "200": {
+            "description": "Scoring job retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./scoring_job_status_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
+      "get": {
+        "summary": "Get example scores",
+        "operationId": "example_scoring.get_example_scores",
+        "responses": {
+          "200": {
+            "description": "Example scores retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "./example_score_schema.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality": {
+      "get": {
+        "summary": "Get dataset quality summary",
+        "operationId": "example_scoring.get_dataset_quality",
+        "responses": {
+          "200": {
+            "description": "Dataset quality retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./dataset_quality_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/summary": {
+      "get": {
+        "summary": "Get example-scoring summary",
+        "operationId": "example_scoring.get_scoring_summary",
+        "responses": {
+          "200": {
+            "description": "Analytics summary retrieved successfully"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/guidance-plan": {
+      "post": {
+        "summary": "Request a GuidancePlan for a session",
+        "description": "Returns a deterministic, opaque GuidancePlan derived server-side from proprietary tuning signals. The response carries selection only: no signal names, values, or formulas.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The optimization session id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./guidance_plan_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "GuidancePlan issued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./guidance_plan_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request: the closed `{loc, type}` validation list with error_code VALIDATION_ERROR (no submitted value or client key is echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_loc_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Insufficient permissions."
+          },
+          "404": {
+            "description": "Session not found for the canonical tenant context."
+          },
+          "422": {
+            "description": "Write sent with no explicit project: send the `X-Project-Id` header or use a project-bound API key. Closed body, nothing from the request is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../projects/write_scope_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded."
+          },
+          "501": {
+            "description": "Guided generation feature is disabled."
+          },
+          "503": {
+            "description": "Guided generation is temporarily unavailable."
+          },
+          "500": {
+            "description": "Unhandled failure. The catch-all handler returns the closed `{success, error, code}` body with a fixed phrase; no exception text, no request id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/guidance-results": {
+      "post": {
+        "summary": "Submit content-free generation results for a GuidancePlan",
+        "description": "Reports per-seed generation counts and deterministic new-example ids for a previously issued plan. Carries no prompt text or example content. The plan_token is echoed back for verification.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The optimization session id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./guidance_result_submission_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Results accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accepted",
+                    "recorded"
+                  ],
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "recorded": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request: the closed `{loc, type}` validation list with error_code VALIDATION_ERROR (no submitted value or client key is echoed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../validation_error_loc_type_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Insufficient permissions."
+          },
+          "404": {
+            "description": "Session not found for the canonical tenant context."
+          },
+          "409": {
+            "description": "plan_token invalid, expired, does not match the session, or results do not match the signed plan."
+          },
+          "422": {
+            "description": "Write sent with no explicit project: send the `X-Project-Id` header or use a project-bound API key. Closed body, nothing from the request is echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../projects/write_scope_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — rate limit exceeded."
+          },
+          "501": {
+            "description": "Guided generation feature is disabled."
+          },
+          "500": {
+            "description": "Unhandled failure. The catch-all handler returns the closed `{success, error, code}` body with a fixed phrase; no exception text, no request id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "added_path_parameters": {
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/compute": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/features": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/jobs/{job_id}": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "job_id",
+          "in": "path",
+          "required": true,
+          "description": "Job identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/scores": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/dataset-quality": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/analytics/example-scoring/{experiment_run_id}/summary": {
+      "get": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "description": "Project identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        {
+          "name": "experiment_run_id",
+          "in": "path",
+          "required": true,
+          "description": "Experiment run identifier.",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/api/v1/sessions/{session_id}/guidance-plan": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Project identifier."
+        }
+      ]
+    },
+    "/api/v1/sessions/{session_id}/guidance-results": {
+      "post": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Project identifier."
+        }
+      ]
+    }
+  }
+}

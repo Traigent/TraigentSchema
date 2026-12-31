@@ -38,39 +38,6 @@
           }
         }
       }
-    },
-    "/api/v1/costs/usage/user/{user_id}": {
-      "get": {
-        "summary": "Get tenant-scoped cost usage for one user",
-        "responses": {
-          "200": {
-            "description": "Usage retrieved.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "./cost_user_usage_response_schema.json" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "../error_envelope_schema.json" }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests — rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   }
 }

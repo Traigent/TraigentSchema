@@ -30,6 +30,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -77,6 +87,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -100,7 +120,7 @@
         }
       }
     },
-    "/api/v1/billing/wallet/admin-adjustments": {
+    "/api/v1/admin/wallet-adjustments": {
       "post": {
         "summary": "Admin: manually adjust a tenant's wallet balance",
         "requestBody": {
@@ -204,6 +224,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests — rate limit exceeded.",
             "content": {
@@ -237,6 +267,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./wallet_top_up_packs_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }

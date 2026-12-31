@@ -1,0 +1,1 @@
+- The TVL reference checker dev dependency moves to `tvl-spec` 2.0.0 (TVL language 1.9); the vendored TVL runtime schemas are re-pinned to the v2.0.0 tag (file bytes unchanged).

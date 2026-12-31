@@ -41,6 +41,8 @@ def _payload(**overrides: Any) -> dict[str, Any]:
         "run_id": "run_1",
         "experiment_id": "experiment_1",
         "configurations": [],
+        "content_state": "present",
+        "content_erased_at": None,
         "metrics": {"accuracy": 0.91, "total_cost": 0.0042, "latency_ms": 820.0},
     }
     payload.update(overrides)
@@ -160,15 +162,10 @@ def test_metric_metadata_entries_stay_closed_for_non_identifier_names() -> None:
     assert _errors(payload)
 
 
-def test_run_results_get_endpoint_still_references_run_results_response_schema() -> None:
-    """Sanity check that this contract change did not disturb the endpoint wiring
-    verified by test_success_envelope_and_response_coverage.py."""
-    with (get_schemas_dir() / "execution/execution_endpoints.json").open(
-        encoding="utf-8"
-    ) as handle:
+def test_run_results_read_references_run_results_response_schema() -> None:
+    """The results read of a run wraps the run results response schema."""
+    with (get_schemas_dir() / "execution/execution_endpoints.json").open(encoding="utf-8") as handle:
         spec = json.load(handle)
-
-    ref = spec["paths"]["/api/v1/experiment-runs/runs/{run_id}/results"]["get"][
-        "responses"
-    ]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert ref.endswith("run_results_response_schema.json"), ref
+    path = "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/results"
+    schema = spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "./run_results_response_schema.json" in [x.get("$ref", "") for x in schema["allOf"]]

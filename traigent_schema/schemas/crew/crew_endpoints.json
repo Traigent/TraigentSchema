@@ -1,10 +1,9 @@
 {
   "openapi": "3.0.0",
-  "x-asserted-against-backend": false,
   "info": {
     "title": "Traigent Backend Crew Routes",
     "version": "1.0.0",
-    "description": "Crew catalog routes. Declared ahead of the backend implementation (crew domain contract); x-asserted-against-backend is false until the BE routes land. Tenant comes from the canonical auth context; project_id is the project path scope checked against it, never a header. Feature gate: crews; feature off answers the same closed 404 as a missing crew (outermost check). This version serves human principals only; API-key callers get the same closed 404. No PUT/DELETE on bindings: membership changes append a revision. The crew_run, crew_member_execution and crew_handoff schemas are contracts with no routes yet. Also: the membership proposal routes (list, accept, dismiss); viewers list; editors accept or dismiss; API keys get the closed 404 there (an API key may only declare membership through session create)."
+    "description": "Crew catalog routes. Tenant comes from the canonical auth context; project_id is the project path scope checked against it, never a header. Feature gate: crews; feature off answers the same closed 404 as a missing crew (outermost check). This version serves human principals only; API-key callers get the same closed 404. No PUT/DELETE on bindings: membership changes append a revision. The crew_run, crew_member_execution and crew_handoff schemas are contracts with no routes yet. Also: the membership proposal routes (list, accept, dismiss); viewers list; editors accept or dismiss; API keys get the closed 404 there (an API key may only declare membership through session create)."
   },
   "paths": {
     "/api/v1beta/projects/{project_id}/crews": {
@@ -66,6 +65,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -157,6 +166,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -200,200 +219,6 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/crews/memberships": {
-      "get": {
-        "summary": "List crew memberships (bound roles of each crew's latest revision); no agent filter, see POST /memberships/query",
-        "operationId": "listCrewMemberships",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            }
-          },
-          {
-            "name": "per_page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "name": "include_archived",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Memberships",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_membership_list_response_schema.json"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Closed internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited (closed crew 429)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_rate_limit_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/crews/memberships/query": {
-      "post": {
-        "summary": "Query crew memberships with an agent filter in the body (agent ids are content, never in the URL)",
-        "operationId": "listCrewMembershipsQuery",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            }
-          },
-          {
-            "name": "per_page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Memberships",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_membership_list_response_schema.json"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Closed internal error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_error_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited (closed crew 429)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./crew_rate_limit_schema.json"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./crew_membership_query_request_schema.json"
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1beta/projects/{project_id}/crews/{crew_id}": {
       "get": {
         "summary": "Get crew with roles",
@@ -424,6 +249,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -513,6 +348,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -586,6 +431,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -667,6 +522,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -730,6 +595,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_role_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -825,6 +700,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -935,6 +820,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
             "content": {
@@ -1016,6 +911,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1134,6 +1039,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal including API keys, foreign or missing)",
             "content": {
@@ -1205,6 +1120,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "./crew_membership_proposal_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
                 }
               }
             }
@@ -1294,6 +1219,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Closed not found (feature off, unauthorized principal including API keys, foreign or missing)",
             "content": {
@@ -1331,6 +1266,114 @@
                 "schema": {
                   "$ref": "./crew_rate_limit_schema.json"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1beta/projects/{project_id}/crews/memberships/search": {
+      "post": {
+        "summary": "Query crew memberships with an agent filter in the body (agent ids are content, never in the URL)",
+        "operationId": "listCrewMembershipsQuery",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Memberships",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./crew_membership_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Closed not found (feature off, unauthorized principal, foreign or missing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Closed internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./crew_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (closed crew 429)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./crew_rate_limit_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./crew_membership_query_request_schema.json"
               }
             }
           }

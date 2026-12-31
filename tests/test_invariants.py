@@ -5,9 +5,9 @@
 Separate from any one schema's own contract tests: this file proves the
 GENERIC interpreter's own pointer-resolution, equality, and fail-closed
 declaration handling, using small synthetic schemas/payloads rather than
-the real shadow_evaluate_response/guarantee_certificate_v2 declarations
+the real guarantee_certificate_v2 declarations
 (those are covered where they are declared, in
-tests/test_smartops_v2_contracts.py and tests/test_evidence_case_contract.py).
+tests/test_evidence_case_contract.py).
 """
 
 from __future__ import annotations
@@ -840,7 +840,7 @@ def test_prevalidation_never_triggers_a_hostile_metaclass_instancecheck() -> Non
 
 # --- bidirectional drift: every emitted violation code is declared somewhere -
 
-_DECLARING_SCHEMAS = ["shadow_evaluate_response_schema", "guarantee_certificate_v2_schema"]
+_DECLARING_SCHEMAS = ["guarantee_certificate_v2_schema"]
 
 
 def test_every_declared_invariant_is_exercised_positive_and_negative() -> None:
@@ -848,8 +848,7 @@ def test_every_declared_invariant_is_exercised_positive_and_negative() -> None:
 
     This file itself only proves the generic interpreter mechanics with
     synthetic schemas; the concrete declarations on
-    shadow_evaluate_response_schema.json and guarantee_certificate_v2_schema.json
-    are exercised end-to-end in test_smartops_v2_contracts.py and
+    guarantee_certificate_v2_schema.json are exercised end-to-end in
     test_evidence_case_contract.py. This test is the drift guard: it fails
     the moment a new x-traigent-invariants entry is declared without a
     corresponding schema-name/code pair being added to the expectation
@@ -859,14 +858,6 @@ def test_every_declared_invariant_is_exercised_positive_and_negative() -> None:
     from traigent_schema.invariants import _declarations
 
     expected_codes = {
-        "shadow_evaluate_response_schema": {
-            "EVIDENCE_SNAPSHOT_HASH_MATCHES_EVIDENCE_CASE",
-            "DIAGNOSTICS_CERTIFIED_MATCHES_EVIDENCE_CASE",
-            "DIAGNOSTICS_CERTIFICATE_REF_MATCHES_EVIDENCE_CASE",
-            "PINS_ARTIFACT_VERSION_MATCHES_EVIDENCE_CASE_POLICY_VERSION",
-            "PINS_ARTIFACT_HASH_MATCHES_EVIDENCE_CASE_POLICY_HASH",
-            "DISAGREES_IMPLIES_RULES_POLICY_DIVERGE",
-        },
         "guarantee_certificate_v2_schema": {
             "SELECTED_ID_MATCHES_SUBJECT_CONFIG_ID",
             "SELECTED_ID_MAPS_TO_SELECTED_DISPOSITION",
@@ -879,7 +870,7 @@ def test_every_declared_invariant_is_exercised_positive_and_negative() -> None:
 
 
 def test_declared_invariants_mechanical_fields_are_snapshotted_not_only_codes() -> None:
-    """Snapshot every MECHANICAL field of all 8 declared invariants, not codes alone.
+    """Snapshot every MECHANICAL field of all declared invariants, not codes alone.
 
     A codes-only check (test_every_declared_invariant_is_exercised_positive_and_negative,
     above) would miss a declaration whose CODE stayed the same while its
@@ -893,45 +884,6 @@ def test_declared_invariants_mechanical_fields_are_snapshotted_not_only_codes() 
     from traigent_schema.invariants import _declarations
 
     expected: dict[str, list[dict[str, Any]]] = {
-        "shadow_evaluate_response_schema": [
-            {
-                "code": "EVIDENCE_SNAPSHOT_HASH_MATCHES_EVIDENCE_CASE",
-                "relation": "present_and_equal",
-                "left_pointer": "/evidence_snapshot_hash",
-                "right_pointer": "/evidence_case/evidence/evidence_snapshot_hash",
-            },
-            {
-                "code": "DIAGNOSTICS_CERTIFIED_MATCHES_EVIDENCE_CASE",
-                "relation": "present_and_equal",
-                "left_pointer": "/diagnostics/certified",
-                "right_pointer": "/evidence_case/evidence/certified",
-            },
-            {
-                "code": "DIAGNOSTICS_CERTIFICATE_REF_MATCHES_EVIDENCE_CASE",
-                "relation": "present_and_equal",
-                "left_pointer": "/diagnostics/certificate_ref",
-                "right_pointer": "/evidence_case/evidence/certificate_ref",
-            },
-            {
-                "code": "PINS_ARTIFACT_VERSION_MATCHES_EVIDENCE_CASE_POLICY_VERSION",
-                "relation": "present_and_equal",
-                "left_pointer": "/pins/artifact_version",
-                "right_pointer": "/evidence_case/provenance/policy_version",
-            },
-            {
-                "code": "PINS_ARTIFACT_HASH_MATCHES_EVIDENCE_CASE_POLICY_HASH",
-                "relation": "present_and_equal",
-                "left_pointer": "/pins/artifact_hash",
-                "right_pointer": "/evidence_case/provenance/policy_hash",
-            },
-            {
-                "code": "DISAGREES_IMPLIES_RULES_POLICY_DIVERGE",
-                "relation": "condition_implies_unequal",
-                "condition_pointer": "/disagrees",
-                "left_pointer": "/rules",
-                "right_pointer": "/policy",
-            },
-        ],
         "guarantee_certificate_v2_schema": [
             {
                 "code": "SELECTED_ID_MATCHES_SUBJECT_CONFIG_ID",
@@ -962,4 +914,4 @@ def test_declared_invariants_mechanical_fields_are_snapshotted_not_only_codes() 
             assert declaration["description"].strip() != ""
         total += len(actual)
 
-    assert total == 8
+    assert total == 2

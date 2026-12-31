@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/billing/usage_unsupported_metric_error_schema.json",
+  "title": "Unsupported Usage Metric Error",
+  "description": "422 for GET /api/v1/billing/usage and /usage/check when `metric` is not a usage_metric_name_schema.json value. Closed: the body never repeats the supplied value; `details` is the fixed validation summary the server sends.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "const": false
+    },
+    "message": {
+      "const": "Unsupported usage metric"
+    },
+    "error": {
+      "const": "Error"
+    },
+    "error_code": {
+      "const": "UNSUPPORTED_USAGE_METRIC"
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_global": {
+          "const": [
+            "Invalid request"
+          ]
+        }
+      },
+      "required": [
+        "_global"
+      ]
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "error",
+    "error_code",
+    "details"
+  ]
+}

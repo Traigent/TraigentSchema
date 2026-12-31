@@ -61,10 +61,8 @@ def test_audit_endpoints_references_statistics_schema() -> None:
         spec = json.load(handle)
 
     responses = spec["paths"]["/api/v1/audit/statistics"]["get"]["responses"]
-    ok_ref = responses["200"]["content"]["application/json"]["schema"]["$ref"]
-    err_ref = responses["500"]["content"]["application/json"]["schema"]["$ref"]
-    assert ok_ref.endswith("statistics_response_schema.json")
-    assert err_ref.endswith("statistics_response_schema.json")
+    ok = responses["200"]["content"]["application/json"]["schema"]["$ref"]
+    assert ok.endswith("statistics_response_schema.json")
 
 
 def test_success_payload_validates() -> None:

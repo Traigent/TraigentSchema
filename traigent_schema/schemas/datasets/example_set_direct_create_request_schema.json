@@ -1,0 +1,185 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/example_set_direct_create_request_schema.json",
+  "title": "Example Set Direct Create Request",
+  "description": "Body of POST /api/v1/example-sets. Unknown keys are accepted and ignored.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "name",
+    "agent_id"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The agent the example set belongs to.",
+      "maxLength": 512
+    },
+    "id": {
+      "type": "string",
+      "description": "Id for the new set. The server makes one when absent.",
+      "maxLength": 100
+    },
+    "example_set_id": {
+      "type": "string",
+      "description": "Used as the id when `id` is absent.",
+      "maxLength": 100
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "type": {
+      "enum": [
+        "input-only",
+        "input-output",
+        "multi-turn conversation",
+        "conversation",
+        "classification",
+        "structured",
+        "generation",
+        "evaluation",
+        "other"
+      ],
+      "default": "input-output"
+    },
+    "selection_method": {
+      "enum": [
+        "all",
+        "random",
+        "semantic_similarity",
+        "similarity",
+        "sequential",
+        "manual",
+        "diversity-based",
+        "difficulty-based",
+        "difficulty_weighted"
+      ],
+      "default": "all"
+    },
+    "num_examples": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "similarity_threshold": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "tags": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "x-content": true,
+        "x-privacy-classification": "user_content"
+      },
+      "maxItems": 100
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/definitions/NewExample"
+      }
+    }
+  },
+  "definitions": {
+    "NewExample": {
+      "type": "object",
+      "additionalProperties": true,
+      "anyOf": [
+        {
+          "required": [
+            "input"
+          ]
+        },
+        {
+          "required": [
+            "input_text"
+          ]
+        }
+      ],
+      "properties": {
+        "input": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "input_text": {
+          "type": "string",
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "expected_output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "explanation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "tags": {
+          "type": [
+            "array",
+            "object",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        },
+        "metadata": {
+          "type": [
+            "array",
+            "object",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "x-content": true,
+          "x-privacy-classification": "user_content"
+        }
+      }
+    }
+  }
+}

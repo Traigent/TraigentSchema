@@ -1,0 +1,158 @@
+{
+  "_comment": "The stored collections of the experiment read shape as they were before this restatement, with the only change declared in the changelog: a nullable value is spelled oneOf [value, const null] instead of a type list or a type-null branch.",
+  "properties": {
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/MetricRef"
+      },
+      "description": "Opaque references to the metrics used to evaluate this experiment. No raw metric id and no metric configuration is returned."
+    },
+    "tuned_variables": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/definitions/TunedVariableBinding"
+      },
+      "description": "CORE-v1. Closed tuned-variable bindings (references, binding mode, scope); may be empty. Replaces the free-form configurations parameters."
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/definitions/ObjectiveBinding"
+      },
+      "description": "CORE-v1. Closed objective bindings over metric references; may be empty. Objective names resolve via /metrics/{metric_ref}."
+    }
+  },
+  "definitions": {
+    "MetricRef": {
+      "type": "string",
+      "pattern": "^metric_[0-9a-f]{32}$",
+      "minLength": 39,
+      "maxLength": 39,
+      "x-identifier": true,
+      "x-content-class": "opaque_ref",
+      "description": "Server-minted opaque reference to one metric: the prefix metric_ followed by 32 lowercase hexadecimal characters. It names the metric only; it is not a raw metric id and never carries a customer-chosen name."
+    },
+    "ObjectiveBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_ref",
+        "direction",
+        "weight",
+        "min_effect"
+      ],
+      "description": "CORE-v1. One objective of an experiment as a closed projection over a metric reference. No names and no metadata: objective names resolve via /metrics/{metric_ref}.",
+      "properties": {
+        "metric_ref": {
+          "$ref": "#/definitions/MetricRef"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "maximize",
+            "minimize"
+          ]
+        },
+        "weight": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "min_effect": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "const": null
+            }
+          ]
+        }
+      }
+    },
+    "TunedVariableBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tuned_variable_ref",
+        "binding",
+        "scope"
+      ],
+      "description": "CORE-v1. One tuned-variable binding of an experiment as a closed projection: an opaque variable reference, how it is bound, and its scope. No variable name and no value is returned; tuned/fixed parameter values stay out of canonical reads.",
+      "properties": {
+        "tuned_variable_ref": {
+          "$ref": "#/definitions/TunedVariableRef"
+        },
+        "binding": {
+          "type": "string",
+          "enum": [
+            "tuned",
+            "fixed",
+            "calibrated"
+          ]
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "agent",
+                    "step",
+                    "composite"
+                  ]
+                },
+                "ref": {
+                  "$ref": "#/definitions/TunedVariableScopeRef"
+                }
+              }
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "value_kind": {
+          "type": "string",
+          "enum": [
+            "numeric",
+            "categorical",
+            "text"
+          ]
+        }
+      }
+    },
+    "TunedVariableRef": {
+      "type": "string",
+      "pattern": "^tuned_variable_[0-9a-f]{32}$",
+      "minLength": 47,
+      "maxLength": 47,
+      "x-identifier": true,
+      "x-content-class": "opaque_ref",
+      "description": "CORE-v1. Server-minted opaque reference to one tuned variable: the prefix tuned_variable_ followed by 32 lowercase hexadecimal characters. It carries no variable name."
+    },
+    "TunedVariableScopeRef": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*_[0-9a-f]{32}$",
+      "maxLength": 64,
+      "x-identifier": true,
+      "x-content-class": "opaque_ref",
+      "description": "CORE-v1. Generic server-issued opaque reference of the scope owner (agent, step or composite): a lowercase prefix, an underscore and 32 lowercase hexadecimal characters. The generic pattern is used for every kind because the existing AgentRef definitions (agentref_ prefix, fleet_observe and labels schemas) cover only kind agent and carry a different prefix style."
+    }
+  }
+}

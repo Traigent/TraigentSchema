@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_read_response_schema.json",
+  "title": "Tenant Read Response",
+  "description": "Tenant Read Response.",
+  "x-privacy-classification": "tenant_admin_safe",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Tenant retrieved successfully"
+    },
+    "data": {
+      "$ref": "./tenant_schema.json"
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

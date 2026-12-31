@@ -95,7 +95,9 @@ def test_declared_statuses_and_media_types():
     assert set(OP["responses"]) == {"200", *PROBLEMS}
     for status, resp in OP["responses"].items():
         media = "application/json" if status == "200" else "application/problem+json"
-        assert set(resp["content"]) == {media}, status
+        # a caller can also be refused before the operation, with the usual error body
+        extra = {"application/json"} if status == "403" else set()
+        assert set(resp["content"]) == {media} | extra, status
     for status in ("429", "503"):
         assert "Retry-After" in OP["responses"][status]["headers"]
     assert "never a partial success" in OP["responses"]["503"]["description"]
@@ -416,13 +418,8 @@ def test_size_limit_is_enforced_on_the_serialized_envelope_not_statically():
     assert "trial_id is omitted (internal configuration-run id)" in resp["description"]
 
 
-def test_deprecated_path_points_at_the_successor():
-    old = CATALOG["paths"][OLD_PATH]["get"]
-    assert old["deprecated"] is True
-    assert old["operationId"] == "analytics.get_run_report"
-    assert OP_ID in old["description"]
-    assert "{experiment_run_ref}/report" in old["description"]
-    assert "beta" in old["description"]  # the two beta mounts of the same handler retire with it
+def test_retired_root_path_is_not_declared():
+    assert OLD_PATH not in CATALOG["paths"]
     assert not OP.get("deprecated")
 
 
@@ -501,14 +498,6 @@ def test_no_report_pattern_uses_a_lookahead():
             *walk(_load("analytics/experiment_run_trial_ref_schema.json"))]
     assert pats
     assert not [p for p in pats if "(?!" in p]
-
-
-def test_trial_ref_description_lists_only_views_that_reference_it():
-    shared = _load("analytics/experiment_run_trial_ref_schema.json")["description"]
-    assert "Shared by the report, Pareto and leaderboard views" in shared
-    assert "correlations" not in shared
-    corr = json.dumps(_load("analytics/experiment_run_correlations_response_schema.json"))
-    assert "trial_ref" not in corr
 
 
 def test_meta_totals_wording_matches_what_the_schema_guarantees():

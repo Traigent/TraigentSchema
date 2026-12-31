@@ -11,4 +11,4 @@
 - **Non-breaking: agent create `retrieval_configs` and `model_parameters` allow up to 100 items (was 50), matching the backend cap (#652).** This loosens the schema; no request the service accepts is refused.
 - **Identity: `compute_agent_build_digest` now rejects a present `source_digest` that is not `sha256:<64 hex>`, including for dirty builds (#697).**
 
-- **Evaluator backfill result declares `skipped_reasons` and `skipped_reason_counts` (#648). These optional fields constrain values previously accepted as undeclared extensions.** Legacy run-analytics GET endpoints declare their query parameters (`objective`, `limit`, `request_count`, ...) (#641). The project-scoped replacements keep their existing query contracts. The session finalize request declares `optimization_outcome` (`completed`, `failed`, `cancelled`) (#696).
+- **Evaluator backfill result declares `skipped_reasons` and `skipped_reason_counts` (#648). These optional fields constrain values previously accepted as undeclared extensions.** The session finalize request declares `optimization_outcome` (`completed`, `failed`, `cancelled`) (#696).

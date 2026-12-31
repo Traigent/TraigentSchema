@@ -156,12 +156,6 @@ def test_group_list_tie_break_includes_run_id_so_singletons_stay_orderable() -> 
         assert "agent_id nulls-last term" in lowered
         assert "run_id nulls-first does not establish" in lowered
 
-    # The search request's sort_by must not drift from the authoritative field.
-    search_request = document["definitions"]["ExperimentGroupSearchRequest"]
-    assert search_request["properties"]["sort_by"]["enum"] == (
-        document["definitions"]["ExperimentGroupSortField"]["enum"]
-    )
-
 
 def test_a_singleton_run_id_is_never_empty() -> None:
     """run_id is the singleton's entire identity AND the final tie-break term.

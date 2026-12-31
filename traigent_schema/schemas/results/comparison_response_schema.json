@@ -127,11 +127,6 @@
             "additionalProperties": true
           }
         },
-        "suspicious_examples": {
-          "type": "object",
-          "description": "Examples flagged as potentially anomalous",
-          "additionalProperties": true
-        },
         "execution_errors": {
           "description": "Errors encountered during comparison computation (if any)",
           "oneOf": [

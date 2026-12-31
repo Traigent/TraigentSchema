@@ -19,7 +19,7 @@ EXPECTED = {
 def test_source_record_pins_commit_and_all_four_files():
     assert len(SOURCE["source_commit"]) == 40
     assert set(SOURCE["files"]) == set(EXPECTED)
-    assert SOURCE["release_tag"] == "v1.4.0"
+    assert SOURCE["release_tag"] == "v2.0.0"
     assert SOURCE["identical_at_release_tag"] is True
     on_disk = {p.name for p in DATA.glob("*.schema.json")}
     assert on_disk == set(EXPECTED), "an unpinned or missing vendored schema"

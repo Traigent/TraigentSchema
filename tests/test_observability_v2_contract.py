@@ -167,11 +167,11 @@ def test_design_2_1_example_validates_verbatim():
 
 def test_v2_events_endpoint_binds_request_schema():
     v = _v()
-    assert v._endpoint_schemas.get("POST:/api/v2/observability/events") == REQUEST_SCHEMA
+    assert v._endpoint_schemas.get("POST:/api/v1/observability/events/ingest") == REQUEST_SCHEMA
     # a concrete request validates through the endpoint path too
     assert (
         v.validate_request(
-            "/api/v2/observability/events", "POST", _load_fixture("request_multi_event_valid.json")
+            "/api/v1/observability/events/ingest", "POST", _load_fixture("request_multi_event_valid.json")
         )
         == []
     )
@@ -435,7 +435,7 @@ def test_empty_events_is_valid_only_when_detail_is_reported_unavailable():
 def test_get_status_declares_required_ingest_id_path_parameter():
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
-    op = catalog["paths"]["/api/v2/observability/ingests/{ingest_id}"]["get"]
+    op = catalog["paths"]["/api/v1/observability/ingests/{ingest_id}"]["get"]
     params = {p["name"]: p for p in op.get("parameters", [])}
     assert "ingest_id" in params, "GET status must declare the ingest_id path parameter"
     assert params["ingest_id"]["in"] == "path"
@@ -516,8 +516,8 @@ def test_unimplemented_v2_operations_are_marked_pre_release_not_backend_asserted
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path, method in (
-        ("/api/v2/observability/events", "post"),
-        ("/api/v2/observability/ingests/{ingest_id}", "get"),
+        ("/api/v1/observability/events/ingest", "post"),
+        ("/api/v1/observability/ingests/{ingest_id}", "get"),
     ):
         operation = catalog["paths"][path][method]
         assert operation["x-stability"] == "pre-release", (path, method)
@@ -528,15 +528,36 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path in (
-        "/api/v1beta/observability/ingest",
         "/api/v1beta/projects/{project_id}/observability/ingest",
     ):
         operation = catalog["paths"][path]["post"]
         responses = operation["responses"]
-        assert set(responses) == {"202", "410"}, path
+        assert set(responses) == {"202", "403", "410"}, path
         assert operation["x-stability"] == "pre-release", path
         assert operation["x-asserted-against-backend"] is False, path
         assert "declared ahead of TraigentBackend #2127" in operation["description"], path
         assert "Current backend behavior" in responses["202"]["description"], path
         ref = responses["410"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith("observability_v2_error_schema.json"), (path, ref)
+
+
+def test_create_example_from_trace_201_is_the_success_envelope() -> None:
+    """The 201 body is {success, message, data}; the example fields live under data."""
+    path = (
+        "/api/v1beta/projects/{project_id}/evaluation-datasets/"
+        "{evaluation_dataset_id}/examples"
+    )
+    spec = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "traigent_schema/schemas/observability/observability_endpoints.json"
+        ).read_text()
+    )
+    schema = spec["paths"][path]["post"]["responses"]["201"]["content"]["application/json"][
+        "schema"
+    ]
+    assert set(schema["required"]) == {"success", "message", "data"}
+    assert set(schema["properties"]) == {"success", "message", "data"}
+    data = schema["properties"]["data"]
+    assert {"example_id", "evaluation_dataset_id", "source_trace_id"} <= set(data["properties"])
+    assert "example_id" not in schema["properties"]

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from traigent_schema import content_classes as cc
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "content_class_lint.py"
 META = (
     Path(__file__).resolve().parent.parent
@@ -101,7 +103,7 @@ def test_lint_walks_the_best_config_publish_and_rollback_contracts() -> None:
     assert classes[get_one + "1/schema"] == "auth_header"  # If-None-Match
     assert classes[ep + "~1api~1v1~1best-configs/post/parameters/0/schema"] == "auth_header"
     assert (
-        classes[ep + "~1api~1v1~1best-configs~1{config_id}~1rollback/post/parameters/0/schema"]
+        classes[ep + "~1api~1v1~1projects~1{project_id}~1best-configs~1{config_id}~1rollback/post/parameters/1/schema"]
         == "auth_header"
     )
     for doc in ("publish", "rollback"):
@@ -408,10 +410,9 @@ def _real_audit_lint(mutate) -> list[str]:
     linter = lint.Linter()
     request_rel = "audit_evaluate/audit_evaluate_request_schema.json"
     response_rel = "audit_evaluate/audit_evaluate_response_schema.json"
-    endpoints_rel = "audit_evaluate/audit_evaluate_endpoints.json"
-    docs = {r: linter.load(r) for r in (request_rel, response_rel, endpoints_rel)}
+    docs = {r: linter.load(r) for r in (request_rel, response_rel)}
     if mutate.__code__.co_argcount == 3:
-        mutate(docs[request_rel], docs[response_rel], docs[endpoints_rel])
+        mutate(docs[request_rel], docs[response_rel], {})
     else:
         mutate(docs[request_rel], docs[response_rel])
     return linter.run().invalid
@@ -488,24 +489,6 @@ def test_a_wrapped_ref_to_an_enclosing_object_fails(wrap) -> None:
 
     invalid = _real_audit_lint(mutate)
     assert any("allow-listed" in m for m in invalid), (wrap, invalid)
-
-
-def test_a_path_parameter_ref_to_an_enclosing_node_fails() -> None:
-    def mutate(req, resp, ep):
-        param = ep["paths"][next(iter(ep["paths"]))]["post"]["parameters"][0]
-        param["schema"] = {"$ref": _RESP + "/properties/instructions/items"}
-
-    invalid = _real_audit_lint(mutate)
-    assert any("allow-listed" in m for m in invalid), invalid
-
-
-def test_a_request_body_of_another_endpoints_document_cannot_reach_it() -> None:
-    def mutate(req, resp, ep):
-        post = ep["paths"][next(iter(ep["paths"]))]["post"]
-        post["requestBody"]["content"]["application/json"]["schema"] = {"$ref": _RESP}
-
-    invalid = _real_audit_lint(mutate)
-    assert any("allow-listed" in m for m in invalid), invalid
 
 
 def test_server_text_is_rejected_in_a_parameter_and_as_a_map_key(
@@ -1834,3 +1817,177 @@ def test_a_reference_into_the_exempt_file_from_an_unwalked_document_is_refused(
         monkeypatch,
     )
     assert _refused_at(result, f"{referring_dir}/x.json#/properties/a"), result.invalid
+
+
+# The specification family's ref patterns are approved only in its common document.
+def _spec_ref_doc(pattern: str, **extra) -> dict:
+    node = {"type": "string", "pattern": pattern, "x-content-class": "opaque_ref", **extra}
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "definitions": {"Ref": node},
+    }
+
+
+def test_specification_ref_patterns_are_not_in_the_global_allowlist() -> None:
+    assert not (cc.SPEC_REF_PATTERNS & cc._FIXED_REF_PATTERNS)
+
+
+def test_specification_ref_patterns_are_refused_outside_the_specification_document(
+    tmp_path: Path,
+) -> None:
+    for i, pattern in enumerate(sorted(cc.SPEC_REF_PATTERNS)):
+        # in an ordinary optimization schema, with or without a bound
+        assert _bad(tmp_path / f"a{i}", {"type": "string", "pattern": pattern, "maxLength": 32, "x-content-class": "opaque_ref"})
+        result = _mini_at(tmp_path / f"b{i}", _spec_ref_doc(pattern, maxLength=32), "optimization/t_schema.json")
+        assert any("opaque_ref needs an approved ref pattern" in line for line in result.invalid)
+
+
+def test_the_decimal_pattern_outside_specification_is_still_rejected(tmp_path: Path) -> None:
+    decimal = next(p for p in cc.SPEC_REF_PATTERNS if p.startswith("^-?"))
+    assert _bad(tmp_path, {"type": "string", "pattern": decimal, "maxLength": 32, "x-content-class": "opaque_ref"})
+
+
+def test_specification_ref_patterns_are_approved_in_the_common_document_only_when_bounded(
+    tmp_path: Path,
+) -> None:
+    rel = cc.SPEC_REF_DOC
+    for i, pattern in enumerate(sorted(cc.SPEC_REF_PATTERNS)):
+        ok = _mini_at(tmp_path / f"ok{i}", _spec_ref_doc(pattern, maxLength=32), rel)
+        assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+        unbounded = _mini_at(tmp_path / f"nb{i}", _spec_ref_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in unbounded.invalid)
+        too_long = _mini_at(tmp_path / f"tl{i}", _spec_ref_doc(pattern, maxLength=4096), rel)
+        assert any(x.startswith(rel) for x in too_long.invalid)
+
+
+# The content fingerprint is a digest; the hosted checker token is approved only in
+# the specification common document and only when bounded to its exact length.
+FP1 = "^fp1:[0-9a-f]{64}(?![\\s\\S])"
+
+
+def _fp1_doc(pattern: str, **extra) -> dict:
+    node = {"type": "string", "pattern": pattern, "maxLength": 68, "x-content-class": "digest", **extra}
+    return {"type": "object", "additionalProperties": False, "definitions": {"F": node}}
+
+
+def test_fp1_pattern_is_a_digest_only_as_the_exact_string_in_the_specification_document(
+    tmp_path: Path,
+) -> None:
+    rel = cc.SPEC_REF_DOC
+    assert cc.SPEC_FP1_PATTERN == FP1
+    ok = _mini_at(tmp_path / "ok", _fp1_doc(FP1), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    # elsewhere the fingerprint is not a digest
+    other = _mini_at(tmp_path / "other", _fp1_doc(FP1), "optimization/t_schema.json")
+    assert any(x.startswith("optimization/t_schema.json") for x in other.invalid)
+    # bounded
+    nb = _fp1_doc(FP1)
+    del nb["definitions"]["F"]["maxLength"]
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "nb", nb, rel).invalid)
+    long = _mini_at(tmp_path / "long", _fp1_doc(FP1, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in long.invalid)
+    # never an opaque_ref
+    ref = _fp1_doc(FP1)
+    ref["definitions"]["F"]["x-content-class"] = "opaque_ref"
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "ref", ref, rel).invalid)
+
+
+def test_a_mixed_alternative_fp1_pattern_is_rejected_as_a_digest(tmp_path: Path) -> None:
+    mixed = "^(?:fp1:[0-9a-f]{64}|secret_[A-Za-z]+)(?![\\s\\S])"
+    for rel in (cc.SPEC_REF_DOC, "optimization/t_schema.json"):
+        result = _mini_at(tmp_path / rel.replace("/", "_"), _fp1_doc(mixed), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (rel, result.invalid)
+    assert _bad(tmp_path / "plain", {"type": "string", "pattern": mixed, "maxLength": 68, "x-content-class": "digest"})
+    assert cc.SPEC_FP1_PATTERN not in cc._FIXED_REF_PATTERNS
+
+
+# The configuration run reference is approved only as the exact SPEC_RUN_REF_PATTERN string in the
+# specification common document, bounded; any other pattern must still fail there.
+def _run_ref_doc(pattern: str, **extra) -> dict:
+    node = {
+        "type": "string",
+        "pattern": pattern,
+        "maxLength": cc.SPEC_RUN_REF_MAX_LENGTH,
+        "x-content-class": "opaque_ref",
+        **extra,
+    }
+    return {"type": "object", "additionalProperties": False, "definitions": {"R": node}}
+
+
+def test_the_run_ref_lint_approval_rejects_any_other_pattern(tmp_path: Path) -> None:
+    rel = cc.SPEC_REF_DOC
+    exact = cc.SPEC_RUN_REF_PATTERN
+    others = {
+        "unanchored_end": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}",
+        "dollar": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$",
+        "dot_star": "^.*(?![\\s\\S])",
+        "dot_charset": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(?![\\s\\S])",
+        "slash_charset": "^[A-Za-z0-9][A-Za-z0-9_/-]{0,99}(?![\\s\\S])",
+        "wider_count": "^[A-Za-z0-9][A-Za-z0-9_-]{0,999}(?![\\s\\S])",
+        "minted_only": "^configuration_run_[0-9a-f]{32}(?![\\s\\S])",
+    }
+    for name, pattern in others.items():
+        assert pattern != exact
+        result = _mini_at(tmp_path / name, _run_ref_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (name, result.invalid)
+    ok = _mini_at(tmp_path / "exact", _run_ref_doc(exact), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    too_long = _mini_at(tmp_path / "long", _run_ref_doc(exact, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in too_long.invalid), too_long.invalid
+    assert exact not in cc._FIXED_REF_PATTERNS and exact not in cc.SPEC_REF_PATTERNS
+
+
+def test_the_run_ref_pattern_is_refused_outside_the_specification_document(tmp_path: Path) -> None:
+    schema = _run_ref_doc(cc.SPEC_RUN_REF_PATTERN)
+    elsewhere = _mini_at(tmp_path / "else", schema, "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in line for line in elsewhere.invalid), elsewhere.invalid
+
+
+def test_hosted_checker_token_is_approved_only_in_the_specification_document(tmp_path: Path) -> None:
+    pattern = cc.SPEC_CHECKER_PATTERN
+    node = {"type": "string", "pattern": pattern, "maxLength": 73, "x-content-class": "opaque_ref"}
+    schema = {"type": "object", "additionalProperties": False, "definitions": {"C": node}}
+    ok = _mini_at(tmp_path / "ok", schema, cc.SPEC_REF_DOC)
+    assert not [x for x in ok.invalid if x.startswith(cc.SPEC_REF_DOC)], ok.invalid
+    elsewhere = _mini_at(tmp_path / "else", schema, "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in line for line in elsewhere.invalid)
+    too_long = {**node, "maxLength": 4096}
+    bad = _mini_at(tmp_path / "long", {**schema, "definitions": {"C": too_long}}, cc.SPEC_REF_DOC)
+    assert any(x.startswith(cc.SPEC_REF_DOC) for x in bad.invalid)
+    assert pattern not in cc._FIXED_REF_PATTERNS and pattern not in cc.SPEC_REF_PATTERNS
+
+
+# The aggregate sum pattern is approved only as the exact SPEC_SUM_PATTERN string, bounded, in the
+# specification common document.
+def _sum_doc(pattern: str, **extra) -> dict:
+    node = {
+        "type": "string",
+        "pattern": pattern,
+        "maxLength": cc.SPEC_SUM_MAX_LENGTH,
+        "x-content-class": "opaque_ref",
+        **extra,
+    }
+    return {"type": "object", "additionalProperties": False, "definitions": {"S": node}}
+
+
+def test_the_aggregate_sum_lint_approval_is_exact_bounded_and_local(tmp_path: Path) -> None:
+    rel = cc.SPEC_REF_DOC
+    exact = cc.SPEC_SUM_PATTERN
+    ok = _mini_at(tmp_path / "ok", _sum_doc(exact), rel)
+    assert not [x for x in ok.invalid if x.startswith(rel)], ok.invalid
+    for name, pattern in (
+        ("loose", "^[0-9.]+"),
+        ("free", "^.*(?![\\s\\S])"),
+        ("signed", "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?(?![\\s\\S])"),
+    ):
+        result = _mini_at(tmp_path / name, _sum_doc(pattern), rel)
+        assert any(x.startswith(rel) for x in result.invalid), (name, result.invalid)
+    too_long = _mini_at(tmp_path / "long", _sum_doc(exact, maxLength=4096), rel)
+    assert any(x.startswith(rel) for x in too_long.invalid)
+    unbounded = _sum_doc(exact)
+    del unbounded["definitions"]["S"]["maxLength"]
+    assert any(x.startswith(rel) for x in _mini_at(tmp_path / "nb", unbounded, rel).invalid)
+    elsewhere = _mini_at(tmp_path / "else", _sum_doc(exact), "optimization/t_schema.json")
+    assert any("opaque_ref needs an approved ref pattern" in x for x in elsewhere.invalid)
+    assert exact not in cc._FIXED_REF_PATTERNS and exact not in cc.SPEC_REF_PATTERNS

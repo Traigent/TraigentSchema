@@ -749,6 +749,13 @@ def _entries(node):
             yield from _entries(val)
 
 
+# Operations of these catalogs that keep the mark: (last path segment, method).
+_MARKED_OPERATIONS = {
+    ("deploy-publications", "post"),
+    ("{key}", "get"),
+}
+
+
 def test_catalogs_are_registered_and_every_error_is_the_closed_envelope():
     mep = json.loads((SCHEMAS / "mep_endpoints.json").read_text())
     registered = {e["paths_file"] for e in _entries(mep)}
@@ -760,15 +767,21 @@ def test_catalogs_are_registered_and_every_error_is_the_closed_envelope():
                     "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive/",
                     "/api/v1/best-configs/agent-heads/{agent_ref}",
                     "/api/v1/projects/{project_id}/agents/{agent_ref}/production-reactive-policy",
-                    "/api/v1/projects/{project_id}/production-requirements/tvl-import",
+                    "/api/v1beta/projects/{project_id}/production-requirements/tvl-import",
                 )
             )
             for _method, o in item.items():
-                assert o["x-asserted-against-backend"] is False
+                if (route.rsplit("/", 1)[-1], _method) in _MARKED_OPERATIONS:
+                    assert o["x-asserted-against-backend"] is False
+                else:
+                    assert "x-asserted-against-backend" not in o
                 assert o["operationId"]
                 for status, resp in o["responses"].items():
                     ref_ = resp["content"]["application/json"]["schema"].get("$ref", "")
-                    if int(status) >= 400:
+                    # the import's size cap answers its own closed body, without a message
+                    if status == "413" and route.endswith("/tvl-import"):
+                        assert resp["content"]["application/json"]["schema"]["additionalProperties"] is False
+                    elif int(status) >= 400:
                         assert ref_.endswith(
                             "tvl_reactive_common_schema.json#/definitions/Refusal"
                         ), (route, status)
@@ -1554,7 +1567,7 @@ def test_deploy_publish_request_is_closed_and_integer_typed():
         assert PUBLISH_REQ({x: y for x, y in _pub().items() if x != k})
 
 
-IMPORT_PATH = "/api/v1/projects/{project_id}/production-requirements/tvl-import"
+IMPORT_PATH = "/api/v1beta/projects/{project_id}/production-requirements/tvl-import"
 RECEIPT = v("tvl_reactive_import_schema", "ReactiveImportReceipt")
 
 

@@ -26,7 +26,6 @@ REF = "experiment_" + "0123456789abcdef" * 2
 
 EXEC = load_json(SCHEMAS / "execution" / "execution_endpoints.json")["paths"]
 PLANNED = load_json(SCHEMAS / "planned_projects_endpoints.json")["paths"]
-AGENTS = load_json(SCHEMAS / "agents" / "agents_endpoints.json")
 
 
 CFG = {"infrastructure": {"compute": "cpu", "memory": "8GB", "timeout": 60}}
@@ -39,28 +38,16 @@ def _errors(fragment: str, instance: Any) -> list[str]:
 CANONICAL = [
     (EXEC, "post", P + "/experiments/search", "experiment.get_experiments"),
     (EXEC, "get", P + "/experiments/{experiment_ref}", "experiment.get_experiment"),
-    (EXEC, "get", P + "/experiments/{experiment_ref}/export", "experiment.export_experiment"),
-    (EXEC, "get", P + "/experiments/{experiment_ref}/graphs", "trace.get_experiment_graphs"),
-    (EXEC, "post", "/api/v1/experiment-context/resolve", "experiment_context.get_experiment_context"),
-    (PLANNED, "get", P + "/experiments/{experiment_ref}/trend", "project_core_metrics.get_experiment_trend"),
 ]
 
 RETAINED = [
-    (EXEC, "post", "/api/v1/experiments", "experiment.create_experiment"),
-    (EXEC, "put", "/api/v1/experiments/{experiment_id}", "experiment.update_experiment"),
-    (EXEC, "patch", "/api/v1/experiments/{experiment_id}", "experiment.rename_experiment"),
-    (EXEC, "delete", "/api/v1/experiments/{experiment_id}", "experiment.delete_experiment"),
-    (EXEC, "post", "/api/v1/experiments/bulk-update-status", "experiment.bulk_update_experiment_status"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments", "project_experiments.create_experiment"),
     (EXEC, "put", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
     (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
     (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
     (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
-    (EXEC, "get", "/api/v1/traces/{trace_id}", "trace.get_trace"),
-    (EXEC, "get", "/api/v1/traces/graphs/{graph_id}", "trace.get_graph"),
+    (EXEC, "get", "/api/v1/projects/{project_id}/workflow-traces/{trace_id}", "trace.get_trace"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
-    (PLANNED, "get", "/api/v1beta/projects/{project_id}/core-metrics/overview", "project_core_metrics.get_core_metrics_overview"),
-    (PLANNED, "get", "/api/v1beta/core-metrics/overview", "legacy_core_metrics.get_core_metrics_overview"),
 ]
 
 
@@ -70,15 +57,23 @@ def test_operation_id_equals_the_backend_op_id(paths, method, path, op_id) -> No
 
 
 def test_moved_and_retired_paths_are_gone() -> None:
-    assert "get" not in EXEC["/api/v1/experiments"]
-    assert "get" not in EXEC["/api/v1/experiments/{experiment_id}"]
+    assert "/api/v1/experiments" not in EXEC
+    assert "/api/v1/experiments/{experiment_id}" not in EXEC
+    assert "/api/v1/experiments/bulk-update-status" not in EXEC
+    assert "/api/v1/experiment-context/resolve" not in EXEC
     assert "/api/v1beta/experiments/{experiment_id}/context" not in EXEC
     assert "/api/v1/traces/experiments/{experiment_id}/graphs" not in EXEC
+    assert P + "/traces/experiments/{experiment_id}/graphs" not in EXEC
+    assert P + "/traces/graphs/{graph_id}" not in EXEC
     assert "/api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend" not in PLANNED
     # retired duplicates are not re-declared
     ids = {o.get("operationId") for item in {**EXEC, **PLANNED}.values() for o in item.values() if isinstance(o, dict)}
-    assert not {"project_experiments.get_experiments", "project_experiments.get_experiment",
-                "project_experiments.export_experiment", "legacy_core_metrics.get_experiment_trend"} & ids
+    assert not {"project_experiments.get_experiment",
+                "project_experiments.export_experiment", "legacy_core_metrics.get_experiment_trend",
+                "experiment.export_experiment"} & ids
+    # the project experiment list is served and declared at one address
+    served = [p for p, item in EXEC.items() if item.get("get", {}).get("operationId") == "project_experiments.get_experiments"]
+    assert served == ["/api/v1beta/projects/{project_id}/experiments"]
 
 
 def test_operation_ids_are_unique_across_the_catalogs() -> None:
@@ -173,47 +168,6 @@ def test_experiment_resource_carries_a_read_only_reference() -> None:
     assert prop["readOnly"] is True
 
 
-def test_agent_experiments_page_is_closed_with_references() -> None:
-    item = {"experiment_ref": REF, "name": "n", "description": None, "status": "RUNNING",
-            "total_runs": 2, "active_runs": 1, "created_at": "2026-11-20T10:00:00Z"}
-    assert _errors("AgentExperimentItem", item) == []
-    assert _errors("AgentExperimentItem", {**item, "id": "exp_1"})
-    legacy = {k: v for k, v in item.items() if k != "experiment_ref"}
-    legacy["id"] = "exp_1"
-    assert _errors("AgentExperimentItem", legacy)
-    op = AGENTS["paths"][P + "/agents/{agent_ref}/experiments"]["get"]
-    assert op["operationId"] == "agent.get_agent_experiments"
-    resp = AGENTS["components"]["schemas"]["AgentExperimentsResponse"]
-    items = resp["properties"]["data"]["properties"]["items"]
-    assert items["maxItems"] == 100
-    assert items["items"]["$ref"].endswith("#/definitions/AgentExperimentItem")
-    assert resp["properties"]["data"]["properties"]["pagination"]["properties"]["next_cursor"]["type"] == ["string", "null"]
-
-
-def test_graphs_page_is_bounded_and_hides_the_historical_id() -> None:
-    g = {"graph_hash": "h", "sdk_version": None, "node_count": 500, "edge_count": 1000,
-         "loop_count": 100, "created_at": "2026-11-20T10:00:00Z", "updated_at": None}
-    assert _errors("ExperimentGraphSummary", g) == []
-    assert _errors("ExperimentGraphSummary", {**g, "sdk_version": "1.2"}) == []
-    assert _errors("ExperimentGraphSummary", {**g, "experiment_id": "exp_1"})
-    assert _errors("ExperimentGraphSummary", {**g, "id": "g1"})
-    # Keys the backend _graph_summary (TraigentBackend src/routes/trace_routes.py:540) emits today.
-    # experiment_id is removed from that route by the window-1b backend cutover, so it is excluded here.
-    # Raw graph id dropped from the canonical window, CTO ruling 2026-11-21.
-    backend_keys = {"graph_hash", "sdk_version", "node_count", "edge_count",
-                    "loop_count", "created_at", "updated_at"}
-    exp_reads = load_json(SCHEMAS / "evaluation" / "experiment_reads_schema.json")
-    assert set(exp_reads["definitions"]["ExperimentGraphSummary"]["required"]) == backend_keys
-    assert _errors("ExperimentGraphSummary", {**g, "nodes": []})
-    assert _errors("ExperimentGraphSummary", {**g, "node_count": 501})
-    assert _errors("ExperimentGraphSummary", {**g, "edge_count": 1001})
-    assert _errors("ExperimentGraphSummary", {**g, "loop_count": 101})
-    assert _errors("ExperimentGraphsResponse", _page([g])) == []
-    op = EXEC[P + "/experiments/{experiment_ref}/graphs"]["get"]
-    assert {p["name"] for p in op["parameters"]} == {"project_id", "experiment_ref", "limit", "cursor"}
-    assert op["x-max-response-bytes"] == 8388608
-
-
 def test_canonical_experiment_reads_require_the_reference() -> None:
     base = load_json(SCHEMAS / "evaluation" / "experiment_schema.json")
     assert "experiment_ref" not in base["required"]  # retained legacy mutations reuse the resource
@@ -224,21 +178,12 @@ def test_canonical_experiment_reads_require_the_reference() -> None:
 
 
 def test_bulk_mutations_declare_no_id_count_limit() -> None:
-    for path in ("/api/v1/experiments/bulk-update-status", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status"):
+    for path in ("/api/v1beta/projects/{project_id}/experiments/bulk-update-status",):
         ids = EXEC[path]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["ids"]
         assert "maxItems" not in ids
         assert "uniqueItems" not in ids
 
 
-def test_export_budgets_are_numeric_and_413_is_closed() -> None:
-    op = EXEC[P + "/experiments/{experiment_ref}/export"]["get"]
-    assert op["x-max-response-bytes"] == 33554432
-    fmt = next(p for p in op["parameters"] if p["name"] == "format")
-    assert fmt["schema"]["enum"] == ["csv", "xlsx"]
-    body = {"success": False, "message": "Experiment export exceeds the maximum row limit.",
-            "error": "EXPORT_TOO_LARGE", "error_code": "EXPERIMENT_EXPORT_ROW_LIMIT_EXCEEDED", "details": {"max_rows": 50000}}
-    assert _errors("ExperimentReadPayloadTooLargeError", body) == []
-    assert _errors("ExperimentReadPayloadTooLargeError", {**body, "details": {"max_rows": 5, "observed_rows": 9}})
 
 
 def test_trend_is_bounded_and_returns_the_reference() -> None:
@@ -251,7 +196,8 @@ def test_trend_is_bounded_and_returns_the_reference() -> None:
 
 
 @pytest.mark.parametrize("definition", ["ExperimentReadBadRequestError", "ExperimentReadAuthenticationRequiredError",
-                                        "ExperimentReadForbiddenError", "ExperimentReadNotFoundError"])
+                                        "ExperimentReadForbiddenError", "ExperimentReadNotFoundError",
+                                        "ExperimentReadServerError"])
 def test_errors_are_closed_and_never_echo_inputs(definition: str) -> None:
     spec = load_json(READS)["definitions"][definition]
     assert spec["additionalProperties"] is False
@@ -269,7 +215,7 @@ def test_errors_are_closed_and_never_echo_inputs(definition: str) -> None:
 
 
 def test_replay_class_read_is_documented_for_pure_read_posts() -> None:
-    for path in (P + "/experiments/search", "/api/v1/experiment-context/resolve"):
+    for path in (P + "/experiments/search",):
         assert "replay class read" in EXEC[path]["post"]["description"]
 
 
@@ -298,7 +244,7 @@ def _keys(node: Any) -> set[str]:
 
 def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
     defs = _canonical_read_definitions()
-    for name in ("ExperimentRead", "ExperimentGraphSummary", "AgentExperimentItem"):
+    for name in ("ExperimentRead",):
         props = defs[name].get("properties", {})
         assert not (_RAW_ID_KEYS & set(props)), name
         assert "agent" not in props, name
@@ -309,7 +255,9 @@ def test_canonical_reads_expose_no_raw_run_or_agent_ids() -> None:
 
 
 def test_canonical_read_run_reference_is_opaque_and_exact() -> None:
-    prop = _canonical_read_definitions()["ExperimentRead"]["properties"]["experiment_run_ref"]
+    nullable = _canonical_read_definitions()["ExperimentRead"]["properties"]["experiment_run_ref"]
+    assert nullable["oneOf"][1] == {"const": None}
+    prop = nullable["oneOf"][0]
     assert prop["pattern"] == "^experiment_run_[0-9a-f]{32}$"
     assert prop["minLength"] == prop["maxLength"] == len("experiment_run_") + 32 == 47
     resource = {"experiment_ref": REF, "name": "n", "description": "d", "configurations": CFG,
@@ -412,3 +360,14 @@ def test_experiment_read_tuned_variables_and_objectives_are_closed_bindings() ->
     assert _errors("ExperimentRead", {**base, "objectives": [{**_OBJ, "direction": "up"}]})
     assert _errors("ExperimentRead", {**base, "objectives": [{**_OBJ, "metric_ref": "accuracy"}]})
     assert _errors("ExperimentRead", {**base, "objectives": [{k: v for k, v in _OBJ.items() if k != "weight"}]})
+
+
+def test_every_experiment_read_declares_the_closed_server_error() -> None:
+    ref_suffix = "experiment_reads_schema.json#/definitions/ExperimentReadServerError"
+    ops = [EXEC[P + "/experiments/search"]["post"], EXEC[P + "/experiments/{experiment_ref}"]["get"]]
+    for op in ops:
+        ref = op["responses"]["500"]["content"]["application/json"]["schema"]["$ref"]
+        assert ref.endswith(ref_suffix), op["operationId"]
+    body = {"success": False, "message": "Internal server error", "error": "Internal server error", "error_code": "INTERNAL_ERROR"}
+    assert _errors("ExperimentReadServerError", body) == []
+    assert _errors("ExperimentReadServerError", {**body, "message": "boom"})

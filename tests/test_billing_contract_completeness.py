@@ -41,7 +41,7 @@ def test_mutating_routes_declare_request_bodies():
         ("wallet_endpoints.json", "/api/v1/billing/wallet/top-ups", "post"): (
             "wallet_top_up_request_schema"
         ),
-        ("wallet_endpoints.json", "/api/v1/billing/wallet/admin-adjustments", "post"): (
+        ("wallet_endpoints.json", "/api/v1/admin/wallet-adjustments", "post"): (
             "wallet_admin_adjustment_request_schema"
         ),
         ("spend_controls_endpoints.json", "/api/v1/billing/spend-approvals", "post"): (
@@ -83,8 +83,6 @@ def test_placeholder_routes_now_reference_response_schemas():
         ("paddle_endpoints.json", "/api/v1/billing/portal", "get"),
         ("wallet_endpoints.json", "/api/v1/billing/wallet", "get"),
         ("subscription_lifecycle_endpoints.json", "/api/v1/billing/usage", "get"),
-        ("subscription_lifecycle_endpoints.json", "/api/v1/billing/usage/check", "get"),
-        ("spend_controls_endpoints.json", "/api/v1/billing/spend-policy", "get"),
     ]
     for cat, path, method in checks:
         op = _load(cat)["paths"][path][method]
@@ -95,7 +93,7 @@ def test_placeholder_routes_now_reference_response_schemas():
 def test_response_data_shapes_are_open_not_falsely_precise():
     """Service-backed read responses must not over-constrain `data` (would reject real
     backend bodies). They are enveloped {success,message,data} with open data."""
-    for name in ("wallet_response_schema.json", "usage_response_schema.json",
+    for name in ("wallet_response_schema.json",
                  "wallet_top_up_response_schema.json", "usage_history_response_schema.json"):
         spec = _load(name)
         assert spec["required"] == ["success", "message", "data"]

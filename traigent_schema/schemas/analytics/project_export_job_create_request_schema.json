@@ -1,0 +1,185 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/analytics/project_export_job_create_request_schema.json",
+  "title": "Create Project Export Job Request",
+  "description": "Request body of POST /api/v1/projects/{project_id}/analytics/export-jobs. The kind property selects the export and which of the other properties apply; every object is closed.",
+  "x-privacy-classification": "aggregate_safe",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/FineTuningManifest"
+    },
+    {
+      "$ref": "#/definitions/FineTuningJsonl"
+    },
+    {
+      "$ref": "#/definitions/ExperimentResults"
+    },
+    {
+      "$ref": "#/definitions/OptimizationComparison"
+    },
+    {
+      "$ref": "#/definitions/ComplianceEvidence"
+    }
+  ],
+  "definitions": {
+    "RefId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "x-privacy-classification": "aggregate_safe"
+    },
+    "Limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 1000,
+      "description": "Maximum number of records to export.",
+      "x-privacy-classification": "aggregate_safe"
+    },
+    "FineTuningManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fine_tuning_manifest"
+          ]
+        },
+        "experiment_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Restrict the export to one experiment."
+        },
+        "experiment_run_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Restrict the export to one experiment run."
+        },
+        "limit": {
+          "$ref": "#/definitions/Limit"
+        },
+        "include_content": {
+          "type": "boolean",
+          "default": false,
+          "description": "Materialize prompt and response content. Requires the project export policy to allow materialized exports, otherwise 403.",
+          "x-privacy-classification": "aggregate_safe"
+        }
+      }
+    },
+    "FineTuningJsonl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fine_tuning_jsonl"
+          ]
+        },
+        "experiment_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Restrict the export to one experiment."
+        },
+        "experiment_run_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Restrict the export to one experiment run."
+        },
+        "limit": {
+          "$ref": "#/definitions/Limit"
+        }
+      }
+    },
+    "ExperimentResults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "experiment_id"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "experiment_results"
+          ]
+        },
+        "experiment_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Stored experiment id whose trial data is exported."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "xlsx"
+          ],
+          "default": "csv",
+          "x-privacy-classification": "aggregate_safe"
+        }
+      }
+    },
+    "OptimizationComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "comparison_id"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "optimization_comparison"
+          ]
+        },
+        "comparison_id": {
+          "$ref": "#/definitions/RefId",
+          "description": "Optimization comparison to export."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json",
+            "csv"
+          ],
+          "default": "json",
+          "x-privacy-classification": "aggregate_safe"
+        }
+      }
+    },
+    "ComplianceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "agent_ref"
+      ],
+      "x-privacy-classification": "aggregate_safe",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "compliance_evidence"
+          ]
+        },
+        "agent_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Agent whose evidence pack is exported. The pack contents are fixed; there are no further options.",
+          "x-privacy-classification": "aggregate_safe"
+        }
+      }
+    }
+  }
+}

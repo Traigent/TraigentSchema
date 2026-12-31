@@ -121,6 +121,54 @@
         }
       }
     },
+    "knob_suspiciousness": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Advisory ranking of parameter values that go together with failing examples, most suspicious first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parameter",
+          "value",
+          "suspicion",
+          "rank"
+        ],
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "description": "Name of the tuned parameter."
+          },
+          "value": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ],
+            "description": "The parameter value, as set by the client; masked when the parameter name looks like a credential.",
+            "x-content": true,
+            "x-privacy-classification": "user_content"
+          },
+          "suspicion": {
+            "type": "string",
+            "enum": [
+              "high",
+              "moderate",
+              "low",
+              "none"
+            ],
+            "description": "How strongly the value goes together with failures."
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Position in the ranking, from 1."
+          }
+        }
+      }
+    },
     "warnings": {
       "type": "array",
       "description": "Client-safe caveats about the analysis (e.g. too few trials, confounded parameters).",

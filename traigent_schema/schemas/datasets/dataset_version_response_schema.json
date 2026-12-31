@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/datasets/dataset_version_response_schema.json",
+  "title": "Dataset Version Response",
+  "description": "Success envelope {success, message, data} whose data is one DatasetVersionV1. Returned with status 201 when a version is created and with status 200 when one is read. On a read, data carries content_snapshot only when the request passed include=snapshot.",
+  "allOf": [
+    {
+      "$ref": "https://schemas.traigent.ai/success_envelope_schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "$ref": "./dataset_version_schema.json#/definitions/DatasetVersionV1"
+    }
+  },
+  "required": [
+    "data"
+  ]
+}

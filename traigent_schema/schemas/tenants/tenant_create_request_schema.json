@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_create_request_schema.json",
+  "title": "Tenant Create Request",
+  "description": "Create a tenant. Surrounding whitespace of name and slug is removed.",
+  "x-privacy-classification": "tenant_admin_safe",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "trial",
+        "cancelled",
+        "deleted"
+      ],
+      "default": "active"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "basic",
+        "professional",
+        "enterprise"
+      ],
+      "default": "free"
+    },
+    "quotas": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    }
+  },
+  "required": [
+    "name",
+    "slug"
+  ]
+}

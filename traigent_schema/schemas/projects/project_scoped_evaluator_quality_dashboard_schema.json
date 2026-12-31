@@ -42,6 +42,7 @@
         "completed_runs_in_range": { "type": "integer", "minimum": 0 },
         "failed_runs_in_range": { "type": "integer", "minimum": 0 },
         "scored_runs_in_range": { "type": "integer", "minimum": 0 },
+        "avg_output_score_in_range": { "type": ["number", "null"], "description": "Average output score of the evaluator runs in the range; null when none is scored." },
         "avg_numeric_score_in_range": { "type": ["number", "null"] },
         "total_cost_usd_in_range": { "type": ["number", "null"], "minimum": 0, "description": "Cost in USD; null means cost unknown (no priced usage), never zero." }
       },

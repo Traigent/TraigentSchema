@@ -114,59 +114,6 @@
           "minProperties": 1
         }
       }
-    },
-    "VerifyProcessRecordRequest": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "project_ref",
-        "build_session_ref",
-        "agent_commitment_ref",
-        "dataset_commitment_ref",
-        "evaluator_commitment_ref",
-        "build_definition_commitment_ref",
-        "bundle",
-        "verification_materials_v0",
-        "v0_context_kwargs",
-        "trust_anchor",
-        "trust_status"
-      ],
-      "properties": {
-        "project_ref": {"$ref": "#/definitions/ProjectReference"},
-        "build_session_ref": {"$ref": "#/definitions/SignedReference"},
-        "agent_commitment_ref": {"$ref": "#/definitions/Sha256Reference"},
-        "dataset_commitment_ref": {"$ref": "#/definitions/Sha256Reference"},
-        "evaluator_commitment_ref": {"$ref": "#/definitions/Sha256Reference"},
-        "build_definition_commitment_ref": {"$ref": "#/definitions/Sha256Reference"},
-        "bundle": {"$ref": "./process_record_v1_schema.json"},
-        "verification_materials_v0": {
-          "type": "object",
-          "required": ["materials_digest", "certificate_ref"],
-          "properties": {
-            "materials_digest": {"$ref": "#/definitions/Sha256Reference"},
-            "certificate_ref": {"$ref": "#/definitions/SignedReference"}
-          },
-          "description": "Verification materials for the base certificate. Verification uses only the materials digest and certificate reference."
-        },
-        "v0_context_kwargs": {"$ref": "#/definitions/VerificationContextV0"},
-        "verification_time": {
-          "allOf": [{"$ref": "./process_record_v1_schema.json#/definitions/UtcTimestampV1"}],
-          "format": "date-time",
-          "not": {"pattern": "[\\r\\n]"}
-        },
-        "trust_anchor": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["key_ref", "algorithm", "public_key_der_b64", "public_key_digest"],
-          "properties": {
-            "key_ref": {"$ref": "#/definitions/SignedReference"},
-            "algorithm": {"enum": ["ed25519", "ecdsa_p256_sha256"]},
-            "public_key_der_b64": {"type": "string", "minLength": 1, "maxLength": 512},
-            "public_key_digest": {"$ref": "#/definitions/Sha256Reference"}
-          }
-        },
-        "trust_status": {"$ref": "./process_record_v1_schema.json#/definitions/TrustStatusEnvelopeV1"}
-      }
     }
   }
 }

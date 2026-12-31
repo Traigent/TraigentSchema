@@ -1,0 +1,1 @@
+- Generated examples wait for approval: `GET .../datasets/{dataset_id}/example-candidates` and `POST .../example-candidates/decisions`. A generated example becomes part of the dataset only when a decision approves it.

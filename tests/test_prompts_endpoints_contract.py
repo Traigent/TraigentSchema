@@ -64,3 +64,10 @@ def test_search_request_carries_sort_fields() -> None:
     assert props["sort_by"]["enum"] == ["updated_at", "name", "version_count"]
     assert props["sort_by"]["default"] == "updated_at"
     assert props["sort_order"]["enum"] == ["asc", "desc", None]
+
+
+def test_playground_is_declared_at_its_run_address_only() -> None:
+    base = "/api/v1/projects/{project_id}/prompts/{prompt_ref}"
+    operation = DOC["paths"][base + "/playground/run"]["post"]
+    assert operation["operationId"] == "prompt_management.run_prompt_playground"
+    assert base + "/run-playground" not in DOC["paths"]

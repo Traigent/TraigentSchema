@@ -6,7 +6,7 @@
     "description": "Project-scoped expert sign-off records for an evaluator version or eval-set fingerprint (evaluation-system-validations), and the reviewer capability grants that authorize signing (evaluation-system-reviewer-grants). A separate family from Agent Readiness: agent_readiness_endpoints.json's path set is pinned by test_endpoint_inventory_registers_project_scoped_read_and_target_routes."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/evaluation-system-validations": {
+    "/api/v1/projects/{project_id}/evaluation-system-validations": {
       "post": {
         "summary": "Record an expert validation, or revoke one, for one pillar of the project's evaluation system",
         "operationId": "createEvaluationSystemValidation",
@@ -71,7 +71,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluation-system-validations/{validation_id}": {
+    "/api/v1/projects/{project_id}/evaluation-system-validations/{validation_id}": {
       "get": {
         "summary": "Get one evaluation-system validation record",
         "operationId": "getEvaluationSystemValidation",
@@ -91,7 +91,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants": {
+    "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants": {
       "post": {
         "summary": "Grant or revoke the evaluation_system_reviewer capability for a project member",
         "operationId": "createEvaluationSystemReviewerGrant",
@@ -168,7 +168,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluation-system-reviewer-grants/me": {
+    "/api/v1/projects/{project_id}/evaluation-system-reviewer-grants/me": {
       "get": {
         "summary": "Whether the caller currently holds an active evaluation_system_reviewer grant in this project",
         "operationId": "getEvaluationSystemReviewerGrantMe",

@@ -75,13 +75,13 @@ def test_every_read_carries_the_project_path_parameter_and_only_known_queries():
         assert {n for i, n in names if i == "query"} == allowed[suffix]
 
 
-def test_401_is_declared_with_the_auth_error_body_and_403_is_not():
+def test_401_is_declared_with_the_auth_error_body_and_403_is_the_shared_one():
     """The route wrapper rewrites only 403 and 404; a 401 keeps its status."""
     for suffix, method, _ in BACKEND_OPERATIONS:
         responses = _catalog()["paths"][PREFIX + suffix][method]["responses"]
         ref = responses["401"]["content"]["application/json"]["schema"]["$ref"]
         assert ref.endswith("#/definitions/AuthErrorBody")
-        assert "403" not in responses
+        assert responses["403"]["description"] == "The caller may not use this operation."
 
 
 def test_import_declares_the_limiter_503_with_its_masked_body():

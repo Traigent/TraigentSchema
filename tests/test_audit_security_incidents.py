@@ -1,4 +1,4 @@
-"""Pin GET /api/v1/audit/security/incidents response shape.
+"""Pin GET /api/v1/audit/incidents response shape.
 
 Closes the first acceptance criterion of TraigentSchema#35. Shape is mirrored
 from TraigentBackend's SecurityMonitor.get_recent_incidents aggregation: the
@@ -123,7 +123,7 @@ def test_audit_endpoints_references_security_incidents_schema() -> None:
     with open(path, encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    route = "/api/v1/audit/security/incidents"
+    route = "/api/v1/audit/incidents"
     response = spec["paths"][route]["get"]["responses"]["200"]
     schema_ref = response["content"]["application/json"]["schema"]["$ref"]
     assert schema_ref.endswith("security_incidents_response_schema.json")

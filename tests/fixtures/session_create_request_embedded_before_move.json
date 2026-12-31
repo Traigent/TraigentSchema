@@ -723,7 +723,7 @@
       "additionalProperties": true
     },
     "content_identity": {
-      "description": "Optional content identity envelope (content identity M3 PR-5-lite; execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: TraigentBackend src/services/content_identity/run_binding.py never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
+      "description": "Optional content identity envelope (execution/content_identity_wire_v1_schema.json SessionContentIdentityWireV1). A CLIENT DECLARATION only: the service never rejects the session create over this field, whatever its shape. A schema-valid envelope is recomputed and stored as facts (see GET .../identity-binding); an object that fails SessionContentIdentityWireV1, a non-object value, or an oversized block is still accepted here and stored as a draft binding with rejection_reason set. The permissive second branch exists so this declaration stays additive and never turns an already-accepted create request into a 400.",
       "anyOf": [
         {
           "$ref": "../execution/content_identity_wire_v1_schema.json#/definitions/SessionContentIdentityWireV1"

@@ -288,11 +288,13 @@ def test_rollback_request_and_receipt():
 
 
 def test_refusal_codes_are_a_closed_enum_with_one_fixed_branch_each():
-    schema = _doc()["definitions"]["ReleaseRefusal"]
+    union = _doc()["definitions"]["ReleaseRefusal"]
+    schema = _doc()["definitions"]["ReleaseRefusalBase"]
     assert schema["additionalProperties"] is False
+    assert all(b["allOf"][0] == {"$ref": "#/definitions/ReleaseRefusalBase"} for b in union["oneOf"])
     assert schema["properties"]["error_code"]["enum"] == CODES
     assert REQUIRED_REFUSALS <= set(CODES)
-    branches = {b["properties"]["error_code"]["const"]: b["properties"] for b in schema["oneOf"]}
+    branches = {b["allOf"][1]["properties"]["error_code"]["const"]: b["allOf"][1]["properties"] for b in union["oneOf"]}
     assert list(branches) == CODES
     messages = schema["properties"]["message"]["enum"]
     assert [b["message"]["const"] for b in branches.values()] == messages
@@ -416,10 +418,16 @@ def test_the_agent_in_the_path_and_the_receipt_is_the_opaque_agent_ref():
     assert seen >= 4
     defs = json.loads((OPT / "release_acceptance_schema.json").read_text(encoding="utf-8"))["definitions"]
     assert "AgentId" not in defs
-    agent_fields = [d["properties"]["agent_id"] for d in defs.values() if "agent_id" in d.get("properties", {})]
+    # the *Base definitions restate their union's parent body; count each record shape once
+    agent_fields = [
+        d["properties"]["agent_id"]
+        for name, d in defs.items()
+        if "agent_id" in d.get("properties", {}) and not name.endswith("Base")
+    ]
     assert len(agent_fields) == 4
-    for field in agent_fields:
-        assert field["$ref"] == ref
+    for name, d in defs.items():
+        if "agent_id" in d.get("properties", {}):
+            assert d["properties"]["agent_id"]["$ref"] == ref, name
 
 
 def test_rollback_route_is_person_only_with_acceptance_codes():

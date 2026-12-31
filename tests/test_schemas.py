@@ -36,6 +36,14 @@ KNOWN_ORPHAN_ALLOWLIST: frozenset[str] = frozenset(
         "agents/agent_types_schema.json",
         "agents/model_schema.json",
         "agents/retriever_schema.json",
+        # Schemas whose only operation was removed from the contract; kept as standalone
+        # documents until their own tests and lint roots are retired.
+        "agents/agent_import_validation_error_schema.json",
+        "audit_evaluate/audit_evaluate_error_schema.json",
+        "audit_evaluate/audit_evaluate_problem_schema.json",
+        "audit_evaluate/audit_evaluate_request_schema.json",
+        "audit_evaluate/audit_evaluate_response_schema.json",
+        "datasets/example_set_create_request_schema.json",
         # Billing sub-schema referenced only by product code, not catalog.
         "billing/wallet_top_up_pack_schema.json",
         # Dataset internal sub-schemas (used by backend DTOs directly).
@@ -47,7 +55,6 @@ KNOWN_ORPHAN_ALLOWLIST: frozenset[str] = frozenset(
         # Execution sub-schemas for internal modes.
         "execution/best_config_response_schema.json",
         "execution/dataset_storage_schema.json",
-        "execution/hybrid_session_schema.json",
         "execution/saas_execution_schema.json",
         "execution/service_registration_schema.json",
         # Harness / agent-work schemas.
@@ -475,13 +482,6 @@ class TestRequiredSchemas:
         assert (schemas_dir / "costs" / "cost_users_response_schema.json").exists()
         assert (schemas_dir / "costs" / "cost_user_usage_response_schema.json").exists()
 
-    def test_hybrid_session_create_request_schema_exists(self, schemas_dir):
-        assert (
-            schemas_dir
-            / "optimization"
-            / "hybrid_session_create_request_schema.json"
-        ).exists()
-
     def test_project_rate_limit_policy_schema_exists(self, schemas_dir):
         assert (
             schemas_dir / "projects" / "project_rate_limit_policy_schema.json"
@@ -528,9 +528,11 @@ class TestRequiredSchemas:
             for module in modules
             if isinstance(module, dict)
         }
-        assert "./optimization/optimization_endpoints.json" not in paths_files
+        assert "./optimization/optimization_endpoints.json" in paths_files
+        assert "./prompts/prompts_endpoints.json" in paths_files
+        assert "./projects/project_policies_endpoints.json" in paths_files
         assert "./optimization/optimization_plan_endpoints.json" in paths_files
-        assert "./projects/projects_endpoints.json" not in paths_files
+        assert "./projects/projects_endpoints.json" in paths_files
         assert "./datasets/datasets_endpoints.json" in paths_files
         assert "./observability/observability_endpoints.json" in paths_files
         assert "./auth/auth_endpoints.json" in paths_files
@@ -569,11 +571,11 @@ class TestRequiredSchemas:
             execution_openapi = json.load(handle)
 
         data_schema = (
-            execution_openapi["paths"]["/api/v1/experiment-runs/runs/{run_id}/traces"][
+            execution_openapi["paths"]["/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces"][
                 "get"
-            ]["responses"]["200"]["content"]["application/json"]["schema"]["properties"][
-                "data"
-            ]
+            ]["responses"]["200"]["content"]["application/json"]["schema"]["oneOf"][0][
+                "properties"
+            ]["data"]
         )
         required = data_schema["required"]
         assert "trials" in required
@@ -757,8 +759,8 @@ class TestProjectContracts:
     def analytics_validator(self):
         return AnalyticsValidator()
 
-    def test_project_create_request_validates_against_schema(self, validator):
-        errors = validator.validate_request(
+    def test_project_create_request_validates_against_schema(self):
+        errors = SchemaValidator(contract="backend").validate_request(
             "/api/v1beta/projects",
             "POST",
             {
@@ -769,16 +771,16 @@ class TestProjectContracts:
         )
         assert errors == []
 
-    def test_project_update_request_uses_templated_path_normalization(self, validator):
-        errors = validator.validate_request(
+    def test_project_update_request_uses_templated_path_normalization(self):
+        errors = SchemaValidator(contract="backend").validate_request(
             "/api/v1beta/projects/proj_123",
             "PATCH",
             {"name": "Updated Name"},
         )
         assert errors == []
 
-    def test_project_update_request_reports_validation_errors(self, validator):
-        errors = validator.validate_request(
+    def test_project_update_request_reports_validation_errors(self):
+        errors = SchemaValidator(contract="backend").validate_request(
             "/api/v1beta/projects/proj_123",
             "PATCH",
             {"unexpected": True},
@@ -787,7 +789,7 @@ class TestProjectContracts:
 
     def test_project_analytics_summary_path_normalizes_and_validates(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/analytics/summary",
+            "/api/v1/projects/proj_123/analytics/summary",
             "GET",
             {},
         )
@@ -795,7 +797,7 @@ class TestProjectContracts:
 
     def test_project_run_volume_trend_path_normalizes_and_validates(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/analytics/trends/run-volume",
+            "/api/v1/projects/proj_123/analytics/run-volume",
             "GET",
             {},
         )
@@ -967,7 +969,7 @@ class TestDatasetContracts:
         payload["generator_config"]["model_id"] = "gpt-4o-mini"
         payload["evaluator_config"]["model_id"] = "gpt-4o"
         errors = validator.validate_request(
-            "/api/v1/datasets",
+            "/api/v1/projects/p-1/datasets",
             "POST",
             payload,
         )
@@ -976,14 +978,14 @@ class TestDatasetContracts:
     def test_dataset_create_request_reports_schema_errors_not_ref_failures(self, validator):
         payload = self._valid_dataset_payload()
         payload["agent_type"] = "not-a-real-agent-type"
-        errors = validator.validate_request("/api/v1/datasets", "POST", payload)
+        errors = validator.validate_request("/api/v1/projects/p-1/datasets", "POST", payload)
         assert errors
         assert not any("Unresolvable" in error or "Validation error:" in error for error in errors)
         assert any("agent_type" in error for error in errors)
 
     def test_experiment_create_request_validates_dataset_alias_and_nested_dataset(self, validator):
         errors = validator.validate_request(
-            "/api/v1/experiments",
+            "/api/v1beta/projects/{project_id}/experiments",
             "POST",
             {
                 "id": "experiment_123",
@@ -1026,7 +1028,7 @@ class TestDatasetContracts:
             "status": "not-a-real-status",
             "measures": ["measure_123"],
         }
-        errors = validator.validate_request("/api/v1/experiments", "POST", payload)
+        errors = validator.validate_request("/api/v1beta/projects/{project_id}/experiments", "POST", payload)
         assert errors
         assert not any("Unresolvable" in error or "Validation error:" in error for error in errors)
         assert any("status" in error for error in errors)
@@ -1139,7 +1141,7 @@ class TestExperimentStatusEnumBinding:
         assert "ExperimentStatus" in definitions
         experiment_status = set(definitions["ExperimentStatus"]["enum"])
         run_status = set(definitions["ExperimentRunStatus"]["enum"])
-        # Backend's distinct experiment-level PG enum (status_enums.py:97-107).
+        # The experiment-level status enum is distinct from the run-level one.
         assert experiment_status == {
             "NOT_STARTED",
             "PENDING",
@@ -1154,8 +1156,7 @@ class TestExperimentStatusEnumBinding:
         assert "REGISTERED" in experiment_status
         assert "REGISTERED" not in run_status
         # PAUSED / PARTIALLY_DELETED are run-level states: they are not members
-        # of the Backend's experiment persistence enum (status_enums.py:97 at
-        # TraigentBackend 56e66ca824fa).
+        # of the experiment persistence enum.
         assert experiment_status.isdisjoint({"PAUSED", "PARTIALLY_DELETED"})
         assert {"PAUSED", "PARTIALLY_DELETED"} <= run_status
 
@@ -1402,8 +1403,7 @@ class TestObjectiveSchemaContracts:
 class TestProjectRetentionPolicyResponseRequiredness:
     """#331: the retention-policy response under-required 2 of 8 policy fields and
     carried `default`s on the other 6, unlike its rate-limit sibling which requires
-    all 4 of its policy fields. Backend's ``_normalize_retention_policy``
-    (`src/services/project_service.py` in the backend repo) unconditionally fills all 8
+    all 4 of its policy fields. The service unconditionally normalizes and fills all 8
     fields (clamped to a default when absent), so the response contract can — and
     should — require all 8 and drop the response-schema `default`s (defaults belong
     on the update-request schema, not the resource response).
@@ -1464,3 +1464,13 @@ class TestProjectRetentionPolicyResponseRequiredness:
         for field_schema in policy_schema["properties"].values():
             assert "default" not in field_schema
 
+
+def test_hybrid_session_operations_are_not_declared():
+    """Session optimization is declared under /api/v1/sessions only."""
+    declared = [
+        path
+        for catalog in sorted(get_schemas_dir().rglob("*_endpoints.json"))
+        for path in json.loads(catalog.read_text(encoding="utf-8")).get("paths", {})
+    ]
+    assert "/api/v1/sessions" in declared
+    assert [path for path in declared if path.startswith("/api/v1/hybrid/")] == []

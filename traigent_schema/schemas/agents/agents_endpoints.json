@@ -3,14 +3,13 @@
   "info": {
     "title": "Traigent Backend Agents Routes",
     "version": "1.0.0",
-    "description": "Backend routes for agent management (API refactor Phase 3). Agents are served only under /api/v1/projects/{project_id}/agents with opaque agent_ref paths and problem+json denials; GET /api/v1/agent-types lists the agent types. The retired /api/v1/agents/... and /api/v1beta/projects/{project_id}/agents mounts are no longer declared. The standalone POST /api/v1/model-parameters remains live and unchanged. The platform-admin agent statistics route is private and not declared here."
+    "description": "Backend routes for agent management (API refactor Phase 3). Agents are served only under /api/v1/projects/{project_id}/agents with opaque agent_ref paths and problem+json denials; GET /api/v1/agent-types lists the agent types. The agent reference resolver is declared at POST /api/v1/agents/resolve-context. The other retired /api/v1/agents/... and /api/v1beta/projects/{project_id}/agents mounts are no longer declared. The standalone model-parameters create is declared at POST /api/v1/projects/{project_id}/model-parameters. The platform-admin agent statistics route is private and not declared here."
   },
   "paths": {
     "/api/v1/agent-types": {
       "get": {
         "operationId": "agent.get_agent_types",
         "summary": "List the kinds an agent can be (public static catalog)",
-        "x-asserted-against-backend": false,
         "responses": {
           "200": {
             "description": "The agent types",
@@ -39,7 +38,6 @@
       "get": {
         "operationId": "agent.get_agents",
         "summary": "List the project's agents",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -190,7 +188,6 @@
       "post": {
         "operationId": "agent.create_agent",
         "summary": "Create an agent; the response carries its server-minted id",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -235,7 +232,7 @@
             "$ref": "#/components/responses/AgentsBadRequestEither"
           },
           "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
+            "$ref": "#/components/responses/AgentsWriteForbidden"
           },
           "409": {
             "description": "An active agent with the same key already exists in the project (error_code AGENT_ALREADY_EXISTS).",
@@ -267,7 +264,6 @@
       "post": {
         "operationId": "agent.search_agents",
         "summary": "Search the project's agents by name and text",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -333,162 +329,10 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/agents/import": {
-      "post": {
-        "operationId": "agent.import_agent",
-        "summary": "Import an agent from an exported configuration",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./agent_import_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The imported agent (bare {message, agent})",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentImportResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentsNotFound"
-          },
-          "400": {
-            "description": "Import refused. Either the closed per-item validation list (details are `{index, code}`; code IMPORT_TOO_LARGE is returned here as a 400, not a 413), or the closed `provider_credential_not_accepted` problem document when the request carries a provider credential or is too large to scan. The credential refusal is served as `application/problem+json`; the validation list as `application/json`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./agent_import_validation_error_schema.json"
-                }
-              },
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "./agent_import_credential_error_schema.json"
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailed"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/optimization-summaries/search": {
-      "post": {
-        "operationId": "agent.get_agent_optimization_summaries",
-        "summary": "Latest optimization summaries for several agents",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "description": "A read served as POST: the list of agent refs is bounded by the request body, not by URL length.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AgentOptimizationSummariesRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "One summary per visible requested agent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSummariesEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentsNotFound"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailed"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/projects/{project_id}/agents/{agent_ref}": {
       "get": {
         "operationId": "agent.get_agent",
         "summary": "Get one agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -550,7 +394,6 @@
       "put": {
         "operationId": "agent.update_agent",
         "summary": "Update an agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -605,7 +448,7 @@
             "$ref": "#/components/responses/AgentsBadRequestEither"
           },
           "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
+            "$ref": "#/components/responses/AgentsWriteForbidden"
           },
           "409": {
             "$ref": "#/components/responses/AgentsConflict"
@@ -628,7 +471,6 @@
       "delete": {
         "operationId": "agent.delete_agent",
         "summary": "Delete an agent",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -701,768 +543,24 @@
         }
       }
     },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/archive": {
+    "/api/v1/projects/{project_id}/model-parameters": {
       "post": {
-        "operationId": "agent.archive_agent",
-        "summary": "Archive an agent",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The archived agent (the agent object itself, not wrapped)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentBody"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailed"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/unarchive": {
-      "post": {
-        "operationId": "agent.unarchive_agent",
-        "summary": "Unarchive an agent",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The unarchived agent (the agent object itself, not wrapped)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentBody"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflictEither"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailed"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/check-deletion": {
-      "get": {
-        "operationId": "agent.check_agent_deletion",
-        "summary": "Whether the agent can be deleted",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The deletion status",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentDeletionCheck"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/export": {
-      "get": {
-        "operationId": "agent.export_agent",
-        "summary": "Export an agent configuration as JSON",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The export document",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/experiments": {
-      "get": {
-        "operationId": "agent.get_agent_experiments",
-        "summary": "One cursor page of the agent's experiments",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Page size, default 20, maximum 100; above 100 is rejected with a 400 problem, never clamped.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "Opaque next_cursor of the previous page, bound to the caller, project, parent agent and this operation.",
-            "schema": {
-              "type": "string",
-              "maxLength": 4096
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Experiment summaries",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentExperimentsResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        },
-        "description": "One cursor page of the experiments of an agent. Keeps its method, path and operation id; items now carry experiment_ref (experiment_ plus 32 lowercase hex) instead of the historical experiment id. limit above 100, retired offset vocabulary and a malformed or foreign cursor are closed 400 problems before any lookup; the cursor is sealed and never carries a caller-chosen identifier."
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/example-sets": {
-      "post": {
-        "operationId": "agent.add_example_set",
-        "summary": "Add an example set to an agent",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "../datasets/example_set_create_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The created example set",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailedEither"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/retrieval-configs": {
-      "post": {
-        "operationId": "agent.add_retrieval_config",
-        "summary": "Add a retrieval config to an agent",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./project_retriever_create_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The created retrieval config",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailedEither"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters": {
-      "get": {
-        "operationId": "agent.get_model_parameters",
-        "summary": "The agent's model parameters",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The model parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "agent.add_model_parameters",
-        "summary": "Add model parameters; the response carries the server-minted parameter_ref",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "description": "A client-chosen model_parameters_id is ignored: the returned id is the parameter_ref of the update path.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./project_model_parameters_create_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The created model parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "description": "Validation failed. Emitted as a field-attributed VALIDATION_ERROR by response_handler.validation_error_response, which pins the status to 422 (TraigentBackend src/utils/response_handler.py:361-388), from the BoundaryValidationError raised by validate_model_parameter_bounds (src/routes/agent_routes.py:1164-1181). Since TraigentBackend#3347 this includes an unresolvable `model_id`: `model_parameters.model_id` is a NOT NULL FK onto `models.id`, so the id is resolved against the catalog before the row is constructed (src/validators/persistence_boundary.py `_model_id_references_existing_model`) and `details` carries `{\"model_id\": [\"Field does not reference an existing model\"]}` instead of the request reaching the insert and surfacing as a 500.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../validation_error_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters/{parameter_ref}": {
-      "put": {
-        "operationId": "agent.update_model_parameters",
-        "summary": "Update one of the agent's model parameter rows",
-        "x-asserted-against-backend": false,
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "agent_ref",
-            "in": "path",
-            "required": true,
-            "description": "Opaque agent reference: the id returned by create and list. New agents get a server-minted id; ids that already exist stay valid references.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "parameter_ref",
-            "in": "path",
-            "required": true,
-            "description": "Server-minted, opaque id of a model parameters row (the id returned by add and get).",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./model_parameters_update_request_schema.json"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The updated model parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AgentsUnauthenticated"
-          },
-          "404": {
-            "$ref": "#/components/responses/AgentNotFoundEither"
-          },
-          "400": {
-            "$ref": "#/components/responses/AgentsBadRequest"
-          },
-          "403": {
-            "$ref": "#/components/responses/AgentsForbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/AgentsConflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/AgentsValidationFailedEither"
-          },
-          "429": {
-            "description": "Too many requests: rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/model-parameters": {
-      "post": {
-        "summary": "Create model parameters (standalone, agent named in the body)",
-        "description": "The STANDALONE create route — TraigentBackend src/routes/model_parameters_routes.py:92 `create_model_parameters`, blueprint url_prefix `/model-parameters` registered under /api/v1 at src/routes/api_v1.py:121. It is NOT a synonym for POST /api/v1/agents/{agent_id}/model-parameters: it takes a camelCase `modelParameters` array, names the owning agent in the body, and does not reject an unresolvable `modelId`. Declared here because it was previously undeclared in this repo, which is why TraigentBackend#3352 could reshape its error body with no contract objecting.",
+        "summary": "Create model parameters (project-scoped, agent named in the body)",
+        "description": "Creates model parameter rows for an agent of the project. Takes a camelCase `modelParameters` array and names the owning agent in the body; it is not a synonym for POST /api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters. An unknown `modelId` is refused with 404 NOT_FOUND; a request never creates a catalog model. Requires project editor role. The server binds project_id from the URL and checks that the agent belongs to that project.",
         "operationId": "createModelParametersStandalone",
-        "x-wrap-status": "mixed — `model_parameters_routes` is classified bare in success_envelope_schema.json#/x-wrap-map and the 201 IS bare, but four of this operation's error branches emit the canonical error envelope via response_handler while two emit a bare {error} body. Per-branch shapes are declared on each response below; do not assume one shape for the operation.",
+        "x-wrap-status": "mixed — the 201 is the success envelope {success, message, data}; the validation and failure branches emit the canonical error envelope, two payload-level 400 branches emit a bare {error} body, and the project guard's denial is a problem document. Per-branch shapes are declared on each response below.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1475,7 +573,7 @@
         },
         "responses": {
           "201": {
-            "description": "Model parameters created. BARE body (not the success envelope) — src/routes/model_parameters_routes.py:298-317.",
+            "description": "Model parameters created. Success envelope {success, message, data}; data carries `modelParametersId` and `modelParameters`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1485,7 +583,7 @@
             }
           },
           "400": {
-            "description": "Bad request — TWO DIFFERENT SHAPES, by branch. (a) Canonical field-attributed VALIDATION_ERROR envelope: a missing required entry field (since TraigentBackend#3352, src/routes/model_parameters_routes.py:128-141 replacing the previous hard-coded \"Missing required fields\" blob), a non-numeric/non-integral value (:134-139, :148-167 via `_model_parameter_validation_error_response`, src/routes/model_parameters_routes.py:42-49), or an out-of-bounds value (:189-196). (b) BARE `{error}` body, still un-migrated: `modelParameters` absent (:114-115) or not a non-empty array (:116-117). Both branches are declared because declaring only (a) would make a conformance lane pass while two live branches violate it.",
+            "description": "Bad request — TWO DIFFERENT SHAPES, by branch. (a) Canonical field-attributed VALIDATION_ERROR envelope: a missing required entry field, a non-numeric or non-integral value, or an out-of-bounds value. (b) BARE `{error}` body, not yet migrated: `modelParameters` absent or not a non-empty array. Both branches are declared because declaring only (a) would let a conformance lane pass while two live branches violate it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1496,7 +594,7 @@
                     {
                       "type": "object",
                       "title": "Bare model-parameters request error",
-                      "description": "Pre-envelope shape retained by the payload-level guards at src/routes/model_parameters_routes.py:114-117. Not the canonical envelope: no `success`, no `message`, no `error_code`.",
+                      "description": "Pre-envelope shape kept by the payload-level guards. Not the canonical envelope: no `success`, no `message`, no `error_code`.",
                       "required": [
                         "error"
                       ],
@@ -1513,9 +611,46 @@
               }
             }
           },
-          "404": {
-            "description": "The `agentId` names no agent the caller owns. Non-disclosing by design: an unknown id and another customer's id return the same body (src/routes/model_parameters_routes.py:250-258). Canonical error envelope with error_code NOT_FOUND; `details` happens to be field-attributed.",
+          "401": {
+            "description": "Unauthenticated: the security middleware answers before the project decision with the error envelope (application/json, error_code AUTHENTICATION_REQUIRED); a guard-shaped denial is application/problem+json.",
             "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsProblem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused after the project decision: a service token is refused (error code PROJECT_FORBIDDEN), the credential lacks the experiment.write permission, or agent authoring is not available to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project is not visible to the caller: it does not exist in the caller's tenant, the caller's role in it is below the one this operation requires, or the credential is an API key bound to another project. The closed problem document (application/problem+json), identical for every cause. Inside a usable project: the `agentId` names no agent the caller owns in the project, or the `modelId` names no model in the catalog; the two are told apart by `details` (agentId or modelId), the error_code is NOT_FOUND (error envelope, application/json). An unknown agent and another customer's agent return the same body.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "../execution/configuration_run_problem_schema.json#/definitions/NotFoundProblem"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
@@ -1524,7 +659,7 @@
             }
           },
           "422": {
-            "description": "`agentId` absent or blank. ModelParameters carries no tenant/project column, so the agent association is its only possible ownership record and a row created without one is attributable to nobody — the handler refuses rather than mint it (src/routes/model_parameters_routes.py:240-248). Field-attributed VALIDATION_ERROR at 422, NOT the 400 the sibling validation branches above use — see validation_error_schema.json's note on the 400/422 split.",
+            "description": "`agentId` absent or blank. ModelParameters carries no tenant/project column, so the agent association is its only possible ownership record and a row created without one is attributable to nobody — the handler refuses rather than mint it. Field-attributed VALIDATION_ERROR at 422, NOT the 400 the sibling validation branches above use — see validation_error_schema.json's note on the 400/422 split.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1533,12 +668,112 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests — rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
           "500": {
-            "description": "Unhandled failure; the transaction is rolled back. response_handler suppresses 5xx detail, so the body is the canonical envelope with a generic message and a sanitized error_code (src/routes/model_parameters_routes.py:319-331; src/utils/response_handler.py:124-131).",
+            "description": "Unhandled failure; the transaction is rolled back. The body is the canonical envelope with a generic message and a sanitized error_code.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/resolve-context": {
+      "post": {
+        "operationId": "agent_context.get_agent_context",
+        "summary": "Resolve the project and tenant of an agent the caller can reach",
+        "description": "Given an agent reference, answers which project and tenant the caller reaches it in, so a client that holds only the reference can pick the right project. Only a signed-in person can ask; the answer is never cached. An agent the caller cannot reach is the same 404 as a missing one. When the lookup runs out of its time or membership budget the answer is the closed 503.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "agent_ref"
+                ],
+                "properties": {
+                  "agent_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "description": "The agent reference."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The project and tenant the agent is reached in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "agent_id",
+                    "project_id",
+                    "tenant_id"
+                  ],
+                  "properties": {
+                    "agent_id": {
+                      "type": "string"
+                    },
+                    "project_id": {
+                      "type": "string"
+                    },
+                    "tenant_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/AgentsBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/AgentsUnauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/AgentsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AgentsNotFound"
+          },
+          "429": {
+            "description": "Too many requests: rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The lookup budget ran out; try again shortly.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsProblem"
                 }
               }
             }
@@ -1711,19 +946,6 @@
           }
         }
       },
-      "AgentOptimizationSummariesRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "agent_ids": {
-            "type": "array",
-            "maxItems": 500,
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "AgentTypesList": {
         "type": "array",
         "items": {
@@ -1746,7 +968,7 @@
       },
       "AgentDetailEnvelope": {
         "type": "object",
-        "description": "Success envelope {success, message, data} from response_handler.success_response; data is the agent plus the optional server-issued agent_ref (agent_routes.py get_agent).",
+        "description": "Success envelope {success, message, data}; data is the agent plus the optional server-issued agent_ref.",
         "properties": {
           "success": {
             "type": "boolean"
@@ -1756,43 +978,6 @@
           },
           "data": {
             "$ref": "./agent_detail_schema.json"
-          }
-        },
-        "additionalProperties": true,
-        "required": [
-          "data"
-        ]
-      },
-      "AgentSummariesEnvelope": {
-        "type": "object",
-        "description": "Success envelope; data is {items, total} (get_agent_optimization_summaries).",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "total": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": [
-              "items",
-              "total"
-            ],
-            "additionalProperties": true
           }
         },
         "additionalProperties": true,
@@ -1845,105 +1030,6 @@
         ],
         "additionalProperties": true
       },
-      "AgentDeletionCheck": {
-        "type": "object",
-        "description": "BARE body (check_agent_deletion).",
-        "properties": {
-          "allowed": {
-            "type": "boolean"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "error_code": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "affected_experiments": {
-            "type": "array",
-            "items": {}
-          },
-          "active_experiments": {
-            "type": "array",
-            "items": {}
-          },
-          "warning": {}
-        },
-        "required": [
-          "allowed"
-        ],
-        "additionalProperties": true
-      },
-      "AgentExperimentsResponse": {
-        "type": "object",
-        "description": "Success envelope around one cursor page of the agent's experiments (newest first), each identified by experiment_ref; total_runs and active_runs are aggregate counts. Closed: at most 100 items per page, pagination {limit, next_cursor, has_more} with next_cursor at most 4096 characters, and a serialized response of at most 2097152 bytes.",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "const": true
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "agent_id": {
-                "type": "string",
-                "description": "The agent reference of the parent, echoed."
-              },
-              "items": {
-                "type": "array",
-                "maxItems": 100,
-                "items": {
-                  "$ref": "../evaluation/experiment_reads_schema.json#/definitions/AgentExperimentItem"
-                }
-              },
-              "pagination": {
-                "type": "object",
-                "properties": {
-                  "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100
-                  },
-                  "next_cursor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "maxLength": 4096
-                  },
-                  "has_more": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "limit",
-                  "next_cursor",
-                  "has_more"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "agent_id",
-              "items",
-              "pagination"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "success",
-          "message",
-          "data"
-        ],
-        "additionalProperties": false,
-        "x-max-response-bytes": 2097152
-      },
       "AgentBody": {
         "type": "object",
         "description": "BARE agent body (Agent.to_dict), not the success envelope. Returned by create (201), PUT, archive and unarchive.",
@@ -1959,7 +1045,7 @@
       },
       "AgentsLegacyError": {
         "type": "object",
-        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by response_handler.error_response / not_found_response / validation_error_response, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family is not in PROBLEM_FORMAT_FAMILIES (src/api_kit/problems.py), so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
+        "description": "Legacy (non-problem) error body that an agents handler returns from inside the handler: the app-wide JSON envelope {success, error, message, error_code, details} built by the canonical error helpers, or a handler-built body such as {error} (delete) or {error, message} (create 400, export). The agents family does not answer its own errors as problem documents, so only the guards' denials are problem documents. No field is required because the handler-built bodies differ; consumers branch on the status and the content type.",
         "properties": {
           "success": {
             "type": "boolean"
@@ -2013,6 +1099,33 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/AgentsProblem"
+            }
+          },
+          "application/json": {
+            "schema": {
+              "$ref": "../error_envelope_schema.json"
+            }
+          }
+        }
+      },
+      "AgentsWriteForbidden": {
+        "description": "Authenticated but not allowed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/AgentsProblem"
+            }
+          },
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "../error_envelope_schema.json"
+                },
+                {
+                  "$ref": "../datasets/dataset_authoring_refusal_schema.json#/definitions/CapabilityDisabled"
+                }
+              ]
             }
           }
         }

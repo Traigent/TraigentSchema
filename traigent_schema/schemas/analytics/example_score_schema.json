@@ -87,12 +87,6 @@
       "maximum": 1.0,
       "description": "Internal scoring signal in [0, 1]. Proprietary; not returned to clients."
     },
-    "composite_score": {
-      "type": ["number", "null"],
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "description": "Internal composite scoring signal in [0, 1]. Proprietary; not returned to clients."
-    },
     "sample_count": {
       "type": ["integer", "null"],
       "minimum": 0,

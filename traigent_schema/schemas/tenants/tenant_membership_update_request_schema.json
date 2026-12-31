@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_membership_update_request_schema.json",
+  "title": "Tenant Membership Update Request",
+  "description": "Change a membership. At least one of role, status and is_default must carry a value. expected_role and expected_status are preconditions, not changes: the update is refused when either differs from the stored value.",
+  "x-privacy-classification": "tenant_admin_safe",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "owner",
+        "admin",
+        "member",
+        "viewer",
+        null
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "active",
+        "invited",
+        "suspended",
+        null
+      ]
+    },
+    "is_default": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "expected_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "owner",
+        "admin",
+        "member",
+        "viewer",
+        null
+      ]
+    },
+    "expected_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "active",
+        "invited",
+        "suspended",
+        null
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "is_default"
+      ],
+      "properties": {
+        "is_default": {
+          "not": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

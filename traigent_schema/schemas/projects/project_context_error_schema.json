@@ -10,7 +10,8 @@
       "enum": [
         "PROJECT_CONTEXT_REQUIRED",
         "PROJECT_NOT_FOUND",
-        "PROJECT_ACCESS_DENIED"
+        "PROJECT_ACCESS_DENIED",
+        "API_KEY_PROJECT_MISMATCH"
       ]
     },
     "message": {

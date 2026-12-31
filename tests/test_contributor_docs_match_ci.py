@@ -79,18 +79,6 @@ def _ci_jobs() -> dict[str, list[dict]]:
     return {name: job.get("steps") or [] for name, job in workflow["jobs"].items()}
 
 
-def _workflow_triggers(name: str) -> set[str]:
-    """The `on:` keys of a workflow.
-
-    PyYAML follows YAML 1.1, where the bare key `on` is the boolean `True`, so
-    the mapping has to be looked up under both spellings.
-    """
-    workflow = yaml.safe_load((_WORKFLOWS / name).read_text(encoding="utf-8"))
-    triggers = workflow.get("on", workflow.get(True))
-    assert isinstance(triggers, dict), f"{name}: could not read the `on:` mapping"
-    return set(triggers)
-
-
 def _make_recipes() -> dict[str, list[str]]:
     """target -> its recipe lines, with the leading tab stripped."""
     recipes: dict[str, list[str]] = {}
@@ -175,15 +163,14 @@ def test_make_targets_run_exactly_what_ci_runs() -> None:
 
 
 def test_local_ci_gate_doc_does_not_claim_a_sonarqube_pr_check() -> None:
-    """`sonarqube-local.yml` reports no check on a pull request.
+    """No workflow reports a `SonarQube Quality Gate` check on a pull request.
 
-    It runs only on push-to-main and workflow_dispatch, so a doc that tells a
-    contributor to expect a `SonarQube Quality Gate` check on their PR sends
+    A doc that tells a contributor to expect a `SonarQube Quality Gate` check on their PR sends
     them looking for something that never appears. `SonarCloud Code Analysis`
     is the required static-analysis check, and only on `main`.
     """
-    assert _workflow_triggers("sonarqube-local.yml") == {"push", "workflow_dispatch"}, (
-        "sonarqube-local.yml gained or lost a trigger - re-check what the doc should say"
+    assert not (_WORKFLOWS / "sonarqube-local.yml").exists(), (
+        "sonarqube-local.yml is back - re-check what the doc should say"
     )
 
     # Both halves read the WHITESPACE-COLLAPSED document. This doc wraps at

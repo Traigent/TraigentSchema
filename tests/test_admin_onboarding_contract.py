@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._schema_refs import SCHEMA_ID_BASE, build_registry, ref_errors
 from traigent_schema import SchemaValidator
 from traigent_schema.utils import get_schemas_dir
 
@@ -235,10 +236,9 @@ def test_api_key_lifecycle_routes_are_catalogued() -> None:
     paths = _load(KEYS_ENDPOINTS)["paths"]
     for path, method in (
         ("/api/v1/keys", "get"),
-        ("/api/v1/keys/{key_id}", "put"),
+        ("/api/v1/keys/{key_id}", "patch"),
         ("/api/v1/keys/{key_id}", "delete"),
         ("/api/v1/keys/{key_id}/rotate", "post"),
-        ("/api/v1/keys/{key_id}/suspend", "post"),
         ("/api/v1/keys/{key_id}/reactivate", "post"),
         ("/api/v1/keys/validate", "post"),
     ):
@@ -281,7 +281,7 @@ def test_rotate_response_models_one_time_secret() -> None:
 def test_lifecycle_action_and_validation_request_shapes() -> None:
     validator = SchemaValidator()
     assert validator.validate_request(
-        "/api/v1/keys/key_123/suspend", "POST", {"reason": "temporary hold"}
+        "/api/v1/keys/key_123", "PATCH", {"status": "suspended", "reason": "temporary hold"}
     ) == []
     assert validator.validate_request(
         "/api/v1/keys/validate", "POST", {"api_key": "sk_example"}
@@ -302,7 +302,7 @@ def test_create_and_update_rotation_fields_match_route_defaults() -> None:
     assert validator.validate_request("/api/v1/keys", "POST", create) == []
     assert validator.validate_request("/api/v1/keys", "POST", {"name": "stale"})
     assert validator.validate_request(
-        "/api/v1/keys/key_123", "PUT", {"rotation_interval_days": 91, "auto_rotate": True}
+        "/api/v1/keys/key_123", "PATCH", {"rotation_interval_days": 91, "auto_rotate": True}
     ) == []
 
 
@@ -346,6 +346,12 @@ def _api_key_detail() -> dict:
         "updated_at": "2026-08-04T00:00:00Z",
         "is_active": True,
         "needs_rotation": False,
+        "resource_access_scope": {
+            "agent": "granted",
+            "benchmark": "granted",
+            "experiment": "granted",
+            "measure": "granted",
+        },
     }
 
 
@@ -368,6 +374,8 @@ def _api_key_detail() -> dict:
                     "key_name": "automation",
                     "key_type": "user",
                     "created_at": "2026-08-04T00:00:00Z",
+                    "project_id": "project_123",
+                    "resource_access_scope": None,
                 },
             },
         ),
@@ -411,7 +419,7 @@ def _api_key_detail() -> dict:
         ),
         (
             "/api/v1/keys/key_123",
-            "PUT",
+            "PATCH",
             {"rotation_enabled": True, "rotation_interval_days": 90},
             "api_key_update_request_schema",
             "api_key_detail_response_schema",
@@ -443,12 +451,16 @@ def _api_key_detail() -> dict:
             },
         ),
         (
-            "/api/v1/keys/key_123/suspend",
-            "POST",
-            {"reason": "temporary hold", "ignored_by_live_route": True},
-            "api_key_action_request_schema",
-            "api_key_action_response_schema",
-            {"success": True, "message": "API key suspended successfully"},
+            "/api/v1/keys/key_123",
+            "PATCH",
+            {"status": "suspended", "reason": "temporary hold"},
+            "api_key_suspend_request_schema",
+            "api_key_detail_response_schema",
+            {
+                "success": True,
+                "message": "API key suspended successfully",
+                "data": {**_api_key_detail(), "status": "SUSPENDED", "is_active": False},
+            },
         ),
         (
             "/api/v1/keys/key_123/reactivate",
@@ -485,9 +497,37 @@ def test_lifecycle_concrete_request_and_response_matrix(
         assert "requestBody" not in catalog["paths"][catalog_endpoint][method.lower()]
     else:
         assert validator.validate_request(endpoint, method, request_data) == []
-        assert validator._endpoint_schemas[f"{method}:{normalized_endpoint}"] == request_schema
+        # PATCH /api/v1/keys/{key_id} is a oneOf of the update and the suspend body: both
+        # branches are checked by name, the operation holds the inline union.
+        key = f"{method}:{normalized_endpoint}"
+        if key in validator._inline_request_schemas:
+            branches = validator._inline_request_schemas[key]["oneOf"]
+            assert f"./{request_schema}.json" in [branch["$ref"] for branch in branches]
+        else:
+            assert validator._endpoint_schemas[key] == request_schema
 
     assert validator.validate_json(response, response_schema) == []
+
+
+def test_update_and_suspend_answer_with_one_key_record_schema() -> None:
+    operation = _load(KEYS_ENDPOINTS)["paths"]["/api/v1/keys/{key_id}"]["patch"]
+    success = {code: r for code, r in operation["responses"].items() if code.startswith("2")}
+    assert list(success) == ["200"]
+    assert success["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "./api_key_detail_response_schema.json"
+    }
+
+    validator = SchemaValidator()
+    record = {
+        **_api_key_detail(),
+        "status": "SUSPENDED",
+        "is_active": False,
+        "custom_metadata": {"suspension_reason": "temporary hold"},
+    }
+    body = {"success": True, "message": "API key suspended successfully", "data": record}
+    assert validator.validate_json(body, "api_key_detail_response_schema") == []
+    del body["data"]
+    assert validator.validate_json(body, "api_key_detail_response_schema")
 
 
 def test_validate_header_form_is_catalogued_without_a_json_body_requirement() -> None:
@@ -522,3 +562,55 @@ def test_defaults_are_explicit_schema_metadata() -> None:
         "include_expired": False,
         "scope": "user",
     }
+
+
+# ---------------------------------------------------------------------------
+# Create-key answer: the project of the key and its resource access map
+# ---------------------------------------------------------------------------
+
+CREATED_KEY = {
+    "key": "example-one-time-value",
+    "key_id": "key_demo",
+    "key_prefix": "demo",
+    "key_name": "Demo key",
+    "key_type": "user",
+    "created_at": "2026-01-01T00:00:00Z",
+    "project_id": "project_demo",
+    "resource_access_scope": {
+        "agent": "project",
+        "benchmark": "granted",
+        "experiment": "project",
+        "measure": "project",
+    },
+}
+
+
+def _created_key_errors(body: dict) -> list[str]:
+    ref = SCHEMA_ID_BASE + "auth/api_key_resource_schema.json"
+    return ref_errors(build_registry(), ref, body)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{}, {"project_id": None}, {"resource_access_scope": None}],
+)
+def test_created_key_data_accepts_the_project_and_scope_values(change: dict) -> None:
+    assert _created_key_errors({**CREATED_KEY, **change}) == []
+
+
+@pytest.mark.parametrize("field", ["project_id", "resource_access_scope"])
+def test_created_key_data_requires_the_field(field: str) -> None:
+    body = {name: value for name, value in CREATED_KEY.items() if name != field}
+    assert _created_key_errors(body)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"project_id": 7},
+        {"project_id": "p" * 129},
+        {"resource_access_scope": {"agent": "project"}},
+    ],
+)
+def test_created_key_data_refuses_other_values(change: dict) -> None:
+    assert _created_key_errors({**CREATED_KEY, **change})

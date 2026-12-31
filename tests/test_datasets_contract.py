@@ -3,7 +3,9 @@ admits the portal's client fields (#135/#123), score/confidence 0-1 unit (#139).
 import json
 
 import pytest
+from jsonschema import Draft7Validator
 
+from tests._schema_refs import SCHEMA_ID_BASE, build_registry
 from traigent_schema import SchemaValidator
 from traigent_schema.utils import get_schemas_dir
 
@@ -57,33 +59,36 @@ def test_dataset_create_request_admits_client_fields_and_omits_server_fields():
 
 def test_create_route_accepts_portal_body():
     v = SchemaValidator(contract="backend")
-    assert v._endpoint_schemas["POST:/api/v1/datasets"] == "dataset_create_request_schema"
+    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/datasets"] == "dataset_create_request_schema"
     body = {
         "name": "my_ds", "type": "input-output", "label": "L",
         "model_parameters": {"temperature": 0.4}, "processing_functions": [], "draft_id": "d1",
     }
-    assert v.validate_request("/api/v1/datasets", "POST", body) == []
+    assert v.validate_request("/api/v1/projects/p-1/datasets", "POST", body) == []
     # domain fields still required
-    assert v.validate_request("/api/v1/datasets", "POST", {"label": "L"})
+    assert v.validate_request("/api/v1/projects/p-1/datasets", "POST", {"label": "L"})
 
 
 def test_missing_dataset_routes_added():
     cat = _load("datasets_endpoints.json")
     paths = cat["paths"]
-    assert "post" in paths["/api/v1/datasets/{dataset_id}/generate-examples"]
-    assert "get" in paths["/api/v1/datasets/{dataset_id}/files"]
-    assert "post" in paths["/api/v1/datasets/{dataset_id}/files"]
-    assert "delete" in paths["/api/v1/datasets/{dataset_id}/files/{file_id}"]
-    ex_path = paths["/api/v1/datasets/{dataset_id}/examples/{example_id}"]
-    assert "put" in ex_path
+    scoped = "/api/v1/projects/{project_id}/datasets"
+    assert "post" in paths["/api/v1/projects/{project_id}/dataset-generations"]
+    assert scoped + "/{dataset_id}/generate-examples" not in paths
+    assert "get" in paths[scoped + "/{dataset_id}/files"]
+    assert "post" in paths[scoped + "/{dataset_id}/files"]
+    assert "delete" in paths[scoped + "/{dataset_id}/files/{file_id}"]
+    ex_path = paths[scoped + "/{dataset_id}/examples/{example_id}"]
+    assert "patch" in ex_path and "put" not in ex_path
     assert "delete" in ex_path  # pre-existing DELETE must be preserved
 
 
 def test_generate_examples_request_bounds():
     v = SchemaValidator(contract="backend")
-    route = "/api/v1/datasets/{dataset_id}/generate-examples"
-    assert v.validate_request(route, "POST", {"count": 200})  # exceeds max 100
-    assert v.validate_request(route, "POST", {"count": 5, "k_examples": 3}) == []
+    route = "/api/v1/projects/p-1/dataset-generations"
+    assert v.validate_request(route, "POST", {"dataset_id": "ds-1", "count": 200})  # exceeds max 100
+    assert v.validate_request(route, "POST", {"count": 5})  # dataset_id is required
+    assert v.validate_request(route, "POST", {"dataset_id": "ds-1", "count": 5, "k_examples": 3}) == []
 
 
 # --------------------------------------------------------------------------- #
@@ -176,33 +181,34 @@ def test_example_set_list_is_summary_only_and_rows_stay_on_the_paged_surface():
 
 
 # --------------------------------------------------------------------------- #
-# Standalone POST /api/v1/model-parameters (unblocks TraigentBackend#3352)
+# Project-scoped POST /api/v1/projects/{project_id}/model-parameters
 # --------------------------------------------------------------------------- #
 
 def test_standalone_model_parameters_route_binds_its_own_request_schema():
     """It is not a synonym for the agent-scoped route: camelCase array body,
     agent named in the body, and a DIFFERENT request contract."""
     v = SchemaValidator(contract="backend")
-    assert v._endpoint_schemas["POST:/api/v1/model-parameters"] == (
+    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/model-parameters"] == (
         "standalone_model_parameters_create_request_schema"
     )
-    assert v._endpoint_schemas["POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"] == (
-        "project_model_parameters_create_request_schema"
+    assert (
+        "POST:/api/v1/projects/{project_id}/agents/{agent_ref}/model-parameters"
+        not in v._endpoint_schemas
     )
     body = {
         "agentId": "a1",
         "modelParameters": [{"temperature": 0.7, "maxTokens": 1000, "topP": 0.9}],
     }
-    assert v.validate_request("/api/v1/model-parameters", "POST", body) == []
+    assert v.validate_request("/api/v1/projects/p1/model-parameters", "POST", body) == []
     # agentId is what the handler refuses to mint an ownerless row without
     assert v.validate_request(
-        "/api/v1/model-parameters",
+        "/api/v1/projects/p1/model-parameters",
         "POST",
         {"modelParameters": [{"temperature": 0.7, "maxTokens": 1000, "topP": 0.9}]},
     )
     # an empty array is the bare-400 branch, and the contract rejects it too
     assert v.validate_request(
-        "/api/v1/model-parameters", "POST", {"agentId": "a1", "modelParameters": []}
+        "/api/v1/projects/p1/model-parameters", "POST", {"agentId": "a1", "modelParameters": []}
     )
 
 
@@ -216,16 +222,14 @@ _SCOPED_OPS = [
     ("get", "", "dataset.get_datasets"),
     ("post", "", "dataset.create_dataset"),
     ("get", "/{dataset_id}", "dataset.get_dataset"),
-    ("put", "/{dataset_id}", "dataset.update_dataset"),
+    ("patch", "/{dataset_id}", "dataset.patch_dataset"),
     ("delete", "/{dataset_id}", "dataset.delete_dataset"),
     ("get", "/{dataset_id}/examples", "dataset.get_dataset_examples"),
     ("post", "/{dataset_id}/examples", "dataset.add_dataset_examples"),
-    ("put", "/{dataset_id}/examples/{example_id}", "dataset.update_dataset_example"),
+    ("patch", "/{dataset_id}/examples/{example_id}", "dataset.patch_dataset_example"),
     ("delete", "/{dataset_id}/examples/{example_id}", "dataset.delete_dataset_example"),
-    ("post", "/{dataset_id}/generate-examples", "dataset.generate_dataset_examples"),
     ("get", "/{dataset_id}/files", "dataset.get_dataset_files"),
     ("post", "/{dataset_id}/files", "dataset.upload_dataset_files"),
-    ("post", "/{dataset_id}/upload", "dataset.upload_dataset_files_post"),
     ("delete", "/{dataset_id}/files/{file_id}", "dataset.delete_dataset_file"),
     (
         "get",
@@ -233,13 +237,49 @@ _SCOPED_OPS = [
         "dataset_version.get_dataset_version_content_identity",
     ),
     ("put", "/{dataset_id}/public-benchmark", "dataset_version.set_dataset_public_benchmark"),
+    ("get", "/versions-by-root", "getDatasetVersionsByRoot"),
+    ("post", "/{dataset_id}/archive", "dataset.archive_dataset"),
+    ("post", "/{dataset_id}/unarchive", "dataset.unarchive_dataset"),
+    ("post", "/{dataset_id}/versions", "dataset_version.create_dataset_version"),
+    ("get", "/{dataset_id}/versions", "dataset_version.list_dataset_versions"),
+    ("get", "/{dataset_id}/versions/{version_id}", "dataset_version.get_dataset_version"),
+    (
+        "get",
+        "/{dataset_id}/versions/{version_id}/snapshot",
+        "dataset_version.get_dataset_version_snapshot",
+    ),
+    ("get", "/{dataset_id}/example-candidates", "dataset.get_dataset_example_candidates"),
+    (
+        "post",
+        "/{dataset_id}/example-candidates/decisions",
+        "dataset.decide_dataset_example_candidates",
+    ),
+    ("get", "/{dataset_id}/experiment-runs", "dataset.get_dataset_experiment_runs"),
 ]
 _CONTENT_IDENTITY_SUFFIXES = {
     "/{dataset_id}/versions/{version_id}/content-identity",
     "/{dataset_id}/public-benchmark",
+    "/versions-by-root",
+}
+# Declared at the project-scoped address only: the backend serves them at the unscoped address
+# today and the unscoped address was never declared here.
+_PROJECT_ONLY_OPS = [
+    row for row in _SCOPED_OPS if row[1] in _CONTENT_IDENTITY_SUFFIXES or row in _SCOPED_OPS[-9:]
+]
+_PARAM_NAMES = {
+    "/{dataset_id}/archive": ["project_id", "dataset_id"],
+    "/{dataset_id}/unarchive": ["project_id", "dataset_id"],
+    "/{dataset_id}/versions": ["project_id", "dataset_id"],
+    "/{dataset_id}/versions/{version_id}": ["project_id", "dataset_id", "version_id"],
+    "/{dataset_id}/versions/{version_id}/snapshot": ["project_id", "dataset_id", "version_id"],
+    "/{dataset_id}/versions/{version_id}/content-identity": ["project_id", "dataset_id", "version_id"],
+    "/{dataset_id}/public-benchmark": ["project_id", "dataset_id"],
+    "/versions-by-root": ["project_id"],
+    "/{dataset_id}/example-candidates": ["project_id", "dataset_id"],
+    "/{dataset_id}/example-candidates/decisions": ["project_id", "dataset_id"],
+    "/{dataset_id}/experiment-runs": ["project_id", "dataset_id"],
 }
 _UNSCOPED_STAYS = [
-    "/api/v1/datasets/versions/by-root/{dataset_root}",
     "/api/v1/content-identity/purpose-keys",
     "/api/v1/example-sets",
     "/api/v1/example-sets/{set_id}/examples",
@@ -251,39 +291,51 @@ def _scoped_paths(suffix):
     return _load(name)["paths"]
 
 
-@pytest.mark.parametrize("method,suffix,op_id", _SCOPED_OPS)
-def test_scoped_dataset_operation_mirrors_the_unscoped_one(method, suffix, op_id):
-    import re
+# Every deprecated root dataset operation was removed from the catalogue; its project-scoped twin
+# is the only declaration. The content-identity, public-benchmark and by-root operations are declared only at the project address.
+_ROOT_REMOVED_OPS = [
+    r for r in _SCOPED_OPS if r[1] not in _CONTENT_IDENTITY_SUFFIXES and r not in _PROJECT_ONLY_OPS
+]
 
+
+# The only dataset operation served outside a project address.
+_ROOT_KEPT = ["/api/v1/datasets/generate"]
+
+
+def test_root_dataset_operations_are_removed_and_project_twins_asserted():
+    paths = _load("datasets_endpoints.json")["paths"]
+    assert len(_ROOT_REMOVED_OPS) == 12
+    for method, suffix, op_id in _ROOT_REMOVED_OPS:
+        root = paths.get("/api/v1/datasets" + suffix, {})
+        assert method not in root, (method, suffix)
+        op = paths[_SCOPED + suffix][method]
+        assert op["operationId"] == op_id
+        assert op.get("x-asserted-against-backend") is not False
+        assert "deprecated" not in op
+    assert [p for p in paths if p.startswith("/api/v1/datasets")] == _ROOT_KEPT
+
+
+@pytest.mark.parametrize("method,suffix,op_id", _PROJECT_ONLY_OPS)
+def test_project_only_dataset_operations_are_declared_with_backend_param_names(
+    method, suffix, op_id
+):
     paths = _scoped_paths(suffix)
-    old = paths["/api/v1/datasets" + suffix][method]
-    new = paths[_SCOPED + suffix][method]
-    assert new["operationId"] == op_id
-    assert new["x-asserted-against-backend"] is False
-    assert "deprecated" not in new
-    assert old["deprecated"] is True
-    assert old["x-deprecated"] == f"Use {method.upper()} {_SCOPED}{suffix}. Removal is unscheduled."
-    assert old["x-deprecated"].endswith("Removal is unscheduled.")
-    assert new.get("requestBody") == old.get("requestBody")
-    assert [p["name"] for p in new["parameters"]] == re.findall(r"\{(\w+)\}", _SCOPED + suffix)
-    assert all(p["in"] == "path" and p["required"] for p in new["parameters"])
-    project = new["parameters"][0]
-    assert project["schema"] == {"type": "string", "minLength": 1, "maxLength": 128}
-    assert set(new["responses"]) >= set(old["responses"])
-    for status, resp in old["responses"].items():
-        if status != "429":
-            assert new["responses"][status] == resp
+    op = paths[_SCOPED + suffix][method]
+    assert op["operationId"] == op_id
+    if suffix in ("/{dataset_id}/archive", "/{dataset_id}/unarchive"):
+        assert op["x-asserted-against-backend"] is False
+    else:
+        assert "x-asserted-against-backend" not in op
+    assert [p["name"] for p in op["parameters"] if p["in"] == "path"] == _PARAM_NAMES[suffix]
+    assert all(p["required"] for p in op["parameters"] if p["in"] == "path")
+    # only the main catalogue holds the kept address; the content-identity one has no root address
+    root = [p for p in paths if p.startswith("/api/v1/datasets")]
+    assert root == ([] if op_id in {"dataset_version.get_dataset_version_content_identity", "dataset_version.set_dataset_public_benchmark", "getDatasetVersionsByRoot"} else _ROOT_KEPT)
+    assert {"200", "201"} & set(op["responses"])
 
 
 _DEFERRED = [
-    ("post", "/{dataset_id}/archive"),
-    ("post", "/{dataset_id}/unarchive"),
     ("post", "/generate"),
-    ("get", "/generation-sessions/{session_id}/status"),
-    ("get", "/{dataset_id}/versions"),
-    ("post", "/{dataset_id}/versions"),
-    ("get", "/{dataset_id}/versions/{version_id}"),
-    ("get", "/{dataset_id}/versions/{version_id}/snapshot"),
 ]
 
 
@@ -301,11 +353,20 @@ def test_scoped_dataset_operation_set_equals_the_spec_and_ids_are_distinct():
     actual = _actual_scoped_operations()
     assert len(actual) == len({op_id for _, _, op_id in actual})
     assert sorted(actual) == sorted(_SCOPED_OPS)
-    assert len(actual) == 16
+    assert len(actual) == 24
+
+
+def test_generation_session_status_is_declared_at_the_project_address_without_the_datasets_segment():
+    paths = _load("datasets_endpoints.json")["paths"]
+    path = "/api/v1/projects/{project_id}/generation-sessions/{session_id}/status"
+    op = paths[path]["get"]
+    assert op["operationId"] == "dataset.get_dataset_generation_session_status"
+    assert [p["name"] for p in op["parameters"] if p["in"] == "path"] == ["project_id", "session_id"]
+    assert "/api/v1/projects/{project_id}/datasets/generation-sessions/{session_id}/status" not in paths
 
 
 def test_deferred_dataset_operations_are_all_absent():
-    assert len(_DEFERRED) == 8
+    assert len(_DEFERRED) == 1
     actual = {(method, suffix) for method, suffix, _ in _actual_scoped_operations()}
     for deferred in _DEFERRED:
         assert deferred not in actual, deferred
@@ -320,17 +381,14 @@ def test_deferred_dataset_operations_are_all_absent():
 
 
 _EXAMPLE_ROUTES = [
-    ("PUT", "/api/v1/datasets/ds-1/examples/ex-1"),
-    ("PUT", "/api/v1/projects/p-1/datasets/ds-1/examples/ex-1"),
+    ("PATCH", "/api/v1/projects/p-1/datasets/ds-1/examples/ex-1"),
 ]
 
 
 @pytest.mark.parametrize("method,route", _EXAMPLE_ROUTES)
-def test_example_put_route_validates_through_the_fragment_ref(method, route):
+def test_example_patch_route_validates_through_the_fragment_ref(method, route):
     v = SchemaValidator(contract="backend")
     template = "/api/v1/projects/{project_id}/datasets/{dataset_id}/examples/{example_id}"
-    if "projects" not in route:
-        template = "/api/v1/datasets/{dataset_id}/examples/{example_id}"
     assert v._endpoint_schemas[f"{method}:{template}"].endswith("#/definitions/EvaluationSetExample")
     valid = {"example_id": "ex-1", "input_text": "What is 2+2?", "expected_output": "4"}
     assert v.validate_request(route, method, valid) == []
@@ -343,5 +401,47 @@ def test_unscoped_dataset_routes_stay_undeprecated():
     for path in _UNSCOPED_STAYS:
         for op in all_paths[path].values():
             assert not op.get("deprecated")
-    assert not any(path.startswith(_SCOPED + "/generate") or "/archive" in path for path in all_paths)
-    assert not any("/versions" in p and p.startswith(_SCOPED) and "content-identity" not in p for p in all_paths)
+    assert not any(path.startswith(_SCOPED + "/generate") for path in all_paths)
+    assert not any(p.startswith("/api/v1/datasets/") and "/archive" in p for p in all_paths)
+
+
+def test_dataset_version_list_bounds_page_and_page_size_as_the_server_does():
+    paths = _load("datasets_endpoints.json")["paths"]
+    params = {
+        p["name"]: p["schema"]
+        for p in paths[_SCOPED + "/{dataset_id}/versions"]["get"]["parameters"]
+        if p["in"] == "query"
+    }
+    assert params["page"] == {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1}
+    assert params["per_page"] == {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+
+
+_NO_ACTIVE_MODEL = {
+    "success": False,
+    "message": "No active model is available. Activate a model, then try again.",
+    "error": "No active model",
+    "error_code": "NO_ACTIVE_MODEL",
+}
+
+
+def _generate_conflict_errors(body):
+    catalog = "datasets/datasets_endpoints.json"
+    responses = _load("datasets_endpoints.json")["paths"]["/api/v1/datasets/generate"]["post"]
+    schema = responses["responses"]["409"]["content"]["application/json"]["schema"]
+    validator = Draft7Validator(
+        {"$id": SCHEMA_ID_BASE + catalog, **schema}, registry=build_registry()
+    )
+    return list(validator.iter_errors(body))
+
+
+def test_generate_conflict_accepts_no_active_model_and_the_idempotency_body():
+    assert _generate_conflict_errors(_NO_ACTIVE_MODEL) == []
+    assert _generate_conflict_errors({"error": "conflict", "message": "Key reused"}) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"message": "Another message"}, {"error_code": "OTHER_CODE"}, {"extra": "value"}],
+)
+def test_generate_conflict_refuses_other_coded_bodies(change):
+    assert _generate_conflict_errors({**_NO_ACTIVE_MODEL, **change})

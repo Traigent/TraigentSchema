@@ -77,7 +77,7 @@ def test_setup_op_declares_typed_200_and_no_default_on_mfa_ops():
 
 
 @pytest.mark.parametrize(
-    "path,method", [("/api/v1/mfa/backup-codes", "get"), ("/api/v1/mfa/disable", "delete")]
+    "path,method", [("/api/v1/mfa/backup-codes/regenerate", "post"), ("/api/v1/mfa/disable", "delete")]
 )
 def test_step_up_header_and_errors_documented(path, method):
     op = _load("mfa/mfa_endpoints.json")["paths"][path][method]
@@ -201,7 +201,7 @@ def _matches_response(path, method, status, body, endpoints="mfa/mfa_endpoints.j
 
 @pytest.mark.parametrize(
     "path,method",
-    [("/api/v1/mfa/disable", "delete"), ("/api/v1/mfa/backup-codes", "get")],
+    [("/api/v1/mfa/disable", "delete"), ("/api/v1/mfa/backup-codes/regenerate", "post")],
 )
 def test_500_accepts_step_up_error_or_the_plain_backend_body(path, method):
     plain = {"success": False, "error": "Failed to disable MFA"}
@@ -229,7 +229,7 @@ def test_backup_codes_400_accepts_unavailable_envelope():
         "message": "MFA backup codes are unavailable",
         "error_code": "MFA_BACKUP_CODES_UNAVAILABLE",
     }
-    assert _matches_response("/api/v1/mfa/backup-codes", "get", "400", body)
+    assert _matches_response("/api/v1/mfa/backup-codes/regenerate", "post", "400", body)
 
 
 def test_admin_reset_step_up_and_enroll_required_bodies():
@@ -255,7 +255,7 @@ def test_admin_reset_step_up_and_enroll_required_bodies():
 
 @pytest.mark.parametrize(
     "path,method",
-    [("/api/v1/mfa/disable", "delete"), ("/api/v1/mfa/backup-codes", "get")],
+    [("/api/v1/mfa/disable", "delete"), ("/api/v1/mfa/backup-codes/regenerate", "post")],
 )
 def test_401_accepts_step_up_invalid_or_normal_auth_failure(path, method):
     invalid = {

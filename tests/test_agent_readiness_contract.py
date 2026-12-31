@@ -1025,16 +1025,12 @@ def test_endpoint_inventory_registers_project_scoped_read_and_target_routes() ->
         "agent_readiness_detail_response_schema.json"
     )
     assert (
-        paths["/api/v1/projects/{project_id}/agent-readiness/search"]["post"][
-            "x-asserted-against-backend"
-        ]
-        is False
+        "x-asserted-against-backend"
+        not in paths["/api/v1/projects/{project_id}/agent-readiness/search"]["post"]
     )
     assert (
-        paths["/api/v1/projects/{project_id}/agents/{agent_ref}/readiness"]["get"][
-            "x-asserted-against-backend"
-        ]
-        is False
+        "x-asserted-against-backend"
+        not in paths["/api/v1/projects/{project_id}/agents/{agent_ref}/readiness"]["get"]
     )
     target_path = "/api/v1/projects/{project_id}/agents/{agent_ref}/target-revisions"
     assert "post" in paths[target_path]
@@ -1044,7 +1040,7 @@ def test_endpoint_inventory_registers_project_scoped_read_and_target_routes() ->
 
     history_path = "/api/v1/projects/{project_id}/agents/{agent_ref}/lifecycle-history"
     history_get = paths[history_path]["get"]
-    assert history_get["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in history_get
     assert history_get["responses"]["200"]["content"]["application/json"]["schema"][
         "$ref"
     ].endswith("agent_lifecycle_history_response_schema.json")

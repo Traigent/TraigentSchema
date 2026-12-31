@@ -10,7 +10,6 @@
       "get": {
         "summary": "Production breach rows of one agent",
         "operationId": "project_production_breaches.list_production_breaches",
-        "x-asserted-against-backend": false,
         "description": "Rows only (the lifecycle is written by the evaluation task). Dark behind PRODUCTION_REQUIREMENTS_ENABLED (closed production_requirements_disabled 404). A grant-scoped key sees only its granted agents; an agent outside its reach is agent_not_found.",
         "parameters": [
           {
@@ -306,7 +305,6 @@
       "get": {
         "summary": "Status of every production requirement that applies to one agent",
         "operationId": "project_production_breaches.get_production_status",
-        "x-asserted-against-backend": false,
         "description": "One read for the agent page: rows only, no traces. Dark behind PRODUCTION_REQUIREMENTS_ENABLED.",
         "parameters": [
           {

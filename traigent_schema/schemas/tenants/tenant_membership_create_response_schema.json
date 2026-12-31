@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/tenants/tenant_membership_create_response_schema.json",
+  "title": "Tenant Membership Create Response",
+  "description": "Tenant Membership Create Response.",
+  "x-privacy-classification": "user_content",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "Tenant membership created successfully"
+    },
+    "data": {
+      "$ref": "./tenant_membership_schema.json"
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

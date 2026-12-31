@@ -1,9 +1,5 @@
 """GET /api/v1/sessions/{session_id}/identity-binding (content identity M3 PR-5-lite).
 
-Declared ahead of the Backend branch (TraigentBackend feat/content-identity-run-binding)
-landing on develop: x-asserted-against-backend false, same convention as PR #517's
-datasets/content_identity_endpoints.json.
-
 The response is registered in optimization/optimization_endpoints.json (the sessions
 catalog, under the sdk_tuning contract root -- every other /api/v1/sessions/* route
 lives there), NOT in datasets/content_identity_endpoints.json: this route is
@@ -192,7 +188,7 @@ def test_schema_is_valid_draft7() -> None:
 
 def test_route_is_registered_as_a_session_scoped_get() -> None:
     op = CATALOG["paths"][IDENTITY_BINDING]["get"]
-    assert op["x-asserted-against-backend"] is False
+    assert "x-asserted-against-backend" not in op
     assert op["operationId"]
     assert set(op["responses"]) == {"200", "401", "403", "404", "429", "500"}
     assert "requestBody" not in op

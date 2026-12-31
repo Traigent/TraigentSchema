@@ -10,7 +10,6 @@
       "get": {
         "operationId": "prompt_management.list_prompts",
         "summary": "List the project's prompts, newest update first",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -71,6 +70,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -95,7 +104,6 @@
       "post": {
         "operationId": "prompt_management.create_prompt",
         "summary": "Create a prompt with its first version; the response carries its server-minted id",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -162,7 +170,6 @@
       "post": {
         "operationId": "prompt_management.search_prompts",
         "summary": "Search the project's prompts by name, text or label",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -200,6 +207,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -226,7 +243,6 @@
       "get": {
         "operationId": "prompt_management.get_prompt",
         "summary": "Get one prompt with its versions",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -264,6 +280,16 @@
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"
           },
@@ -282,7 +308,6 @@
       "delete": {
         "operationId": "prompt_management.delete_prompt",
         "summary": "Delete a prompt and all its versions and labels",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -313,6 +338,16 @@
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"
           },
@@ -333,7 +368,6 @@
       "get": {
         "operationId": "prompt_management.get_prompt_analytics",
         "summary": "Usage analytics of one prompt, with a cursor page of recent links",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -394,6 +428,16 @@
           "400": {
             "$ref": "#/components/responses/PromptsBadRequest"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -420,7 +464,6 @@
       "post": {
         "operationId": "prompt_management.resolve_prompt",
         "summary": "Resolve one version by number or by label",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -466,6 +509,16 @@
               }
             }
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/PromptsValidationFailed"
           },
@@ -492,7 +545,6 @@
       "post": {
         "operationId": "prompt_management.create_prompt_version",
         "summary": "Add a version to a prompt",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -569,7 +621,6 @@
       "get": {
         "operationId": "prompt_management.get_prompt_version",
         "summary": "Get one version by number",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -616,6 +667,16 @@
           "401": {
             "$ref": "#/components/responses/PromptsUnauthenticated"
           },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptsProblem"
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/PromptsNotFound"
           },
@@ -636,7 +697,6 @@
       "patch": {
         "operationId": "prompt_management.update_prompt_labels",
         "summary": "Point labels at versions",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",
@@ -710,7 +770,6 @@
       "post": {
         "operationId": "prompt_management.run_prompt_playground",
         "summary": "Render a version, and unless dry_run run it on a hosted model",
-        "x-asserted-against-backend": false,
         "parameters": [
           {
             "name": "project_id",

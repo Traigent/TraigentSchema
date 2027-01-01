@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/datasets/example_set_create_request_schema.json",
   "title": "Example Set Create Request",
-  "description": "POST /api/v1/agents/{agent_id}/example-sets. Modeled on the backend create request (extra=allow / unknown=EXCLUDE → additionalProperties:true; the backend generates the id server-side).",
+  "description": "POST /api/v1/projects/{project_id}/agents/{agent_ref}/example-sets. Modeled on the backend create request (extra=allow / unknown=EXCLUDE → additionalProperties:true; the backend generates the id server-side).",
   "type": "object",
   "required": [
     "name",

@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/device_lookup_response_schema.json",
+  "title": "Device Lookup Response",
+  "description": "200 response of POST /api/v1/auth/device/lookup: who is asking behind a code that still awaits a decision. The call approves nothing.",
+  "x-privacy-classification": "auth_sensitive",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "message": {
+      "const": "Device request found"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "client_name": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Name the requester gave for itself, with control characters removed."
+        },
+        "client_name_verified": {
+          "const": false,
+          "description": "The name is the requester's own claim."
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "network": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "description": "Address range of the requester in prefix notation (/24 for IPv4, /48 for IPv6), never the full address; null when no usable address is known."
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "client_name",
+        "client_name_verified",
+        "requested_at",
+        "network",
+        "expires_at"
+      ]
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

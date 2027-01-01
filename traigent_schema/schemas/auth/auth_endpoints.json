@@ -1532,6 +1532,587 @@
           }
         }
       }
+    },
+    "/api/v1/auth/confirm-identity": {
+      "post": {
+        "summary": "Prove identity again before a sensitive change",
+        "description": "For a signed-in person (browser or login session; API keys are not accepted). A `confirmed` answer opens a short confirmation window bound to this login. A `code_sent` answer only reports that a code was mailed and opens nothing.",
+        "parameters": [
+          {
+            "name": "X-MFA-Code",
+            "in": "header",
+            "required": false,
+            "description": "Second-step code, as an alternative to `code` in the body for accounts with a second step. When both are sent they must match.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./confirm_identity_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Identity confirmed, or a confirmation code was mailed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./confirm_identity_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The account has a second step and the code is missing or malformed, or the header and body codes differ (MFA_STEP_UP_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or the code or password is wrong (MFA_STEP_UP_INVALID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation. Every refusal carries `error_code`, except the one for an enrolment-only token below. Also: a further proof is needed (MFA_STEP_UP_REQUIRED, with `details.method` one of password, code, sso, mail_code, and for sso, when known, `details.login_url`), or no code can be mailed (MFA_STEP_UP_UNAVAILABLE). A sign-in token that may only enrol a second step answers `{error, message, mfa_setup_required}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "../error_envelope_schema.json"
+                        },
+                        {
+                          "required": [
+                            "error_code"
+                          ],
+                          "if": {
+                            "properties": {
+                              "error_code": {
+                                "const": "MFA_STEP_UP_REQUIRED"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "details"
+                            ],
+                            "properties": {
+                              "details": {
+                                "required": [
+                                  "method"
+                                ],
+                                "properties": {
+                                  "method": {
+                                    "enum": [
+                                      "password",
+                                      "code",
+                                      "sso",
+                                      "mail_code"
+                                    ]
+                                  },
+                                  "login_url": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message",
+                        "mfa_setup_required"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "mfa_setup_required": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: code or password tries and mailed codes (MFA_RATE_LIMITED, with `details.retry_after`), or the general rate limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "../error_envelope_schema.json"
+                        },
+                        {
+                          "required": [
+                            "error_code",
+                            "details"
+                          ],
+                          "properties": {
+                            "error_code": {
+                              "const": "MFA_RATE_LIMITED"
+                            },
+                            "details": {
+                              "type": "object",
+                              "required": [
+                                "retry_after"
+                              ],
+                              "properties": {
+                                "retry_after": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Identity confirmation is temporarily unavailable (MFA_STEP_UP_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/device/lookup": {
+      "post": {
+        "summary": "Show who is asking behind a device code",
+        "description": "For a signed-in person with a verified email address (API keys are not accepted), before approving or denying a device authorization.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./device_lookup_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A device request awaits a decision under this code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./device_lookup_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation. Also: the email address is not verified (EMAIL_VERIFICATION_REQUIRED). A sign-in token that may only enrol a second step answers `{error, message, mfa_setup_required}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message",
+                        "mfa_setup_required"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "mfa_setup_required": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when device sign-in is not enabled; `device_request_not_found` when no request awaits a decision under this code (unknown, expired and decided codes answer alike).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "./auth_rate_limit_response_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rate limiter is unavailable, or whether the account may be used could not be checked; the request is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "./auth_rate_limit_response_schema.json"
+                    },
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/invites/accept": {
+      "post": {
+        "summary": "Accept a workspace invitation as a signed-in user",
+        "description": "For a signed-in person (API keys are not accepted). The signed-in account's email address must be the one the invitation was sent to.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./invite_accept_request_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation accepted and membership created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./invite_accept_response_schema.json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body (VALIDATION_ERROR or unreadable JSON), or the invitation is invalid, expired, revoked or already used, or the caller already is a member (INVITE_INVALID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or the account is disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace has no free user seat (SEAT_LIMIT_EXCEEDED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation. Also: the account is disabled (ACCOUNT_DISABLED); the workspace requires single sign-on (SSO_REQUIRED, with `details.sso` saying how to sign in). A sign-in token that may only enrol a second step answers `{error, message, mfa_setup_required}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "error",
+                        "message",
+                        "mfa_setup_required"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "mfa_setup_required": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The acceptance collided with data already stored (CONFLICT).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../global_error_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../rate_limit_info_schema.json"
+                    },
+                    {
+                      "$ref": "./auth_rate_limit_response_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "../global_error_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The workspace sign-on policy could not be evaluated (SSO_POLICY_UNAVAILABLE), the rate limiter is unavailable, or whether the account may be used could not be checked (ACCESS_DECISION_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "../error_envelope_schema.json"
+                    },
+                    {
+                      "$ref": "./auth_rate_limit_response_schema.json"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

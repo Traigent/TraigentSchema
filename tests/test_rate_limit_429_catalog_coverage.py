@@ -111,6 +111,20 @@ ANYOF_429 = {
         "../auth/auth_rate_limit_response_schema.json",
         "../analytics/evaluator_promotion_rate_limit_schema.json",
     ],
+    # Step-up tries and mailed codes answer with their own error code; the general limiter
+    # keeps the canonical body.
+    ("auth/auth_endpoints.json", "post", "/api/v1/auth/confirm-identity"): [
+        _RL,
+        "../error_envelope_schema.json",
+    ],
+    ("auth/auth_endpoints.json", "post", "/api/v1/auth/device/lookup"): [
+        _RL,
+        "./auth_rate_limit_response_schema.json",
+    ],
+    ("auth/auth_endpoints.json", "post", "/api/v1/auth/invites/accept"): [
+        _RL,
+        "./auth_rate_limit_response_schema.json",
+    ],
 }
 
 # The v1 envelope, plus the v2 observability API's own error envelope (pre-existing on

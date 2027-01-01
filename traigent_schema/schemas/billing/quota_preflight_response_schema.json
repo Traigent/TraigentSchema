@@ -43,16 +43,27 @@
               "shortfall_usd": { "type": ["string", "null"] },
               "top_up_url": { "type": ["string", "null"], "minLength": 1 }
             },
-            "required": ["kind", "message"]
+            "required": ["kind", "message"],
+            "if": { "properties": { "kind": { "const": "quota" } } },
+            "then": {
+              "required": ["resource_type", "current_usage", "requested", "limit"],
+              "properties": {
+                "resource_type": { "type": "string" },
+                "current_usage": { "type": "number" },
+                "requested": { "type": "number" },
+                "limit": { "type": "number" }
+              }
+            }
           }
         },
         "reservation_preview": {
-          "description": "What WOULD be reserved if the action proceeds now. Money is in USD strings to avoid float drift; quota dimensions are integer unit counts.",
+          "description": "What WOULD be reserved if the action proceeds now. Money is in USD strings to avoid float drift; quota dimensions are unit counts and may be fractional.",
           "type": ["object", "null"],
           "additionalProperties": false,
           "properties": {
             "optimization_trials": { "type": ["number", "null"], "minimum": 0 },
             "optimization_samples": { "type": ["number", "null"], "minimum": 0 },
+            "benchmarks": { "type": ["number", "null"], "minimum": 0 },
             "estimated_cost_usd": { "type": ["string", "null"] }
           }
         }

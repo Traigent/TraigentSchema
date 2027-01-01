@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/confirm_identity_response_schema.json",
+  "title": "Confirm Identity Response",
+  "description": "200 response of POST /api/v1/auth/confirm-identity: either the identity is confirmed, which opens a short confirmation window bound to this login, or a one-time code was mailed, which opens nothing until it is sent back as `code`.",
+  "x-privacy-classification": "auth_sensitive",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "const": true
+        },
+        "message": {
+          "const": "Identity confirmed"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "confirmed"
+          ]
+        }
+      },
+      "required": [
+        "success",
+        "message",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "const": true
+        },
+        "message": {
+          "const": "Confirmation code sent"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code_sent": {
+              "const": true
+            },
+            "expires_in_seconds": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "code_sent",
+            "expires_in_seconds"
+          ]
+        }
+      },
+      "required": [
+        "success",
+        "message",
+        "data"
+      ]
+    }
+  ]
+}

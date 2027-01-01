@@ -521,7 +521,7 @@
             "$ref": "#/components/responses/AgentsForbidden"
           },
           "409": {
-            "description": "The agent cannot be hard-deleted because it has registered builds, bound runs, readiness declarations or referencing experiments (error_code AGENT_HAS_BUILDS, AGENT_DELETE_BLOCKED_TRACKING or the experiment-specific closed code). `can_archive` is true and `archive_url_template` is a server-built template, never a client value.",
+            "description": "The agent cannot be deleted (error_code AGENT_HAS_BUILDS, AGENT_DELETE_BLOCKED_ACTIVE_EXPERIMENTS, AGENT_DELETE_BLOCKED_TRACKING or AGENT_HAS_FOREIGN_LINKS). Nothing is changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1032,7 +1032,7 @@
       },
       "AgentBody": {
         "type": "object",
-        "description": "BARE agent body (Agent.to_dict), not the success envelope. Returned by create (201), PUT, archive and unarchive.",
+        "description": "BARE agent body (Agent.to_dict), not the success envelope. Returned by create (201), PUT and unarchive.",
         "properties": {
           "id": {
             "type": "string"

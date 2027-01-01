@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/workflow_trace_trial_response_schema.json",
   "title": "Workflow Trace Trial Response",
-  "description": "Per-configuration-run workflow trace row returned by GET /api/v1/experiment-runs/runs/{run_id}/traces.",
+  "description": "Per-configuration-run workflow trace row returned by GET /api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/traces.",
   "$comment": "trial_id and configuration_run_id expose the same canonical trial/configuration-run identifier under legacy field names; consumers MUST treat them as equal for joining trial results to workflow spans.",
   "type": "object",
   "additionalProperties": false,

@@ -23634,6 +23634,31 @@
       "reason": "#584: primary_measure_id is removed from the PATCH evaluator body, source from the POST execute body, and target_ids and force from the POST backfill body in the endpoint catalog. The backend models have none of these fields and forbid extra keys, so all four already got a 422 from the service.",
       "version": "unreleased (next schema release)",
       "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "agents/agent_conflict_error_schema.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/properties/archive_url_template",
+          "role": "conservative",
+          "subject": "archive_url_template",
+          "old": true,
+          "new": false,
+          "fingerprint": "c4be1e1f3c51a61b5d5c36d1aff6a118fb4478b98da55a327759fccb56e74206"
+        },
+        {
+          "pointer": "#/properties/can_archive",
+          "role": "conservative",
+          "subject": "can_archive",
+          "old": true,
+          "new": false,
+          "fingerprint": "10b5c2379783c16d0324ff359f9dcc52c16ced293333519e181815c3bdcd0852"
+        }
+      ],
+      "reason": "The agent archive address the template named is not served and the service sends neither field, so the declaration promised an action that does not exist. A text search of the service and its clients found no reader; one client carries the names in generated types only.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

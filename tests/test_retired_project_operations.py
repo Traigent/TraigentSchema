@@ -54,3 +54,8 @@ def test_project_counterpart_is_declared(method: str, path: str) -> None:
 @pytest.mark.parametrize("path", [B + "/evaluators", B + "/scores"])
 def test_list_read_on_a_shared_path_is_kept(path: str) -> None:
     assert "get" in _paths(OBSERVABILITY)[path]
+
+
+def test_agent_conflict_body_names_no_retired_archive_address() -> None:
+    body = json.loads((S / "agents/agent_conflict_error_schema.json").read_text(encoding="utf-8"))
+    assert not {"can_archive", "archive_url_template"} & set(body["properties"])

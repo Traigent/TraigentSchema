@@ -37,9 +37,11 @@
         "alpha": {
           "x-content-class": "number",
           "type": "number",
-          "description": "Significance level for band test",
+          "description": "Significance level for band test (0 to 1, exclusive)",
           "minimum": 0,
           "maximum": 1,
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
           "default": 0.05
         }
       },
@@ -119,8 +121,10 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1,
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1,
       "default": 0.05,
-      "description": "SDK wire-format significance level for banded objectives"
+      "description": "SDK wire-format significance level for banded objectives (0 to 1, exclusive)"
     }
   },
   "required": ["name"],

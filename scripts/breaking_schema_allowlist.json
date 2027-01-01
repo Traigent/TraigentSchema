@@ -23007,6 +23007,635 @@
       "pr": "pending"
     },
     {
+      "file": "optimization/optimization_endpoints.json",
+      "findings": [
+        {
+          "fingerprint": "05f85c26787980e2fa3d5115f99949d29ff9625fea10055f2be5ba89a990aee2",
+          "new": 1,
+          "old": null,
+          "pointer": "#/paths//api/v1/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/chance_constraints/items/properties/threshold",
+          "role": "request",
+          "subject": "maximum"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the service refuses them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "rule": "maximum",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "optimization/optimization_endpoints.json",
+      "findings": [
+        {
+          "fingerprint": "c8e5bb3eff73a939f730522f62bba7e102a3cb46f3dfb0800f6d15ae5093a149",
+          "new": 0,
+          "old": null,
+          "pointer": "#/paths//api/v1/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/chance_constraints/items/properties/threshold",
+          "role": "request",
+          "subject": "minimum"
+        },
+        {
+          "fingerprint": "6d46aea554bb7db1f7d5a0e574ba7caad553bde7a468a7c9f798760de2366bbc",
+          "new": 0,
+          "old": null,
+          "pointer": "#/paths//api/v1/sessions/post/requestBody/content/application/json/schema/properties/promotion_policy/properties/min_effect/patternProperties/^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+          "role": "request",
+          "subject": "minimum"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the service refuses them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "rule": "minimum",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "optimization/promotion_policy_schema.json",
+      "findings": [
+        {
+          "fingerprint": "8bb9a5db98e8c5850b579072f86e62595e9952c84a8d782594c2b5c0b790b57d",
+          "new": 1,
+          "old": null,
+          "pointer": "#/properties/chance_constraints/items/properties/threshold",
+          "role": "conservative",
+          "subject": "maximum"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the service refuses them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "rule": "maximum",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "optimization/promotion_policy_schema.json",
+      "findings": [
+        {
+          "fingerprint": "047911f3d4a24c5df793bd174a4a2e8750ae60a696f9f0447d9a7b28aba552c7",
+          "new": 0,
+          "old": null,
+          "pointer": "#/properties/chance_constraints/items/properties/threshold",
+          "role": "conservative",
+          "subject": "minimum"
+        },
+        {
+          "fingerprint": "9d8b557629c97d0a260e46fc2823a0f1da959df2fe030cee8a402466ee522578",
+          "new": 0,
+          "old": null,
+          "pointer": "#/properties/min_effect/patternProperties/^[a-zA-Z_][a-zA-Z0-9_.-]*$",
+          "role": "conservative",
+          "subject": "minimum"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#580: the server already rejects these values with 400. On /api/v1/sessions the service refuses them (threshold in [0, 1], min_effect non-negative, alpha and confidence open intervals). TVL's validator (python/tvl/lints.py) rejects the same values. No request the server accepts is refused.",
+      "rule": "minimum",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "datasets/example_set_create_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "bd4ce8779396184bc40c3fc9b1b2453e7481a3b8492a5752a198e7af8c67bc45",
+          "new": 100,
+          "old": null,
+          "pointer": "#/properties/tags",
+          "role": "request",
+          "subject": "maxItems"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Example-set create now caps tags at 100 entries, matching the service limit of 100. The schema previously accepted an uncapped tags array that the service refuses, so this closes a false pass for clients validating against the contract (issue #671).",
+      "rule": "maxItems",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_create_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "4cee28efe702bb03a67c03ef684a8af22910444ee76870e994eacfe9be4809f2",
+          "new": 2000,
+          "old": 5000,
+          "pointer": "#/properties/description",
+          "role": "request",
+          "subject": "maxLength"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Annotation-queue create lowers the description cap from 5000 to 2000 characters to match the service limit of 2000. The service measures the description after trimming surrounding whitespace, so the schema is stricter only for a value padded past 2000 whose trimmed length is 2000 or less. Descriptions of 2001-5000 characters after trimming passed the schema and were refused by the service with a 422 (issue #640).",
+      "rule": "maxLength",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "c353388263d0d14f0ce120f7867810cc29f4069c8ed7a57156660fe8d1658cfd",
+          "new": "closed (false)",
+          "old": "open (true/absent)",
+          "pointer": "#",
+          "role": "request",
+          "subject": "additionalProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Annotation-queue update closes additionalProperties. The backend update model forbids unknown fields, so an unknown key was a false pass on the contract. Clients that send extra keys will now fail schema validation as the service already does (issue #645).",
+      "rule": "additionalProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "6096f72acfa012ef17a2a4872c4cd5a905efa09b0c2d201806efdbbb56b9b06d",
+          "new": 2000,
+          "old": 5000,
+          "pointer": "#/properties/description",
+          "role": "request",
+          "subject": "maxLength"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Annotation-queue update lowers the description cap from 5000 to 2000 characters to match the service limit of 2000. The service measures the description after trimming surrounding whitespace, so the schema is stricter only for a value padded past 2000 whose trimmed length is 2000 or less. Descriptions of 2001-5000 characters after trimming passed the schema and were refused by the service with a 422 (issue #640).",
+      "rule": "maxLength",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "981587ad2bce6d7ab69c2a33acda53209da3ef7c4c92717b74b811ab3390ce50",
+          "new": 1,
+          "old": null,
+          "pointer": "#",
+          "role": "request",
+          "subject": "minProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Annotation-queue update requires at least one property. The backend rejects an update with no fields, so an empty PATCH body was a false pass on the contract (issue #645). This entry covers the empty body; the anyOf entries below cover a body whose only field is a null description, a blank name or a blank description (#723).",
+      "rule": "minProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "prompts/prompt_create_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "372adf6a7bbd01207dc8bc032675c0b1a9425998d99562df1798efeeeeb85abe",
+          "new": 10000,
+          "old": 50000,
+          "pointer": "#/properties/prompt_text",
+          "role": "request",
+          "subject": "maxLength"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Prompt create lowers prompt_text from 50000 to 10000 characters to match the service cap (10000, applied after trimming whitespace). Prompts of 10001-50000 characters after trimming were accepted by the schema and refused by the service with a 422 (issue #650); the schema is stricter only for text padded past 10000 whose trimmed length is 10000 or less. Chat message content is unchanged pending the owner decision on that field.",
+      "rule": "maxLength",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "prompts/prompt_playground_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "a466116c6a689c01f23622d54b4120e95a364791d964860c2b6b9f0ba4a46fb4",
+          "new": 10000,
+          "old": 50000,
+          "pointer": "#/properties/prompt_text",
+          "role": "request",
+          "subject": "maxLength"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Prompt playground lowers prompt_text from 50000 to 10000 characters to match the service cap (10000, applied after trimming whitespace). Prompts of 10001-50000 characters after trimming were accepted by the schema and refused by the service with a 422 (issue #650); the schema is stricter only for text padded past 10000 whose trimmed length is 10000 or less.",
+      "rule": "maxLength",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "prompts/prompt_version_create_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "0db7f5dc93c96b5a4fb035c2792aeec8ad222d7312360b97490a268e410f8ed4",
+          "new": 10000,
+          "old": 50000,
+          "pointer": "#/properties/prompt_text",
+          "role": "request",
+          "subject": "maxLength"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Prompt version create lowers prompt_text from 50000 to 10000 characters to match the service cap (10000, applied after trimming whitespace). Prompts of 10001-50000 characters after trimming were accepted by the schema and refused by the service with a 422 (issue #650); the schema is stricter only for text padded past 10000 whose trimmed length is 10000 or less.",
+      "rule": "maxLength",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_execute_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "c4d85afdcb2c319636390162c53264e380e0010175fb67021eff276607954f0d",
+          "new": "closed (false)",
+          "old": "open (true/absent)",
+          "pointer": "#",
+          "role": "request",
+          "subject": "additionalProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#584: the evaluator execute request schema is closed (additionalProperties false). The service already rejects any unknown key with 422. Bodies that use only target_type, target_id and override_judge_config are unchanged.",
+      "rule": "additionalProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_execute_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "d575f85ad04cb91e02c421cb8a8571ab2fc7475b3d5ff2bb324aa1d4689bc370",
+          "new": false,
+          "old": true,
+          "pointer": "#/properties/source",
+          "role": "request",
+          "subject": "source"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#584: the source field is removed from the evaluator execute request. The service has no source field here and refuses unknown keys, so a body carrying source already got a 422. Bodies without source are unchanged.",
+      "rule": "property_removed",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "e856235cd0b071a5ac2b1233a66b685bb3daae215b021e86c0cdfeb735bfa00d",
+          "new": "closed (false)",
+          "old": "open (true/absent)",
+          "pointer": "#",
+          "role": "request",
+          "subject": "additionalProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#584: the evaluator update request schema is closed (additionalProperties false). The service already rejects any unknown key with 422. Bodies made only of fields the backend accepts are unchanged.",
+      "rule": "additionalProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "5ac2b8b4fb647087904f08c48edab92515ea447193fc75dde8ede12af78ebdd2",
+          "new": 1,
+          "old": null,
+          "pointer": "#",
+          "role": "request",
+          "subject": "minProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#584: the evaluator update request requires at least one property. The service rejects an update with no fields, so an empty PATCH already got a 422. A body whose only fields are null is refused (description and target_type by the #723 anyOf, other fields by their non-null types) (see the anyOf entry of this file); this entry covers the empty body.",
+      "rule": "minProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "88ae28400dfeb9ea93d0530cc38005d45be740106f3c4db6a4f214a428d81a56",
+          "new": false,
+          "old": true,
+          "pointer": "#/properties/primary_measure_id",
+          "role": "request",
+          "subject": "primary_measure_id"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#584: primary_measure_id is removed from the evaluator update request. The service has no such field and refuses unknown keys, so a PATCH carrying it already got a 422. measure_id is the field the backend accepts.",
+      "rule": "property_removed",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_create_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "f3889dd45e10668195386e0107e917a6e0621a85191aa65007c1b2dd54dd0861",
+          "new": "closed (false)",
+          "old": "open (true/absent)",
+          "pointer": "#",
+          "role": "request",
+          "subject": "additionalProperties"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#640: the annotation-queue create request schema is closed (additionalProperties false). The service validates the raw body and already rejects unknown keys with 422. Bodies that use only name, description, target_type, measure_ids and status are unchanged.",
+      "rule": "additionalProperties",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/annotation_queue_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "e8e387ad51e7a028f26cd3f2d6e27a1627128115d85d8ced4ae3ddce6b7451bb",
+          "new": 4,
+          "old": 0,
+          "pointer": "#/anyOf",
+          "role": "request",
+          "subject": "anyOf"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#723: the annotation-queue update body must carry one field the service keeps. The service strips blank strings to None and rejects an update with no fields left, so a body whose only field is a null description, a blank name or a blank description is refused with a 422. The root anyOf makes the schema refuse the same bodies; a body with measure_ids or status alone still passes.",
+      "rule": "anyOf_added",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "c639b8496965cb6bf2a7be53a71cf35838fcf5d1b1d1375717aa47d1819843c4",
+          "new": 8,
+          "old": 0,
+          "pointer": "#/anyOf",
+          "role": "request",
+          "subject": "anyOf"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "#723: the evaluator update body must carry one field the service keeps. The service drops null values before its empty-body check, so a body whose only field is a null description or a null target_type is refused with a 422. The root anyOf requires one property, and description and target_type must be strings, so the schema refuses the same bodies.",
+      "rule": "anyOf_added",
+      "version": "unreleased (next schema release)"
+    },
+    {
+      "file": "observability/evaluator_backfill_result_schema.json",
+      "findings": [
+        {
+          "fingerprint": "39a928ffb6f1ced88807bf925cc6500ed72b14dd845f220f08ba08d88005f07d",
+          "new": true,
+          "old": false,
+          "pointer": "#/properties/skipped_reason_counts",
+          "role": "conservative",
+          "subject": "skipped_reason_counts"
+        },
+        {
+          "fingerprint": "e52da5151ca38c523d1b01c40d9b8e19450298f2540d812d2548b296e09ee777",
+          "new": true,
+          "old": false,
+          "pointer": "#/properties/skipped_reasons",
+          "role": "conservative",
+          "subject": "skipped_reasons"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Intentional tightening of an open response object: undeclared skipped_reasons and skipped_reason_counts keys previously accepted arbitrary values, and are now constrained to target-id-to-reason strings and reason-to-positive-counts. The backend backfill response constructs those exact maps; no field became required.",
+      "rule": "property_added",
+      "version": "Unreleased"
+    },
+    {
+      "file": "observability/evaluator_update_request_schema.json",
+      "findings": [
+        {
+          "fingerprint": "6d83e69f6ad0b32eaa677244842723fceba676e5de384f749ae81b97c585f7ec",
+          "new": true,
+          "old": false,
+          "pointer": "#/properties/target_type",
+          "role": "request",
+          "subject": "target_type"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Intentional declaration of target_type on an update body that previously accepted arbitrary additional values. The service accepts a known target type or null; null means unchanged, and it still rejects an empty/null-only update.",
+      "rule": "property_added",
+      "version": "Unreleased"
+    },
+    {
+      "file": "optimization/optimization_endpoints.json",
+      "findings": [
+        {
+          "fingerprint": "3af9cefa7441f54ef3af279897c05aa32af1ac13f515e04dd1770069929d0aaf",
+          "new": true,
+          "old": false,
+          "pointer": "#/paths//api/v1/sessions/{session_id}/finalize/post/requestBody/content/application/json/schema/properties/optimization_outcome",
+          "role": "request",
+          "subject": "optimization_outcome"
+        }
+      ],
+      "pr": "Traigent/TraigentSchema#727",
+      "reason": "Intentional declaration of optimization_outcome on a request object that previously allowed arbitrary values. The route validates only completed, failed, cancelled, or null; the service treats null or absence as completed. Other values are rejected by the service.",
+      "rule": "property_added",
+      "version": "Unreleased"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "additionalProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "7d6d37a5b1ab435a87db129878980a41d0f862f45d2f2aaed3586f7a658fd892"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "d4a4663bf10445734999dd3d799574145010ae5e2f248a1832a649ade814f2ec"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "38f2039db889758f1ee47af73d0ac550d8a17b1d407cce32e421eeeb4624e952"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/post/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "8b0a6fad0d27afdf53e4d6f64897b699491dabd5bf3d4ec44f9fcaf28061a0c4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "additionalProperties",
+          "old": "open (true/absent)",
+          "new": "closed (false)",
+          "fingerprint": "519bb55ab67e6b06f1b038212fa2fc7bf2475922511076028f0f03c7e8dc31b7"
+        }
+      ],
+      "reason": "#584, #640, #645: five request bodies in the endpoint catalog are closed: evaluator update, execute and backfill, and annotation-queue create and update. They match the backend request models (unknown keys forbidden), so the service already rejects unknown keys with 422 on these routes.",
+      "version": "unreleased (next schema release)",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "anyOf_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/requestBody/content/application/json/schema/anyOf",
+          "role": "request",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 8,
+          "fingerprint": "3b1ad12edbd2e51197f5c6789ae3bc573a4948d5fd214f60147f3874b5670404"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch/requestBody/content/application/json/schema/anyOf",
+          "role": "request",
+          "subject": "anyOf",
+          "old": 0,
+          "new": 4,
+          "fingerprint": "41f278d544094e6a5f135b1c7abb31401dccca5857a1a2aa45bf80d892ee18e6"
+        }
+      ],
+      "reason": "#723: a root anyOf matching the two update request schemas above, seen through their $ref copies in the endpoint catalog. The service already rejects these PATCH bodies with a 422 when the only field is a null description (evaluator) or a null description or blank name or description (annotation queue), so the catalog now matches the service.",
+      "version": "unreleased (next schema release)",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "maxLength",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/post/requestBody/content/application/json/schema/properties/description",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 5000,
+          "new": 2000,
+          "fingerprint": "bf549a9e22f3ecef3fcf607e854475135771f9d88081dfca8d7b4f66e1f5460e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch/requestBody/content/application/json/schema/properties/description",
+          "role": "request",
+          "subject": "maxLength",
+          "old": 5000,
+          "new": 2000,
+          "fingerprint": "04c776e250becdb63d118fa35d1d9a97f58376049b9ed11eb6c2b45d727db7a8"
+        }
+      ],
+      "reason": "#640: the annotation-queue request description cap in the endpoint catalog is lowered from 5000 to 2000 characters, matching the create/update schema entries above and the backend limit, which the backend applies after trimming whitespace.",
+      "version": "unreleased (next schema release)",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "minProperties",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "minProperties",
+          "old": null,
+          "new": 1,
+          "fingerprint": "3debed10b995305f52211784252deeec39a1d001efa8729e79d2c740d4547266"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch/requestBody/content/application/json/schema",
+          "role": "request",
+          "subject": "minProperties",
+          "old": null,
+          "new": 1,
+          "fingerprint": "100ef68970fee16706cf274061113f0137f05628eb111ca0cab226e95cccef73"
+        }
+      ],
+      "reason": "#584, #645: the PATCH evaluator and PATCH annotation-queue request bodies in the endpoint catalog require at least one property, matching their request schema files and the service. An empty PATCH already got a 422. This entry covers the empty body; the anyOf entry above covers null-only and blank-only bodies (#723).",
+      "version": "unreleased (next schema release)",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/requestBody/content/application/json/schema/properties/target_type",
+          "role": "request",
+          "subject": "target_type",
+          "old": false,
+          "new": true,
+          "fingerprint": "952f8f52a8998fa3c1ae97b2375ec36a628dd951c543901236657b7ab191de13"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/filters",
+          "role": "request",
+          "subject": "filters",
+          "old": false,
+          "new": true,
+          "fingerprint": "b4b7373c778c1463bd921c353f6bd2ea3e76891cc7a25e447b411964436420e6"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/limit",
+          "role": "request",
+          "subject": "limit",
+          "old": false,
+          "new": true,
+          "fingerprint": "9085ea60044eab8288b43b71f7b068353da61e0cdf4ac523c3f07e62c5f21338"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/skip_existing_scores",
+          "role": "request",
+          "subject": "skip_existing_scores",
+          "old": false,
+          "new": true,
+          "fingerprint": "f4603dbb0f163236220ed8b94691466059187692b48def05b301bb5ef05abf19"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/target_type",
+          "role": "request",
+          "subject": "target_type",
+          "old": false,
+          "new": true,
+          "fingerprint": "ab7d2f120aa36b55f11baf4e71fed8b534da200656a7b3a347f8275aa261c140"
+        }
+      ],
+      "reason": "Intentional declaration of the supported request DTO fields where the endpoint object previously allowed arbitrary values. The service refuses unknown fields and takes a nullable target_type, object filters, limit 1..500 with default 16, and boolean skip_existing_scores. The schema now declares those fields with their JSON types. It is stricter than the service for values the service converts, such as limit \"5\" or skip_existing_scores \"no\".",
+      "version": "Unreleased",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "property_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/patch/requestBody/content/application/json/schema/properties/primary_measure_id",
+          "role": "request",
+          "subject": "primary_measure_id",
+          "old": true,
+          "new": false,
+          "fingerprint": "4c7aa4b78580b56c68fdcd137cecb20d8f3f2b8c992561a33ebb790aebe5d6b5"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/force",
+          "role": "request",
+          "subject": "force",
+          "old": true,
+          "new": false,
+          "fingerprint": "57dccfb2baf3561606454d9aeae9184503ff1c17bd96a827f8538190505adbfc"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/backfill/post/requestBody/content/application/json/schema/properties/target_ids",
+          "role": "request",
+          "subject": "target_ids",
+          "old": true,
+          "new": false,
+          "fingerprint": "d0fd0b92ee2c97d92a0354a423f82adf84b910c22093fd54fd0d5ddcb5088dc9"
+        },
+        {
+          "pointer": "#/paths//api/v1/projects/{project_id}/evaluators/{evaluator_id}/execute/post/requestBody/content/application/json/schema/properties/source",
+          "role": "request",
+          "subject": "source",
+          "old": true,
+          "new": false,
+          "fingerprint": "3206c687fd61cf442c913436c068effa99b0e446574e21e4ce0fe16e5e0e2667"
+        }
+      ],
+      "reason": "#584: primary_measure_id is removed from the PATCH evaluator body, source from the POST execute body, and target_ids and force from the POST backfill body in the endpoint catalog. The backend models have none of these fields and forbid extra keys, so all four already got a 422 from the service.",
+      "version": "unreleased (next schema release)",
+      "pr": "Traigent/TraigentSchema#727"
+    },
+    {
       "file": "agents/agent_conflict_error_schema.json",
       "rule": "property_removed",
       "findings": [

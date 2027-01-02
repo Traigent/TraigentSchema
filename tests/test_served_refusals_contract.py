@@ -11,7 +11,7 @@ SCHEMAS = Path(__file__).parent.parent / "traigent_schema" / "schemas"
 ENDPOINTS = SCHEMAS / "observability" / "observability_endpoints.json"
 PROJECT = "/api/v1/projects/{project_id}"
 EVALUATOR = PROJECT + "/evaluators/{evaluator_id}"
-OBSERVABILITY = "/api/v1beta/projects/{project_id}/observability"
+OBSERVABILITY = "/api/v1/projects/{project_id}/observability"
 SENTENCE = "start_time, end_time, or limit is invalid"
 
 NOT_FOUND = {

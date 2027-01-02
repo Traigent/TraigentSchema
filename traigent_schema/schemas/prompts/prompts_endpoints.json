@@ -3,7 +3,7 @@
   "info": {
     "title": "Traigent Prompt Management Routes",
     "version": "2.0.0",
-    "description": "Project-scoped prompt management: server-minted prompt_ref paths, POST search and resolve (customer text stays out of URLs), cursor pagination, problem+json errors. Replaces the retired planned /api/v1beta prompts routes."
+    "description": "Project-scoped prompt management: server-minted prompt_ref paths, POST search and resolve (customer text stays out of URLs), cursor pagination, problem+json errors. Replaces the retired planned prompts routes."
   },
   "paths": {
     "/api/v1/projects/{project_id}/prompts": {

@@ -1,6 +1,6 @@
 """Contract tests for the experiment deep-link context-resolution read route.
 
-Route: POST /api/v1/experiment-context/resolve, body {experiment_id} (moved from GET /api/v1beta/experiments/{experiment_id}/context; operationId experiment_context.get_experiment_context)
+Route: POST /api/v1/experiment-context/resolve, body {experiment_id} (operationId experiment_context.get_experiment_context)
 New schema: evaluation/experiment_context_schema.json
 Operation added to the existing execution/execution_endpoints.json module (already
 registered in mep_endpoints.json's x-endpoint-modules; no new endpoints module needed).

@@ -43,5 +43,5 @@
       ]
     }
   },
-  "description": "Body of PATCH /api/v1beta/projects/{project_id}. A field that is missing or null is left unchanged, and an empty object changes nothing. The status of the default project is not changed."
+  "description": "Body of PATCH /api/v1/projects/{project_id}. A field that is missing or null is left unchanged, and an empty object changes nothing. The status of the default project is not changed."
 }

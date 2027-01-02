@@ -120,7 +120,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": {
+    "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": {
       "get": {
         "operationId": "project_experiment_runs_report.get_optimization_report_payload",
         "summary": "Get report payload for an experiment run",

@@ -96,7 +96,7 @@ def test_deleting_a_dataset_answers_what_happened_to_it() -> None:
         ("datasets", PROJECT + "/dataset-generations", "post"),
         (
             "observability",
-            "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples",
+            "/api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples",
             "post",
         ),
         ("optimization", "/api/v1/sessions", "post"),

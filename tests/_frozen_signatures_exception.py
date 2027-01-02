@@ -241,7 +241,7 @@ def assert_workload_class_rename_exception(anchor_ref: str, repo_root: Path) -> 
 # witness (unsupported in frozen v0).
 PRIVATE_ONLINE_MEMBER = "private_online"
 _CERT_DIR = "traigent_schema/schemas/certification/"
-#: rel path -> SHA-256 of the file after its sole disclosed edit.
+#: rel path -> SHA-256 of the file after its disclosed edits.
 PRIVATE_ONLINE_SHA256: dict[str, str] = {
     _CERT_DIR + "certification_common_v0_schema.json": (
         "cfbf55741d62374c5cd7a3fe242a8f9afbce0ace38f71fd3b5e96bb4108a3ac6"
@@ -249,8 +249,9 @@ PRIVATE_ONLINE_SHA256: dict[str, str] = {
     _CERT_DIR + "certificate_unsigned_manifest_v0_schema.json": (
         "cf227c89c097e34830a3bb9969864b1af4655d6890e6dd95542a7ec42b93655a"
     ),
+    # Pin moved by Exception 4 (path prefix), see below.
     _CERT_DIR + "certification_endpoints_v0.json": (
-        "7cc9f5ddc33a3e6375f2cb5e6152888fbbc87e15da4809649d18d0f85ae1d0c9"
+        "6327be9c91ccd8856926e32571037b577f05fb78e973075625f0e4fb33da466b"
     ),
 }
 PRIVATE_ONLINE_RELS = tuple(PRIVATE_ONLINE_SHA256)
@@ -272,7 +273,7 @@ _PRIVATE_ONLINE_POINTERS: dict[
         (
             (
                 "paths",
-                "/api/v1beta/certificate-build-sessions/bind-g1",
+                "/api/v1/certificate-build-sessions/bind-g1",
                 "post",
                 "requestBody",
                 "content",
@@ -287,11 +288,35 @@ _PRIVATE_ONLINE_POINTERS: dict[
 }
 
 
+# Exception 4 (owner ruling 2027-01-02): every address moves from /api/v1beta/
+# to /api/v1/. In certification_endpoints_v0.json the path keys, and nothing
+# else, may differ from a frozen-v0 anchor by exactly that prefix. The file
+# keeps its sha256 pin (PRIVATE_ONLINE_SHA256 above) and is still compared in
+# full with the anchor, on top of Exception 3.
+_MOVED_ADDRESSES_REL = _CERT_DIR + "certification_endpoints_v0.json"
+_OLD_PREFIX = "/api/v1beta/"
+_NEW_PREFIX = "/api/v1/"
+
+
+def _with_moved_addresses(anchor: dict) -> dict:
+    """``anchor`` with each path key moved from the old prefix to the new one,
+    and nothing else changed. Every anchor path key must carry the old prefix,
+    so no key can be left behind or matched by any other rename."""
+
+    paths = anchor["paths"]
+    assert all(key.startswith(_OLD_PREFIX) for key in paths), (
+        f"an anchor address does not start with {_OLD_PREFIX}"
+    )
+    moved = {_NEW_PREFIX + key[len(_OLD_PREFIX) :]: item for key, item in paths.items()}
+    return {**anchor, "paths": moved}
+
+
 def assert_private_online_exception(anchor_ref: str, repo_root: Path) -> None:
     """Exception 3: each PRIVATE_ONLINE_RELS file may differ from the frozen-v0
     anchor only at its pinned description / declared_mode-enum pointers. The
     sha256 pin catches any further edit; the structural comparison (with the
-    pinned pointers removed from both sides) catches drift elsewhere; each enum
+    pinned pointers removed from both sides, and the anchor's addresses moved
+    as Exception 4 allows) catches drift elsewhere; each enum
     must be exactly the anchor's enum plus ``private_online``. Skips (rather
     than fails) if ``anchor_ref`` is unreachable, e.g. a shallow CI checkout.
     """
@@ -312,6 +337,8 @@ def assert_private_online_exception(anchor_ref: str, repo_root: Path) -> None:
 
         current = json.loads(current_bytes)
         anchor = json.loads(anchor_bytes)
+        if rel == _MOVED_ADDRESSES_REL:
+            anchor = _with_moved_addresses(anchor)
         description_pointers, enum_pointers = _PRIVATE_ONLINE_POINTERS[rel]
         for pointer in enum_pointers:
             assert _get_pointer(current, pointer) == [

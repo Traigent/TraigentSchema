@@ -159,9 +159,9 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/ingest": {
+    "/api/v1/projects/{project_id}/observability/ingest": {
       "post": {
-        "summary": "Ingest project observability traces (v1beta snapshot protocol)",
+        "summary": "Ingest project observability traces (snapshot protocol)",
         "description": "Current backend behavior accepts the legacy snapshot-ingest and returns 202. The v2 direct-cutover retirement in 14-observability-ingest-v2 \u00a77 is declared ahead of TraigentBackend #2127: once that backend change lands, this endpoint returns typed 410 SNAPSHOT_PROTOCOL_RETIRED and does not admit, translate, or materialize the payload. This pre-release operation is not asserted against current backend parity because its declared retirement is not live yet.",
         "x-stability": "pre-release",
         "x-asserted-against-backend": false,
@@ -177,7 +177,7 @@
         },
         "responses": {
           "202": {
-            "description": "Current backend behavior: the v1beta snapshot payload is accepted for asynchronous observability ingestion."
+            "description": "Current backend behavior: the snapshot payload is accepted for asynchronous observability ingestion."
           },
           "403": {
             "description": "The caller may not use this operation.",
@@ -190,7 +190,7 @@
             }
           },
           "410": {
-            "description": "SNAPSHOT_PROTOCOL_RETIRED \u2014 the v1beta snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
+            "description": "SNAPSHOT_PROTOCOL_RETIRED \u2014 the snapshot protocol is retired; upgrade to the v2 SDK and POST /api/v1/observability/events.",
             "content": {
               "application/json": {
                 "schema": {
@@ -215,7 +215,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces": {
+    "/api/v1/projects/{project_id}/observability/traces": {
       "get": {
         "summary": "List project observability traces",
         "operationId": "listProjectObservabilityTraces",
@@ -540,7 +540,7 @@
         "description": "With stream=true the call returns a live event stream of trace-list changes instead of a page of traces; the filter and paging arguments are ignored for a stream."
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}": {
       "get": {
         "summary": "Get a project observability trace",
         "operationId": "getProjectObservabilityTrace",
@@ -640,7 +640,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/analysis": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/analysis": {
       "get": {
         "summary": "Get the structural analysis of a trace",
         "description": "The content-free structural analysis of one trace.",
@@ -697,7 +697,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/lineage": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/lineage": {
       "get": {
         "summary": "Get the lineage of a trace",
         "description": "The execution and intervention lineage of one trace.",
@@ -754,7 +754,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/projection": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/projection": {
       "get": {
         "summary": "Get a projection of a trace",
         "description": "A bounded content-free projection of one trace, paged with cursor and limit.",
@@ -831,7 +831,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/score-summary": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/score-summary": {
       "get": {
         "summary": "Get the score summary of a trace",
         "description": "The score summary of one trace.",
@@ -888,7 +888,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/observations": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/observations": {
       "get": {
         "summary": "Get project trace observations",
         "operationId": "getProjectTraceObservations",
@@ -926,7 +926,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/observations/{observation_id}/score-summary": {
+    "/api/v1/projects/{project_id}/observability/observations/{observation_id}/score-summary": {
       "get": {
         "summary": "Get project observation score summary",
         "operationId": "getProjectObservationScoreSummary",
@@ -996,7 +996,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/sessions": {
+    "/api/v1/projects/{project_id}/observability/sessions": {
       "get": {
         "summary": "List project observability sessions",
         "operationId": "listProjectObservabilitySessions",
@@ -1244,7 +1244,7 @@
         "description": "Lists sessions. raw_session_id restricts the list to the sessions that a client-supplied raw session id refers to (the id as sent at ingestion, before the platform derives the stored id); the match stays within the caller's project and ownership scope and the usual ordering and paging apply. With stream=true the call returns a live event stream of session-list changes; the filter and paging arguments are ignored for a stream."
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/sessions/{session_id}": {
+    "/api/v1/projects/{project_id}/observability/sessions/{session_id}": {
       "get": {
         "summary": "Get project observability session",
         "operationId": "getProjectObservabilitySession",
@@ -1374,7 +1374,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/users/{user_id}": {
+    "/api/v1/projects/{project_id}/observability/users/{user_id}": {
       "get": {
         "summary": "Get project user observability summary",
         "operationId": "getProjectObservabilityUserSummary",
@@ -1412,7 +1412,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/issues": {
+    "/api/v1/projects/{project_id}/observability/issues": {
       "get": {
         "summary": "List recurring observability issues",
         "operationId": "listProjectObservabilityIssues",
@@ -1527,7 +1527,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/issues/{issue_id}": {
+    "/api/v1/projects/{project_id}/observability/issues/{issue_id}": {
       "get": {
         "summary": "Get recurring issue with occurrence evidence",
         "operationId": "getProjectObservabilityIssue",
@@ -1632,7 +1632,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/variants": {
+    "/api/v1/projects/{project_id}/observability/variants": {
       "get": {
         "summary": "List exact structural trace variants",
         "operationId": "listProjectObservabilityVariants",
@@ -1716,7 +1716,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/variants/{variant_id}": {
+    "/api/v1/projects/{project_id}/observability/variants/{variant_id}": {
       "get": {
         "summary": "Get structural variant with bounded trace references",
         "operationId": "getProjectObservabilityVariant",
@@ -1775,7 +1775,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/analysis/compare": {
+    "/api/v1/projects/{project_id}/observability/analysis/compare": {
       "post": {
         "summary": "Compare two bounded observability cohorts without mutating state",
         "operationId": "compareProjectObservabilityCohorts",
@@ -1825,7 +1825,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/comments": {
       "get": {
         "summary": "List project trace comments",
         "operationId": "listProjectTraceComments",
@@ -1983,7 +1983,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/feedback": {
       "put": {
         "summary": "Upsert project trace feedback",
         "requestBody": {
@@ -2073,7 +2073,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/collaboration": {
       "patch": {
         "summary": "Update project trace collaboration state",
         "requestBody": {
@@ -2163,7 +2163,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate": {
+    "/api/v1/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate": {
       "post": {
         "summary": "Generate evaluation dataset example candidate",
         "description": "Builds an operator-reviewable evaluation dataset example candidate from a stored trace plus any operator-supplied input or expected-output overrides. Stored trace content may be redacted; callers should provide input_text when redaction prevents safe derivation. The response returns selected example fields, source_trace_id lineage, and a deterministic recommended evaluator plan.",
@@ -2385,7 +2385,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples": {
+    "/api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples": {
       "post": {
         "summary": "Create evaluation dataset example from trace",
         "operationId": "project_trace_datasets.create_evaluation_dataset_example_from_trace",
@@ -2771,6 +2771,54 @@
             }
           }
         }
+      },
+      "get": {
+        "operationId": "project_evaluation.list_scores",
+        "summary": "List trace review scores",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scores retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./review_score_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/projects/{project_id}/evaluators": {
@@ -2843,6 +2891,54 @@
             "description": "The body is refused. A field refusal names the field and the reason; other refusals carry the error fields only. No submitted value is echoed.",
             "content": {
               "application/json": {"schema": {"anyOf": [{"$ref": "../validation_error_schema.json"}, {"$ref": "../error_envelope_schema.json"}]}}
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "project_evaluation.list_evaluators",
+        "summary": "List evaluator definitions",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evaluators retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./evaluator_list_response_schema.json"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller may not use this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../error_envelope_schema.json"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests \u2014 rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../rate_limit_info_schema.json"
+                }
+              }
             }
           }
         }
@@ -3353,7 +3449,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues": {
+    "/api/v1/projects/{project_id}/annotation-queues": {
       "get": {
         "summary": "List annotation queues",
         "responses": {
@@ -3455,7 +3551,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}": {
       "get": {
         "summary": "Get annotation queue",
         "responses": {
@@ -3557,7 +3653,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items": {
       "get": {
         "summary": "List annotation queue items",
         "responses": {
@@ -3649,7 +3745,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/next": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/next": {
       "get": {
         "summary": "Get next annotation queue item",
         "responses": {
@@ -3703,7 +3799,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}": {
       "patch": {
         "summary": "Update annotation queue item",
         "requestBody": {
@@ -3806,7 +3902,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}/complete": {
+    "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}/complete": {
       "post": {
         "summary": "Complete annotation queue item",
         "requestBody": {
@@ -3889,107 +3985,7 @@
         ]
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluators": {
-      "get": {
-        "operationId": "project_evaluation.list_evaluators",
-        "summary": "List evaluator definitions",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Evaluators retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./evaluator_list_response_schema.json"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The caller may not use this operation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/scores": {
-      "get": {
-        "operationId": "project_evaluation.list_scores",
-        "summary": "List trace review scores",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Scores retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./review_score_list_response_schema.json"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The caller may not use this operation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../error_envelope_schema.json"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests \u2014 rate limit exceeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../rate_limit_info_schema.json"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}": {
+    "/api/v1/projects/{project_id}/evaluator-runs/{run_id}": {
       "get": {
         "operationId": "project_evaluation.get_evaluator_run",
         "summary": "Get evaluator run",
@@ -4049,7 +4045,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/scores/{score_id}": {
+    "/api/v1/projects/{project_id}/scores/{score_id}": {
       "get": {
         "operationId": "project_evaluation.get_score",
         "summary": "Get trace review score",
@@ -4109,7 +4105,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluator-runs": {
+    "/api/v1/projects/{project_id}/evaluator-runs": {
       "get": {
         "operationId": "project_evaluation.list_evaluator_runs",
         "summary": "List evaluator runs",
@@ -4159,7 +4155,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry": {
+    "/api/v1/projects/{project_id}/evaluator-runs/{run_id}/retry": {
       "post": {
         "operationId": "project_evaluation.retry_evaluator_run",
         "summary": "Retry evaluator run",
@@ -4229,7 +4225,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/analysis/insights": {
+    "/api/v1/projects/{project_id}/observability/analysis/insights": {
       "get": {
         "summary": "Get conformance insights",
         "description": "Structural conformance facts and validation recommendations over the window start_time to end_time (at most 90 days). No stored content is returned.",
@@ -4292,7 +4288,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/observability/analysis/tools": {
+    "/api/v1/projects/{project_id}/observability/analysis/tools": {
       "get": {
         "summary": "Get the tool execution analysis",
         "description": "Tool execution analysis over the window start_time to end_time (at most 90 days). No stored content is returned.",

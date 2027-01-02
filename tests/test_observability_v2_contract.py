@@ -524,11 +524,11 @@ def test_unimplemented_v2_operations_are_marked_pre_release_not_backend_asserted
         assert operation["x-asserted-against-backend"] is False, (path, method)
 
 
-def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
+def test_snapshot_ingest_describes_current_202_and_declared_410_retirement():
     with open(OBS / "observability_endpoints.json", encoding="utf-8") as handle:
         catalog = json.load(handle)
     for path in (
-        "/api/v1beta/projects/{project_id}/observability/ingest",
+        "/api/v1/projects/{project_id}/observability/ingest",
     ):
         operation = catalog["paths"][path]["post"]
         responses = operation["responses"]
@@ -544,7 +544,7 @@ def test_v1beta_ingest_describes_current_202_and_declared_410_retirement():
 def test_create_example_from_trace_201_is_the_success_envelope() -> None:
     """The 201 body is {success, message, data}; the example fields live under data."""
     path = (
-        "/api/v1beta/projects/{project_id}/evaluation-datasets/"
+        "/api/v1/projects/{project_id}/evaluation-datasets/"
         "{evaluation_dataset_id}/examples"
     )
     spec = json.loads(

@@ -19,7 +19,7 @@ from jsonschema import Draft7Validator
 
 SCHEMAS = Path(__file__).resolve().parents[1] / "traigent_schema" / "schemas"
 OBS = SCHEMAS / "observability"
-BASE = "/api/v1beta/projects/{project_id}/observability"
+BASE = "/api/v1/projects/{project_id}/observability"
 TRACES = f"{BASE}/traces"
 SESSIONS = f"{BASE}/sessions"
 

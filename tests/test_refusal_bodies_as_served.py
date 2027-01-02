@@ -45,7 +45,7 @@ CASES = [
     (
         REQUIREMENTS,
         "get",
-        "/api/v1beta/projects/{project_id}/production-requirements",
+        "/api/v1/projects/{project_id}/production-requirements",
         "403",
         False,
     ),
@@ -96,7 +96,7 @@ FORMER = {
         "application/json",
         "./agent_head_error_schema.json",
     ),
-    ("get", "/api/v1beta/projects/{project_id}/production-requirements"): (
+    ("get", "/api/v1/projects/{project_id}/production-requirements"): (
         "application/json",
         "#/components/schemas/ProductionRequirementError403",
     ),

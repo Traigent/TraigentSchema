@@ -22,7 +22,7 @@ RETIRED_V1BETA = [
     "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
     "/api/v1beta/evaluation-datasets/{evaluation_dataset_id}/examples/from-trace",
 ]
-FROM_TRACE = "/api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples"
+FROM_TRACE = "/api/v1/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples"
 EXPORT = P + "/experiments/{experiment_id}/export"
 
 

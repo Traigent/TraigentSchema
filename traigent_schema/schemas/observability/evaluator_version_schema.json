@@ -27,7 +27,7 @@
         },
         "evaluator_id": {
           "type": "string",
-          "description": "Reference to the evaluator this is a version of: EvaluatorDefinition.id, the persisted `id` of the observability EvaluatorDefinition resource (observability/evaluator_definition_schema.json) created via POST /api/v1beta/projects/<id>/evaluators.",
+          "description": "Reference to the evaluator this is a version of: EvaluatorDefinition.id, the persisted `id` of the observability EvaluatorDefinition resource (observability/evaluator_definition_schema.json) created via POST /api/v1/projects/<id>/evaluators.",
           "x-reference": true
         },
         "version": {

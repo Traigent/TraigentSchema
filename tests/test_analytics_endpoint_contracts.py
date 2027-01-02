@@ -28,7 +28,7 @@ S = get_schemas_dir()
 FAMILIES = {
     "analytics": "/api/v1/analytics",
     "legacy_analytics": "/api/v1beta/analytics",
-    "project_analytics": "/api/v1beta/projects/{project_id}/analytics",
+    "project_analytics": "/api/v1/projects/{project_id}/analytics",
 }
 
 # suffix -> URL suffix (the plan's authoritative list of 11 unchanged operations)
@@ -49,16 +49,6 @@ MOVED_TO_PROJECT_PATH = {
 }
 PROJECT_PREFIX = "/api/v1/projects/{project_id}/analytics"
 
-# Five of the eleven project_analytics operations moved by prefix only, from the v1beta project
-# mount to PROJECT_PREFIX, keeping their operation ids and shapes; the other six (summary, pricing
-# catalog and the four dashboards) stay declared on the v1beta project mount.
-MOVED_PROJECT_ANALYTICS_V1 = {
-    "get_project_run_volume_trend",
-    "get_project_measure_distribution",
-    "list_project_export_jobs",
-    "get_project_export_job",
-}
-
 
 def _declared(family: str, suffix: str) -> bool:
     """The six project-scoped reads exist only on the `analytics` family; the five root
@@ -73,8 +63,6 @@ def _declared(family: str, suffix: str) -> bool:
 
 def _path(family: str, suffix: str) -> str:
     if family == "analytics" and suffix in MOVED_TO_PROJECT_PATH:
-        prefix = PROJECT_PREFIX
-    elif family == "project_analytics" and suffix in MOVED_PROJECT_ANALYTICS_V1:
         prefix = PROJECT_PREFIX
     else:
         prefix = FAMILIES[family]

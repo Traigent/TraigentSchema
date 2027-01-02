@@ -452,7 +452,7 @@ def test_required_permission_annotations_point_to_project_permission_vocab() -> 
         planned = json.load(handle)
 
     operation = planned["paths"][
-        "/api/v1beta/projects/{project_id}/membership-candidates"
+        "/api/v1/projects/{project_id}/membership-candidates"
     ]["get"]
 
     assert candidate["x-required-permission"] == "project:membership:manage"

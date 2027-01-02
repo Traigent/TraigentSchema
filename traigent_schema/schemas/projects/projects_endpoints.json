@@ -3,10 +3,10 @@
   "info": {
     "title": "Traigent Projects",
     "version": "1.0.0",
-    "description": "The projects of the caller's tenant and their memberships, at /api/v1beta/projects."
+    "description": "The projects of the caller's tenant and their memberships, at /api/v1/projects."
   },
   "paths": {
-    "/api/v1beta/projects": {
+    "/api/v1/projects": {
       "get": {
         "summary": "List projects",
         "description": "List the projects available within the active tenant.",
@@ -142,7 +142,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}": {
+    "/api/v1/projects/{project_id}": {
       "get": {
         "summary": "Get project",
         "description": "Retrieve a specific project within the active tenant.",
@@ -300,7 +300,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/memberships": {
+    "/api/v1/projects/{project_id}/memberships": {
       "get": {
         "summary": "List project memberships",
         "description": "List project-scoped memberships for project RBAC management.",
@@ -532,7 +532,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/memberships/{membership_id}": {
+    "/api/v1/projects/{project_id}/memberships/{membership_id}": {
       "patch": {
         "summary": "Update project membership",
         "description": "Update the role or status of an existing project-scoped membership.",

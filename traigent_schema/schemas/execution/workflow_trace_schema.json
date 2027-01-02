@@ -3,7 +3,7 @@
   "$id": "https://schemas.traigent.ai/execution/workflow_trace_schema.json",
   "title": "Workflow Trace Ingestion Request",
   "description": "Request body for POST /api/v1/traces/ingest — the Python-only LangGraph workflow-trace surface. Models the SDK producer traigent/integrations/observability/workflow_traces.py (WorkflowGraphPayload topology + the spans wrapper carrying SpanPayload). At least one of `graph` or `spans` must be present.",
-  "$comment": "DISTINCT from observability/trace_schema.json (the v1beta OTel-style observability surface). The two back different backend DB models (TraceSpan vs ObservabilityTrace) and MUST NOT share types or cross-reference.",
+  "$comment": "DISTINCT from observability/trace_schema.json (the OTel-style observability surface). The two back different backend DB models (TraceSpan vs ObservabilityTrace) and MUST NOT share types or cross-reference.",
   "type": "object",
   "additionalProperties": false,
   "minProperties": 1,

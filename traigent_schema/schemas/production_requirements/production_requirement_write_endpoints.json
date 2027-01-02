@@ -3,10 +3,10 @@
   "info": {
     "title": "Traigent Project Production Requirement Writes",
     "version": "1.0.0",
-    "description": "Create, revise and retire of an Agent's production requirement, under /api/v1beta/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json and the requirement list, at the same address as the create, in production_requirement_list_endpoints.json."
+    "description": "Create, revise and retire of an Agent's production requirement, under /api/v1/projects/{project_id}/production-requirements. The TVL import is declared in tvl_reactive_import_endpoints.json and the requirement list, at the same address as the create, in production_requirement_list_endpoints.json."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/production-requirements": {
+    "/api/v1/projects/{project_id}/production-requirements": {
       "post": {
         "summary": "Declare a production requirement for an agent",
         "operationId": "project_production_requirements.create_project_requirement",
@@ -159,7 +159,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions": {
+    "/api/v1/projects/{project_id}/production-requirements/{head_id}/revisions": {
       "post": {
         "summary": "Revise a production requirement",
         "operationId": "project_production_requirements.revise_project_requirement",
@@ -322,7 +322,7 @@
         }
       }
     },
-    "/api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire": {
+    "/api/v1/projects/{project_id}/production-requirements/{head_id}/retire": {
       "post": {
         "summary": "Retire a production requirement",
         "operationId": "project_production_requirements.retire_project_requirement",

@@ -12,7 +12,7 @@ from traigent_schema.utils import get_schemas_dir
 
 S = get_schemas_dir()
 CATALOG = S / "fleet_observe" / "fleet_observe_endpoints.json"
-PREFIX = "/api/v1beta/projects/{project_id}/fleet-observe"
+PREFIX = "/api/v1/projects/{project_id}/fleet-observe"
 
 # (path suffix, method, operationId): the API server's operation table rows, verbatim.
 BACKEND_OPERATIONS = [

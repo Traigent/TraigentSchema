@@ -113,7 +113,7 @@ LIST_AND_RESULTS_GETS = {
     ],
     "results/results_endpoints.json": [
         "/api/v1/optimization-comparisons/{comparison_id}",                              # detail GET — wrapped
-        "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload",                         # bare jsonify
+        "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload",                         # bare jsonify
         "/api/v1/features/report-module-status",                                        # bare jsonify
     ],
 }
@@ -162,7 +162,7 @@ def test_comparison_read_surfaces_reference_correct_schemas():
     spec = _load("results/results_endpoints.json")
     expected = {
         "/api/v1/optimization-comparisons/{comparison_id}": "comparison_response_schema.json",
-        "/api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": "report_payload_response_schema.json",
+        "/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload": "report_payload_response_schema.json",
         "/api/v1/features/report-module-status": "report_module_status_response_schema.json",
     }
     for path, stem in expected.items():

@@ -224,7 +224,7 @@ errors = tuning_validator.validate_request('/api/v1/sessions', 'POST', session_r
 # Validate planned project-scoped beta routes
 planned_validator = SchemaValidator(contract="planned_projects")
 errors = planned_validator.validate_request(
-    '/api/v1beta/projects/proj_123/analytics/summary',
+    '/api/v1/projects/proj_123/analytics/summary',
     'GET',
     {},
 )
@@ -290,7 +290,7 @@ The library includes schemas organized by domain:
 
 - `backend`: current `TraigentBackend` truth, loaded by default through `SchemaValidator()`
 - `sdk_tuning`: direct-tuning session and hybrid routes used by SDK clients
-- `planned_projects`: planned and beta project-scoped `/api/v1beta/projects/...` routes
+- `planned_projects`: planned and beta project-scoped `/api/v1/projects/...` routes
 
 Use `get_openapi_path()` when you want the canonical backend contract root, or
 `get_contract_path(...)` when you need one of the non-default catalogs.

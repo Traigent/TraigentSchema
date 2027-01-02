@@ -14,7 +14,7 @@ from traigent_schema.utils import get_schemas_dir
 
 S = get_schemas_dir()
 P = "/api/v1/projects/{project_id}"
-B = "/api/v1beta/projects/{project_id}"
+B = "/api/v1/projects/{project_id}"
 RUN = P + "/analytics/runs/{run_id}"
 TRACE = B + "/observability/traces/{trace_id}"
 EVALUATOR = P + "/evaluators/{evaluator_id}"

@@ -3,7 +3,7 @@
 """Pin `exportProjectFineTuningManifest`'s path to the shipped project-scoped route.
 
 Closes TraigentSchema#272. `planned_projects_endpoints.json` declared this operation at
-`/api/v1beta/projects/{project_id}/core-exports/fine-tuning.manifest`, a path the API never
+`/api/v1/projects/{project_id}/core-exports/fine-tuning.manifest`, a path the API never
 served: the manifest read is a project analytics operation, and no `core-exports`-prefixed route
 exists for it (that prefix belongs to the sibling `exportProjectFineTuningJsonl` operation only,
 which the schema already declares correctly). The operation is declared at
@@ -17,7 +17,7 @@ import json
 from traigent_schema.utils import get_schemas_dir
 
 CORRECT_PATH = "/api/v1/projects/{project_id}/analytics/exports/fine-tuning.manifest"
-DRIFTED_PATH = "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.manifest"
+DRIFTED_PATH = "/api/v1/projects/{project_id}/core-exports/fine-tuning.manifest"
 
 
 def _load_planned_projects_spec() -> dict:
@@ -58,4 +58,4 @@ def test_export_fine_tuning_manifest_no_longer_uses_drifted_core_exports_path() 
 def test_fine_tuning_exports_are_export_job_kinds_not_paths() -> None:
     spec = _load_planned_projects_spec()
     assert CORRECT_PATH not in spec["paths"]
-    assert "/api/v1beta/projects/{project_id}/core-exports/fine-tuning.jsonl" not in spec["paths"]
+    assert "/api/v1/projects/{project_id}/core-exports/fine-tuning.jsonl" not in spec["paths"]

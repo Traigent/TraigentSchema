@@ -21,7 +21,7 @@ OTHER = "not called with a login or an API key"
 SIGN_IN = "sign-in step"
 OUTSIDE = "outside this test"
 V1 = "/api/v1/projects/{project_id}"
-BETA = "/api/v1beta/projects/{project_id}"
+BETA = "/api/v1/projects/{project_id}"
 
 # These also refuse while the feature is off, with the name of the feature in the body.
 FEATURE_REFUSAL = "datasets/dataset_authoring_refusal_schema.json"
@@ -58,7 +58,7 @@ WITHOUT_403 = {
     ("GET", "/api/v1/audit/incidents"): OUTSIDE,
     ("GET", "/api/v1/metrics/{metric_ref}"): OUTSIDE,
     ("POST", "/api/v1/observability/events/ingest"): OUTSIDE,
-    ("GET", "/api/v1beta/projects"): OUTSIDE,
+    ("GET", "/api/v1/projects"): OUTSIDE,
     ("GET", BETA): OUTSIDE,
     (
         "GET",

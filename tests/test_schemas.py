@@ -761,7 +761,7 @@ class TestProjectContracts:
 
     def test_project_create_request_validates_against_schema(self):
         errors = SchemaValidator(contract="backend").validate_request(
-            "/api/v1beta/projects",
+            "/api/v1/projects",
             "POST",
             {
                 "name": "Core Platform",
@@ -773,7 +773,7 @@ class TestProjectContracts:
 
     def test_project_update_request_uses_templated_path_normalization(self):
         errors = SchemaValidator(contract="backend").validate_request(
-            "/api/v1beta/projects/proj_123",
+            "/api/v1/projects/proj_123",
             "PATCH",
             {"name": "Updated Name"},
         )
@@ -781,7 +781,7 @@ class TestProjectContracts:
 
     def test_project_update_request_reports_validation_errors(self):
         errors = SchemaValidator(contract="backend").validate_request(
-            "/api/v1beta/projects/proj_123",
+            "/api/v1/projects/proj_123",
             "PATCH",
             {"unexpected": True},
         )
@@ -847,7 +847,7 @@ class TestProjectContracts:
 
     def test_observability_ingest_request_validates_against_planned_contract(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/observability/ingest",
+            "/api/v1/projects/proj_123/observability/ingest",
             "POST",
             {
                 "traces": [
@@ -870,7 +870,7 @@ class TestProjectContracts:
 
     def test_observability_ingest_request_rejects_oversized_trace_batches(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/observability/ingest",
+            "/api/v1/projects/proj_123/observability/ingest",
             "POST",
             {
                 "traces": [
@@ -886,7 +886,7 @@ class TestProjectContracts:
 
     def test_trace_feedback_request_rejects_missing_rating(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/proj_123/observability/traces/trace_123/feedback",
+            "/api/v1/projects/proj_123/observability/traces/trace_123/feedback",
             "PUT",
             {"comment": "Helpful"},
         )
@@ -985,7 +985,7 @@ class TestDatasetContracts:
 
     def test_experiment_create_request_validates_dataset_alias_and_nested_dataset(self, validator):
         errors = validator.validate_request(
-            "/api/v1beta/projects/{project_id}/experiments",
+            "/api/v1/projects/{project_id}/experiments",
             "POST",
             {
                 "id": "experiment_123",
@@ -1028,7 +1028,7 @@ class TestDatasetContracts:
             "status": "not-a-real-status",
             "measures": ["measure_123"],
         }
-        errors = validator.validate_request("/api/v1beta/projects/{project_id}/experiments", "POST", payload)
+        errors = validator.validate_request("/api/v1/projects/{project_id}/experiments", "POST", payload)
         assert errors
         assert not any("Unresolvable" in error or "Validation error:" in error for error in errors)
         assert any("status" in error for error in errors)

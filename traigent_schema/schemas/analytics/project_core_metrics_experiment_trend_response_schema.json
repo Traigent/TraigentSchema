@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/analytics/project_core_metrics_experiment_trend_response_schema.json",
   "title": "Project Core Metrics Experiment Trend Response",
-  "description": "Success envelope of GET /api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend.",
+  "description": "Success envelope of GET /api/v1/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend.",
   "type": "object",
   "additionalProperties": false,
   "required": [

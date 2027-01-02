@@ -11,7 +11,7 @@ from traigent_schema.utils import get_schemas_dir
 
 SCHEMAS = get_schemas_dir()
 INVENTORY = "tenants/tenant_admin_endpoints.json"
-ROOT = "/api/v1beta/admin/tenants"
+ROOT = "/api/v1/admin/tenants"
 TENANT = ROOT + "/{tenant_id}"
 
 OPERATIONS = {

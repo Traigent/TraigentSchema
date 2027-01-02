@@ -1,4 +1,4 @@
-"""#140: v1beta ops mis-bound — measures PUT wrong schema, annotation PATCH
+"""#140: project ops mis-bound — measures PUT wrong schema, annotation PATCH
 documents a forbidden `note`, evaluator execute/backfill wrong status code,
 evaluator create binds server-managed fields."""
 import json
@@ -27,7 +27,7 @@ def test_measures_put_accepts_measures_body():
 
 def test_annotation_patch_forbids_note_and_requires_a_field():
     v = SchemaValidator(contract="backend")
-    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}"
+    route = "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}"
     assert v.validate_request(route, "PATCH", {"note": "x"})            # note forbidden
     assert v.validate_request(route, "PATCH", {})                       # at least one field
     assert v.validate_request(route, "PATCH", {"status": "completed"}) == []
@@ -65,7 +65,7 @@ def test_evaluator_create_omits_server_managed_fields():
 
 def test_annotation_patch_status_accepts_null_with_another_field():
     v = SchemaValidator(contract="backend")
-    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}"
+    route = "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}"
     # BE at-least-one is on non-null fields; status:null + a real assigned_user_id is valid
     assert v.validate_request(route, "PATCH", {"assigned_user_id": "u1", "status": None}) == []
 

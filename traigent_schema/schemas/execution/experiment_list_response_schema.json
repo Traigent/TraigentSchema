@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.traigent.ai/execution/experiment_list_response_schema.json",
   "title": "Experiment List Response",
-  "description": "Success envelope of GET /api/v1beta/projects/{project_id}/experiments: one page of the experiments of the project.",
+  "description": "Success envelope of GET /api/v1/projects/{project_id}/experiments: one page of the experiments of the project.",
   "definitions": {
     "ExperimentListItem": {
       "type": "object",

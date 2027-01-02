@@ -41,7 +41,6 @@ RETIRED_PATHS = [
     "/api/v1beta/projects/{project_id}/measures/{measure_id}",
     "/api/v1beta/projects/{project_id}/core-metrics/overview",
     "/api/v1beta/core-metrics/overview",
-    "/api/v1/projects/{project_id}/core-metrics/overview",
 ]
 
 

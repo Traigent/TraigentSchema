@@ -11,7 +11,7 @@ from jsonschema import Draft7Validator
 from tests._schema_refs import SCHEMA_ID_BASE, build_registry, get_schemas_dir, load_json
 
 RUN = "/api/v1/projects/{project_id}/configuration-runs/{configuration_run_ref}"
-PROJECT = "/api/v1beta/projects/{project_id}"
+PROJECT = "/api/v1/projects/{project_id}"
 
 PROJECTS = "projects/projects_endpoints.json"
 EXECUTION = "execution/execution_endpoints.json"
@@ -19,7 +19,7 @@ ANALYTICS = "analytics/analytics_endpoints.json"
 REQUIREMENTS = "production_requirements/production_requirement_list_endpoints.json"
 
 OPERATIONS = [
-    (PROJECTS, "post", "/api/v1beta/projects", "projects.create_project"),
+    (PROJECTS, "post", "/api/v1/projects", "projects.create_project"),
     (PROJECTS, "patch", PROJECT, "projects.update_project"),
     (EXECUTION, "get", PROJECT + "/experiments", "project_experiments.get_experiments"),
     (
@@ -276,7 +276,7 @@ def test_success_answers(registry, catalog, method, path, status, good, bad):
         (
             PROJECTS,
             "post",
-            "/api/v1beta/projects",
+            "/api/v1/projects",
             [{"name": "Demo"}, {"name": " Demo ", "slug": "Demo-1", "description": None}],
             [{"slug": "demo"}, {"name": "Demo", "status": "active"}],
         ),
@@ -332,7 +332,7 @@ def test_listed_requirement_matches_the_written_one():
 
 
 CORRECTED = [
-    (PROJECTS, "get", "/api/v1beta/projects", "listProjects"),
+    (PROJECTS, "get", "/api/v1/projects", "listProjects"),
     (PROJECTS, "get", PROJECT, "getProject"),
     (PROJECTS, "get", PROJECT + "/memberships", "listProjectMemberships"),
     (PROJECTS, "post", PROJECT + "/memberships", "createProjectMembership"),
@@ -360,9 +360,9 @@ def test_project_operation_is_declared_at_its_address(document, method, path, op
 
 
 def test_no_second_address_is_declared_for_these_operations():
-    second = [path.replace("/api/v1beta/", "/api/v1/") for _, _, path, _ in CORRECTED]
+    second = [path.replace("/api/v1/", "/api/v1beta/") for _, _, path, _ in CORRECTED]
     second += [
-        "/api/v1/projects/{project_id}/core-metrics/overview",
+        "/api/v1beta/projects/{project_id}/core-metrics/overview",
         "/api/v1/projects/{project_id}/experiments/{experiment_ref}/trend",
     ]
     declared = {

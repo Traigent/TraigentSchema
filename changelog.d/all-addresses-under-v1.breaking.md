@@ -1,0 +1,1 @@
+- **Every remaining `/api/v1beta/...` address moves to `/api/v1/...` (pre-release, prefix only).** Each moved operation keeps its method, operation id, parameters, request and responses. The old declarations are removed with no alias or redirect.

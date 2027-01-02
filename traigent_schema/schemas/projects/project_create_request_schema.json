@@ -32,5 +32,5 @@
   "required": [
     "name"
   ],
-  "description": "Body of POST /api/v1beta/projects. A missing or null slug is derived from the name. A new project is active."
+  "description": "Body of POST /api/v1/projects. A missing or null slug is derived from the name. A new project is active."
 }

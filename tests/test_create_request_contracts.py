@@ -26,7 +26,7 @@ CREATE_REQUESTS = [
 # (path, valid backend body, invalid backend body) — required fields mirror the BE create DTOs.
 CASES = [
     ("/api/v1/projects/{project_id}/agents", {"name": "a", "agent_type_id": "qa"}, {"name": "a"}),
-    ("/api/v1beta/projects/{project_id}/experiments",
+    ("/api/v1/projects/{project_id}/experiments",
      {"name": "e", "dataset_id": "d", "agent_id": "a"}, {"name": "e"}),
     ("/api/v1/projects/{project_id}/experiment-runs/{experiment_run_ref}/configuration-runs",
      {"experiment_parameters": {}}, {}),

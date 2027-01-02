@@ -23095,6 +23095,916 @@
       "reason": "The service refuses a larger number with 422 because it cannot be represented in the answer; the request contract stated no upper limit.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "analytics/analytics_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f28d614b2836faf7452995f186c0018ecf96575e04cae33e5a1181c7e9045a01"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/core-metrics/overview/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d52c72c8a2c175277f371201e5acf8937aaf54407ad9c92630a89fc9ea10ed9a"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "crew/crew_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c4d971486dfe5e1db7e64c963232b0d1be3c961bf492c3e40e004103ae4c9805"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "53adc175860358d88d81b3bb1495fee6d9f9f26003ce80ec36bf0fa59c7e31d8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/memberships/search/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c93291bc291af752c59a670c9499a8d014820dd8fb5704ccd7f6198bd9d50542"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1567b03db8c1708cfb87f3590f893bb847c1aee2f7f350893b9a2aca03a155bb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bd16afa2873a852c191ed56b5e485eb4332e124848511a0767759f894d873105"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/archive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "faa6bf38c36ba1bdb784e1cfea5b8c5f599bb61ac34f9eb643e261374c81df53"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "bf3fdeaf631c37f249e0826b2fb06fecf883e52aa12458ec9968c0b42ed87452"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/accept/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d93c86e79fa8b4f64086bc85301e06a566e32cd0d452a577517123ae2be010f3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/proposals/{proposal_id}/dismiss/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e8ee28dacaa52e68bb159c829dd7b4b53ae18e0dcb96538de4ad48c2623552cb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/revisions/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "31d5af6d6d7198d7521529368c846791823ac7d6179dbd1254c32d5e2173a07d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5cf51a0ea16289a263496302e670fea50a9e3b978fd5a5ceb5d2f946d9865e31"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/roles/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f5111b50281dd371df966c6e6e1d5d53540af33e7c84dbce65744b83e1351ca1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/roles/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d497799100aedb4298a8400a6bcb5e342222f994ffc72a3903c1d6c93f2c15c4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/crews/{crew_id}/unarchive/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "649fd3bea0fd5ab81df1e79d426369a17f1b5e6ae31e58f15fbc742a355a2026"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "execution/execution_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ed690e8e70bdf973e78343e70592837ee4b21abad03abc7d6015f41d0da128a1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3e6385ee4a746d18407c4cd8a7527970d02925cf557d6357c4c4895be5230e2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/bulk-update-status/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d1ebb66e143a88b52f71b48366aa57cb4c89b133451de43e45dbe8e280dece2c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4ea4a63e4969da97946d58f8946a2f3f720899fd920becfb099ada0217d1ddb2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e39aedfa7cebd2ebbf800f77aca60983047859d2a5d3afe9926e681dc07007d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiments/{experiment_id}/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "65fe3adda6059c6d020398c66960de89a583ab4084087daf596aab2c21e31c34"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "fleet_observe/fleet_observe_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/clusters/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "1d0573d2fc269c7e141922fae731ae378b056446a43d631d4399ee459e50c2ca"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/coverage/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "642b4815408c63ec279dd9f176de36d1d554ca57d569d43a55ea41113088c229"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/diff/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "695d8bbf75c2bdb7c49729266d7669f594daf646da9eb801fd6401f161267c73"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/findings/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f116d468ef548978ad16cf2fe342448c97a534641aabeac802a4b75e280e4332"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/fleet-observe/imports/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c0da0dd9f06ac36a8a8e158f0795989eea04f977ebab247a0fc19315e8c814e4"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "observability/observability_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b3c4f568c7ef96272737d4a7622ec9a43ec01bb4baf26506ec066b5e479606f2"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7623a68fda9f846cff8216bd3280987ab32846fc48b07154d9911b1ff9fd215e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f58c0631091b5d6d79cf39f129f30a0c73b11bcf807b30a391de07fc18aa2221"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d6a2eb2c706919451869de9e5a508afbf55e94eccf217489699c85e2b93d7434"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "125ce65813ebd133e5968901ef83fccc031c3033d9c15f134e43bdb9ceaf637d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cb28ffc97a6cae1479c9c73f988778f82f29d34c641b28b260bdcea91acd1357"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "657b44c105e020b58d3e5a3f8030ba7189c0d86ac93dc8c711e4555810a372ff"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items/{item_id}/complete/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "886db29636ef4e6e0efc79322ca5dc80960f07da513e59a20fd13f0a9fc2b8b8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/next/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b1d691ff4afcdd912474d06523c631ea95a819339953b8496361f53fd1f16f78"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluation-datasets/{evaluation_dataset_id}/examples/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "742dc28a543cf5694b390d51c01df9c85759cc7d6cdcfa118eba09b455032e7e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluator-runs/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2e47b51161ef209ebe0fb5dc47043baab9c92a3f7b10e6ad528e5588d4c2ab7f"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ce5674e90fd68c6161372df5ff8115748953ccfbac93293b1cc3ab304df32f9c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "33927dcedd218ddcfe84eb1b54d818ce95406a6ef6f4628fbc8a5a1455c7ccd0"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/evaluators/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0a01d1ca70c2746e52b28e2b34115366eed902a19d44c486df39493267515c23"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/analysis/compare/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8133a7da375a4bf75940b6f66256079c10cc0a1dab497ad470ee04ef1a66d77d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/ingest/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5868a03e5d1053df60307de934a28cba8f7be2eb42361d40b625263a3021eca1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/issues/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "cc53e66562432a1ff604aab3ee9530363f28e10eb7ff2af92203ee7a4d58529e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/issues/{issue_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5b17460f0e1530c4558bfbef8060c80d1bd13adc0b167814b0f71ff4bdb9ca01"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/issues/{issue_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "00fb4e3132f685510dffb9399bf65642c7617c2e1451c52ba1e3e8cc9d2630e0"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/sessions/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c67814e8c13cfbdf26c4946036723698501717682fbb6b03bc1ea278c2793289"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/sessions/{session_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e2cef51e21edeefa9242d8b0d8e4dbb7e2255addb0fc8ae75091c42d6f2a5801"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "810facc370eee35e602f8f93600116d6bd858198378eb2208f50e9513f703d2e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "251eccdd7791834ad5b660b4e4527c464463778fd727bc094fac7a9178e76e1d"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "383e60091eebadfc5ac0596776cd8ab8b42bc77ee316855a68aefcb0798ae06c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0e7b9bdd60ba43e5d3fb40400964235f105e9f38079eaf96d699372c19437c00"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/comments/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f62faf31c4016cf72a9351c03b68c0eeba59edcbee6f6b9f412d71aa7d014e22"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/evaluation-dataset-example-candidate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "39626a931a1fa9edd070b5d5fceac57fd4b911cbfed8c1f99d325c46cfab7723"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e35284a112b555a38d1e261dbb6994f3511388e11b6a2d4b61e13823cd515ca8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/traces/{trace_id}/observations/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "7bf735a22a1ee0b5a6181de0f77d973e347403866ad3aee5972196dc11805d07"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/users/{user_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ab03e5bc5e8c3230cf5de8400efbfad679303022b6d26f419a4e4d4c7881a5a1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/variants/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "8244f53f25f1d31b5c56eba1bb36f95c1e7d87af0a8aa6f28f6288f0a4e05d7c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/observability/variants/{variant_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "786f26c3c4351967ada09f5733bc49fff5753aaee6493c6ba6375630cf78e190"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/scores/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "2d4124ba32ff2cee76d4af82741e7c37fe4ff29d3776ff0f5a75cc3b580bcbdb"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/scores/{score_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3b2d677326079cef5e246223c546dda11a05bbe49c1b6db25f8972f75fcb897d"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planned_projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/membership-candidates/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b7a79045307a352cb60086d6cee0051b41aa4212fc349cb9f6291e9752beec9d"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "planner/planner_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/planner/drafts/generate/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e6cd591c97568056befdb6ea0033d23cbacf0a04b9e2bed4ee602222f13838e5"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/planner/drafts/{draft_id}/status/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "967c421e675f0c338591850f93099dff80a51ab1fc5e651f36db2ea8c98fe6d4"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/planner/example-drafts/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a8c45214ec5a84fd2bfa5689b4e9e43f19aed2b943c3a11ad2f4e8b045815a9b"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_list_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "eaae37f1946e164440386d194e9d6ce9310264d8afc2fc66586932940d563117"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/production_requirement_write_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0e82226e42ebea205b921da7f883bd76b2c3d689c167ff485c9f5c66fb3a1fbc"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/{head_id}/retire/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d78c6e69cd56af068fefe2f575d30e5eac5468b2137eeec8388745021efd7442"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/{head_id}/revisions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "e6e0186acbffc378fa1a8a66291f768145b3f1350bfbf0a752104862baf01b5a"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "production_requirements/tvl_reactive_import_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/production-requirements/tvl-import/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b48abb8cbc29b22bc7f05a84d46f539e12e608855ed1f4c6fc948fc77d85ec68"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "projects/projects_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "ff1f9fd8cb4aa4cd7870b22b273b6a4978d32736cb3c99e176102e606eb718ec"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3431dcbca45953a2a2dad6b5c5cd68aa9dbf739df904b0b18f69a4102bc4f88b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "429775195120c7cb6d204b5f720f771cf8cde1bb111e4aac636fb83b82fea734"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "be775ede931921807302b985f520e2777e628ea6ef099402fa83e56858a3630a"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "c527daf397e053b14f7c400d8449db7dad7ae15504876b1467f1019e063a956b"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "942aa9c9754e5bc76970d240811d3bbaf6c2d048115967b877af9e74523cc9f8"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/memberships/{membership_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "4ad290fd351e6c6509e2f0742c542783a05e15a15326c75a79d971405f89f1c3"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "results/results_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/projects/{project_id}/experiment-runs/{experiment_run_ref}/report-payload/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "64d67d4aa754195ebbde7e1b53f8585f8ce2849897cbb191d590f15919c93239"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "tenants/tenant_admin_endpoints.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3980dcac318c64a581d21d4f6aaccc3da7e59b99bdd3ad9dc23cbaaa2a9fe27c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "95a347a97feb6ce3b588cbc052e8f3c559152bdfaa3b5d0ddd80a8ebab2ebba7"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0c8a3c88a9dc85d292645d21399c078573684ddd541611cf2f752f2e73fdf211"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "3edc48b0c0bf8e999efe489d0f8f1fea4450593588f3ebb08c627866aa24bb38"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/memberships/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d0411fe7d2c0671572fb8538b1d9426c7d8f4f1bf69b692fff3317172de55424"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/memberships/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "9d9dc82ff96ff6edd131b4f34c704a9ce72b26f791ae5f445f07d1d028047ac9"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/memberships/{membership_id}/patch",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "a9c4eea22df1c5de851651c407e8466779e4f0e8f833cd446f57cd7ce890c02e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/sso/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b2c3a34928185445cc1fc78cbbeecdaaccf21603d8c5c3eece2826d3cb5a43b3"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/admin/tenants/{tenant_id}/sso/put",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "d6ee71d7cf706396eaa073beff865ca9e8e37bbaa1ae807e7caee646b15d4e6a"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "certification/certification_endpoints_v0.json",
+      "rule": "endpoint_removed",
+      "findings": [
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "349819f69aae4d28327bb4c0c3f298adcbaf04af262b49ae4baac453b8957e50"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/bind-g1/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f1880c7e8e0606d08aa2c62d7c938678c148afdc792e956ad6307ada247c0f1e"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/finalize/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "5736c885c9fe27a3fa6f1f60babaaec33bc973bf94827ab3c8bb30b68498c525"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-build-sessions/prepare/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "b998ba024c144ea8b370ce3f641634de2670531582f578f41941c88ab3dc97ba"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-client-keys/delete",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "89a46b715a26b36177c9bc3bcfa98bc7a580b728e77e5aa5e57904695bc10b28"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-client-keys/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "35d01fe13d410b46245e2f6a9e246f7ca9b409e359a0c4977cfa71fb3cea50c1"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificate-client-keys/revoke/post",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "100726389299a62289bcdc8b39be33aa7685be46dc029e8ca8ea1111f8f427ae"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificates/{certificate_ref}/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0bd3be5e2a4d7cbe99c55bfb40ca335c659876eca5e2451852183af98a3cff30"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificates/{certificate_ref}/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "f9e4c67f320130abe4c9af205d9b46eb5dbc73c87051cbeb1098a2a347ca27a9"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificates/{certificate_ref}/verification-materials/get",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "085fa7196c9d8fcf6e50699b61e0bc212532f86337a24521672783ce77f2fb4c"
+        },
+        {
+          "pointer": "#/paths//api/v1beta/certificates/{certificate_ref}/verification-materials/parameters",
+          "role": "request",
+          "subject": null,
+          "old": null,
+          "new": null,
+          "fingerprint": "0cb329956bb5424708d78a7c9afa29acb9dded607f95e72987f686eab03057d2"
+        }
+      ],
+      "reason": "The address moves from /api/v1beta to /api/v1 with the same method, operation, parameters, bodies and answers; the old declaration is removed with no alias or redirect because there are no customers yet.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }

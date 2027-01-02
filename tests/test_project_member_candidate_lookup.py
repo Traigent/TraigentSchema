@@ -1,4 +1,4 @@
-"""Pin GET /api/v1beta/projects/{project_id}/membership-candidates contract.
+"""Pin GET /api/v1/projects/{project_id}/membership-candidates contract.
 
 Closes TraigentSchema#46. The endpoint backs the FE project-membership picker
 and replaces the raw user-id field used today; it is added to the *planned*
@@ -204,7 +204,7 @@ def test_planned_contract_registers_membership_candidate_route() -> None:
     with open(schemas_dir / "planned_projects_endpoints.json", encoding="utf-8") as handle:
         spec = json.load(handle)
 
-    path = spec["paths"]["/api/v1beta/projects/{project_id}/membership-candidates"]
+    path = spec["paths"]["/api/v1/projects/{project_id}/membership-candidates"]
     operation = path["get"]
     assert operation["operationId"] == "lookupProjectMembershipCandidates"
     assert operation["x-required-permission"] == "project:membership:manage"
@@ -230,7 +230,7 @@ def test_planned_contract_pins_query_bounds() -> None:
         spec = json.load(handle)
 
     parameters = spec["paths"][
-        "/api/v1beta/projects/{project_id}/membership-candidates"
+        "/api/v1/projects/{project_id}/membership-candidates"
     ]["get"]["parameters"]
     by_name = {param["name"]: param for param in parameters}
 
@@ -249,6 +249,6 @@ def test_canonical_backend_contract_does_not_register_route() -> None:
         spec = json.load(handle)
 
     assert (
-        "/api/v1beta/projects/{project_id}/membership-candidates"
+        "/api/v1/projects/{project_id}/membership-candidates"
         not in spec.get("paths", {})
     )

@@ -18,7 +18,7 @@ _STATE_NAMES = {"hidden", "hidden_at", "hidden_count", "include_hidden", "conten
 _PROJECT = "/api/v1/projects/{project_id}"
 _RUNS = f"{_PROJECT}/experiment-runs"
 _RUN = f"{_RUNS}/{{experiment_run_ref}}"
-_EXPERIMENTS = "/api/v1beta/projects/{project_id}/experiments"
+_EXPERIMENTS = "/api/v1/projects/{project_id}/experiments"
 _EXPERIMENT = f"{_EXPERIMENTS}/{{experiment_id}}"
 _HIDEABLE_LISTS = (
     _RUNS,

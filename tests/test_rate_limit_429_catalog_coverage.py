@@ -51,13 +51,13 @@ FULLY_COVERED = (
 # at runtime; giving them a 429 needs an owner decision on the envelope, so they are
 # excluded here rather than silently counted. The reason for each group is noted inline.
 DELIBERATE_EXCEPTIONS = {
-    # Pre-release v1beta ingest pins its response set to exactly {202, 410}
+    # Pre-release snapshot ingest pins its response set to exactly {202, 410}
     # (test_observability_v2_contract.py).
-    ("observability/observability_endpoints.json", "post", "/api/v1beta/projects/{project_id}/observability/ingest"),
+    ("observability/observability_endpoints.json", "post", "/api/v1/projects/{project_id}/observability/ingest"),
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/projects/{project_id}/observability/ingest",
+        "/api/v1/projects/{project_id}/observability/ingest",
     ),
     # These operations can return a 429 whose body does NOT match rate_limit_info, so
     # declaring that envelope would mis-document them. Which envelope they declare is an
@@ -69,7 +69,7 @@ DELIBERATE_EXCEPTIONS = {
     (
         "observability/observability_endpoints.json",
         "post",
-        "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items",
+        "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items",
     ),
     (
         "observability/observability_endpoints.json",

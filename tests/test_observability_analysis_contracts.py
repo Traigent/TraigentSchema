@@ -121,7 +121,7 @@ def test_issue_identity_excludes_rule_version_but_occurrence_requires_it() -> No
 
 def test_human_issue_state_updates_cannot_open_or_reopen_issues() -> None:
     validator = SchemaValidator(contract="backend")
-    path = "/api/v1beta/projects/project-1/observability/issues/issue-1"
+    path = "/api/v1/projects/project-1/observability/issues/issue-1"
     assert (
         validator.validate_request(
             path,
@@ -227,7 +227,7 @@ def test_cohort_comparison_request_is_bounded_and_project_is_not_body_controlled
         "comparison": {**cohort, "environment": "canary"},
         "metrics": ["quality_score", "cost_usd", "latency_ms"],
     }
-    path = "/api/v1beta/projects/project-1/observability/analysis/compare"
+    path = "/api/v1/projects/project-1/observability/analysis/compare"
     assert validator.validate_request(path, "POST", payload) == []
 
     too_large = copy.deepcopy(payload)
@@ -239,7 +239,7 @@ def test_cohort_comparison_request_is_bounded_and_project_is_not_body_controlled
 def test_project_observability_endpoint_inventory_and_response_bindings() -> None:
     spec = _load("observability_endpoints.json")
     paths = spec["paths"]
-    base = "/api/v1beta/projects/{project_id}/observability"
+    base = "/api/v1/projects/{project_id}/observability"
     expected_gets = {
         f"{base}/traces": "trace_list_response_schema.json",
         f"{base}/traces/{{trace_id}}/observations": "trace_observations_response_schema.json",
@@ -284,7 +284,7 @@ def test_project_observability_endpoint_inventory_and_response_bindings() -> Non
 
 def test_stream_is_an_argument_with_event_stream_content() -> None:
     paths = _load("observability_endpoints.json")["paths"]
-    base = "/api/v1beta/projects/{project_id}/observability"
+    base = "/api/v1/projects/{project_id}/observability"
     for path in (
         f"{base}/traces",
         f"{base}/traces/{{trace_id}}",

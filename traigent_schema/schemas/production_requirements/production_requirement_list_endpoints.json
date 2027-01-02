@@ -3,10 +3,10 @@
   "info": {
     "title": "Traigent Project Production Requirement List",
     "version": "1.0.0",
-    "description": "The list of a project's production requirements, at /api/v1beta/projects/{project_id}/production-requirements."
+    "description": "The list of a project's production requirements, at /api/v1/projects/{project_id}/production-requirements."
   },
   "paths": {
-    "/api/v1beta/projects/{project_id}/production-requirements": {
+    "/api/v1/projects/{project_id}/production-requirements": {
       "get": {
         "summary": "List production requirements",
         "operationId": "project_production_requirements.list_project_requirements",

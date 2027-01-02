@@ -52,7 +52,7 @@ def test_annotation_queue_item_create_request_shape(v):
     assert item["required"] == ["target_id"]
     assert set(item["properties"]["target_type"]["enum"]) == TARGET_TYPES
 
-    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}/items"
+    route = "/api/v1/projects/{project_id}/annotation-queues/{queue_id}/items"
     assert v.validate_request(route, "POST", {"items": [{"target_id": "t1"}]}) == []
     assert v.validate_request(route, "POST", {"items": []})  # minItems 1
     assert v.validate_request(
@@ -66,7 +66,7 @@ def test_annotation_queue_create_request_requires_name_target_type_measure_ids(v
     assert set(schema["properties"]["target_type"]["enum"]) == TARGET_TYPES
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/projects/{project_id}/annotation-queues"
+    route = "/api/v1/projects/{project_id}/annotation-queues"
     body = {"name": "Q1", "target_type": "observability_trace", "measure_ids": ["m1"]}
     assert v.validate_request(route, "POST", body) == []
     assert v.validate_request(
@@ -80,7 +80,7 @@ def test_annotation_queue_update_request_is_all_optional_but_typed(v):
     assert "required" not in schema
     assert set(schema["properties"]["status"]["enum"]) == {"active", "paused", "archived"}
 
-    route = "/api/v1beta/projects/{project_id}/annotation-queues/{queue_id}"
+    route = "/api/v1/projects/{project_id}/annotation-queues/{queue_id}"
     assert v.validate_request(route, "PATCH", {"status": "paused"}) == []
     assert v.validate_request(route, "PATCH", {"status": "bogus-status"})
 
@@ -135,7 +135,7 @@ def test_evaluator_run_list_response_paginated():
 def test_evaluator_run_retry_request_optional_judge_config_override(v):
     schema = _load("evaluator_run_retry_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/projects/{project_id}/evaluator-runs/{run_id}/retry"
+    route = "/api/v1/projects/{project_id}/evaluator-runs/{run_id}/retry"
     assert v.validate_request(route, "POST", {}) == []
     assert v.validate_request(route, "POST", {"override_judge_config": None}) == []
     judge = {"instructions": "score it", "model_id": "gpt-4o", "context_type": "output"}
@@ -209,7 +209,7 @@ def test_trace_feedback_upsert_request_requires_rating_only(v):
     schema = _load("trace_feedback_upsert_request_schema.json")
     assert schema["additionalProperties"] is False
     assert schema["required"] == ["rating"]
-    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/feedback"
+    route = "/api/v1/projects/{project_id}/observability/traces/{trace_id}/feedback"
     assert v.validate_request(route, "PUT", {"rating": "up"}) == []
     assert v.validate_request(route, "PUT", {"rating": "sideways"})
     assert v.validate_request(route, "PUT", {})  # rating required
@@ -230,7 +230,7 @@ def test_trace_collaboration_state_required_fields():
 def test_trace_collaboration_update_request_needs_at_least_one_field(v):
     schema = _load("trace_collaboration_update_request_schema.json")
     assert schema["additionalProperties"] is False
-    route = "/api/v1beta/projects/{project_id}/observability/traces/{trace_id}/collaboration"
+    route = "/api/v1/projects/{project_id}/observability/traces/{trace_id}/collaboration"
     assert v.validate_request(route, "PATCH", {"is_bookmarked": True}) == []
     assert v.validate_request(route, "PATCH", {"is_published": False}) == []
     assert v.validate_request(route, "PATCH", {})  # anyOf: at least one of the two

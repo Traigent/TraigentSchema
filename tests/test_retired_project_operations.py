@@ -51,7 +51,7 @@ def test_project_counterpart_is_declared(method: str, path: str) -> None:
     assert method in _paths(OBSERVABILITY)[path]
 
 
-@pytest.mark.parametrize("path", [B + "/evaluators", B + "/scores"])
+@pytest.mark.parametrize("path", [P + "/evaluators", P + "/scores"])
 def test_list_read_on_a_shared_path_is_kept(path: str) -> None:
     assert "get" in _paths(OBSERVABILITY)[path]
 

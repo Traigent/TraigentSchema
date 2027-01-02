@@ -41,11 +41,11 @@ CANONICAL = [
 ]
 
 RETAINED = [
-    (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments", "project_experiments.create_experiment"),
-    (EXEC, "put", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
-    (EXEC, "patch", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
-    (EXEC, "delete", "/api/v1beta/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
-    (EXEC, "post", "/api/v1beta/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
+    (EXEC, "post", "/api/v1/projects/{project_id}/experiments", "project_experiments.create_experiment"),
+    (EXEC, "put", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.update_experiment"),
+    (EXEC, "patch", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.rename_experiment"),
+    (EXEC, "delete", "/api/v1/projects/{project_id}/experiments/{experiment_id}", "project_experiments.delete_experiment"),
+    (EXEC, "post", "/api/v1/projects/{project_id}/experiments/bulk-update-status", "project_experiments.bulk_update_experiment_status"),
     (EXEC, "get", "/api/v1/projects/{project_id}/workflow-traces/{trace_id}", "trace.get_trace"),
     (EXEC, "post", "/api/v1/traces/ingest", "trace.ingest_traces"),
 ]
@@ -61,11 +61,11 @@ def test_moved_and_retired_paths_are_gone() -> None:
     assert "/api/v1/experiments/{experiment_id}" not in EXEC
     assert "/api/v1/experiments/bulk-update-status" not in EXEC
     assert "/api/v1/experiment-context/resolve" not in EXEC
-    assert "/api/v1beta/experiments/{experiment_id}/context" not in EXEC
+    assert "/api/v1/experiments/{experiment_id}/context" not in EXEC
     assert "/api/v1/traces/experiments/{experiment_id}/graphs" not in EXEC
     assert P + "/traces/experiments/{experiment_id}/graphs" not in EXEC
     assert P + "/traces/graphs/{graph_id}" not in EXEC
-    assert "/api/v1beta/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend" not in PLANNED
+    assert "/api/v1/projects/{project_id}/core-metrics/experiments/{experiment_id}/trend" not in PLANNED
     # retired duplicates are not re-declared
     ids = {o.get("operationId") for item in {**EXEC, **PLANNED}.values() for o in item.values() if isinstance(o, dict)}
     assert not {"project_experiments.get_experiment",
@@ -73,7 +73,7 @@ def test_moved_and_retired_paths_are_gone() -> None:
                 "experiment.export_experiment"} & ids
     # the project experiment list is served and declared at one address
     served = [p for p, item in EXEC.items() if item.get("get", {}).get("operationId") == "project_experiments.get_experiments"]
-    assert served == ["/api/v1beta/projects/{project_id}/experiments"]
+    assert served == ["/api/v1/projects/{project_id}/experiments"]
 
 
 def test_operation_ids_are_unique_across_the_catalogs() -> None:
@@ -178,7 +178,7 @@ def test_canonical_experiment_reads_require_the_reference() -> None:
 
 
 def test_bulk_mutations_declare_no_id_count_limit() -> None:
-    for path in ("/api/v1beta/projects/{project_id}/experiments/bulk-update-status",):
+    for path in ("/api/v1/projects/{project_id}/experiments/bulk-update-status",):
         ids = EXEC[path]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["ids"]
         assert "maxItems" not in ids
         assert "uniqueItems" not in ids

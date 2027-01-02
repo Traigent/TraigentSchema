@@ -9,12 +9,12 @@
     "action": {
       "description": "The action the client intends to perform.",
       "type": "string",
-      "enum": ["optimization_run", "benchmark_generation", "agent_create", "benchmark_create"]
+      "enum": ["optimization_run", "benchmark_generation", "benchmark_create"]
     },
     "requested": {
-      "description": "Requested units per quota dimension. Keys are resource_type values (e.g. optimization_trials, optimization_samples). Omitted dimensions default to 1 unit. Preflight is advisory; the create call re-checks admission authoritatively.",
-      "type": "object",
-      "additionalProperties": { "type": "number", "minimum": 0 }
+      "description": "Requested units per quota dimension. Keys are resource_type values (e.g. optimization_trials, optimization_samples). Omitted dimensions default to 1 unit; null is the same as leaving the field out. A value above the largest double-precision number is refused. Preflight is advisory; the create call re-checks admission authoritatively.",
+      "type": ["object", "null"],
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1.7976931348623157e308 }
     }
   },
   "required": ["action"]

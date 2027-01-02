@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/invite_accept_response_schema.json",
+  "title": "Invite Accept Response",
+  "description": "200 response of POST /api/v1/auth/invites/accept.",
+  "x-privacy-classification": "auth_sensitive",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "message": {
+      "const": "Invite accepted successfully"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invite": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "invite_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Invitation id."
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Workspace id."
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "admin",
+                "member",
+                "viewer"
+              ]
+            },
+            "status": {
+              "const": "accepted"
+            }
+          },
+          "required": [
+            "invite_id",
+            "tenant_id",
+            "role",
+            "status"
+          ]
+        },
+        "membership": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Membership id."
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Workspace id."
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "admin",
+                "member",
+                "viewer"
+              ]
+            },
+            "status": {
+              "const": "active"
+            },
+            "is_default": {
+              "type": "boolean",
+              "description": "Whether this workspace became the caller's default."
+            }
+          },
+          "required": [
+            "id",
+            "tenant_id",
+            "role",
+            "status",
+            "is_default"
+          ]
+        }
+      },
+      "required": [
+        "invite",
+        "membership"
+      ]
+    }
+  },
+  "required": [
+    "success",
+    "message",
+    "data"
+  ]
+}

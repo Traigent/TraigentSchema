@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.traigent.ai/auth/confirm_identity_request_schema.json",
+  "title": "Confirm Identity Request",
+  "description": "Body of POST /api/v1/auth/confirm-identity. Which field is read depends on the account: a second-step code, a password, or a mailed code. An empty object asks the server which one it needs. Unknown keys are ignored.",
+  "type": "object",
+  "additionalProperties": true,
+  "x-privacy-classification": "secret",
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Second-step code (current authenticator code or unused recovery code), or the code mailed on request.",
+      "x-privacy-classification": "secret"
+    },
+    "password": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "Account password.",
+      "x-privacy-classification": "secret"
+    },
+    "send_code": {
+      "type": "boolean",
+      "description": "true asks the server to mail a one-time code, for accounts that confirm by mailed code."
+    }
+  }
+}

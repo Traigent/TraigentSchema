@@ -23030,6 +23030,71 @@
       "reason": "The agent archive address the template named is not served and the service sends neither field, so the declaration promised an action that does not exist. A text search of the service and its clients found no reader; one client carries the names in generated types only.",
       "version": "Unreleased",
       "pr": "pending"
+    },
+    {
+      "file": "billing/quota_preflight_response_schema.json",
+      "rule": "property_added",
+      "findings": [
+        {
+          "pointer": "#/properties/data/properties/reservation_preview/properties/benchmarks",
+          "role": "response",
+          "subject": "benchmarks",
+          "old": false,
+          "new": true,
+          "fingerprint": "6e37f4f9c7a4e660a6478a9856e4fb18819e7791c10c0a8a2da748bb42257f55"
+        }
+      ],
+      "reason": "The service returns this key in the preview of benchmark actions; the closed response object did not declare it, so such a response did not validate.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/quota_preflight_request_schema.json",
+      "rule": "enum",
+      "findings": [
+        {
+          "pointer": "#/properties/action",
+          "role": "request",
+          "subject": {
+            "direction": "removed",
+            "values": [
+              "\"agent_create\""
+            ]
+          },
+          "old": [
+            "\"agent_create\"",
+            "\"benchmark_create\"",
+            "\"benchmark_generation\"",
+            "\"optimization_run\""
+          ],
+          "new": [
+            "\"benchmark_create\"",
+            "\"benchmark_generation\"",
+            "\"optimization_run\""
+          ],
+          "fingerprint": "bd0c5b63fb20df33bc64ef498093063aa40f21a8ce5c979823d08ed9ebc7fbc2"
+        }
+      ],
+      "reason": "The service refuses this action with 422 because agents are not a metered resource, so the request contract offered a value that could never succeed.",
+      "version": "Unreleased",
+      "pr": "pending"
+    },
+    {
+      "file": "billing/quota_preflight_request_schema.json",
+      "rule": "maximum",
+      "findings": [
+        {
+          "pointer": "#/properties/requested/additionalProperties",
+          "role": "request",
+          "subject": "maximum",
+          "old": null,
+          "new": 1.7976931348623157e+308,
+          "fingerprint": "8ecb4d94ab8df41fb498871d54f7b2b192274652bdcb8474eb3a1186f60d0f42"
+        }
+      ],
+      "reason": "The service refuses a larger number with 422 because it cannot be represented in the answer; the request contract stated no upper limit.",
+      "version": "Unreleased",
+      "pr": "pending"
     }
   ]
 }
